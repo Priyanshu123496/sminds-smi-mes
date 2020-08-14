@@ -1,0 +1,33 @@
+input[type='number']
+{
+  -moz-appearance:textfield;
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button
+{
+  -webkit-appearance: none;
+}
+
+table.d {
+    table-layout: fixed;
+
+}
+table.d th{
+  word-wrap:break-word;
+  width: 70px;
+  height: 1.2em;
+}
+table.d td
+{
+  border: 1px solid black;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 70px;
+  height: 1.2em;
+  white-space: nowrap;
+}
+u {
+text-decoration: underline;
+text-decoration-style: double;
+}

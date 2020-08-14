@@ -1,0 +1,149 @@
+<!-- Entering gross weight-->
+<li style="font-Size:20px">
+		<a class="dropdown-item" href="{{ url ('/net_weight') }}">
+					 <b> Net Weight </b>
+			 </a>
+			 &nbsp;&nbsp;
+			 <a class="dropdown-item" href="{{ url ('/gross_weight') }}">
+					 <b> Gross Weight </b>
+			 </a>
+			 &nbsp;&nbsp;
+			 <a class="dropdown-item" href="{{ url ('/work_order/bun_trans') }}">
+					 <b> Bundle Transfer </b>
+			 </a>
+			 &nbsp;&nbsp;
+			 <a class="dropdown-item" href="{{ url ('/uts') }}">
+					 <b> Uts Testing Entry </b>
+			 </a>
+			 &nbsp;&nbsp;
+<a class="dropdown-item" href="{{ route('logout') }}"
+						 onclick="event.preventDefault();
+													 document.getElementById('logout-form').submit();">
+							<b> {{ __('Logout') }} </b>
+					</a>
+					<form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+							@csrf
+					</form>
+	</li>
+@extends('layouts.header')
+@section('content')
+<style>
+body{
+	background-color: BC8F8F;
+}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<body>
+<?php
+session_start();
+error_reporting(0);
+if($_SESSION['favcolor'] != "")
+	{
+		echo "<script type='text/javascript'>alert('".$_SESSION['favcolor']."');
+		window.location='gross_weight';
+		</script>";
+	}
+
+	unset($_SESSION['favcolor']);
+?>
+<div id='container'>
+	 <center><h2><b><font color='SteelBlue'>Gross Weight</font></b></h2>
+		<form method="post" action="{{action('uts_testController@grosscreate')}}" class="form">
+			<input type="hidden"  name="_token" value="{{ csrf_token() }}">
+
+			<?php
+				if($n == 1)
+				{
+					echo " <center><h4><b><font color='SteelBlue'>Net Weight Not Done</font></b></h4>";
+				}
+				else
+				{
+					$cwo_array=$work_orders;
+			?>
+		<h3><b>	WO No:<select name="w_id"  onchange="showUser(this);" required >
+			<option value="no">Select WO</option>
+			<?php
+			foreach ($cwo_array as $key => $value)
+			{
+				$round_wo = $cwo_array[$key]->id % 1000;
+				echo "<option value=".$cwo_array[$key]->id." >".$round_wo."</option>";
+			}
+			?>
+			</select>
+		</b>
+	</h3>
+			<?php
+				}
+
+			?>
+
+			</form>
+
+		</div>
+		<br>
+
+		<center><div id="txtHint" style="height:500px;"></div>
+		</center>
+
+		</div>
+</body>
+@endsection
+@section('js')
+    <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
+    <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
+@endsection
+<script>
+
+	function showUser(str) {
+  if (str.value=="" && str.value=="no") {
+    document.getElementById("txtHint").innerHTML="";
+    return;
+  }
+
+
+  if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+  } else { // code for IE6, IE5
+    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+  }
+  xmlhttp.onreadystatechange=function() {
+    if (this.readyState==4 && this.status==200) {
+      document.getElementById("txtHint").innerHTML=this.responseText;
+    }
+  }
+  xmlhttp.open("GET","gross_weight/gross_wht?q=" + str.value,true);
+  xmlhttp.send();
+}
+</script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
+<script type="text/javascript">
+function weight(x)
+{
+						$.get('net_weight/pytn_wht', function(data)
+						  {
+								if(x.value <= 0.5)
+								{
+												 if(data>200 && data<250)
+															 {
+															 alert('Overloaded WT');
+															 }
+															 else if(data == 600)
+															 {
+															 alert('Weighing machine is Off');
+															 }
+															 else if(data == 655.35)
+															 {
+															 		x.value = 0;
+															 }
+															 else
+															 {
+
+															 		x.value = data ;
+
+															 }
+								}
+});
+}
+</script>

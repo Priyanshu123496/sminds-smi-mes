@@ -1,0 +1,95 @@
+
+<!-- 
+	This page display the data selected bundle bill wise and facility to generate tc and inv and submit the data to the invoice_det table
+
+	@author name : Original Author Nikita Vagadiya<nikita.vagadiya0710@gmail.com>
+	@author name : Another Author Priyanshu Goradia<priyanshu.goradia@gmail.com>
+	@author name : Reviewer Nagashree Iyer<nagashree.iyer@gmail.com>
+	@copyright   : from Super Metal Industries
+	
+	
+	
+	@Updated     : 05/03/18 by @Jagruti Gohel
+	@Reason      : To generate multiple copy of invoice bill
+	
+	@Updated     : 10/03/18 by @Jagruti Gohel
+	@Reason      : To Add Frieght_paid Column
+ -->
+
+			 <html xmlns:v="urn:schemas-microsoft-com:vml"
+			xmlns:o="urn:schemas-microsoft-com:office:office"
+			xmlns:w="urn:schemas-microsoft-com:office:word"
+			xmlns="http://www.w3.org/TR/REC-html40">
+			
+			<head>
+			<meta http-equiv=Content-Type content="text/html; charset=utf-8">
+			<meta name=ProgId content=Word.Document>
+			<meta name=Generator content="Microsoft Word 9">
+			<meta name=Originator content="Microsoft Word 9">
+			<!--[if !mso]>
+			<style>
+			v\:* {behavior:url(#default#VML);}
+			o\:* {behavior:url(#default#VML);}
+			w\:* {behavior:url(#default#VML);}
+			.shape {behavior:url(#default#VML);}
+			</style>
+			<![endif]-->
+			<title></title>
+			<!--[if gte mso 9]><xml>
+			 <w:WordDocument>
+			  <w:View>Print</w:View>
+			  <w:DoNotHyphenateCaps/>
+			  <w:PunctuationKerning/>
+			  <w:DrawingGridHorizontalSpacing>9.35 pt</w:DrawingGridHorizontalSpacing>
+			  <w:DrawingGridVerticalSpacing>9.35 pt</w:DrawingGridVerticalSpacing>
+			 </w:WordDocument>
+			</xml><![endif]-->
+			<style>
+			<!--
+			 /* Font Definitions */
+			@font-face
+				{font-family:Verdana;
+				panose-1:2 11 6 4 3 5 4 4 2 4;
+				mso-font-charset:0;
+				mso-generic-font-family:swiss;
+				mso-font-pitch:variable;
+				mso-font-signature:536871559 0 0 0 415 0;}
+			 /* Style Definitions */
+			p.MsoNormal, li.MsoNormal, div.MsoNormal
+				{mso-style-parent:"";
+				margin:0in;
+				margin-bottom:.0001pt;
+				mso-pagination:widow-orphan;
+				font-size:7.5pt;
+			        mso-bidi-font-size:8.0pt;
+				font-family:"Verdana";
+				mso-fareast-font-family:"Verdana";}
+			p.small
+				{mso-style-parent:"";
+				margin:0in;
+				margin-bottom:.0001pt;
+				mso-pagination:widow-orphan;
+				font-size:1.0pt;
+			        mso-bidi-font-size:1.0pt;
+				font-family:"Verdana";
+				mso-fareast-font-family:"Verdana";}
+			@page Section1
+				{size:8.5in 11.0in;
+				margin:1.0in 1.25in 1.0in 1.25in;
+				mso-header-margin:.5in;
+				mso-footer-margin:.5in;
+				mso-paper-source:0;}
+			div.Section1
+				{page:Section1;}
+			-->
+			</style>
+			<!--[if gte mso 9]><xml>
+			 <o:shapedefaults v:ext="edit" spidmax="1032">
+			  <o:colormenu v:ext="edit" strokecolor="none"/>
+			 </o:shapedefaults></xml><![endif]--><!--[if gte mso 9]><xml>
+			 <o:shapelayout v:ext="edit">
+			  <o:idmap v:ext="edit" data="1"/>
+			 </o:shapelayout></xml><![endif]-->
+			 
+			</head>
+			<body><table><tr><td><br><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr></table><table width='100%'><tr><td colspan='3' align='center' style=bold><b>TEST CERTIFICATE</b></td></tr></table><br><table width='100%'><tr><td colspan='3' style=bold><b>M/s.:- SUPER METAL INDUSTRIES</b></td></tr><tr><td width='15%'>TC No.</td><td>: 22</td><td>Date:05-04-2018</td></tr><tr><td>Invoice No.</td><td>: 22</td><td>Date:05-04-2018</td></tr><tr><td>Po No::</td><td></td><td>Po Date:</td></tr><tr><td>Specification</td><td>: CuZn37</td></tr></table><br><table border='1'><tr><td style=bold><b>Sr No</b></td><td style=bold><b>Particulars</b></td><td style=bold><b>As Specified by Party</b></td><td style=bold><b>Specification of material</b></td></tr><tr><td style=bold><b>A.</b></td><td style=bold><b>Chemical Composition</b></td><td style=bold><b>CuZn37</b></td><td style=bold><b>CuZn37</b></td></tr><tr><td>1</td><td>Copper (Cu)%</td><td>62.0-64.0</td><td>60.463</td></tr><tr><td>2</td><td>Lead (Pb)%</td><td>0.0-0.10</td><td>0.059</td></tr><tr><td>3</td><td>Tin (Sn)%</td><td>0.0-0.10</td><td>0.042</td></tr><tr><td>4</td><td>Iron (Fe)%</td><td>0.0-0.20</td><td>0.079</td></tr><tr><td>5</td><td>Zinc (Zn)%</td><td>Remaining</td><td>Remaining</td></tr><tr><td>6</td><td>Others(Mn,Si,Sb,As,Bi)</td><td>0.0-0.10</td><td>0.0-0.10</td></tr><tr><td style=bold><b>B.<b></td><td style=bold><b>Mechanical Properties</b></td><td style=bold><b>CuZn37</b></td><td style=bold><b>CuZn37</b></td></tr><tr><td></td><td>Size (Qty)</td><td>Uts (Kgf/mm2)</td><td>Elogation</td></tr><tr><td>1</td><td>0.7 TH (50 Kgs)</td><td> - </td><td> - </td></tr></table><table><tr><td style=bold>For,<br><b>SUPER METAL INDUSTRIES<br><br><br>QUALITY CHECKING</b></td></tr><br><br><br><br></table><table><tr><td><br>&nbsp;</td></tr></table></body></html>

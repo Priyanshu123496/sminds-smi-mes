@@ -1,0 +1,328 @@
+@guest
+
+@else
+@extends ('layouts.dashboard')
+@section('section')
+@extends('layouts.header')
+@section('css')
+    <style>
+        .loading {
+            background: lightgrey;
+            padding: 15px;
+            position: fixed;
+            border-radius: 4px;
+            left: 50%;
+            top: 50%;
+            text-align: center;
+            margin: -40px 0 0 -50px;
+            z-index: 2000;
+            display: none;
+        }
+
+        a, a:hover {
+            color: white;
+        }
+
+        .form-group.required label:after {
+            content: " *";
+            color: red;
+            font-weight: bold;
+        }
+        u {
+    text-decoration: underline;
+	text-decoration-style: double;
+}
+    </style>
+@endsection
+
+<form method="post" action="{{action('work_orderController@index')}}" class="form">
+
+<input type="hidden"  name="_token" value="{{ csrf_token() }}">
+<div class="float-left">
+    <a onclick="printDivsf();"
+       class="btn btn-primary" style="color: white">Print</a>
+
+<?php
+if(!empty($cwo_array[0]))
+{
+  ?>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Back'>
+
+      <button type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white">Submit</button>
+
+
+  <?php
+}
+ ?>
+    <a onclick="printDiv();"
+       class="btn btn-success" style="color: white">અંદર આપેલ વર્ક ઓર્ડર</a>
+    </div>
+    <br>
+<?php
+error_reporting(0);
+echo "  <table class='table table-bordered' id='demo'>
+
+      <thead class='bg-dark'>";
+    $htmml1 = "";
+    echo "<tr>";
+    echo "<th >SO No</th>";
+    echo "<th >Wo No</th>";
+    echo "<th >पार्टी नाम</th>";
+    echo "<th >Booking</th>";
+    echo "<th >Rate</th>";
+    echo "<th >रेश्यो</th>";
+    echo "<th >फाइनल साइज</th>";
+    echo "<th >सेमि फाइनल साइज</th>";
+    echo "<th >पेंडिंग आर्डर</th>";
+
+    echo "<th>डिस्पैच(Kgs)</th>";
+    echo "<th>डिस्पैच</th>";
+    echo "<th>डिलीट</th>";
+    echo "<th>Note</th>";
+    echo "</tr>";
+    echo "</thead>";
+
+    $htmml1 = "<table border='1' id='test' ><tr><td>સેલ્સ ઓર્ડર ન.</td><td>વર્ક ઓર્ડર ન.</td><td>પાર્ટી નામ</td><td>बुकिंग</td><td>रेट</td><td>રેશિયો</td><td>ફાઇનલ સાઈઝ</td><td>સેમી ફાઇનલ સાઈઝ</td><td>ટોટલ (Kg)</td><td>Note</td><td>ડીસ્પેચડ કવોન્ટીટી</td></tr>";
+    $final_t = 0;
+    if(empty($cwo_array[0]))
+    {
+      ?>
+      <tr>
+        <td style="vertical-align: middle" align="center" colspan="12"><font color='RED'><h2><b>No Data Found</b></h2></font></td>
+        <tr>
+    <?php
+
+    }
+
+
+    foreach($compo1 AS $ckey => $cvalue)
+    {
+      $t=0;
+      $s_count = 0;
+      foreach($size1 AS $skey => $svalue)
+      {
+        $d=0;
+        $count=0;
+        foreach($cwo_array AS $akey => $avalue)
+        {
+          foreach($sarray AS $sale => $sale_v)
+          {
+            if($sarray[$sale]->id == $cwo_array[$akey]->so_id)
+            {
+              if($cwo_array[$akey]->Size == $svalue && $cwo_array[$akey]->Composition == $cvalue)
+              {
+                if($cwo_array[$akey]->Quantity != 0)
+                {
+                  echo "<tr class='normalRow'>";
+                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->so_id."</b></font></td>";
+                  $round_wo = $cwo_array[$akey]->id % 1000;
+                  echo "<td><font color='RED'><b>".$round_wo."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->party_name."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$sarray[$sale]->booking."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$sarray[$sale]->rate."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->Composition."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->Size."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->semi_final."</b></font></td>";
+                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->Quantity."</b></font></td>";
+                  ?>
+                  <td>{!! Form::number("text_id[]",$cwo_array[$akey]->wo_dispatched,["class"=>"form-control1".($errors->has('wo_dispatched')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
+                    {!! Form::hidden("hide[]",$cwo_array[$akey]->id,['id'=>'focus','readonly']) !!}</td>
+
+                  <td style="vertical-align: middle" align="center">
+                    <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  value= "{{
+          $cwo_array[$akey]->id }} " style='width:50%; height:20px;' >
+                  </td>
+                  <td style="vertical-align: middle" align="center">
+                      <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
+          $cwo_array[$akey]->id }} " style='width:50%; height:20px;'>
+                  </td>
+                  <?php
+                  echo "<td><font color='RED'><b>".$sarray[$sale]->note."</b></font></td>";
+                  $d = $d + $cwo_array[$akey]->Quantity;
+                  $round_wo = $cwo_array[$akey]->id % 1000;
+                  $htmml1.= "<tr><td>".$cwo_array[$akey]->so_id."</td><td>".$round_wo."</td>
+                                 <td>".$cwo_array[$akey]->party_name."</td>
+                                 <td>".$sarray[$sale]->booking."</td>
+                                 <td>".$sarray[$sale]->rate."</td>
+                                 <td>".$cwo_array[$akey]->Composition."</td>
+                                 <td>".$cwo_array[$akey]->Size."</td>
+                                 <td>".$cwo_array[$akey]->semi_final."</td>
+                                 <td>".$cwo_array[$akey]->Quantity."</td>
+                                 <td>".$sarray[$sale]->note."</td>
+                                 <td></td>
+                              </tr>";
+
+                  echo "</tr>";
+                  $count++;
+                }
+              }
+            }
+          }
+        }
+        if($d!=0 && $count>0)
+        {
+          echo "<tr>";
+          echo "<td align='center' colspan='8'><font color='Blue'><b>Total ($cvalue) ($svalue)</b></font></td>";
+
+          echo "<td><font color='Blue'><u><b>".$d."</b></u></font></td>";
+          echo "<td></td>";
+          $htmml1.= "<tr>
+          <td align='center' colspan='8'><font color='Blue'><b>Total ($cvalue )($svalue)</b></font></td>
+
+          <td><font color='Blue'><u><b>".$d."</b></u></font></td>
+              <td></td>
+              </tr>";
+          echo "</tr>";
+        }
+        $t=$t+$d;
+        $s_count++;
+      }
+      echo "<tr>";
+      echo "<td align='center' colspan='8'><font color='green'><b>Total ($cvalue)</b></font></td>";
+      echo "<td><font color='green'><u><b>".$t."</b></u></font></td>";
+      echo "<td></td>";
+      echo "<td></td>";
+      echo "<td></td>";
+      echo "<td></td>";
+      $htmml1.= "<tr>
+      <td align='center' colspan='8'><font color='green'><b>Total ($cvalue)</b></font></td>
+      <td><font color='green'><u><b>".$t."</b></u></font></td>
+            <td></td>
+            <td></td>
+
+          </tr>";
+      echo "</tr>";
+      $final_t = $final_t+$t;
+    }
+    echo "<tr>";
+    echo "<td align='center' colspan='8'><b>Total WO</b></td>";
+    echo "<td><font color='Red'><u><b>".$final_t."</b></u></font></td>";
+    echo "<td></td>";
+    $htmml1.= "<tr>
+            <td align='center' colspan='8'><b>Total WO</b></td>
+
+            <td><font color='Red'><u><b>".$final_t."</b></u></font></td>
+            <td></td>
+
+        </tr>";
+        $htmml1.= "</table>";
+    echo "</tr>";
+    echo "</table>";
+ ?>
+ <?php
+ echo "<div id='DivIdToPrint' style='display:none'>";
+ $htmml = "<table border='1' style='width:100%;' ><tr><td>WO ID</td><td>રેશિયો</td><td>ફાઇનલ સાઈઝ</td><td>સેમી ફાઇનલ સાઈઝ</td><td>QTY</td><td>Priority</td><td>Note</td></tr>";
+ 		$final_t=0;
+ 		foreach($compo1 AS $ckey => $cvalue)
+ 		{
+ 			$t=0;
+ 			foreach($size1 AS $skey => $svalue)
+ 			{
+ 				$d=0;
+ 				$count=0;
+ 				foreach($cwo_array AS $akey => $avalue)
+ 				{
+ 					if($cwo_array[$akey]->Size == $svalue && $cwo_array[$akey]->Composition == $cvalue)
+ 					{
+ 						if($cwo_array[$akey]->Quantity != 0)
+ 						{
+
+ 							$wo = $cwo_array[$akey]->id % 1000;
+ 							$ratio = $cwo_array[$akey]->Composition;
+ 							$final_size = $cwo_array[$akey]->Size;
+ 							$semi_final_size = $cwo_array[$akey]->semi_final;
+ 							$d = $d + $cwo_array[$akey]->Quantity;
+
+ 							$htmml.= "<tr><td>".$wo."</td><td>".$ratio."</td><td>".$final_size."</td>
+              <td>".$semi_final_size."</td><td>".$cwo_array[$akey]->Quantity."</td>
+              <td></td><td></td></tr>";
+ 							$count++;
+ 						}
+ 					}
+ 				}
+ 				if($d!=0 && $count>1)
+ 				{
+ 					$htmml.= "<tr>
+ 					<td></td>
+ 					<td></td>
+ 					<td><font color='Blue'><b>".$d."</b></font></td>
+ 					<td></td>
+ 					<td><font color='Blue'><b>".$d."</b></font></td>
+ 					<td></td>
+ 					<td></td>
+ 					</tr>";
+ 				}
+ 				$t = $t + $d;
+ 			}
+
+ 				$htmml.= "<tr>
+ 				<td colspan='4' align='center'>Total($cvalue)</td>
+ 				<td><font color='Blue'><b>".$t."</b></font></td>
+ 				<td></td>
+ 				<td></td>
+
+ 				</tr>";
+ 				$final_t = $final_t+$t;
+ 		}
+ 		$htmml.= "<tr>
+ 				<td colspan='4' align='center'>FINAL TOTAL</td>
+ 				<td><font color='Red'><b>".$final_t."</b></font></td>
+ 				<td></td>
+ 				<td></td>
+ 		</tr>";
+ 		$htmml.= "</table>";
+ 		echo $htmml;
+echo "</div>";
+
+echo "<div id='sfDivIdToPrint' style='display:none'>";
+echo $htmml1;
+echo "</div>";
+
+?>
+</div>
+@endguest
+@stop
+@section('js')
+    <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
+    <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
+
+@endsection
+</div>
+</div>
+
+<script>
+function printDiv()
+{
+
+  var divToPrint=document.getElementById('DivIdToPrint');
+
+  var newWin=window.open('','Print-Window');
+
+  newWin.document.open();
+
+  newWin.document.write('<html><body onload="window.print()">'+divToPrint.innerHTML+'</body></html>');
+
+  newWin.document.close();
+
+  setTimeout(function(){newWin.close();},10);
+
+}
+</script>
+<script>
+	function printDivsf()
+	{
+
+	  var divToPrint=document.getElementById('sfDivIdToPrint');
+
+	  var newWin=window.open('','Print-Window');
+
+	  newWin.document.open();
+
+	  newWin.document.write('<html><body onload="window.print()">'+divToPrint.innerHTML+'</body></html>');
+
+	  newWin.document.close();
+
+	  setTimeout(function(){newWin.close();},10);
+
+	}
+	</script>

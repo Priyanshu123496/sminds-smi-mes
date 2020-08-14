@@ -1,0 +1,1200 @@
+<?php
+namespace App\Http\Controllers;
+use Illuminate\Http\Request;
+use DB;
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+use App\uts_test;
+use App\mst_rcd_uts;
+use Illuminate\Support\Facades\Redirect;
+use Auth;
+/*
+        This controller is created for three pages like:
+                    - for net weight
+                    - for gross weight
+                    - for uts testing entery
+                    - and also for uts testing all records
+                    -adding record of combination of party_name,size and composition if not exist
+
+        the functionalities of this page are:
+        -get net wight and gross weight
+        -add uts test record work order wise
+        -display all testing record date wise
+
+
+      Developer :1) Jagruti Gohel
+@copyright of Super Metal Indurstries
+
+*/
+class uts_testController extends Controller
+{
+
+    // net weight code start
+    public function create(Request $request)//assign net weight bundle wise for work order
+    {
+      error_reporting(0);
+      //ini_set('memory_limit','2048M');
+      $user_party = DB::table('users')
+                  ->where('name',Auth::user()->name)
+                ->pluck('company_name');
+
+      $party_package = DB::table('party_packages')
+                      ->where('party_name',$user_party[0])
+                      ->pluck('package');
+
+      $access_pages = DB::table('pages');
+      if($party_package[0] == 'Basic')
+      {
+        $access_pages->where('Basic','yes');
+      }
+      if($party_package[0] == 'Advance')
+      {
+        $access_pages->where('Advance','yes');
+      }
+      if($party_package[0] == 'Super_Advance')
+      {
+        $access_pages->where('Super_Advance','yes');
+      }
+
+      $access_pages=$access_pages->get();
+      foreach ($access_pages as $key => $value)
+      {
+        // code...
+        $sub_type[]=$access_pages[$key]->sub_type;
+      }
+      $work_orders = DB::table('work_orders')
+                    ->where('WO_status', '!=', 'delete')
+                      ->where('WO_status', '!=', 'dispatch')
+                    ->Where('invoice_status', '!=', 'yes')
+                    ->get();
+        if ($request->isMethod('get'))
+            return view('net_weights.form', compact('sub_type','work_orders','access_pages'));
+        else {
+                      $flag=1;
+                      $flag1=1;
+                      $w_id = $request->w_id;
+                      $bundle_no = $request->bundle_no;
+                      $wt = $request->wt;
+                      if($w_id == 'no')
+                      {
+                        echo "<script>alert('Select Work Order Number');
+                                      window.location.replace('/net_weight')</script>";
+                      }
+                      if($bundle_no!='' || $wt!='')
+                      {
+                            if($bundle_no > 300 && $wt < 200)
+                            {
+
+                              echo "<script>alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
+                                            window.location.replace('/net_weight')</script>";
+                            }
+                            elseif($wt > 200 && $bundle_no < 300)
+                            {
+
+                              echo "<script>alert('વજન 200 કિગ્રા કરતાં ઓછું હોવું જોઈએ');
+                                            window.location.replace('/net_weight')</script>";
+                            }
+                            elseif($wt > 200 && $bundle_no > 300)
+                            {
+
+                              echo "<script type='text/javascript'>alert('વજન 200 કિગ્રા કરતાં ઓછું હોવું જોઈએ...');
+                                alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
+                                            window.location.replace('/net_weight')</script>";
+                            }
+                            else
+                             {
+
+                               $uts_tests = DB::table('bun_data')
+                                             ->where('wo_id', '=', $w_id)
+                                             ->get();
+                               if(count($uts_tests) > 0  )
+                               {
+
+                               $flag=0;
+
+                               }
+                               if($wt != 0)
+                               {
+                               if($flag == 0)
+                               {
+                                 foreach($uts_tests AS $nkey => $nvalue)
+                                 {
+                                   if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status != "yes")
+                                   {
+                                     DB::table('bun_data')
+                                     ->where('wo_id', $w_id)
+                                     ->where('id',$uts_tests[$nkey]->id)
+                                     ->update([
+                                              'net_wt' => $wt
+                                             ]);
+                                           $flag1=0;
+                                   }
+                                   else if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status == "yes")
+                                   {
+                                     echo "<script>alert('Net WT cannot be changed since invoice has been made');</script>";
+                                     $flag1=0;
+                                   }
+
+                                 }
+                                 if($flag1==1)
+                                 {
+                                   DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status)
+                                                                 values(?,?,?,?)',[$w_id,$bundle_no,$wt,'no']);
+                                 }
+                               }
+                               else
+                               {
+                                 DB::insert('insert into bun_data (wo_id,bundle_no,net_wt)
+                                                               values(?,?,?)',[$w_id,$bundle_no,$wt]);
+                                 DB::table('work_orders')
+                                     ->where('id',$w_id)
+                                     ->update([
+                                                 'net_weight' => 'yes'
+                                             ]);
+                                 }
+                               }
+                               else
+                               {
+                               foreach($uts_tests AS $nkey => $nvalue)
+                               {
+                                 if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status != "yes")
+                                 {
+                                   $temp = $uts_tests[$nkey]->id;
+                                   DB::table('bun_data')
+                                       ->where('id',$uts_tests[$nkey]->id)
+                                       ->update([
+                                                   'inv_status' => 'deleted',
+                                                   'bundle_no' => '0'
+                                               ]);
+                                               $flag1=1;
+                                 }
+                                 else if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status == "yes")
+                                 {
+                                   echo "<script>alert('Net WT cannot be changed since invoice has been made');</script>";
+                                   $flag1=0;
+                                 }
+                               }
+                               $uts_tests=NULL;
+                               if($flag1 != 0)
+                               {
+                                 $uts_tests = DB::table('bun_data')
+                                               ->where('wo_id', '=', $w_id)
+                                               ->where('bundle_no', '!=', 0)
+                                               ->where('net_wt','!=',0)
+                                               ->get();
+                                               //  $net = $uts_tests;
+
+                                 if(count($uts_tests) > 0)
+                                 {
+                                   $net = $uts_tests;
+                                   $a = count($net);
+
+                                   $i=1;
+                                   foreach($net AS $n1key => $n1value)
+                                   {
+                                     if($net[$n1key]->bundle_no != 0 && $net[$n1key]->inv_status != "yes")
+                                     {
+                                       DB::table('bun_data')
+                                           ->where('id',$net[$n1key]->uts_test_id)
+                                           ->update([
+                                                       'bundle_no' => $i
+                                                   ]);
+                                       $i++;
+
+                                     }
+                                   }
+                                 }
+                               }
+                               }
+                               \Artisan::call('cache:clear');
+                                   return redirect()->back()->with('status','Cache Cleared!');
+                            }//end else
+
+                    }//end if
+                  }//end else
+        }
+
+    public function netwt(Request $request)// display all net weights records at right side
+    {
+      $q = intval($request->q);
+        if($q != "no")
+        {
+        	$flag=1;
+        	$g=1;
+        	$sum_qty=0;
+
+          $uts_tests = DB::table('bun_data')
+                        ->where('wo_id', '=', $q)
+                        ->Where('inv_status', '!=', 'deleted')
+                        ->orderBy('bundle_no','asc')
+                        ->get();
+//echo count($uts_tests);
+        	if(count($uts_tests) > 0)
+        	{
+        		//$uts_tests[] = $row;
+        		$flag=0;
+        	}
+        	//print_r($uts_tests);
+
+        	if($flag == 0)
+        	{
+        		echo "<div class='table-responsive'><table border='1' style='height:40%; width: 40%; font-size:30;'>";
+        		echo "<tr>";
+        			echo "<td>Bundle_No</td>";
+        			echo "<td>Net WT</td>";
+        		echo "</tr>";
+
+        			foreach($uts_tests AS $key => $value)
+        			{
+        				if($uts_tests[$key]->inv_status == "yes")
+        				{
+        					echo "<tr bgcolor='red'>";
+        						echo "<td>".$uts_tests[$key]->bundle_no."</td>";
+        						echo "<td>".$uts_tests[$key]->net_wt."</td>";
+        						$sum_qty = $sum_qty + $uts_tests[$key]->net_wt;
+        					echo "</tr>";
+        				}
+        				else
+        				{
+        					echo "<tr>";
+        						echo "<td>".$uts_tests[$key]->bundle_no."</td>";
+        						echo "<td>".$uts_tests[$key]->net_wt."</td>";
+        						$sum_qty = $sum_qty + $uts_tests[$key]->net_wt;
+        					echo "</tr>";
+        				}
+        			}
+        		echo "<tr>";
+        			echo "<td>Total</td>";
+        			echo "<td>".$sum_qty."</td>";
+        		echo "</tr>";
+        		echo "</table></div>";
+        	}
+        	else
+        	{
+        		echo "data not found";
+        	}
+        }
+}
+
+public function getutsvalues(Request $request)//getting weight data from to weighing machine for net weight and gross weight
+{
+    exec("C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
+    //exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
+    //$out[] = [100,100,100,100];
+    //$out = "1|2|3|4";
+    $output = explode("|", $out[0]);
+    $max_weight = $output[0]/10;
+    //$out[0]/10;
+    if($max_weight == 6 || $max_weight == 7)
+    {
+      echo $max_weight;
+    }
+    else {
+      $max_elongation = $output[1]/100;
+      //$out[1]/100;
+      $break_weight = $output[2]/10;
+      //$out[2]/10;
+      $break_elongation = $output[3]/100;
+      //$out[3]/100;
+      $value = $max_weight."|".$max_elongation."|".$break_weight."|".$break_elongation;
+      echo $value;
+    }
+}
+
+
+        public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
+        {
+          exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
+          	$i = $out[0];
+          	//echo $i."<br>";
+
+          	$j = $i * 100;
+
+          	$mod = $j % 5;
+
+          	//echo $mod;
+          	if($mod != 0)
+          	{
+          		if($mod == 1)
+          		{
+          			$j = $j +4;
+          			//echo $j;
+          		}
+          		elseif($mod == 2)
+          		{
+          			$j = $j +3;
+          			//echo $j;
+          		}
+          		elseif($mod == 3)
+          		{
+          			$j = $j +2;
+          			//echo $j;
+          		}
+          		elseif($mod == 4)
+          		{
+          			$j = $j +1;
+          			//echo $j;
+          		}
+
+          	}
+          	$value1 = $j / 100;
+          	echo $value1;
+        }
+// net weight functionality code end
+
+
+// gross weight code start
+        public function grosscreate(request $request)//assign gross weight bundle wise according to work order wise
+        {
+          $user_party = DB::table('users')
+                      ->where('name',Auth::user()->name)
+                    ->pluck('company_name');
+
+          $party_package = DB::table('party_packages')
+                          ->where('party_name',$user_party[0])
+                          ->pluck('package');
+
+          $access_pages = DB::table('pages');
+          if($party_package[0] == 'Basic')
+          {
+            $access_pages->where('Basic','yes');
+          }
+          if($party_package[0] == 'Advance')
+          {
+            $access_pages->where('Advance','yes');
+          }
+          if($party_package[0] == 'Super_Advance')
+          {
+            $access_pages->where('Super_Advance','yes');
+          }
+
+          $access_pages=$access_pages->get();
+          foreach ($access_pages as $key => $value)
+          {
+            // code...
+            $sub_type[]=$access_pages[$key]->sub_type;
+          }
+          $n=1;
+          $work_orders = DB::table('work_orders')
+                        ->where('WO_status', '!=', 'delete')
+                        ->Where('invoice_status', '!=', 'yes')
+                        ->Where('net_weight', '=', 'yes')
+                        ->get();
+            if(count($work_orders) > 0 )
+            {
+              $n = 0;
+            }
+            if ($request->isMethod('get'))
+                return view('gross_weights.form', compact('sub_type','work_orders','n','access_pages'));
+        }
+
+public function grosswt(request $request)// display gross weight record after work order selection
+        {
+          $q = intval($request->q);
+        //  print_r($q);
+          $uts_tests = DB::table('bun_data')
+                        ->where('wo_id', '=', $q)
+                        ->Where('inv_status', '!=', 'deleted')
+                        ->get();
+            if($q != "no")
+            {
+            	$flag=1;
+            	$g=1;
+                            if(count($uts_tests) > 0 )
+                            {
+                              $flag = 0;
+                            }
+
+            	if($flag == 0)
+            	{
+                  return view('gross_weights.grosswt', compact('uts_tests','q','access_pages'));
+            	}
+            	else
+            	{
+            		echo "data not found";
+            	}
+            }
+
+            if(isset($request->submit))
+            {
+              	$q = $request->id;
+              $uts_tests = DB::table('bun_data')
+                            ->where('wo_id', '=', $q)
+                            ->Where('inv_status', '!=', 'deleted')
+                            ->get();
+
+              $wt = $request->wt;
+          		$wo_id = $request->wo_id;
+
+          		$wt_wo = array_combine($wo_id,$wt);
+              $abc=0;
+
+          		$alert="";
+              foreach($wt_wo AS $key => $value)
+          		{
+          			if($value != "")
+          			{
+          				foreach($uts_tests AS $nkey => $nvalue)
+          				{
+                    //print_r($uts_tests[$nkey]->wo_id);
+          					if($q[0] == $uts_tests[$nkey]->wo_id)
+          					{
+
+          						if($key == $uts_tests[$nkey]->bundle_no)
+          						{
+          							$abc = $uts_tests[$nkey]->net_wt + 0.200;
+                        //echo $abc.'<br>';
+                        //echo $value.'<br>';
+          						}
+          					}
+          				}
+                  if($abc >= $value)
+                  {
+
+
+                      DB::table('bun_data')
+                        ->where('bundle_no',$key)
+                        ->where('wo_id',$q)
+                        ->update([
+                                'gross_weight' => $value
+                                ]);
+                  }
+                  else
+                  {
+                    $alert.="Bundle No ".$key." has more then 200g gross wt";
+                  }
+                }
+              }
+              if($alert != "")
+              {
+                session_start();
+                $_SESSION['favcolor'] = $alert;
+                return \App::make('redirect')->back();
+              }
+              else
+              {
+                DB::table('work_orders')
+                    ->where('id',$q)
+                    ->update([
+                                'gross_weight' => 'yes'
+                            ]);
+              return \App::make('redirect')->back();
+              }
+
+            }
+        }
+
+
+        //gross weight functionality over
+
+        //uts entery page functionality start
+
+        public function utsentry(Request $request)// add data of uts
+        {
+          $user_party = DB::table('users')
+                      ->where('name',Auth::user()->name)
+                    ->pluck('company_name');
+
+          $party_package = DB::table('party_packages')
+                          ->where('party_name',$user_party[0])
+                          ->pluck('package');
+
+          $access_pages = DB::table('pages');
+          if($party_package[0] == 'Basic')
+          {
+            $access_pages->where('Basic','yes');
+          }
+          if($party_package[0] == 'Advance')
+          {
+            $access_pages->where('Advance','yes');
+          }
+          if($party_package[0] == 'Super_Advance')
+          {
+            $access_pages->where('Super_Advance','yes');
+          }
+
+          $access_pages=$access_pages->get();
+          foreach ($access_pages as $key => $value)
+          {
+            // code...
+            $sub_type[]=$access_pages[$key]->sub_type;
+          }
+          $work_orders = DB::table('work_orders')
+                        ->where('WO_status', '=', 'pending')
+                        ->Where('net_weight', '=', 'yes')
+                        ->get();
+
+            if ($request->isMethod('get'))
+                return view('uts.form', compact('sub_type','work_orders','access_pages'));
+            else {
+                      $flag=0;
+                    	$flagb=1;
+                    	$w_id=$request->w_id;
+                      $bundle_no=$request->bundle_no;
+                      $f_size=$request->f_size;
+                      $m_load=$request->m_load;
+                      $m_elog=$request->m_elog;
+                      $b_load=$request->b_load;
+                      $b_elog=$request->b_elog;
+                      if($w_id == 'no' || $bundle_no > 300 || $m_load > 500 || $m_elog > 100 || $b_load > 500 || $b_elog > 100 || $f_size < 0.50 || $f_size > 13.00 || $f_size < 19.685 || $f_size > 512)
+                      {
+
+                        if($w_id == 'no')
+                        {
+                          echo "<script>alert('Select Work Order Number');
+                                    </script>";
+                        }
+
+                        if($bundle_no > 300)
+                        {
+                          echo "<script>alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
+                                      </script>";
+                        }
+                        if($f_size < 0.5 || $f_size > 13)
+                        {
+                          if($f_size > 13)
+                          {
+                            if($f_size < 19 || $f_size > 512)
+                            {
+                              echo "<script>alert('size 19TH થી 512TH ની વચ્ચે હોવી જોઈએ');
+                                        </script>";
+                            }
+                          }
+                          else
+                          {
+                            echo "<script>alert('size 0.5mm થી 13mm ની વચ્ચે હોવી જોઈએ');
+                                      </script>";
+                          }
+
+                        }
+                        if($m_load > 500)
+                        {
+                          echo "<script>alert('Maximum load 5000 કરતાં ઓછું હોવું જોઈએ');
+                                      </script>";
+                        }
+
+                        if($m_elog > 100)
+                        {
+                          echo "<script>alert('Maximum Elogation 100 કરતાં ઓછું હોવું જોઈએ');
+                                        </script>";
+                        }
+
+                        if($b_load > 500)
+                        {
+                          echo "<script>alert('break load 5000 કરતાં ઓછું હોવું જોઈએ');
+                                        </script>";
+                        }
+
+                        if($b_elog > 100)
+                        {
+                          echo "<script>alert('break Elogation 100 કરતાં ઓછું હોવું જોઈએ');
+                                      </script>";
+                        }
+                        /*echo "<script>
+                                      window.location.replace('/uts')</script>";*/
+                      }
+
+                        // fetch the data related to this work order id from bun_data
+                        $uts_array = DB::table('bun_data')
+                                    ->where('wo_id',$w_id )
+                                    ->where('bundle_no',$bundle_no)
+                                    ->get();
+                        //if the data exists then set flagb to 0 and proceed with the updation else alert that the bundle number is wrong
+                          if(count($uts_array) > 0)
+  		                      {
+                        			$b_wt = $uts_array[0]->net_wt;
+                        			$flagb=0;
+                            }
+
+                      	if($flagb == 0)
+                      	{
+                      		if($f_size > 15)
+                      		{
+                      			$f_size = round($f_size / 39.37,3);
+                      		}
+
+                      		//echo $f_size;
+                      		//calculating the uts
+                      		$uts = round($m_load / (3.142*$f_size*$f_size / 4),2);
+                          //echo $uts;
+
+                          //select from master record table (mst_rcd_uts)
+                          $master = DB::table('mst_rcd_uts')
+                                      ->get();
+      		                foreach ($work_orders as $key => $value)
+                      		{
+                      			$comment = "";
+                      			$status = 0;
+                      			if($work_orders[$key]->id == $w_id)
+                      			{
+                              	//below code is used when we r not auto insert the new data
+                      				if($work_orders[$key]->hmr_no == 0)
+                      				{
+                      					//echo "hello";
+
+                      					$name=$work_orders[$key]->party_name;
+                      					$compo=$work_orders[$key]->Composition;
+                      					$size=$work_orders[$key]->Size;
+                      					$semi_final=$work_orders[$key]->semi_final;
+                      					$so_id=$work_orders[$key]->so_id;
+                      					$min_uts = 0;
+                      					$max_uts = 0;
+                      					$min_elog = 0;
+                      					$max_elog = 0;
+
+                      					echo "<script>alert('Current Uts = ".$uts." \\nCurrent Elogation = ".$m_elog."');</script>";
+                                $mst_rcd_uts_auto_id=DB::table('INFORMATION_SCHEMA.TABLES')
+                                                        ->where('TABLE_SCHEMA','lara_database')
+                                                        ->where('TABLE_NAME','mst_rcd_uts')
+                                                        ->select('AUTO_INCREMENT')
+                                                        ->get();
+                                // print_r($mst_rcd_uts_auto_id[0]->AUTO_INCREMENT);
+                                //update hmr no in work order
+                                DB::table('work_orders')
+                                ->where('so_id',$so_id)
+                                ->update([
+                                          'hmr_no' =>$mst_rcd_uts_auto_id[0]->AUTO_INCREMENT
+                                ]);
+                                //update hmr no in sales order
+                                DB::table('sales_orders')
+                                ->where('id',$so_id)
+                                ->update([
+                                          'hmr_no' =>$mst_rcd_uts_auto_id[0]->AUTO_INCREMENT
+                                ]);
+
+                                //insert into mst_rcd_uts  table
+
+                                DB::insert('insert into mst_rcd_uts(party_name,composition,size,semi_final,min_uts,max_uts,min_elog,max_elog)
+                                                              values(?,?,?,?,?,?,?,?)',[$name,$compo,$size,$semi_final,$uts,$uts,$m_elog,$m_elog]);
+
+                                $comment.="New data";
+                                $status = 1;
+                      					//echo "hello in false.<br>";*/
+                                DB::table('bun_data')
+                                    ->where('wo_id',$w_id)
+                                    ->where('bundle_no',$bundle_no)
+                                    ->where('net_wt',$b_wt)
+                                    ->update([
+                                                'f_size' => $f_size,
+                                                'max_load' => $m_load,
+                                                'max_elog' => $m_elog,
+                                                'break_load' => $b_load,
+                                                'break_elog' => $b_elog,
+                                                'uts' => $uts,
+                                                'note' => $comment,
+                                                'status' => $status
+
+                                            ]);
+                              }
+
+                      					$hmr = $work_orders[$key]->hmr_no;
+                              //  echo $hmr;
+                      					foreach($master AS $mkey => $mvalue)
+                      					{
+                                //   echo $master[$mkey]->id."<br>";
+
+                      						if($master[$mkey]->id == $hmr)
+                      						{
+                                    //echo "hello";
+                      							$min_uts = $master[$mkey]->min_uts;
+                      							$max_uts = $master[$mkey]->max_uts;
+                      							$min_elog = $master[$mkey]->min_elog;
+                      							$max_elog = $master[$mkey]->max_elog;
+
+
+                      							//below varible is for storing the mailing comments
+                      							$alert_msg="";
+                      							$alert_msg1="";
+
+                      							//echo $alert_msg;
+                      							//echo $min_uts;
+                      							$alert_msg.= "For this workorder: \\n";
+                      							$alert_msg.= "UTS रेंज (".$min_uts." to ".$max_uts.")                      ";
+
+
+                      							$alert_msg1.= "For this workorder: \\n";
+                      							$alert_msg1.= "UTS रेंज (".$min_uts." to ".$max_uts.")\\n";
+                      							$alert_msg1.= "Elogation रेंज (".$min_elog." to` ".$max_elog.")\\n\\n";
+                      							//checking the obtained value is less or greater then desired
+                      							if($uts < $min_uts)
+                      							{
+                      								$alert_msg.= "सही UTS से कम\\n";
+                      								$n_utsmin = $uts;
+                      								$comment.="(UTS Less)";
+                      								$status = $status * 0;
+                      							}
+                      							else
+                      							{
+                      								$n_utsmin = $min_uts;
+                      							}
+                      							if($uts > $max_uts)
+                      							{
+                      								$alert_msg.= "सही UTS से ज्यादा\\n";
+                      								$n_utsmax = $uts;
+                      								$comment.="(UTS more)";
+                      								$status = $status * 0;
+                      							}
+                      							else
+                      							{
+                      								$n_utsmax = $max_uts;
+                      							}
+                      							$alert_msg.= "Elogation रेंज (".$min_elog." to` ".$max_elog.")            ";
+                      							if($m_elog < $min_elog)
+                      							{
+                      								$alert_msg.= "सही Elogation से कम\\n";
+                      								$n_elogmin = $m_elog;
+                      								$comment.="(Elog Less)";
+                      								$status = $status * 0;
+                      							}
+                      							else
+                      							{
+                      								$n_elogmin = $min_elog;
+                      							}
+                      							if($m_elog > $max_elog)
+                      							{
+                      								$alert_msg.= "Elogation से ज्यादा\\n";
+                      								$n_elogmax = $m_elog;
+                      								$comment.="(Elog More)";
+                      								$status = $status * 0;
+                      							}
+                      							else
+                      							{
+                      								$n_elogmax = $max_elog;
+                      							}
+                      							//end of checking
+                      							$alert_msg.="\\nअभी का  UTS = ".$uts."\\n";
+                      							$alert_msg.="अभी का  Elogation = ".$m_elog."\\n";
+
+                      							$alert_msg1.="\\nअभी का  UTS = ".$uts."\\n";
+                      							$alert_msg1.="अभी का  Elogation = ".$m_elog."\\n";
+                      							//echo $n_utsmax.$n_utsmin.$n_elogmax.$n_elogmin;
+                      							//echo "<script>alert('".$alert_msg."')</script>";
+                      							if($n_elogmax == $max_elog && $n_elogmin == $min_elog && $n_utsmax == $max_uts && $n_utsmin == $min_uts)
+                      							{
+  	                                  echo "<script>alert('".$alert_msg1."')</script>";
+                                      echo "<script>alert('update2');
+                                                  </script>";
+                                      DB::table('bun_data')
+                                          ->where('wo_id',$w_id)
+                                          ->where('bundle_no',$bundle_no)
+                                          ->where('net_wt',$b_wt)
+                                          ->update([
+                                                      'f_size' => $f_size,
+                                                      'max_load' => $m_load,
+                                                      'max_elog' => $m_elog,
+                                                      'break_load' => $b_load,
+                                                      'break_elog' => $b_elog,
+                                                      'uts' => $uts,
+                                                      'note' => $comment,
+                                                      'status' => $status
+
+                                                  ]);
+                      							}
+                      							else
+                      							{
+                      								//if not same then alert
+                      								// the below condition is paused as we are doing directly entry of master record or updation of master record manually
+                      								echo "<script>
+                      								 var txt;
+                      									if (alert('".$alert_msg."') == true)
+                                        {";
+
+
+                                          DB::table('bun_data')
+                                              ->where('wo_id',$w_id)
+                                              ->where('bundle_no',$bundle_no)
+                                              ->where('net_wt',$b_wt)
+                                              ->update([
+                                                          'f_size'=> $f_size,
+                                                          'max_load' => $m_load,
+                                                          'max_elog'=> $m_elog,
+                                                          'break_load'=> $b_load,
+                                                          'break_elog'=> $b_elog,
+                                                          'uts'=> $uts,
+                                                          'note'=> (string)$comment,
+                                                          'status'=> $status
+                                                      ]);
+
+                              echo"  location='/uts'
+                              ;}
+
+
+                      									else {";
+                                          DB::table('bun_data')
+                                              ->where('wo_id',$w_id)
+                                              ->where('bundle_no',$bundle_no)
+                                              ->where('net_wt',$b_wt)
+                                              ->update([
+                                                          'f_size'=> $f_size,
+                                                          'max_load' => $m_load,
+                                                          'max_elog'=> $m_elog,
+                                                          'break_load'=> $b_load,
+                                                          'break_elog'=> $b_elog,
+                                                          'uts'=> $uts,
+                                                          'note'=> (string)$comment,
+                                                          'status'=> $status
+                                                      ]);
+                      						  echo"  location='/uts';
+                                  }";
+                      							echo "</script>";
+                      							}
+                      						}
+                      					}
+
+                      		}
+                      	}
+                      }
+                      	else
+                      	{
+                      		//if bundle net wt is not done
+                      		echo "<script>alert('Bundle No. is not right')</script>";
+                      	}
+                        echo "<script>
+                                      window.location.replace('/uts')</script>";
+
+                    	//error_reporting(0);
+
+
+                            //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
+}
+
+
+
+}
+//uts detail fetch
+      public function utsdetail(Request $request)// display uts record work order wise
+      {
+        error_reporting(0);
+        $q = intval($request->q);
+          if($q != "no")
+          {
+          	$flag=1;
+          	$g=1;
+          	$sum_qty=0;
+
+            $uts_tests = DB::table('bun_data')
+                          ->where('wo_id', '=', $q)
+                          ->Where('inv_status', '!=', 'deleted')
+                          ->get();
+                         //print_r($uts_tests);
+          $work_orders = DB::table('work_orders')
+                      ->where('id', '=' , $q)
+                      ->get();
+                      //print_r($work_orders);
+
+                          if($work_orders[0]->hmr_no == 0)
+                          	{
+                          		$min_uts = 0;
+                          		$max_uts = 0;
+                          		$min_elog = 0;
+                          		$max_elog = 0;
+                          	}
+                          	else
+                          	{
+                              $mst_rcd_uts = DB::table('mst_rcd_uts')
+                                            ->where('id', '=', $work_orders[0]->hmr_no)
+                                            ->get();
+                              //print_r($mst_rcd_uts);
+                          		if(count($mst_rcd_uts) > 0 )
+                          		{
+                                        $min_uts = $mst_rcd_uts[0]->min_uts;
+                                        $max_uts = $mst_rcd_uts[0]->max_uts;
+                                        $min_elog = $mst_rcd_uts[0]->min_elog;
+                                        $max_elog = $mst_rcd_uts[0]->max_elog;
+
+                          		}
+                              else
+                              {
+                                // code...
+                                $min_uts = 0;
+                            		$max_uts = 0;
+                            		$min_elog = 0;
+                            		$max_elog = 0;
+                              }
+
+                          	}
+
+//table print
+                          	echo "<div class='table-responsive'><table border='1' style='height:40%; width: 40%; font-size:25;'>";
+                          	echo "<tr>";
+                          		echo "<th></th>";
+                          		echo "<th>Min</th>";
+                          		echo "<th>Max</th>";
+                          		echo "</tr>";
+                          		echo "<tr>";
+
+                          		echo "<td>UTS</td>";
+                          		echo "<td>".$min_uts."</td>";
+                          		echo "<td>".$max_uts."</td>";
+                          		echo "</tr>";
+                          		echo "<tr>";
+                          		echo "<td>Elog.</td>";
+                          		echo "<td>".$min_elog."</td>";
+                          		echo "<td>".$max_elog."</td>";
+
+                          	echo "</tr>";
+                          	echo "</table>";
+                          	echo "<br>";
+                          	echo "<table border='1' style='height:40%; width: 70%; font-size:25;' >
+                          	<tr>
+
+                          	<th>Bundle</th>
+                          	<th>QTY</th>
+                          	<th>Elog</th>
+                          	<th>UTS</th>
+
+
+                          	</tr>";
+                          	$sum_qty = 0;
+                          if(count($uts_tests) > 0)
+                          	{
+
+                              for ($i=0; $i < count($uts_tests); $i++)
+                              {
+                                	echo "<tr>";
+                                echo "<td>" . $uts_tests[$i]->bundle_no . "</td>";
+                                echo "<td>" . $uts_tests[$i]->net_wt . "</td>";
+                                echo "<td>" . $uts_tests[$i]->max_elog . "</td>";
+                                echo "<td>" . $uts_tests[$i]->uts . "</td>";
+
+
+
+                          		$sum_qty = $sum_qty + $uts_tests[$i]->net_wt;
+                              	echo "</tr>";
+                              }
+
+                          	}
+                          	echo "<tr>";
+
+                          		echo "<td>Total</td>";
+                          		echo "<td>$sum_qty</td>";
+                          		echo "<td></td>";
+                          		echo "<td></td>";
+                      		    echo "</tr>";
+                          	  echo "</table>
+                              </div>";
+
+          }
+  }//end uts detail
+
+  //uts master record function
+  public function utsmaster(Request $request)
+  {
+    $user_party = DB::table('users')
+                ->where('name',Auth::user()->name)
+              ->pluck('company_name');
+
+    $party_package = DB::table('party_packages')
+                    ->where('party_name',$user_party[0])
+                    ->pluck('package');
+
+    $access_pages = DB::table('pages');
+    if($party_package[0] == 'Basic')
+    {
+      $access_pages->where('Basic','yes');
+    }
+    if($party_package[0] == 'Advance')
+    {
+      $access_pages->where('Advance','yes');
+    }
+    if($party_package[0] == 'Super_Advance')
+    {
+      $access_pages->where('Super_Advance','yes');
+    }
+
+    $access_pages=$access_pages->get();
+    foreach ($access_pages as $key => $value)
+    {
+      // code...
+      $sub_type[]=$access_pages[$key]->sub_type;
+    }
+    $sundry=DB::table('sundry_debtors')
+            ->orderBy('party_name','ASC')
+            ->pluck('party_name');
+    $compo=DB::table('compositions')
+          ->pluck('compo_name');
+  $sizelist = DB::table('size_lists')
+              ->get();
+            if($request->isMethod('get'))
+            return view('uts.master',compact('sub_type','sizelist','sundry','compo','access_pages'));
+            else
+            {
+              // code...
+              if($request->submit == 'Clear Selection')
+              {
+                echo "<script>window.location.replace('/MasterRecord')</script>";
+              }
+
+                    $n=1;
+                    $name = $request->p_name;
+                    $compo_name = $request->compo;
+                    $sizedisplay = $request->size;
+                    $size =  $request->size;
+                    $mst_rcd_uts=DB::table('mst_rcd_uts');
+                    if($name!="")
+                    {
+                      $mst_rcd_uts->where('party_name',$name);
+                    }
+                    if($compo_name!="")
+                    {
+                      $mst_rcd_uts->where('composition',$compo_name);
+                    }
+                    if($size!="")
+                    {
+                      $mst_rcd_uts->where('size',$size);
+                    }
+                    $mst_rcd_uts = $mst_rcd_uts->get();
+                    return view('uts.master',compact('sub_type','sundry','compo','name','sizelist','size','sizedisplay','mst_rcd_uts','compo_name','access_pages'));
+
+            }//end else
+
+  }//utsmaster end
+  public function delete($id)//delete the record from master record(not in used)
+  {
+      mst_rcd_uts::destroy($id);
+      return redirect('/MasterRecord');
+  }
+  //update master record
+  public function mrupdate(Request $request,$id) // for updating the record
+    {
+      $compo=DB::table('compositions')
+             ->get();
+      $p_name=DB::table('sundry_debtors')
+              ->orderBy('party_name')
+              ->get();
+      $mr_p_name=DB::table('mst_rcd_uts')
+                ->where('id',$id)
+                ->pluck('party_name');
+      $mr_p_name=$mr_p_name[0];
+      $sizelist = DB::table('size_lists')
+                  ->get();
+        if ($request->isMethod('get'))
+//print_r($mr_p_name[0]);
+           return view('uts.master_form',compact('compo','sizelist','p_name','mr_p_name'),['mst_rcd_uts' => mst_rcd_uts::find($id)]);
+        else
+        {
+          /*
+          Update records
+    */
+            $mst_rcd_uts = mst_rcd_uts::find($id);
+            $mst_rcd_uts->party_name = $request->party_name;
+            $mst_rcd_uts->composition = $request->composition;
+            $mst_rcd_uts->size = $request->size;
+            $mst_rcd_uts->semi_final = $request->semi_final;
+            $mst_rcd_uts->min_uts = $request->min_uts;
+            $mst_rcd_uts->max_uts = $request->max_uts;
+            $mst_rcd_uts->min_elog = $request->min_elog;
+            $mst_rcd_uts->max_elog = $request->max_elog;
+            $mst_rcd_uts->save();
+            return response()->json([
+                'fail' => false,
+                'redirect_url' => url('MasterRecord')
+            ]);
+        }//end else
+    }//end update master record
+    //add new record in master records
+    public function mrcreate(Request $request)//add new reocrd
+    {
+      //dd($request);
+      $compo=DB::table('compositions')
+             ->get();
+      $p_name=DB::table('sundry_debtors')
+                  ->orderBy('party_name')
+              ->get();
+      $sizelist = DB::table('size_lists')
+                  ->get();
+        if ($request->isMethod('get'))
+            return view('uts.master_form',compact('compo','sizelist','p_name'));
+        else
+          {
+            $mst_rcd_uts = new mst_rcd_uts();
+            $mst_rcd_uts->party_name = $request->party_name;
+            $mst_rcd_uts->composition = $request->composition;
+            $mst_rcd_uts->size = $request->size;
+            $mst_rcd_uts->semi_final = $request->semi_final;
+            $mst_rcd_uts->min_uts = $request->min_uts;
+            $mst_rcd_uts->max_uts = $request->max_uts;
+            $mst_rcd_uts->min_elog = $request->min_elog;
+            $mst_rcd_uts->max_elog = $request->max_elog;
+            $mst_rcd_uts->save();
+            return response()->json([
+                'fail' => false,
+                'redirect_url' => url('MasterRecord')
+            ]);
+
+        }
+    }//end mr create function
+    //wo_wise uts testing record function
+    public function wo_uts_rcd(Request $request)
+    {
+      $user_party = DB::table('users')
+                  ->where('name',Auth::user()->name)
+                ->pluck('company_name');
+
+      $party_package = DB::table('party_packages')
+                      ->where('party_name',$user_party[0])
+                      ->pluck('package');
+
+      $access_pages = DB::table('pages');
+      if($party_package[0] == 'Basic')
+      {
+        $access_pages->where('Basic','yes');
+      }
+      if($party_package[0] == 'Advance')
+      {
+        $access_pages->where('Advance','yes');
+      }
+      if($party_package[0] == 'Super_Advance')
+      {
+        $access_pages->where('Super_Advance','yes');
+      }
+
+      $access_pages=$access_pages->get();
+      foreach ($access_pages as $key => $value)
+      {
+        // code...
+        $sub_type[]=$access_pages[$key]->sub_type;
+      }
+      $work_orders = DB::table('work_orders')
+        ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
+        ->select('work_orders.*', 'sales_orders.booking')
+        ->where('work_orders.WO_status',['pending'])
+        ->get();
+        if($request->isMethod('get'))
+        {
+          return view('uts.wo_uts_test_rcd', compact('sub_type','work_orders','access_pages'));
+        }//end if
+        else
+        {
+          $main=$request->submit;
+
+          // code...
+          if($main=='Submit')
+          {
+            $wo_list = $request->chklisttest;
+            if($wo_list == "")
+            {
+              echo "<script>alert('..Select any Work order..')
+                            window.location.replace('/uts/Testing');
+                  </script>";
+            }
+            $work_orders = DB::table('work_orders')
+                        ->where('WO_status','pending')
+                        ->get();
+            $bun_data = DB::table('bun_data')
+                      ->where('inv_status','!=','deleted')
+                      ->get();
+
+             return view('uts.uts_test_rcd', compact('sub_type','bun_data','work_orders','wo_list','access_pages'));
+          } //end submit
+
+          if($main=='Back')
+          {
+            return Redirect::to('/uts/Testing');
+          }
+
+        }//end  else
+
+    }//end uts record function
+
+}//end controller
