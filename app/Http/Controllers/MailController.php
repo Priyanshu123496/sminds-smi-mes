@@ -155,7 +155,7 @@ class MailController extends Controller
                 for($n_key=0;$n_key<count($uni_fname);$n_key++)
                 {
                   $admin_email[$n_key]="crmteam.smi@gmail.com";
-                  $admin_phn[$n_key]="9727515795";
+                  $admin_phn[$n_key]="918866902281";
                   $admin[$n_key]="";
                   foreach($sundry AS $s_key => $s_value)
                   {
@@ -341,7 +341,9 @@ class MailController extends Controller
 
                 CRM Team
                 Super Metal Industries
-                184/6, GIDC PHASE I NARODA, AHMEDABAD-382330
+                B-114/115 Akshar Industrial Park,
+                Vasna Charcharvadi, Sarkhej-Bavla Rd,
+                Opp. Zydus Cadila, Ahmedabad, Gujarat 382213
                 Web :- www.supermetalind.com
                 Mob:- +91 99794 47790
 
@@ -350,45 +352,58 @@ class MailController extends Controller
 
                   $subject = "Pre Dispatch Details";
                   $headers = "From: crmteam.smi@gmail.com" . "\r\n";
-                  //mailinf function
+                  //mailinf functifon
                   mail($admin_email[$j], $subject, $comment, $headers);
-                  //msging part
+                  //msging part- M/s.: ".$admin[$j]."
                   $message = urlencode("Greetings!
-                M/s. ".$admin[$j]."
-                Pre-Dispatch Detail
-                Composition:".$final_compo[$j]."
-                Size:".$final_s."MM
-                Qty:".$final_qty[$j]."
-                Expected Date:".date("d/m/y")."
-                Thank You
-                CRM Team
-                Super Metal Industries");
-                //echo $message."<br><br>";
-                  $authKey = "146145A1YlBoqWCeb58d4a322";
+                  M/s.:
+                  Pre-Dispatch Detail
+                  GRADE:".$final_compo[$j]."
+                  Size:".$final_s."MM
+                  Qty:".$final_qty[$j]."
+                  Expected Date:".date("d/m/y")."
+                  Super Metal Ind");
+                  //echo $message."<br><br>";
+
+                  //nagashree 16042021: sending sms after DLT_TE_ID
+
+                  $bking = $request->destination;
                   $senderId = "SuMeIn";
-                  $route = "4";
-                  $mobileNo= "".$admin_phn[$j]." 9979447790";
-                  //$mobileNo1="9979447790";
+                  $flow_id = "60747ff2d6fc050d40083a35";
                   $postData = array(
-                    'authkey' => $authKey,
-                    'mobiles' => $mobileNo,
-                    'message' => $message,
-                    'sender' => $senderId,
-                    'route' => $route,
-                    'country'=>'0'
-                  );
-                  $url="https://control.msg91.com/api/sendhttp.php";
-                  $ch = curl_init();
-                  curl_setopt_array($ch, array(
-                    CURLOPT_URL => $url,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_POST => true,
-                    CURLOPT_POSTFIELDS => $postData
-                  ));
-                  curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-                  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-                  $output = curl_exec($ch);
-                  //insert pre_dispatch
+                    "sender" => $senderId,
+                    "flow_id" => $flow_id,
+                    "mobiles" => $admin[$j],
+                    "grade" => $final_compo[$j],
+                    "size" => $final_s,
+                    "qty" => $final_qty[$j],
+                    "date" => date("d/m/y")
+                );
+
+                $postDataJson = json_encode($postData);
+
+                $curl = curl_init();
+                curl_setopt_array($curl, array(
+                  CURLOPT_URL => "https://api.msg91.com/api/v5/flow/",
+                  CURLOPT_RETURNTRANSFER => true,
+                  CURLOPT_ENCODING => "",
+                  CURLOPT_MAXREDIRS => 10,
+                  CURLOPT_TIMEOUT => 30,
+                  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                  CURLOPT_CUSTOMREQUEST => "POST",
+                  CURLOPT_POSTFIELDS => $postDataJson,
+                  CURLOPT_HTTPHEADER => array(
+                	"authkey: 146145A1YlBoqWCeb58d4a322",
+                	"content-type: application/JSON"
+                  ),
+                ));
+
+                	$response = curl_exec($curl);
+                	$err = curl_error($curl);
+
+                	curl_close($curl);
+
+                //insert pre_dispatch
                   DB::insert('insert into pre_dispatch (party_name,Composition,Size, Quantity,email_id,mobile)
                                                 values(?,?,?,?,?,?)',[$uni_fname[$j],$final_compo[$j],$final_size[$j],$final_qty[$j],$admin_email[$j],$admin_phn[$j]]);
                 }
@@ -476,41 +491,37 @@ class MailController extends Controller
 										$admin_email = "";
 										$admin_phn = "";
 										$admin = "";
-										foreach($sundry as $key2 => $value2)
-										{
-											if($post_data[$ckey]->party_name == $sundry[$key2]->party_name)
-											{
-												$admin_email=$sundry[$key2]->email_id;
-                        //$admin_email = "nagashree.iyer@gmail.com";
-												$admin_phn = $sundry[$key2]->Mobile;
-												$admin = $sundry[$key2]->party_name;
-												break;
-											}
-										}
+
+                    $sundry = DB::table('sundry_debtors')
+                              ->where('party_name',$post_data[$ckey]->party_name)
+                              ->get();
+                    if($sundry[0]->email_id == '')
+                    {
+                      $admin_email = 'crmteam.smi@gmail.com';
+                    }
+                    else {
+                      $admin_email=$sundry[0]->email_id;
+                      $admin = $sundry[0]->party_name;
+                    }
+                    if($sundry[0]->Mobile == '')
+                    {
+                      $admin_phn = '918866902281';
+                    }
+                    else {
+                      $admin_phn = $sundry[0]->Mobile;
+                    }
 										if($admin_email == "" || $admin_email == "no" ||!filter_var($admin_email, FILTER_VALIDATE_EMAIL))
 										{
 											$admin_email="crmteam.smi@gmail.com";
 										}
-										$mobileregex = "/^[6-9][0-9]{9}$/" ;
-
-										if(!preg_match($mobileregex, $admin_phn))
-										{
-											$alert_msg="Phone Number Is Wrong";
-											echo "<script>alert('".$alert_msg."')</script>";
-										}
-
 										if (!filter_var($admin_email, FILTER_VALIDATE_EMAIL))
 										{
 											$emailErr = "Invalid email format";
 											echo "<script>alert('".$emailErr."')</script>";
 										}
-										if($admin_phn == "" || !preg_match($mobileregex, $admin_phn))
+										if($admin_phn == "")
 										{
-											$admin_phn = "8980474757";
-										}
-										if($admin == "")
-										{
-											$admin = "";
+											$admin_phn = "918866902281";
 										}
 								$size1 = explode("/", $post_data[$ckey]->size);
 								//$size2 = $size1[0];
@@ -527,35 +538,37 @@ class MailController extends Controller
 										}
 										$comment = "Dear Madam/Sir,<br>
 
-Your ".$post_data[$ckey]->quantity." Kgs of Grade ".$post_data[$ckey]->compo." of Size ".$final_s." having total Bundles ".$post_data[$ckey]->total_bundle." with following details has been dispatched on  ".$post_data[$ckey]->date.".
-<br>
-1)Invoice No. = ".$key1."<br>
-2)LR No. = ".$value1."<br>
-3)TC No. = ".$key1."<br>
+                    Your ".$post_data[$ckey]->quantity." Kgs of Grade ".$post_data[$ckey]->compo." of Size ".$final_s." having total Bundles ".$post_data[$ckey]->total_bundle." with following details has been dispatched on  ".$post_data[$ckey]->date.".
+                    <br>
+                    1)Invoice No. = "."SMI/".$key1."/21-22"."<br>
+                    2)LR No. = ".$value1."<br>
+                    3)TC No. = ".$key1."<br>
 
-Transport = ".$post_data[$ckey]->transport.".<br>
-Please contact us in case you need any further information.<br>
+                    Transport = ".$post_data[$ckey]->transport.".<br>
+                    Please contact us in case you need any further information.<br>
 
-Best regards<br>
-SMI CRM Team<br>
-Super Metal Industries<br>
-184/6, GIDC PHASE I NARODA, AHMEDABAD-382330<br>
-Mob:- +91 99794 47790
-Web :- www.supermetalind.com<br><br>
+                    Best regards<br>
+                    SMI CRM Team<br>
+                    Super Metal Industries<br>
+                    B-114/115 Akshar Industrial Park,<br>
+                    Vasna Charcharvadi, Sarkhej-Bavla Rd,<br>
+                    opp. Zydus Cadila, Ahmedabad, Gujarat 382213<br>
+                    Mob:- +91 99794 47790
+                    Web :- www.supermetalind.com<br><br>
 
-<font color=\"blue\">"."
-<b>"."
-<br>Please note down the following changes related to our Bank Account and GSTIN no.
-<br>Bank Name : HDFC Bank Ltd
-<br>Account Number : 50200046841206
-<br>Account Type : CC
-<br>IFSC Code : HDFC0000958
+                    <font color=\"blue\">"."
+                    <b>"."
+                    <br>Please note down the following changes related to our Bank Account and GSTIN no.
+                    <br>Bank Name : HDFC Bank Ltd
+                    <br>Account Number : 50200046841206
+                    <br>Account Type : CC
+                    <br>IFSC Code : HDFC0000958
 
-<br>GSTIN : - 24ADZFS2704B1Z4
-</font>"."
-</b>"."
+                    <br>GSTIN : - 24ADZFS2704B1Z4
+                    </font>"."
+                    </b>"."
 
-Note:- This reminder mail is being sent automatically.";
+                    Note:- This reminder mail is being sent automatically.";
 
 										$subject = "Post Dispatch Details";
 										$headers = "From: crmteam.smi@gmail.com" . "\r\n";
@@ -567,58 +580,75 @@ Note:- This reminder mail is being sent automatically.";
                       'a_file'=>$file*/
                     );
 
-                    Mail::send('DispatchMail.post_mail_body',$data,function($message) use ($data)
-                    {
-                      //var_dump($message);
-                      $message->to($data['to_email']);
-                      $message->subject($data['subject']);
-                      $message->from('crmteam.smi@gmail.com');
-                      //$message->attach($data['a_file']);
-                    });
-                  //  mail($file,$admin_email, $subject, $comment, $headers);
-									//	echo $comment."<br>";
-									//	echo $admin_email."<br>";
-										$message = urlencode("Dispatched Details:
-										Comp:".$post_data[$ckey]->compo."
-										Qty:".$post_data[$ckey]->quantity."
-										Size:".$final_s."
-				            Bdl:".$post_data[$ckey]->total_bundle."
-										Trans:".$post_data[$ckey]->transport."
-										Inv:".$key1."
-										Lr:".$value1."
-										Date:".$post_data[$ckey]->date."
-										-Super Metal Ind");
-										$authKey = "146145A1YlBoqWCeb58d4a322";
-										$senderId = "SuMeIn";
-										$route = "4";
-										$mobileNo=$admin_phn." 9979447790";
-											$postData = array(
-												'authkey' => $authKey,
-												'mobiles' => $mobileNo,
-												'message' => $message,
-												'sender' => $senderId,
-												'route' => $route,
-												'country'=>'0'
-											);
-											$url="https://control.msg91.com/api/sendhttp.php";
-											$ch = curl_init();
-												curl_setopt_array($ch, array(
-												CURLOPT_URL => $url,
-												CURLOPT_RETURNTRANSFER => true,
-												CURLOPT_POST => true,
-												CURLOPT_POSTFIELDS => $postData
-											));
-											curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-											curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-											$output = curl_exec($ch);
-											//echo"done<br>";
+                  $mobileNo=$admin_phn;
+
+                  $comp = $post_data[$ckey]->compo;
+                  $qty = $post_data[$ckey]->quantity;
+                  $size = $final_s;
+                  $bdl = $post_data[$ckey]->total_bundle;
+                  $trans = $post_data[$ckey]->transport;
+                  $inv = $key1;
+                  $lr = $value1;
+                  $date = $post_data[$ckey]->date;
+
+                  $senderId = "SuMeIn";
+                  $flow_id = "60749454e708a65212309914";
+                  $postData = array(
+                    "sender" => $senderId,
+                    "flow_id" => $flow_id,
+                    "mobiles" => $mobileNo,
+                    "comp" => $comp,
+                    "qty" => $qty,
+                    "size" => $size,
+                    "bdl" => $bdl,
+                    "trans" => $trans,
+                    "inv" => $inv,
+                    "lr" => $lr,
+                    "date" => $date
+                  );
+
+                      $postDataJson = json_encode($postData);
+                      $curl = curl_init();
+                      curl_setopt_array($curl, array(
+                      CURLOPT_URL => "https://api.msg91.com/api/v5/flow/",
+                      CURLOPT_RETURNTRANSFER => true,
+                      CURLOPT_ENCODING => "",
+                      CURLOPT_MAXREDIRS => 10,
+                      CURLOPT_TIMEOUT => 30,
+                      CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                      CURLOPT_CUSTOMREQUEST => "POST",
+                      CURLOPT_POSTFIELDS => $postDataJson,
+                      CURLOPT_HTTPHEADER => array(
+                      "authkey: 146145A1YlBoqWCeb58d4a322",
+                      "content-type: application/JSON"
+                      ),
+                      ));
+
+                      $response = curl_exec($curl);
+                      $err = curl_error($curl);
+
+                      curl_close($curl);
+
+                      try {
+                        Mail::send('DispatchMail.post_mail_body',$data,function($message) use ($data)
+                        {
+                          //var_dump($message);
+                          $message->to($data['to_email']);
+                          $message->subject($data['subject']);
+                          $message->from('crmteam.smi@gmail.com');
+                          //$message->attach($data['a_file']);
+                        });
+                      } catch (\Exception $e) {
+                        echo"<script>alert('SMTP error')</script>";
+                      }
+
+										//echo"done<br>";
                       DB::table('invoice_det')
                         ->where('inv_no',$key1)
                         ->update([
                                   'post_status' => 'yes',
                                   'lr' =>$value1
                         ]);
-
 									}
 								}
 							}//end textbox value not null condition
@@ -809,22 +839,22 @@ Note:- This reminder mail is being sent automatically.";
                   if (strpos($Composition1[$i], 'CuZn') !== false)
                   {
                     $pro[$i] = "Brass Wire";
-                    $pro_code[$i]= "7408";
+                    $pro_code[$i]= "740821";
                   }
                   elseif (strpos($Composition1[$i], 'CuSn') !== false)
                   {
                     $pro[$i] = "Tin Bronze Wire";
-                    $pro_code[$i]= "7407";
+                    $pro_code[$i]= "740829";
                   }
-                  elseif (strpos($Composition1[$i], 'Co') !== false)
+                  elseif (strpos($Composition1[$i], 'Cu') !== false)
                   {
                     $pro[$i] = "Copper Wire";
-                    $pro_code[$i]= "7408";
+                    $pro_code[$i]= "740819";
                   }
                   elseif (strpos($Composition1[$i], 'CuSi1') !== false)
                   {
                     $pro[$i] = "Silicon Bronze Wire";
-                    $pro_code[$i]= "7407";
+                    $pro_code[$i]= "740829";
                   }
                 }
                 $date1=date_create($date);
@@ -836,7 +866,7 @@ Note:- This reminder mail is being sent automatically.";
             					<td width='3%' rowspan='2'><img src='C:/xampp/htdocs/laraSMI_APP/public/images/super-metal-industries-logo.png'></td>
             					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Company Name</center></td>
             					<td></td>
-            					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Quote:SMI/".$q_no."</center></td>
+            					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Quote:SMI/".$q_no."/21-22</center></td>
             				</tr>
             				<tr>
 
@@ -850,13 +880,13 @@ Note:- This reminder mail is being sent automatically.";
             					<td width='40%'>Super Metal Industries</td>
             				</tr>
             				<tr>
-            					<td>184/6,GIDC, Phase-1, Naroda.,</td>
+            					<td>B-114/115, Akshar Industrial Park, Vasna Charcharvadi, Sarkhej-Bavla Rd </td>
             				</tr>
             				<tr>
             					<td>Ahmedabad,Gujarat</td>
             				</tr>
             				<tr>
-            					<td>India-382330<br>Phone1 : 9727593917<br>Phone2 : 9727715795<br></td>
+            					<td>India-382213<br>Phone1 : 9727593917<br>Phone2 : 9727715795<br></td>
             				</tr>
             			</table>
             			<table width='100%' style='font-size: 10pt; border:1 solid black;border-collapse:collapse;'>
@@ -1153,9 +1183,9 @@ Note:- This reminder mail is being sent automatically.";
                   <table  width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;'>
                   <tr>
                   <td valign='top' width='50%' rowspan='3' style='border:1px solid black;'><b>Super Metal Industries</b><br>
-                  184/6 GIDC Phase-1<br>
-                  Naroda Ahmedabad<br>
-                  Gujarat - 382330, India<br>
+                  B-114/115, Akshar Industrial Park,<br>
+                  Vasna Charcharvadi, Sarkhej-Bavla Rd,<br>
+                  opp. Zydus Cadila, Ahmedabad, Gujarat - 382213<br>
                   GSTIN/UIN: 24ADZFS2704B1Z4<br>
                   E-Mail: info@supermetalind.com</td>";
 
@@ -1180,7 +1210,7 @@ Note:- This reminder mail is being sent automatically.";
                   </td>";
                   if($sun_data[0]->country !='India')
                   {
-                    $profo_inv.="<td valign='top' style='border:1px solid black;'><b>Loding point</b><br>Naroda,Ahmedabad,Gujarat,India</td>
+                    $profo_inv.="<td valign='top' style='border:1px solid black;'><b>Loading point</b><br>Vasna Charcharvadi,Ahmedabad,Gujarat,India</td>
                                 <td valign='top' style='border:1px solid black;'><b>Place of Supply</b><br>$request->place</td>
                                 </tr>
                                 <tr>
@@ -1258,23 +1288,23 @@ Note:- This reminder mail is being sent automatically.";
               		if(strpos($Composition1[$i], 'CuZn') !== false)
               		{
               			$pro = "Brass Wire";
-              			$pro_code= "7408";
+              			$pro_code= "740821";
               		}
               		elseif(strpos($Composition1[$i], 'CuSn') !== false)
               		{
               			$pro = "Tin Bronze Wire";
-              			$pro_code= "7407";
+              			$pro_code= "740829";
               		}
 
                   elseif(strpos($Composition1[$i], 'CuSi1') !== false)
               		{
               			$pro = "Silicon Bronze Wire";
-              			$pro_code= "7407";
+              			$pro_code= "740829";
               		}
                   elseif(strpos($Composition1[$i], 'Cu') !== false)
               		{
               			$pro = "Copper Wire";
-              			$pro_code= "7408";
+              			$pro_code= "740819";
               		}
               		if($Size1[$i] > 12)
               			{

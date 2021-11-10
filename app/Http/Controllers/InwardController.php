@@ -209,9 +209,13 @@ class InwardController extends Controller
           $wo_data = DB::table('inw_inv')
                     ->where('status','pending')
                     ->get();
+          $in_pack_list = DB::table('in_pack_lst')
+                    ->where('inw_inv_id',$wo_data[0]->id)
+                    ->get();
+          $latest_sr_no = count($in_pack_list);
           if($request->isMethod('get'))
           {
-            return view('inward.entry',compact('wo_data','access_pages','sub_type'));
+            return view('inward.entry',compact('wo_data','latest_sr_no','access_pages','sub_type'));
           }
           else
           {
@@ -263,7 +267,7 @@ class InwardController extends Controller
 
                 $id = $inw_data[0]->id;
                 $p_wt=$inw_data[0]->party_wt;
-                $status=$inw_data[0]->status;
+                $status =$inw_data[0]->status;
                 $total_wt=$inw_data[0]->total_wt;
                 $total_bundle=$inw_data[0]->total_bundle;
 

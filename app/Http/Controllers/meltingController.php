@@ -344,10 +344,11 @@ class meltingController extends Controller
                   ->get();
       if(count($casting_row) > 0)
       {
-        //echo"<script>
-        alert("पहले ढलाई बैच बंद करो");
-        //window.location.replace('/melting/m_index');
-      //</script>";
+        $crucible_no = 1;
+         echo"<script>
+         alert ('पहले ढलाई बैच बंद करो' );
+         window.location.replace('/melting/m_index');
+       </script>";
       }
       else {
         //22-03-2020 Nagashree : Changing the status of melting to completed
@@ -357,16 +358,13 @@ class meltingController extends Controller
                     ->get();
 
         if(count($melting_row) > 1){
-          //echo"<script>
-          alert("More than two melting batch is in Started status");
-          //window.location.replace('/melting/m_index');
-          //</script>";
-        }
+            }
         elseif (count($melting_row)== 0){
-          //echo"<script>
-          alert("No Melting batch to stop.");
-          //window.location.replace('/melting/m_index');
-          //</script>";
+
+          echo"<script>
+          alert ('No Melting batch to stop.' );
+          window.location.replace('/melting/m_index');
+        </script>";
         }
         else{
             $melting_status = "completed";
@@ -797,7 +795,8 @@ class meltingController extends Controller
     /*1. sAVE tOTAL KG CASTED FROM COILER_DATA TO MELTING TABLE
     2. change status to completed
     3. reset all coiler counters*/
-    $latest_casted = DB::table('coiler_data')
+    // 22-03-2020 Nagashree : coiler counters reset python
+      $latest_casted = DB::table('coiler_data')
                         ->orderBy('coiler_id','DESC')
                         ->first();
       $total_kg_casted =  $latest_casted->TOTAL_WEIGHT;
@@ -812,8 +811,9 @@ class meltingController extends Controller
         ->update([
                 'Total_Kg_Casted' => $total_kg_casted,
                 'status' => "completed"]);
-                // 22-03-2020 Nagashree : coiler counters reset python
-      exec("C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py");
+      // 22-03-2020 Nagashree : coiler counters reset python
+      exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
+      //var_dump($output);
       return \App::make('redirect')->back();
       }  //end else
     } //end else

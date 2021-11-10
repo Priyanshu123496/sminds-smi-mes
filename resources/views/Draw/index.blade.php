@@ -93,6 +93,7 @@
         						<option value="3">Draw 3</option>
         						<option value="4">Draw 4</option>
         						<option value="5">Draw 5</option>
+                    <option value="6">Draw 6</option>
         						<option value="7">Draw 7</option>
         					</select>
         				</td>

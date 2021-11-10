@@ -42,7 +42,7 @@ return [
     |
     */
 
-    'port' => env('MAIL_PORT',465),
+    'port' => env('MAIL_PORT',587),
 
     /*
     |--------------------------------------------------------------------------
@@ -56,7 +56,7 @@ return [
     */
 
     'from' => [
-        'address' =>'backupsmind@gmail.com' ,
+        'address' =>'crmteam.smi@gmail.com' ,
         'name' =>'CRM TEAM'
     ],
 

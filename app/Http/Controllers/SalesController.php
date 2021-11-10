@@ -162,19 +162,19 @@ class SalesController extends Controller {
         }
 
       }
-$comment = "Greetings!
-<br>M/s. ".$request->billing."
-<br>We confirm your following purchase order:
-<br>Compo : ".$request->totcomposition."
-<br>Size : ".$concat_size."
-<br>Qty : ".$request->totqty." Kgs
-<br>Booking : ".$request->destination."
-<br>Rate : ".$request->totrate."-/+GST
-<br>Note : ".$request->note."
-<br>Revert back for any query.
-<br>Thank You
-<br>CRM Team
-<br>Super Metal Industries";
+    $comment = "Greetings!
+    <br>M/s. ".$request->billing."
+    <br>We confirm your following purchase order:
+    <br>Compo : ".$request->totcomposition."
+    <br>Size : ".$concat_size."
+    <br>Qty : ".$request->totqty." Kgs
+    <br>Booking : ".$request->destination."
+    <br>Rate : ".$request->totrate."-/+GST
+    <br>Note : ".$request->note."
+    <br>Revert back for any query.
+    <br>Thank You
+    <br>CRM Team
+    <br>Super Metal Industries";
 
     $subject = "Purchase order confirmation";
     $headers = "From: crmteam.smi@gmail.com" . "\r\n";
@@ -240,6 +240,8 @@ $comment = "Greetings!
     ]);
   echo "<script>window.location.replace('/sales_order');</script>";**/
 }
+
+
 public function mainindex(Request $request)// display all pending sales order
   {
 
@@ -1212,62 +1214,63 @@ $data=array(
 
 );
 
-//echo $comment;
-Mail::send('DispatchMail.post_mail_body',$data,function($message) use ($data)
-{
-  //var_dump($message);
-  $message->to($data['to_email']);
-  $message->subject($data['subject']);
-  //$message->body($data['messages']);
-  $message->from('crmteam.smi@gmail.com');
+//sending msg before mail since smtp error occurs
 
-});
-
-//  mail($file,$admin_email, $subject, $comment, $headers);
-//	echo $comment."<br>";
-//	echo $admin_email."<br>";
-$message = urlencode("PO confirmed:
-Compo : ".$dcompo."
-Size : ".$concat_size."
-Qty : ".$dqty." Kgs
-Booking : ".$request->destination."
-Rate : ".$drate."-/+GST
-Thank You
-Super Metal Ind");
-$authKey = "146145A1YlBoqWCeb58d4a322";
-$senderId = "SuMeIn";
-$route = "4";
-$mobileNo=$to_email[0]->Mobile." 9979447790";
+  $mobileNo=$to_email[0]->Mobile;
+  $bking = $request->destination;
+  $senderId = "SuMeIn";
+  $flow_id = "607494f0cde1ec330c7659e5";
   $postData = array(
-    'authkey' => $authKey,
-    'mobiles' => $mobileNo,
-    'message' => $message,
-    'sender' => $senderId,
-    'route' => $route,
-    'country'=>'0'
-  );
-  $url="https://control.msg91.com/api/sendhttp.php";
-  $ch = curl_init();
-    curl_setopt_array($ch, array(
-    CURLOPT_URL => $url,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => $postData
-  ));
-  curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-  $output = curl_exec($ch);
+    "sender" => $senderId,
+    "flow_id" => $flow_id,
+    "mobiles" => $mobileNo,
+    "compo" => $dcompo,
+    "size" => $concat_size,
+    "qty" => $dqty,
+    "booking" => $bking,
+    "rate" => $drate
+);
 
-    /*  DB::table('work_orders')
-          ->where('so_id',$id)
-          ->update([
-                      'party_name'=>$request->name,
-                      'Composition'=>$request->composition,
-                      'Size'=>$request->size,
-                      'semi_final'=>$request->hardness
-                  ]);*/
+$postDataJson = json_encode($postData);
+$curl = curl_init();
+curl_setopt_array($curl, array(
+  CURLOPT_URL => "https://api.msg91.com/api/v5/flow/",
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_ENCODING => "",
+  CURLOPT_MAXREDIRS => 10,
+  CURLOPT_TIMEOUT => 30,
+  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+  CURLOPT_CUSTOMREQUEST => "POST",
+  CURLOPT_POSTFIELDS => $postDataJson,
+  CURLOPT_HTTPHEADER => array(
+	"authkey: 146145A1YlBoqWCeb58d4a322",
+	"content-type: application/JSON"
+  ),
+));
 
-        echo "<script>window.location.replace('/sales_order/main');</script>";
+$response = curl_exec($curl);
+$err = curl_error($curl);
+
+curl_close($curl);
+
+//send mail.. variables have been initialized
+
+//echo "<script>alert('".$headers."')</script>";
+try {
+  Mail::send('DispatchMail.post_mail_body',$data,function($message) use ($data)
+  {
+    //var_dump($message);
+    $message->to($data['to_email']);
+    $message->subject($data['subject']);
+    //$message->body($data['messages']);
+    $message->from('crmteam.smi@gmail.com');
+
+  });
+} catch (\Exception $e) {
+  echo"<script>alert('SMTP error')</script>";
+}
+
+    echo "<script>window.location.replace('/sales_order/main');</script>";
   }
 }
 

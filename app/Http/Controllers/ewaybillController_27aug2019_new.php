@@ -272,21 +272,25 @@ class ewaybillController extends Controller
                                   switch($item){
                                   case "CuZn":
                                     $product_name = "Brass wire";
+                                    $hsn_code = "740821";
                                     break;
                                   case "CuSn":
                                     $product_name = "Bronze wire";
+                                    $hsn_code = "740829";
                                     break;
                                   case "Copp":
                                     $product_name = "Copper wire";
+                                    $hsn_code = "740819";
                                     break;
                                   default:
                                     $product_name = "Brass wire";
+                                    $hsn_code = "740821";
                                   }
                                   $itemdata = array(
                                         "itemNo" => $i +1,
                                         "productName" => $product_name,
                                         "productDesc" => $compo_explode[$i],
-                                        "hsnCode" => 7408,
+                                        "hsnCode" => $hsn_code,
                                         "quantity" => (float)$quan_explode[$i],
                                         "qtyUnit" => "KGS",
                                         "taxableAmount"=>(float)$amount_explode[$i],
@@ -1140,23 +1144,23 @@ class ewaybillController extends Controller
                                      if (strpos($cvalue, 'CuZn') !== false)
                                      {
                                        $pro = "Brass Wire";
-                                       $pro_code= "7408";
+                                       $pro_code= "740821";
                                      }
                                      elseif (strpos($cvalue, 'CuSn') !== false)
                                      {
                                        $pro = "Tin Wire";
-                                       $pro_code= "7407";
+                                       $pro_code= "740829";
                                      }
 
                                      elseif (strpos($cvalue, 'CuSi') !== false)
                                      {
                                        $pro = "S Bronze Wire";
-                                       $pro_code= "7408";
+                                       $pro_code= "740829";
                                      }
                                      elseif (strpos($cvalue, 'Cu') !== false)
                                      {
                                        $pro = "Copper Wire";
-                                       $pro_code= "7408";
+                                       $pro_code= "740819";
                                      }
                                      if($size3[$n] > 12)
                                      {

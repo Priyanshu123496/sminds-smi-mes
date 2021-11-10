@@ -231,6 +231,17 @@
             {!! Form::text("smax",null,["class"=>"form-control qty1".($errors->has('s')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'smax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+    </div>
+    <div class="form-group row">
+    {!! Form::label("density","Density",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-3">
+            {!! Form::checkbox("d",null,["class"=>"form-control qty1".($errors->has('d')?" is-invalid":""),'placeholder'=>'range','id'=>'focus']) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+        <div class="col-md-3">
+            {!! Form::text("density",null,["class"=>"form-control qty1".($errors->has('density')?" is-invalid":""),'placeholder'=>'Min Value','id'=>'density']) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
 
     </div>
 

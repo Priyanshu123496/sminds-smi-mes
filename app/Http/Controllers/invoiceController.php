@@ -80,11 +80,11 @@ class invoiceController extends Controller
                          ;
                         // print_r($work_orders);
 
-                         $inv = DB::table('invoice_det')
-                         ->orderBy('id','desc')
-                         ->take(1)
-                         ->pluck('inv_no')
-                         ;
+             $inv = DB::table('invoice_det')
+             ->orderBy('id','desc')
+             ->take(1)
+             ->pluck('inv_no')
+             ;
                          //print_r($inv);
             if ($request->ajax())
                 return view('invoice.index', compact('work_orders','inv','access_pages','sub_type','pending_mso'));
@@ -189,6 +189,7 @@ class invoiceController extends Controller
 //on submit of index function
 public function submit(Request $request)
 {
+  //dd($request);
   $inv = DB::table('invoice_det')
   ->orderBy('id','desc')
   ->take(1)
@@ -215,6 +216,7 @@ public function submit(Request $request)
   										session_start(); // DO CALL ON TOP OF BOTH PAGES
   										$_SESSION['chklistdel'] = $sdel;//array of work order number
   									  $_SESSION['invoice'] = $inv;
+                       $_SESSION['f_paid'] = $paid_status;
   										foreach($sdel AS $key => $value)
   										{
   											$work=$value;
@@ -815,6 +817,10 @@ public function generate_invoice(Request $request)
                       }
                       $final = $sub[$i] + $final;//sub total without gst
                     }
+                    //nagashree 230921: Adding freight charges to final_d
+                    $sub_total_display = $final;
+                    $final = $final + $paid;
+
                     //for numbering function
                       unset($sum1);
                     	unset($compos1);
@@ -1100,17 +1106,17 @@ foreach($compo_uni AS $ckey => $cvalue)
         if (strpos($cvalue, 'CuZn') !== false)
         {
           $pro = "Brass Wire";
-          $pro_code= "7408";
+          $pro_code= "740821";
         }
         elseif (strpos($cvalue, 'CuSn') !== false)
         {
           $pro = "Tin Wire";
-          $pro_code= "7407";
+          $pro_code= "740829";
         }
-        elseif (strpos($cvalue, 'Cu') !== false)
+        elseif (strpos($cvalue, 'Cop') !== false)
         {
           $pro = "Copper Wire";
-          $pro_code= "7408";
+          $pro_code= "740819";
         }
 
         if($size3[$n] > 12)
@@ -1159,7 +1165,7 @@ for($i=0; $i<75;$i++)
 {
   $space_t.= "&nbsp;";
 }
-$final_d1 = $this->moneyFormatIndia($final);
+$final_d1 = $this->moneyFormatIndia($sub_total_display);
 if($tt > 1)
 {
   //$test_inv.= "<tr>";
@@ -1185,7 +1191,11 @@ else
 unset($gst);
 unset($gname);
 //$code=24;
-
+if($paid > 0)
+{
+  $t3.= "<b><i><br>S Freight Outward"."</i></b><br>";
+  $t6.="<b>".$paid.".00</b><br>";
+}
 //calculating gst calculation based on the state code
 if($codeg == '24')
 {
@@ -1296,7 +1306,16 @@ $test_inv.= "</table>";
           {
             $aftergstamt = $final;
           }
-          $r_id = dechex($inv);
+          if (date('m') > 3) {
+            $year = date('y')."-".(date('y') +1);
+            $year_wo_hyphen = date('y').(date('y') +1);
+          }
+          else {
+            $year = (date('y')-1)."-".date('y');
+            $year_wo_hyphen = (date('y')-1).date('y');
+          }
+          //echo $year; // 2015-2016
+          $r_id = dechex($inv)."-".$year_wo_hyphen;
           $request_xml='<ENVELOPE>
                          <HEADER>
                           <TALLYREQUEST>Import Data</TALLYREQUEST>
@@ -1335,8 +1354,8 @@ $test_inv.= "</table>";
                               <CLASSNAME>Default Voucher Class</CLASSNAME>
                               <PARTYNAME>'.$sun_data[0]->party_name.'</PARTYNAME>
                               <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
-                              <REFERENCE>'.$inv.'</REFERENCE>
-                              <VOUCHERNUMBER>'.$inv.'</VOUCHERNUMBER>
+                              <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
+                              <VOUCHERNUMBER>SMI/'.$inv.'/'.$year.'</VOUCHERNUMBER>
                               <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
                               <BASICBASEPARTYNAME>'.$sun_data[0]->party_name.'</BASICBASEPARTYNAME>
                               <CSTFORMISSUETYPE/>
@@ -1422,7 +1441,7 @@ $test_inv.= "</table>";
                               <CHANGEVCHMODE>No</CHANGEVCHMODE>
                               <EWAYBILLDETAILS.LIST>
                                <CONSIGNORADDRESS.LIST TYPE="String">
-                                <CONSIGNORADDRESS>184/6 Gidc Phase-1, Naroda Ahmedabad</CONSIGNORADDRESS>
+                                <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
                                </CONSIGNORADDRESS.LIST>
                                <CONSIGNEEADDRESS.LIST TYPE="String">
                                 <CONSIGNEEADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.','.$sun_data[0]->state.'-'.$sun_data[0]->pincode.','.$sun_data[0]->country.'</CONSIGNEEADDRESS>
@@ -1462,12 +1481,51 @@ $test_inv.= "</table>";
                                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
                                <BILLALLOCATIONS.LIST>
-                                <NAME>'.$inv.'</NAME>
+                                <NAME>SMI/'.$inv.'/'.$year.'</NAME>
                                 <BILLTYPE>New Ref</BILLTYPE>
                                 <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
                                 <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
                               </BILLALLOCATIONS.LIST>
                               </LEDGERENTRIES.LIST>';
+                              // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
+                              if($paid > 0)
+                              {
+                                $request_xml .= '<LEDGERENTRIES.LIST>
+                                 <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                  <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                                 </OLDAUDITENTRYIDS.LIST>
+                                 <LEDGERNAME>S Freight Outward</LEDGERNAME>
+                                 <GSTCLASS/>
+                                 <GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY>
+                                 <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                                 <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                 <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                                 <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                                 <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                                 <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                                 <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                                 <AMOUNT>'.$paid.'.00</AMOUNT>
+                                 <VATEXPAMOUNT>'.$paid.'.00</VATEXPAMOUNT>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                </LEDGERENTRIES.LIST>';
+
+                              }
+                              // Following if condition is to put GST Tags in XML
                               if(strtoupper($sun_data[0]->country) == 'INDIA')
                               {
                                 for($t=0;$t<count($gst);$t++)
@@ -1578,17 +1636,17 @@ $test_inv.= "</table>";
                                      if (strpos($cvalue, 'CuZn') !== false)
                                      {
                                        $pro = "Brass Wire";
-                                       $pro_code= "7408";
+                                       $pro_code= "740821";
                                      }
                                      elseif (strpos($cvalue, 'CuSn') !== false)
                                      {
                                        $pro = "Tin Wire";
-                                       $pro_code= "7407";
+                                       $pro_code= "740829";
                                      }
-                                     elseif (strpos($cvalue, 'Cu') !== false)
+                                     elseif (strpos($cvalue, 'Cop') !== false)
                                      {
                                        $pro = "Copper Wire";
-                                       $pro_code= "7408";
+                                       $pro_code= "740819";
                                      }
 
                                      if($size3[$n] > 12)
@@ -1713,6 +1771,7 @@ $test_inv.= "</table>";
             'subject'=>$subject,
             'a_file'=>$file_name
           );
+
           Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
           {
             //var_dump($message);
@@ -1734,7 +1793,7 @@ $test_inv.= "</table>";
                                                 [$inv,$date,$transport,$paid,
                                                 $veh_no,$pname,$booking,$ponum,$podate,
                                                 $ncompo,$nsize,$nabc,$nrate,$t_qty,$t_bun,
-                                                $nsub,$final,$rate_T1,$final_tot,$nwo]);
+                                                $nsub,$sub_total_display,$rate_T1,$final_tot,$nwo]);
 
           $j=0;
         foreach($com AS $key => $value)

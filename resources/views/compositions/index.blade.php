@@ -52,7 +52,9 @@
             <th style="vertical-align: middle">
                 <center>S<br>Range</center>
                   </th>
-
+            <th style="vertical-align: middle">
+                <center>Density</center>
+                  </th>
             <th width="130px" style="vertical-align: middle">Action</th>
         </tr>
         </thead>
@@ -89,6 +91,7 @@
               <td style="vertical-align: middle">{{ $composition->simin }}-{{$composition->simax}}</td>
               <td style="vertical-align: middle">{{$composition->Arsmin }}-{{$composition->Arsmax}}</td>
               <td style="vertical-align: middle">{{$composition->smin }}-{{$composition->smax}}</td>
+              <td style="vertical-align: middle">{{$composition->density }}</td>
 
 
 

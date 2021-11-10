@@ -32,6 +32,10 @@
             color: red;
             font-weight: bold;
         }
+        td {
+              padding: 5px;
+              text-align:center;
+            }
     </style>
 @endsection
 @section('content')
@@ -148,6 +152,9 @@
       rel="stylesheet" type="text/css" />
 
   			<br><br>
+        <center>
+            <font size='5px'><b>Motor-1</b></font>
+          </ceter>
   			<table style="width:80%;height:20%; font-size:20;">
   			<tr>
   				<td>डाई कूलर पोजीशन<br>(Die Cooler Position)</td>
@@ -183,7 +190,12 @@
   				<td><input type="number" name="new3" id="new3" value="<?php echo $New_Die_added_3;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
   				<td><input type="number" name="new4" id="new4" value="<?php echo $New_Die_added_4;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
 
-  			</tr>
+  			</tr> 	</table>
+        <center>
+            <font size='5px'><b>Motor-2</b></font>
+          </ceter>
+
+        <table style="width:80%;height:20%; font-size:20;">
   			<tr>
   				<td>डाई कूलर पोजीशन<br>(Die Cooler Position)</td>
   				<td class="centerText">5</td>

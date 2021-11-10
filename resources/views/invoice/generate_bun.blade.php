@@ -110,11 +110,16 @@
           </th>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
           <th style="vertical-align: middle" colspan="2">
-<?php
-$year=date('Y');
- ?>
+          <?php
+              $year=date('Y');
+              $month = date('m');
+              $day = date('d');
+              $year = date('Y');
+
+              $today = $year . '-' . $month . '-' . $day;
+           ?>
               <center>Date
-              <br><input type='date' name='date'  style='height:5%; width:150px;' required></center>
+              <br><input type='date' name='date'  id="date" value="<?php echo $today; ?>" style='height:5%; width:150px;' required></center>
 
               {{request()->session()->get('field')=='id'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
@@ -132,14 +137,15 @@ $year=date('Y');
               {{request()->session()->get('field')=='party_name'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
           <th style="vertical-align: middle"colspan="2" >
-                              <center>Frieght Paid
+                              <center>Freight Paid
 
               <br>
               @php
-              if($f_paid == 1)
-              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;'  required>";
+              $f_paid = $_SESSION['f_paid'];
+              if($f_paid == "Paid")
+              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' required>";
               else
-              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;'  value='0'>";
+              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' value='0'>";
 @endphp
 </center>
               {{request()->session()->get('field')=='Size'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
@@ -238,8 +244,6 @@ $year=date('Y');
                 <td></td><td></td><td></td><td></td><td></td>
               </tr>
               </tbody>
-
-
     </table>
 
   </form>
@@ -257,7 +261,14 @@ function validateForm(x) {
 		return false;
 	}
   var y = document.forms["form"]["trans"].value;
-
+  var freight_value = document.forms["form"]["fri_paid"].value;
+  var f_paid = '<?php echo $f_paid; ?>';
+  /*if(f_paid == "Paid" && freight_value == 0)
+  {
+    alert('Please add a value to freight since it is "paid"!');
+    return false;
+  }*/
+  var freight = document.forms["form"]["trans"].value;
     if(y == "no")
     {
       alert('Please Select Transporter Name!');
@@ -270,13 +281,7 @@ function validateForm(x) {
 		alert('No checkboxes are checked!');
 		return false;
 	}
-
-
-
-
-
 }
-
 </script>
 <!-- select all checkbox function -->
 <script>

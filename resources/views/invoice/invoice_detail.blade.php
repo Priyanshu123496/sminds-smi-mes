@@ -3,7 +3,7 @@
 @else
 @extends('layouts.dashboard')
 @section('css')
-<!-- final display data for generating invoice --> 
+<!-- final display data for generating invoice -->
     <style>
         .loading {
             background: lightgrey;
@@ -62,7 +62,7 @@
       </tr>
       <tr>
       <td valign='top' style='border:1px solid black;'><b>Transport Name&nbsp;:&nbsp;{{$transport}}</b></td>
-      @if($paid == 0)
+      @if($f_paid == 0)
       <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;NO</b></td>
       @else
       <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;{{$paid}}</b></td>

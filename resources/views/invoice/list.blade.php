@@ -65,6 +65,7 @@ if($eflag == 0)
   ?>
 <!--  <div class="float-right">
 -->  <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" onclick="this.form.target='_blank';return true;" value="generate pdf">
+<input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" onclick="this.form.target='_blank';return true;" value="generate transporter list">
 
   </div>
   <?php
@@ -145,6 +146,9 @@ if($eflag == 0)
 <th style="vertical-align: middle">
   envp<br>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="allenve" id="allenve" class="chkdallenve" onclick="select_allenve()">
         </th>
+<th style="vertical-align: middle">
+  transporter_list<br>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="alltrans" id="alltrans" class="chkdalltrans" onclick="select_alltrans()">
+        </th>
           </tr>
     </thead>
       </nav>
@@ -187,11 +191,12 @@ if($eflag == 0)
         <td style="vertical-align: middle" align="center">{{$final_data->transport}}</td>
         <td style="vertical-align: middle" align="center">{{$final_data->total_bundle}}</td>
         <td style="vertical-align: middle" align="center">{{$final_data->post_status}}</td>
-        <td><input type='checkbox' name='textall[]'readonly id='textall[]'   class='textall' value="{{$final_data->inv_no}}" onclick="select_alltext(this)" ></td>
-        <td><input type='checkbox' name='textallinv[]'readonly id='textallinv[]'   class='textallinv'   value="{{$final_data->inv_no}}"  ></td>
-        <td><input type='checkbox' name='textalltc[]'readonly id='textalltc[]'  class='textalltc'    value="{{$final_data->inv_no}}"  ></td>
-        <td><input type='checkbox' name='textallpack[]'readonly id='textallpack[]' class='textallpack' value="{{$final_data->inv_no}}"  ></td>
-        <td><input type='checkbox' name='textallenve[]'readonly id='textallenve[]' class='textallenve' value="{{$final_data->inv_no}}"  ></td>
+        <td><input type='checkbox' name='textall[]'readonly id="{{$final_data->inv_no}}"  class='textall' value="{{$final_data->inv_no}}" onclick="select_alltext(this)" ></td>
+        <td><input type='checkbox' name='textallinv[]' readonly id="{{$final_data->inv_no}}"   class='textallinv'   value="{{$final_data->inv_no}}"  ></td>
+        <td><input type='checkbox' name='textalltc[]' readonly id="{{$final_data->inv_no}}"  class='textalltc'    value="{{$final_data->inv_no}}"  ></td>
+        <td><input type='checkbox' name='textallpack[]' readonly id="{{$final_data->inv_no}}" class='textallpack' value="{{$final_data->inv_no}}"  ></td>
+        <td><input type='checkbox' name='textallenve[]' readonly id="{{$final_data->inv_no}}" class='textallenve' value="{{$final_data->inv_no}}"  ></td>
+        <td><input type='checkbox' name='textalltrans[]' readonly id=trans class='textalltrans' value="{{$final_data->inv_no}}"></td>
     	  </tr>
 
     @endforeach
@@ -228,10 +233,11 @@ else
       <td style="vertical-align: middle" align="center">{{$final_data->total_bundle}}</td>
       <td style="vertical-align: middle" align="center">{{$final_data->post_status}}</td>
       <td><input type='checkbox' name='textall[]'readonly id='textall[]'   class='textall' value="{{$final_data->inv_no}}" onclick="select_alltext(this)" ></td>
-      <td><input type='checkbox' name='textallinv[]'readonly id='textallinv[]'   class='textallinv'   value="{{$final_data->inv_no}}"  ></td>
-      <td><input type='checkbox' name='textalltc[]'readonly id='textalltc[]'  class='textalltc'    value="{{$final_data->inv_no}}"  ></td>
-      <td><input type='checkbox' name='textallpack[]'readonly id='textallpack[]' class='textallpack' value="{{$final_data->inv_no}}"  ></td>
-      <td><input type='checkbox' name='textallenve[]'readonly id='textallenve[]' class='textallenve' value="{{$final_data->inv_no}}"  ></td>
+      <td><input type='checkbox' name='textallinv[]' readonly id='textallinv[]'   class='textallinv'   value="{{$final_data->inv_no}}"  ></td>
+      <td><input type='checkbox' name='textalltc[]' readonly id='textalltc[]'  class='textalltc'    value="{{$final_data->inv_no}}"  ></td>
+      <td><input type='checkbox' name='textallpack[]' readonly id='textallpack[]' class='textallpack' value="{{$final_data->inv_no}}"  ></td>
+      <td><input type='checkbox' name='textalltrans[]' readonly id='textalltrans[]' class='textalltrans' value="{{$final_data->inv_no}}"></td>
+      <td><input type='checkbox' name='textallenve[]' readonly id='textallenve[]' class='textallenve' value="{{$final_data->inv_no}}"  ></td>
   	  </tr>
 
   @endforeach
@@ -274,7 +280,7 @@ function select_all()
   });
  }
 
-        if(alltc)
+  if(alltc)
       {
         $(".textalltc").each(function (){
              $(this).prop("checked", false);
@@ -310,15 +316,6 @@ function select_all()
            $(this).prop("checked", true);
       });
       }
-
-
-
-
-
-
-
-
-
    if ($("#all").is(':checked'))
    {
 
@@ -344,16 +341,9 @@ function select_all()
          {
                    $(this).prop("checked", true);
          });
-
-
-
-
-
    }
    else
    {
-
-
       $(".chkdalltc").each(function (){
            $(this).prop("checked", false);
       });
@@ -366,12 +356,10 @@ function select_all()
      $(".chkdallinv").each(function (){
           $(this).prop("checked", false);
      });
-
      $(".textall").each(function ()
      {
                $(this).prop("checked", false);
      });
-
     }
 
     // set all checked checkbox count
@@ -381,8 +369,6 @@ function select_all()
     $("#select_count").html($("input.chkdallpack:checked").length+" Selected");
     $("#select_count").html($("input.chkdallenve:checked").length+" Selected");
 }
-
-
 </script>
 
 <script>
@@ -445,6 +431,28 @@ function select_allpack()
     $("#select_count").html($("input.textallpack:checked").length+" Selected");
 }
 </script>
+
+<script>
+
+function select_alltrans()
+{
+  if ($("#alltrans").is(':checked'))
+  {
+      $(".textalltrans").each(function (){
+           $(this).prop("checked", true);
+      });
+  }
+  else
+ {
+     $(".textalltrans").each(function (){
+          $(this).prop("checked", false);
+     });
+  }
+
+    $("#select_count").html($("input.textalltrans:checked").length+" Selected");
+}
+</script>
+
 <script>
 
 function select_allenve()
@@ -472,12 +480,13 @@ function select_alltext(x)
     var inv_no  = x.value;
     if(x.checked == false)
     {
-      $('input:checkbox[value="' + inv_no + '"]').prop('checked',false);
+      $('input:checkbox[id="' + inv_no + '"]').prop('checked',false);
     }
     else
     {
-      $('input:checkbox[value="' + inv_no + '"]').prop('checked',true);
+      $('input:checkbox[id="' + inv_no + '"]').prop('checked',true);
     }
+
 
 }
 </script>

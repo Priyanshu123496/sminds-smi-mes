@@ -49,6 +49,20 @@ body{
 	<form method="post" action="{{action('uts_testController@create')}}" class="form">
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
 	<table style="width:90%; height:80%; font-size:80%;">
+		<tr>
+	<td><p style="width:200px; font-size:30;">Device id</p></td>
+	<td><select name="d_id" style="width:150px; font-size:24; height:100px;" required >
+	<option value="1" selected>1</option>
+	<option value="2">2</option>
+	<option value="3">3</option>
+	<option value="4">4</option>
+	<option value="5">5</option>
+	<option value="6">6</option>
+	<option value="7">7</option>
+	<option value="8">8</option>
+  </select></td>
+	</tr>
+		<tr>
 	<td><p style="width:200px; font-size:30;">WO No.</p></td>
 	<td><select name="w_id" style="width:150px; font-size:24; height:100px;" onchange="showUser(this);" required >
 	<option value="">Select WO</option>
@@ -131,7 +145,8 @@ function weight(x)
 															 {
 															 alert('Weighing machine is Off');
 															 }
-															 else if(data == 655.35)
+															 <!--  // Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
+															 else if(data > 655)
 															 {
 																	x.value = 0;
 															 }

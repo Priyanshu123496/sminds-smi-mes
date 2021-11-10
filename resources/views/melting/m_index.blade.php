@@ -144,7 +144,7 @@
           <th></th>
           <th></th>
           <th>&nbsp;&nbsp;
-      जस्ता बाकी</th>
+      जस्ता बाक&nbsp;</th>
 
         <th>&nbsp;&nbsp;तांबा बाकी</th>
 
@@ -154,26 +154,29 @@
           <td></td>
           <td></td>
           <td></td>
-          <td>&nbsp;<input type="number" step='0.001' name="txtzr" id="txtzr" value=0 class="txtzr" style="background-color:black; color:lime;font-weight: bold;width:40%" readonly></td>
-          <td>&nbsp;<input type="number" step='0.001' name="txtcr" id="txtcr" value=0 class="txtcr" style="background-color:black; color:lime;font-weight: bold;width:40%" readonly></td>
+          <td>&nbsp;<input type="number" step='0.001' name="txtzr" id="txtzr" class="txtzr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
+          <td>&nbsp;<input type="number" step='0.001' name="txtcr" id="txtcr" class="txtcr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
     </tr>
         <tr>
           <th>Tick&nbsp;</th>
-          <th>&nbsp;&nbsp;&nbsp;पीतल&nbsp;</th>
+          <th>&nbsp;&nbsp;&nbsp;पीतल वजन</th>
           <th>&nbsp;पीतल में<br>&nbsp;तांब %</th>
-          <th>&nbsp;&nbsp;
-      जस्ता</th>
+          <th>
+      जस्ता वजन</th>
 
-        <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;तांबा</th>
+        <th>&nbsp;तांबा वजन</th>
         <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
         </tr>
         <tr>
-          <td><input type="radio" name="group1" id="radiobr" value="Brass" checked="checked" onclick="check(this)"/></td>
-          <td>&nbsp;<input type="number" step='0.001'name="txtb1" id="txtb1" value=0 class="qty3" style ="width:40%" ></td>
-          <td>&nbsp;<input type="number" step='0.001'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:40%" value=0 onchange ="comtextfun()"></td>
-          <td>&nbsp;<input type="number" step='0.001'name="txtz1" id="txtz1" class="qty2" style ="width:40%" value=0 onchange="comtextfun()"></td>
+          <td>&nbsp;&nbsp;&nbsp;<input type="radio" name="group1" id="radiobr" value="Brass" checked="checked" onclick="check(this)" /></td>
+          <td>&nbsp;&nbsp;<input type="number" step='0.001'name="txtb1" id="txtb1" class="qty3" style ="width:60%" value=0 onclick="weight(this)"></td>
+          <!--<td>&nbsp;<input type="number" step='0.001'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:40%" value=0 onchange ="comtextfun()"></td>-->
+          <td>&nbsp;<input type="number" step='0.001'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:60%" value=0 onchange ="comtextfun()"></td>
+        <!--  // Date:14-10-2020 Priyanshu Goradia  :: added onclick="weight(this)"; to get weight atomatically -->
+          <td>&nbsp;<input type="number" step='0.001'name="txtz1" id="txtz1" class="qty2" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
+          <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
           <td>
-      	&nbsp;<input type="number" step='0.001' name="txtc1" id="txtc1" value=0 class="qty1" style ="width:40%" onchange="comtextfun()"></td>
+      	&nbsp;<input type="number" step='0.001' name="txtc1" id="txtc1" class="qty1" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
       	</td>
       </tr>
       <tr>
@@ -187,12 +190,14 @@
         <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Add'>
     </tr>
       <tr>
-        <td><input type="radio" name="group1" id="radiocu" value="Copper" onclick="check(this)"/></td>
+        <td>&nbsp;&nbsp;&nbsp;<input type="radio" name="group1" id="radiocu"  value="Copper" onclick="check(this)" /></td>
         <td></td>
         <td></td>
-        <td>&nbsp;<input type="number" step='0.001'name="txtz2" id="txtz2" class="qty2" style ="width:40%; background-color:Black" value=0 onchange="comtextfun()"></td>
+        <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
+        <td>&nbsp;<input type="number" step='0.001'name="txtz2" id="txtz2" class="qty2" style ="width:60%; background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
+        <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
         <td>
-      &nbsp;<input type="number" step='0.001' name="txtc2" id="txtc2" value=0 class="qty1" style ="width:40%; background-color: Black" value=0 onchange="comtextfun()"></td>
+      &nbsp;<input type="number" step='0.001' name="txtc2" id="txtc2" value=0 class="qty1" style ="width:60%; background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
     </tr>
     		</table>
         <br>
@@ -265,13 +270,17 @@ function check(radsel) {
   else if(radsel.id == 'radiobr')
   {
     document.getElementById('txtcomp2').disabled = false;
+    document.getElementById('txtcomp2').value = 0;
     document.getElementById('txtcomp2').style.backgroundColor = "white";
     document.getElementById('txtb1').disabled = false;
+    document.getElementById('txtb1').value = 0;
     document.getElementById('txtb1').style.backgroundColor = "white";
     document.getElementById('txtc1').disabled = false;
+    document.getElementById('txtc1').value = 0;
     document.getElementById('txtc1').style.backgroundColor = "white";
     document.getElementById("txtc1").readOnly = false;
     document.getElementById('txtz1').disabled = false;
+    document.getElementById('txtz1').value = 0;
     document.getElementById('txtz1').style.backgroundColor = "white";
     document.getElementById("txtz1").readOnly = false;
 
@@ -288,6 +297,7 @@ function check(radsel) {
 
 function comtextfun()
 {
+
   //var sum = 0;
   // 10-03-2020 Priyanshu : Expected copper Readonly Parameter
   var accepc = parseFloat(document.getElementById('txtcr').value);
@@ -311,6 +321,7 @@ function comtextfun()
   var brcompo = parseFloat(document.getElementById("txtcomp2").value);
   //10-03-2020 Priyanshu : Brass scrap weight
   var brscr_wt = parseFloat(document.getElementById("txtb1").value);
+
   //10-03-2020 Priyanshu : Zinc scrap weight
   var zinc_wt = parseFloat(document.getElementById("txtz1").value);
   //10-03-2020 Priyanshu : Copper scrap weight
@@ -342,6 +353,7 @@ function comtextfun()
     // 10-03-2020 Priyanshu : Checking if any one of brass scrap / brass compo is not entered
     if (document.getElementById('radiobr').checked)
     {
+
       if(brscr_wt == 0 || brscr_wt == null)
       {
         if(brcompo != 0 || brcompo != null)
@@ -361,12 +373,23 @@ function comtextfun()
         }
       }
     // 10-03-2020 Priyanshu : if Both Brass scrap and compostion  entered calculate
+
     if( brcompo != 0 || brcompo != null && brscr_wt != 0 || brscr_wt != null)
     {
+      // 02-05-2021 Priyanshu : settin brcompo to brass actual composition
+
+        if(brcompo == 61 || brcompo == 60)
+        {
+          brcompo = 60.5;
+        }
+        else if (brcompo == 63)
+        {
+          brcompo = 63;
+        }
         var cu_in_br = brscr_wt*brcompo/100;
         var zn_in_br = brscr_wt - cu_in_br;
         // 10-03-2020 Priyanshu : if entering the loop first time
-        if(accepc == 0 && accepz == 0 && brcompo != compo && zinc_wt == 0 && cu_wt == 0)
+        if(brcompo != compo && zinc_wt == 0 && cu_wt == 0)
         {
           if (brcompo > compo)
           {
@@ -547,12 +570,12 @@ function submit_check()
   return_value = true;
   if (document.getElementById('radiocu').checked)
   {
-    if(zinc_wt2 != 0 && cu_wt2 == 0)
+    if(zinc_wt2 >= 1 && cu_wt2 == 0)
     {
       alert("enter copper weight");
       return_value = false;
     }
-    else if(cu_wt2 !=0 && zinc_wt2 == 0)
+    else if(cu_wt2 >=1 && zinc_wt2 == 0)
     {
       alert("enter zinc weight");
       return_value = false;
@@ -560,12 +583,12 @@ function submit_check()
   }
   else if(document.getElementById('radiobr').checked)
   {
-    if(accepz != 0 && zinc_wt == 0)
+    if(accepz >= 1 && zinc_wt == 0)
     {
       alert("enter zinc weight");
       return_value = false;
     }
-    if(accepc !=0 && cu_wt == 0)
+    if(accepc >=1 && cu_wt == 0)
     {
       alert("enter copper weight");
       return_value = false;
@@ -580,7 +603,7 @@ function submit_check()
 <script type="text/javascript">
 function weight(x)
 {
-						$.get('melting/pytn_wht', function(data)
+						$.get('m_index/pytn_wht', function(data)
 							{
 
 												 if(data>200 && data<250)
@@ -591,17 +614,18 @@ function weight(x)
 															 {
 															 alert('Weighing machine is Off');
 															 }
-															 else if(data == 655.35)
+                               <!--  // Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
+															 else if(data > 655)
 															 {
 																	x.value = 0;
 															 }
 															 else
 															 {
-
 																	x.value = data ;
-
 															 }
 
+
 });
+  //comtextfun();
 }
 </script>

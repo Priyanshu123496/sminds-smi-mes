@@ -111,15 +111,28 @@ Route::group(['middleware' => ['auth']], function ()
 
           });
 
+          Route::group(['prefix' =>'sendmail'], function () {
+          Route::match(['get', 'post'],'/', 'SendMailController@index');
+          //Route::match(['get', 'post'], 'update','ewaybillController@ewbupdate');
+
+          });
+
           Route::group(['prefix' =>'net_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@create');
-          Route::get('pytn_wht', 'uts_testController@pytnweight');
+          Route::get('pytn_wht', 'uts_testController@pytnweight_2');
           Route::get('net_wht', 'uts_testController@netwt');
 
           });
+
+          Route::group(['prefix' =>'casted_weight'], function () {
+          Route::match(['get','post'],'/', 'uts_testController@casted_create');
+          Route::get('pytn_wht', 'uts_testController@casted_pytnweight_4');
+          Route::get('net_wht', 'uts_testController@casted_netwt');
+          });
+
           Route::group(['prefix' =>'gross_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@grosscreate');
-          Route::get('pytn_wht', 'uts_testController@pytnweight');
+          Route::get('pytn_wht', 'uts_testController@pytnweight_2');
           Route::match(['get','post'],'gross_wht', 'uts_testController@grosswt');
           //Route::post('gross_wht','uts_testController@grosswt');
 
@@ -157,11 +170,15 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'],'m_index', 'meltingController@m_index');
           Route::match(['get', 'post'], 'weight', 'meltingController@meltingwt');
           Route::match(['get', 'post'], 'gasrecord', 'meltingController@gasrecord');
-          Route::get('pytn_wht', 'uts_testController@pytnweight');
+          // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
+          Route::get('m_index/pytn_wht', 'uts_testController@pytnweight');
+         // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
+          Route::get('weight/pytn_wht', 'uts_testController@pytnweight');
             Route::match(['get', 'post'], 'record', 'meltingController@record');
           });
           Route::group(['prefix' =>'Draw'], function () {
           Route::match(['get', 'post'],'/', 'DrawController@index');
+          Route::match(['get', 'post'],'planning', 'DrawController@planning');
           Route::match(['get','post'],'data', 'DrawController@data');
           Route::match(['get', 'post'], 'record', 'DrawController@record');
           });
@@ -174,6 +191,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get','post'],'profile_auto', 'AnnealingController@profile_auto');
           Route::match(['get','post'],'profile_trial', 'AnnealingController@profile_trial');
           //Route::match(['get','post'],'anneal_start', 'AnnealingController@anneal_start');
+          Route::get('pytn_wht', 'uts_testController@casted_pytnweight_4');
           Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
           });
           Route::group(['prefix' =>'Mail'], function () {
@@ -206,7 +224,7 @@ Route::group(['middleware' => ['auth']], function ()
         });
         Route::group(['prefix' =>'Inward'], function () {
         Route::match(['get','post'],'/', 'InwardController@partycreate');
-      Route::get('data', 'InwardController@partydata');
+        Route::get('data', 'InwardController@partydata');
         Route::match(['get', 'post'], 'entry','InwardController@inwardEntry');
       });
       Route::group(['prefix' =>'party_package'], function () {

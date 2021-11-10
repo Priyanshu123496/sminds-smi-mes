@@ -78,13 +78,13 @@ class compositionController extends Controller {
 
             /*  on submit insert the record in composition table*/
             DB::insert('insert into compositions (compo_name,cumin,cumax,znmin,znmax,snmin,snmax,pbmin,pbmax,nimin,nimax,femin,femax,pmin,pmax,almin,almax,
-            mnmin,mnmax,bimin,bimax,simin,simax,Arsmin,Arsmax,smin,smax)
-                                          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            mnmin,mnmax,bimin,bimax,simin,simax,Arsmin,Arsmax,smin,smax,density)
+                                          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                           [$request->compo_name,$request->cumin,$request->cumax,$request->znmin,$request->znmax,
                                           $request->snmin,$request->snmax,$request->pbmin,$request->pbmax,$request->nimin,$request->nimax,
                                           $request->femin,$request->femax,$request->pmin,$request->pmax,$request->almin,$request->almax,
                                           $request->mnmin,$request->mnmax,$request->bimin,$request->bimax,$request->simin,$request->simax,
-                                          $request->Arsmin,$request->Arsmax,$request->smin,$request->smax]);
+                                          $request->Arsmin,$request->Arsmax,$request->smin,$request->smax,$request->density]);
             return response()->json([
                   'fail' => false,
                   'redirect_url' => url('composition')
@@ -136,6 +136,7 @@ class compositionController extends Controller {
             $compositions->Arsmax = $request->Arsmax;
             $compositions->smin = $request->smin;
             $compositions->smax = $request->smax;
+            $compositions->density = $request->density;
             $compositions->save();
             return response()->json([
                 'fail' => false,

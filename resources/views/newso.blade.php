@@ -203,7 +203,7 @@ var partyarray=<?php echo $p_name;?>;
                 <datalist id="fcharge_list" name="fcharge_list">
                       <option value='Paid'>Paid</option>
                       <option value='To_Pay'>To_Pay</option>
-                      <option value='Paid_Inclusive'>Paid_Inclusive</option>
+                      <!--<option value='Paid_Inclusive'>Paid_Inclusive</option>-->
                 </datalist>
             </div>
         </td>
@@ -293,7 +293,7 @@ function validatefcharge(x)
 {
   var fpaid = x.value.trim();
   var flag_freight = 0;
-  if(fpaid == "Paid" || fpaid == "To_Pay" || fpaid == "Paid_Inclusive")
+  if(fpaid == "Paid" || fpaid == "To_Pay")
   {
     flag_freight = 1;
   }

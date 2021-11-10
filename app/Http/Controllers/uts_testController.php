@@ -72,6 +72,7 @@ class uts_testController extends Controller
         else {
                       $flag=1;
                       $flag1=1;
+                      $d_id = $request->d_id;
                       $w_id = $request->w_id;
                       $bundle_no = $request->bundle_no;
                       $wt = $request->wt;
@@ -317,12 +318,12 @@ public function getutsvalues(Request $request)//getting weight data from to weig
           	{
           		if($mod == 1)
           		{
-          			$j = $j +4;
+          			$j = $j - 1;
           			//echo $j;
           		}
           		elseif($mod == 2)
           		{
-          			$j = $j +3;
+          			$j = $j -2;
           			//echo $j;
           		}
           		elseif($mod == 3)
@@ -340,6 +341,90 @@ public function getutsvalues(Request $request)//getting weight data from to weig
           	$value1 = $j / 100;
           	echo $value1;
         }
+// weight functionality code end
+
+public function pytnweight_2(Request $request)//getting weight data from to weighing machine for net weight and gross weight
+{
+  exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_2.py", $out, $status);
+    $i = $out[0];
+    //echo $i."<br>";
+
+    $j = $i * 100;
+
+    $mod = $j % 5;
+
+    //echo $mod;
+    if($mod != 0)
+    {
+      if($mod == 1)
+      {
+        $j = $j - 1;
+        //echo $j;
+      }
+      elseif($mod == 2)
+      {
+        $j = $j -2;
+        //echo $j;
+      }
+      elseif($mod == 3)
+      {
+        $j = $j +2;
+        //echo $j;
+      }
+      elseif($mod == 4)
+      {
+        $j = $j +1;
+        //echo $j;
+      }
+
+    }
+    $value1 = $j / 100;
+    echo $value1;
+}
+// net weight functionality code end
+
+public function casted_pytnweight_4(Request $request)//getting weight data from to weighing machine for net weight and gross weight
+{
+  exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_4.py", $out, $status);
+    $i = $out[0];
+    //echo $i."<br>";
+
+    $j = $i * 100;
+
+    $mod = $j % 5;
+
+    //echo $mod;
+    if($mod != 0)
+    {
+      if($mod == 1)
+      {
+        $j = $j - 1;
+        //echo $j;
+      }
+      elseif($mod == 2)
+      {
+        $j = $j -2;
+        //echo $j;
+      }
+      elseif($mod == 3)
+      {
+        $j = $j +2;
+        //echo $j;
+      }
+      elseif($mod == 4)
+      {
+        $j = $j +1;
+        //echo $j;
+      }
+
+    }
+    if ($j > 65000)
+    {
+      $j = 0 ;
+    }
+    $value1 = $j / 100;
+    echo $value1;
+}
 // net weight functionality code end
 
 
@@ -567,7 +652,7 @@ public function grosswt(request $request)// display gross weight record after wo
                           }
 
                         }
-                        if($m_load > 500)
+                        if($m_load > 5000)
                         {
                           echo "<script>alert('Maximum load 5000 કરતાં ઓછું હોવું જોઈએ');
                                       </script>";
@@ -579,7 +664,7 @@ public function grosswt(request $request)// display gross weight record after wo
                                         </script>";
                         }
 
-                        if($b_load > 500)
+                        if($b_load > 5000)
                         {
                           echo "<script>alert('break load 5000 કરતાં ઓછું હોવું જોઈએ');
                                         </script>";
@@ -772,8 +857,8 @@ public function grosswt(request $request)// display gross weight record after wo
                       							if($n_elogmax == $max_elog && $n_elogmin == $min_elog && $n_utsmax == $max_uts && $n_utsmin == $min_uts)
                       							{
   	                                  echo "<script>alert('".$alert_msg1."')</script>";
-                                      echo "<script>alert('update2');
-                                                  </script>";
+                                      //echo "<script>alert('update2');
+                                              //    </script>";
                                       DB::table('bun_data')
                                           ->where('wo_id',$w_id)
                                           ->where('bundle_no',$bundle_no)
@@ -1196,5 +1281,170 @@ public function grosswt(request $request)// display gross weight record after wo
         }//end  else
 
     }//end uts record function
+
+    // 22042021 Priyanshu : creating following function for Casted material weighing through weighing scale
+    public function casted_create(Request $request)
+    {
+      error_reporting(0);
+      //ini_set('memory_limit','2048M');
+      $user_party = DB::table('users')
+                  ->where('name',Auth::user()->name)
+                ->pluck('company_name');
+
+      $party_package = DB::table('party_packages')
+                      ->where('party_name',$user_party[0])
+                      ->pluck('package');
+
+      $access_pages = DB::table('pages');
+      if($party_package[0] == 'Basic')
+      {
+        $access_pages->where('Basic','yes');
+      }
+      if($party_package[0] == 'Advance')
+      {
+        $access_pages->where('Advance','yes');
+      }
+      if($party_package[0] == 'Super_Advance')
+      {
+        $access_pages->where('Super_Advance','yes');
+      }
+
+      $access_pages=$access_pages->get();
+      foreach ($access_pages as $key => $value)
+      {
+        // code...
+        $sub_type[]=$access_pages[$key]->sub_type;
+      }
+      // 28-06-2021: Priyanshu : change to get last two rows from melting batch wt
+      //$melting_batch_last = DB::table('melting_batch_wt')
+        //            ->where('status', '=', 'started')
+        //            ->get();
+        $melting_batch_last = DB::table('melting_batch_wt')
+                    //  ->where('status', '=', 'started')
+                      ->orderBy('batch_no','dsc')
+                      ->LIMIT(2)
+                      ->get();
+
+      $casted_weight_data = DB::table('casted_weight')
+                    ->where('Melting_no', '=', $melting_batch_last[0]->batch_no )
+                    ->get();
+      $latest_coil_no = count($casted_weight_data);
+
+      $dc_data_list = DB::table('die_cooler')
+                    ->where('status', '=', 'ok')
+                    ->get();
+        if ($request->isMethod('get'))
+            return view('casted_weight.form', compact('sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no'));
+        else {
+                      $flag=1;
+                      $flag1=1;
+                      //$d_id = $request->d_id;
+                      $melting_id = $request->melting_id;
+                      $dc_id = $request->dc_id;
+                      $coil_id = $request->coil_id;
+                      $wt = $request->wt;
+                      if($melting_id == 'no')
+                      {
+                        echo "<script>alert('Select Melting batch Number');
+                                      window.location.replace('/casted_weight')</script>";
+                      }
+                      if($wt!='')
+                      {
+                               $casted_wt_latest = DB::table('casted_weight')
+                                             ->where('melting_no', '=', $melting_id)
+                                             ->get();
+                               if(count($casted_wt_latest) > 0  )
+                               {
+
+                               $flag=0;
+
+                               }
+                               if($wt != 0)
+                               {
+                               if($flag == 0)
+                                 {
+                                   foreach($casted_wt_latest AS $nkey => $nvalue)
+                                   {
+                                    if($casted_wt_latest[$nkey]->melting_no == $melting_id && $casted_wt_latest[$nkey]->coil_no == $coil_no)
+                                     {
+                                       DB::table('casted_weight')
+                                       ->where('melting_no', $melting_id)
+                                       ->where('coil_no',$casted_wt_latest[$nkey]->coil_no)
+                                       ->update([
+                                                'coil_wt' => $wt
+                                               ]);
+                                             $flag1=0;
+                                     }
+                                    }
+                                   if($flag1==1)
+                                   {
+                                     DB::insert('insert into casted_weight (melting_no,dc_no,coil_no,coil_wt)
+                                                                   values(?,?,?,?)',[$melting_id,$dc_id,$coil_id,$wt]);
+                                   }
+                                 }
+                               else
+                               {
+                                 DB::insert('insert into casted_weight (melting_no,dc_no,coil_no,coil_wt)
+                                                               values(?,?,?,?)',[$melting_id,$dc_id,$coil_id,$wt]);
+                                 }
+                               }
+
+                               \Artisan::call('cache:clear');
+                                   return redirect()->back()->with('status','Cache Cleared!');
+                            }//end if
+
+                    }//end else
+                  }//end else
+
+        // 22042021 Priyanshu : creating following function for Casted material weighing through weighing scale
+        public function casted_netwt(Request $request)
+        {
+          $q = intval($request->q);
+            if($q != "no")
+            {
+              $flag=1;
+              $g=1;
+              $sum_qty=0;
+
+              $casted_weight_list = DB::table('casted_weight')
+                            ->where('Melting_no', '=', $q)
+                            ->orderBy('casted_wt_id','asc')
+                            ->get();
+
+              if(count($casted_weight_list) > 0)
+              {
+                $flag=0;
+              }
+              //print_r($uts_tests);
+
+              if($flag == 0)
+              {
+                echo "<div class='table-responsive'><table border='1' style='height:40%; width: 40%; font-size:30;'>";
+                echo "<tr>";
+                  echo "<td>Coil_No</td>";
+                  echo "<td>Net WT</td>";
+                echo "</tr>";
+
+                  foreach($casted_weight_list AS $key => $value)
+                  {
+                        echo "<tr bgcolor='red'>";
+                        echo "<td>".$casted_weight_list[$key]->coil_no."</td>";
+                        echo "<td>".$casted_weight_list[$key]->coil_wt."</td>";
+                        $sum_qty = $sum_qty + $casted_weight_list[$key]->coil_wt;
+                      echo "</tr>";
+                    }
+                echo "<tr>";
+                  echo "<td>Total</td>";
+                  echo "<td>".$sum_qty."</td>";
+                echo "</tr>";
+                echo "</table></div>";
+              }
+              else
+              {
+                echo "data not found";
+              }
+            }
+        }
+
 
 }//end controller

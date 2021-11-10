@@ -63,13 +63,13 @@
 
   <table align="center" width="350" height="100">
 
-  	<th><font color="red"><b>क्रूसिबल :</th>
+  	<th><font><b>क्रूसिबल :</th>
 
-  	<th><font color="red"><b>&nbsp;&nbsp;&nbsp;बैच :</th>
+  	<th><font><b>&nbsp;&nbsp;&nbsp;बैच :</th>
 
-  	<th><font color="red"><b>&nbsp;&nbsp;&nbsp;ग्रेड:</th>
+  	<th><font><b>&nbsp;&nbsp;(1)&nbsp;ग्रेड:</th>
 
-  	<th><font color="red"><b>&nbsp;&nbsp;&nbsp;ग्रेड:</th>
+  	<th><font><b>&nbsp;&nbsp;(2)&nbsp;ग्रेड:</th>
   	</tr>
   	<tr>
   		<td><input type="number" id="txtcruce" name="txtcruce" style="width:60%" value = "1" readonly ></b></font>
@@ -84,13 +84,15 @@
             <option value="CuZn25">75</option>
   					<option value="CuZn20">80</option>
             <option value="CuZn10">90</option>
+            <option value="CuSi1Mn">SiB-1</option>
+            <option value="CuSi3Mn">SiB-3</option>
+            <option value="CuSn2">Sn-2</option>
 					</select></center></b></font></td>
   		<td><input type="Number" id="txtcompo" name="txtcompo" style="width:60%" step="0.001" ></b></font></td>
   	</tr>
 
   	<tr>
-      <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  कुल मेला</th>
+      <th>&nbsp;&nbsp;&nbsp;&nbsp;(6)कुल मेल </th>
          <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   तांबा</th>
       <th><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;जस्ता/<br>
@@ -109,14 +111,13 @@
     </tr>
     <tr>
   	<tr>
-      <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  तांबा</th>
+      <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(7)तांबा</th>
 
-      <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;जस्ता /<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  टिन</th>
-  	<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;पी <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;तांबा</th>
-  	<th>&nbsp;&nbsp;निचे  <br>&nbsp;बचा
-  माल</th>
+      <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(8)जस्ता /<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  टिन kg</th>
+  	<th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(9)पी <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;तांब kg</th>
+  	<th>&nbsp;&nbsp;(3)निचे  <br>&nbsp;बचा
+  माल वजन</th>
     </tr>
 
     <tr>
@@ -128,52 +129,57 @@
   	<td>&nbsp;<input type="number" step="0.001" name="rmela" id="rmela" class="rmela" style="font-weight: bold;width:70%" value=0></td>
     </tr>
     <tr>
+      <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
       <td>
-  	1)&nbsp;<input type="number" step='0.001' name="txtc1" id="txtc1" class="qty1"style ="width:60%" onchange="coptextfun()"></td>
-
-      <td>1)&nbsp;<input type="number" step='0.001'name="txtz1" id="txtz1" class="qty2" style ="width:60%" onchange="zinctexfun()"></td>
+  	1)&nbsp;<input type="number" step='0.001' name="txtc1" id="txtc1" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
+<!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
+      <td>1)&nbsp;<input type="number" step='0.001'name="txtz1" id="txtz1" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()"></td>
   	<td>1)&nbsp;<input type="number" step='0.001'name="txtp1" id="txtp1" class="qty3" style="display:none;width:60%" onchange="pcoptextfun()">
   	</td>
-  	<td><font color="red"><b>&nbsp;
-
-  मेला (तांबा):</td>
+  	<td><font><b>&nbsp;
+  (4)उसका मेला (तांब%):</td>
     </tr>
     <tr>
+      <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
       <td>
-  	2)&nbsp;<input type="number" step='0.001' name="txtc2" id="txtc2" class="qty1"style ="width:60%" onchange="coptextfun()"></td>
-
-      <td>2)&nbsp;<input type="number" step='0.001' name="txtz2" id="txtz2" class="qty2" style ="width:60%" onchange="zinctexfun()"></td>
+  	2)&nbsp;<input type="number" step='0.001' name="txtc2" id="txtc2" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
+<!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
+      <td>2)&nbsp;<input type="number" step='0.001' name="txtz2" id="txtz2" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()"></td>
   	<td>2)&nbsp;<input type="number" step='0.001' name="txtp2" id="txtp2" class="qty3" style="display:none;width:60%" onchange="pcoptextfun()"></td></td>
 
   	<td><input type="number" step='0.001' name="compor" id="compor"  style ="width:60%"></td>
     </tr>
     <tr>
+      <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
       <td>
-  	3)&nbsp;<input type="number" step='0.001' name="txtc3" id="txtc3" class="qty1"style ="width:60%" onchange="coptextfun()"></td>
-
-      <td>3)&nbsp;<input type="number" step='0.001' name="txtz3" id="txtz3" class="qty2" style ="width:60%" onchange="zinctexfun()"></td>
+  	3)&nbsp;<input type="number" step='0.001' name="txtc3" id="txtc3" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
+<!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
+      <td>3)&nbsp;<input type="number" step='0.001' name="txtz3" id="txtz3" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()" ></td>
   	 <td></td>
-  	<td><font color="red"><b>
-  स्क्रैप :</td>
+  	<td><font><b>
+  (5)स्क्रैप kg</td>
     </tr>
     <tr>
       <td>
-  	4)&nbsp;<input type="number" step='0.001' name="txtc4" id="txtc4" class="qty1"style ="width:60%" onchange="coptextfun()"></td>
-
-      <td>4)&nbsp;<input type="number" step='0.001' name="txtz4" id="txtz4" class="qty2" style ="width:60%" onchange="zinctexfun()"></td>
+        <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
+  	4)&nbsp;<input type="number" step='0.001' name="txtc4" id="txtc4" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
+<!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
+      <td>4)&nbsp;<input type="number" step='0.001' name="txtz4" id="txtz4" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()"></td>
   	<td></td>
   	 <td><input type="number" step='0.001' name="scrap" id="scrap"  style ="width:60%" value=0></td>
     </tr>
     <tr>
+      <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
       <td>
-  	5)&nbsp;<input type="number" step='0.001' name="txtc5" id="txtc5" class="qty1"style ="width:60%" onchange="coptextfun()"></td>
+  	5)&nbsp;<input type="number" step='0.001' name="txtc5" id="txtc5" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
       <td></td>
 
 
     </tr>
     <tr>
+      <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
       <td>
-  	6)&nbsp;<input type="number" step='0.001' name="txtc6" id="txtc6" class="qty1"style ="width:60%" onchange="coptextfun()"></td>
+  	6)&nbsp;<input type="number" step='0.001' name="txtc6" id="txtc6" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
       <td></td>
   	</td>
     </tr>
@@ -1163,5 +1169,34 @@ if(adcompo == "")
     var prev_qty_r = document.getElementById('rmela').value;
     var totalmela = parseFloat(totalc) + parseFloat(totalz)+ parseFloat(totalp)+parseFloat(scrap)+parseFloat(prev_qty_r);
     $(".txttm").val(totalmela);
+}
+</script>
+<script type="text/javascript">
+function weight(x)
+{
+						$.get('weight/pytn_wht', function(data)
+							{
+
+												 if(data>200 && data<250)
+															 {
+															 alert('Overloaded WT');
+															 }
+															 else if(data == 600)
+															 {
+															 alert('Weighing machine is Off');
+															 }
+                               <!--  // Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
+															 else if(data > 655)
+															 {
+																	x.value = 0;
+															 }
+															 else
+															 {
+
+																	x.value = data ;
+
+															 }
+
+});
 }
 </script>
