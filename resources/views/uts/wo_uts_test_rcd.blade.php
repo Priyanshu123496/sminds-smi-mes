@@ -4,50 +4,55 @@
 @extends('layouts.dashboard')
 
 @section('section')
+
 <!-- display all pending work order for uts record -->
-<form method="post" action="{{action('uts_testController@wo_uts_rcd')}}" class="form">
+<form method="post" action="{{action('uts_testController@wo_uts_rcd')}}" class="form form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
--->
-<div class="float-right">
-    <input type="submit"  name = 'submit' id="login-button" class="btn btn-primary" style="color: white" value='Submit'></button>
-<!--
-</div>
 
-  <center><h2>UTS testing Record</h2></center>
 
-  <hr/>
+<center>
+ <font size='5px'><b>UTS Testing List</b></font><br><br>
+</center>
 
-    </div>
-  --><table class="table table-bordered" id='demo'>
 
-      <thead class="bg-dark">
+<div class="userflex-container" style='float:right' >
+    <div> 
+        <input type="submit"  name = 'submit' id="login-button" class="btn btn-primary"  value='Submit'/>
+     </div>
+      
+</div>  
+
+<br>
+
+<div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
+      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+        <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th style="vertical-align: middle;width:100px;">
               वर्क आर्डर न.
               </th>
 
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
               पार्टी नाम
               </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
               बुकिंग
                 </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
                 रेश्यो
                 </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
               फाइनल साइज
             </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
               सेमि फाइनल साइज
               </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
               क्वांटिटी(Kg)
             </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:100px;">
                 Show UTS Data
           </th>
 
@@ -65,16 +70,16 @@
 
       @foreach($work_orders as $work_order)
         <tr>
-        <td style="vertical-align: middle" align="center">{!! Form::label("id",($work_order->id) % 1000,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("party_name",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("booking",$work_order->booking,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("Composition",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("Size",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("semi_final",$work_order->semi_final,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("$work_order->Quantity",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("id",($work_order->id) % 1000,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("party_name",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("booking",$work_order->booking,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("Composition",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("Size",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("semi_final",$work_order->semi_final,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">{!! Form::label("$work_order->Quantity",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle; word-wrap:break-word;" align="center">
           <input type="checkbox"  name= "chklisttest[]" id="chklisttest"  value= "{{
-$work_order->id }} " style='width:50%; height:20px;' >
+$work_order->id }} ">
         </td>
         <?php
 
@@ -89,6 +94,7 @@ $work_order->id }} " style='width:50%; height:20px;' >
         </tbody>
 
     </table>
+          </div>
   </form>
 @endguest
 @stop

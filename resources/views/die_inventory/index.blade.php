@@ -1,30 +1,49 @@
-  @guest
 
-  @else
-  @extends('layouts.dashboard')
+   @extends('layouts.dashboard')
   @section('section')
+  <style>
+    body{
+      overflow: hidden;
+    }
+  </style>
+
   <form method="post" action="{{action('dieController@index')}}"  class="form">
     <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-right">
-    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Display">
-  <!--    </div>
+    
+    <center>
+    <font><h1 style="font-size: 2.5rem">Die List</h1></font><br>
+    </center> 
 
-    <div class="float-left">
-    -->
-    <a href='{{url("/die")}}'><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection"></a>
-    <!--</div>
-    <div class="float-right">-->
-    <a href="#modalForm" data-toggle="modal" data-href="{{url('die/create')}}"
-           class="btn btn-primary">Add New Die</a>
+    <div class="userflex-container">
+
+    <div><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Display">
     </div>
-    <center><h1 style="font-size: 2.5rem">Die List</h1></center>
 
+    <div><a href='{{url("/die")}}'><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection"></a>
+   </div>
+
+    <div><a href="#modalForm" data-toggle="modal" data-href="{{url('die/create')}}"
+           class="btn btn-primary">Add New Die</a></div>
+
+   
+
+
+</div>
+
+<br>
+
+
+<div>
 <?php
 error_reporting(0);
  ?>
-<table class="table table-bordered bg-light">
-        <thead class="bg-dark">
+</div>
+  
+<div class="tableFixHead"  style="padding: 0;border:0px;clear:both;" align="center"  align="center" >
+      <table class="table table-bordered table-responsive" style='border: 1px solid #ddd;' >
+
+
+        <thead >
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
             <th style="vertical-align: middle">
@@ -87,6 +106,7 @@ error_reporting(0);
                 <option value='Out of House'>Out of House</option>
               </select>
             </td>
+            <td></td>
           </tr>
         @php
             $i=1;
@@ -112,31 +132,34 @@ error_reporting(0);
                 <td style="vertical-align: middle">{{$die->breadth}}</td>
                 <td style="vertical-align: middle">{{$die->status}}</td>
                 <td style="vertical-align: middle" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('die/update/'.$die->id)}}">
-                        Edit
+                       <i class="fa fa-pencil"></i>
                     </a>
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$die->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                 </td>
             </tr>
         @endforeach
         </tbody>
     </table>
-  </form>
-    <nav>
-
+    </div>
+   <nav>
+        <ul class="pagination justify-content-start">
+          <!--$users->appends(request()->except('page'))->render()-->
+            {{$die_inventory->links('vendor.pagination.bootstrap-4')}}
+        </ul>
     </nav>
-@endguest
+  
+  </form>
 @stop
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
 
 @endsection
-</div>

@@ -31,88 +31,112 @@
 @endsection
 @section('section')
 
-<form method="post" action="{{url('/Proforma/list')}}"  class="form" name="form">
+<form method="post" action="{{url('/Proforma/list')}}"  class="form-inline" name="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-  <div class="float-left">
-    &nbsp;&nbsp;&nbsp;
-    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-  <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
 <?php
-error_reporting(0);
-
-?>
-  </div>
-  <br>
-  <?php
    $year=date('Y');
    ?>
 
-<center>
-  <h5>From : <input type="date" name="from" style="font-size:20px;height:5%;"  value='<?php echo $from;?>'>
-    				To : <input type="date" name="to" style="font-size:20px;height:5%;" value='<?php echo $to;?>'>&nbsp;
-          Party Name :   <input list="p_name" name="p_name" value="{{ $pname }}" id='p_name1' style="width:300px;height:5%;" onfocusout="companyvalidation(this)">
-            <datalist id="p_name" name="p_name">
+<style>
+  
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+
+/* Style the active class, and buttons on mouse-over */
+/* Responsive layout - makes a one column layout instead of a two-column layout */
+
+@media (max-width: 500px) {
+  .flex-container {
+    flex-direction: column;
+  }
+}
+
+ 
+</style>
+
+<center><font size='5px'><b>Proforma List </b></font></center><br><br>
+
+<div class="userflex-container">
+  
+  <div><?php error_reporting(0);?></div>
+  <div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'></div>
+  <div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'  value='<?php echo $to;?>'></div>
+  <div>
+            <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
+            <input list="p_name" name="p_name" value="{{ $pname }}" id='p_name1' class="form-control input-sm" onfocusout="companyvalidation(this)" >
+            <datalist id="p_name" name="p_name"  >
               <?php
               foreach ($sundry_data as $key => $value)
               {
                 echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
               }
               ?>
-            </datalist>
-          </h5>
+            </datalist>  
 
-<hr/>
-</center>
+  </div>
 
-<table class="table table-bordered" id='demo'>
+  
+  <div><input type="submit" id="submit" name='submit' class="btn btn-primary" value='Display' style='margin-top:0px'></div>
+  <div><input type="submit" id="submit" name="submit" class="btn btn-primary" value="Clear Selection" style='margin-top:0px'></div>
 
-    <thead class="bg-dark">
+
+</div><br>
+
+
+<div class="tableFixHead" style='padding:0px' >
+  <table  class='table table-bordered'>
+  <thead>
 
     <tr>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</div></th>-->
+         <th style='vertical-align:top;'><div style="width:60px">
               Proforma No
-            </th>
-        <th style="vertical-align: middle">
+            </div></th>
+         <th style='vertical-align:top;'><div style="width:100px">
               Date
-            </th>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+            </div></th>
+        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</div></th>-->
+         <th style='vertical-align:top;'><div style="width:100px">
               Party Name
-              </th>
-      <th style="vertical-align: middle">
+              </div></th>
+       <th style='vertical-align:top;'><div style="width:100px">
                     Composition
-                    </th>
-      <th style="vertical-align: middle">
+                    </div></th>
+       <th style='vertical-align:top;'><div style="width:50px">
                            Size
-                          </th>
-      <th style="vertical-align: middle">
+                          </div></th>
+       <th style='vertical-align:top;'><div style="width:50px">
          Rate
-        </th>
-      <th style="vertical-align: middle">
+        </div></th>
+       <th style='vertical-align:top;'><div style="width:50px">
             Quantity<br>(In Kg.)
-                        </th>
-      <th style="vertical-align: middle">Sub Total
-      </th>
+                        </div></th>
+       <th style='vertical-align:top;'><div style="width:70px">Sub Total
+      </div></th>
 
-      <th style="vertical-align: middle">
+       <th style='vertical-align:top;'><div style="width:50px">
                   SGST
-      </th>
-        <th style="vertical-align: middle">
+      </div></th>
+         <th style='vertical-align:top;'><div style="width:50px">
                       CGST
-        </th>
-        <th style="vertical-align: middle">
+        </div></th>
+         <th style='vertical-align:top;'><div style="width:50px">
               IGST
-        </th>
-        <th style="vertical-align: middle">
+        </div></th>
+         <th style='vertical-align:top;'><div style="width:100px">
                   Total
-        </th>
+        </div></th>
 
           </tr>
     </thead>
-      </nav>
+     
     <tbody>
       <?php
       if(empty($proforma_datas[0]))
@@ -121,6 +145,7 @@ error_reporting(0);
         echo "<tr><td colspan='12'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
       }
       ?>
+      
   @foreach($proforma_datas as $final_data)
 
     <tr>

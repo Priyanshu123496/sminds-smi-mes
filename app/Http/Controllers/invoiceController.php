@@ -33,6 +33,7 @@ class invoiceController extends Controller
     public function index(Request $request)
         {
           error_reporting(0);
+          $pending_mso = 0;
           $user_party = DB::table('users')
                       ->where('name',Auth::user()->name)
                     ->pluck('company_name');
@@ -95,6 +96,8 @@ class invoiceController extends Controller
         //if we want to change or show the detail of invoice hen this function is used(invoice/list/update)
         public function update(Request $request,$inv_no)
         {
+          error_reporting(0);
+          $pending_mso = 0;
           $user_party = DB::table('users')
                       ->where('name',Auth::user()->name)
                     ->pluck('company_name');
@@ -190,6 +193,9 @@ class invoiceController extends Controller
 public function submit(Request $request)
 {
   //dd($request);
+
+  $inv = 0;
+
   $inv = DB::table('invoice_det')
   ->orderBy('id','desc')
   ->take(1)
@@ -288,6 +294,7 @@ public function submit(Request $request)
 //update net weight and gross weight
 public function bunupdate(Request $request,$id,$bno)
 {
+  $pending_mso = 0;
   $user_party = DB::table('users')
               ->where('name',Auth::user()->name)
             ->pluck('company_name');
@@ -359,6 +366,10 @@ public function bunupdate(Request $request,$id,$bno)
 //selection of bundle code start which we want to make invoice for it
     public function generate_bun(Request $request)
     {
+      error_reporting(0);
+
+      $pending_mso = 0;
+
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
                 ->pluck('company_name');
@@ -517,6 +528,7 @@ return $thecash; // writes the final format where $currency is the currency symb
 //final step for generating the invoice
 public function generate_invoice(Request $request)
     {
+      $pending_mso = 0;
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
                 ->pluck('company_name');
@@ -526,9 +538,9 @@ public function generate_invoice(Request $request)
                       ->pluck('package');
 
       $access_pages = DB::table('pages');
-      $mso_data=DB::table('main_sales_orders')
-                  ->where('SO_status','pending')
-                  ->get();
+      $mso_data     = DB::table('main_sales_orders')
+                      ->where('SO_status','pending')
+                      ->get();
         if(count($mso_data) > 0)
         {
           $pending_mso = 1;
@@ -553,21 +565,24 @@ public function generate_invoice(Request $request)
       }
           session_start();
 //getting session data
-          $date=$_SESSION['date'];
-          $transport=$_SESSION['trans'];
-          $veh_no = $_SESSION['veh_no'];
-          $inv = $_SESSION['invoice'];
-          $paid = $_SESSION['fri_paid'];
-          $woid=$_SESSION['chklistbun'];
+          $date      = $_SESSION['date'];
+          $transport = $_SESSION['trans'];
+          $veh_no    = $_SESSION['veh_no'];
+          $inv       = $_SESSION['invoice'];
+          $paid      = $_SESSION['fri_paid'];
+          $woid      = $_SESSION['chklistbun'];
+
           //print_r($woid);
           $work_order = DB::table('work_orders')
                   ->where('invoice_status', '!=' ,'yes')
                   ->where('net_weight', '=' ,'yes')
                   ->get();
+
           $utsarray = DB::table('bun_data')
                   ->where('inv_status', '!=' ,'yes')
                   ->where('inv_status', '!=' ,'deleted')
                   ->get();
+
           $sales_order = DB::table('sales_orders')
                     ->get();
 
@@ -578,6 +593,7 @@ public function generate_invoice(Request $request)
             	}
                   //  print_r($pieces);
                 error_reporting(0);
+
                       $i=0;
                       $j=0;
                     foreach($pieces AS $key => $value)//getting unique work order
@@ -597,6 +613,7 @@ public function generate_invoice(Request $request)
                       }
                       //echo "end<br>";
                     }
+
                     $wo_uniq = array_unique($test1);
                     $wo_uniq1 = array_unique($test1);
                     $nwo = "";
@@ -735,9 +752,17 @@ public function generate_invoice(Request $request)
                       $sun_data = DB::table('sundry_debtors')//getting gst number of party
                               ->where('party_name', '=' ,$pname)
                               ->get();
+
                               //print_r($sun_data);
                       $codeg = substr($sun_data[0]->GST,0,2);
+                      $tencrclub = $sun_data[0]->tencrclub;
+                      $sundry_debtor_id = $sun_data[0]->id;
                       $distance=$sun_data[0]->distance;
+
+                      $cumulative_invoice= DB::table('customer_cumulative_invoice')//getting gst number of party
+                              ->where('id', '=' ,$sundry_debtor_id)
+                              ->get();
+                      $cumulative_invoice_value = $cumulative_invoice[0]->cumulative_invoice_value;
                       //print_r($codeg);
                       //formating the data
                       $ncompo = "";
@@ -1103,19 +1128,52 @@ foreach($compo_uni AS $ckey => $cvalue)
         $m++;
 
         //setting the product code and hsn number for inv
-        if (strpos($cvalue, 'CuZn') !== false)
+        if (strpos($cvalue, 'CuZn') !== false)  // if shape is shape then it is strip else its wire
         {
-          $pro = "Brass Wire";
-          $pro_code= "740821";
+          if (strpos($size3[$n], 'X') !== false)
+            {
+              $cvalue = "Brass strip";
+              $pro = "Brass strip";
+              $pro_code= "740921";
+            }
+            else
+            {
+              $cvalue = "Brass Wire";
+              $pro = "Brass Wire";
+              $pro_code= "740821";
+            }
+
         }
         elseif (strpos($cvalue, 'CuSn') !== false)
         {
-          $pro = "Tin Wire";
+          if (strpos($size3[$n], 'X') !== false)
+          {
+            $cvalue = "Tin strip";
+            $pro    = "Tin strip";
+          }
+          else
+          {
+            $cvalue = "Tin Wire";
+            $pro    = "Tin Wire";
+          }
+
           $pro_code= "740829";
         }
         elseif (strpos($cvalue, 'Cop') !== false)
         {
-          $pro = "Copper Wire";
+
+          if (strpos($size3[$n], 'X') !== false)
+          {
+            $cvalue = "Copper strip";
+            $pro    = "Copper strip";
+          }
+          else
+          {
+            $cvalue = "Copper Wire";
+            $pro    = "Copper Wire";
+          }
+
+          //$pro = "Copper Wire";
           $pro_code= "740819";
         }
 
@@ -1133,7 +1191,7 @@ foreach($compo_uni AS $ckey => $cvalue)
       //  $sub[$m-1] = $this->moneyFormatIndia($sub[$m-1]);
         $t1.= $m."<br><br>";
         $t2.= $f_bun[$m-1]."<br><br>";
-        $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;<b>".$cvalue." ".$size3[$n]."&nbsp;</b> <br><b>";
+        $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;<b>".$cvalue." ".$size3[$n]."&nbsp;</b> <br><b>"; // TO BE CHANGED
         $t4.= $sum1[$n]." Kgs<br><br>";
         $t5.= $rate[$m-1].".00<br><br>";
         $t6.= $sub[$m-1].".00<br><br>";
@@ -1231,6 +1289,7 @@ else
   $peri =  round(($final * 18) / 100);
   $final_tot = ($final +   $pers +   $perc + $peri);
 }
+
 //echo $final_tot;
 $space_t = "";
 for($i=0; $i<75;$i++)
@@ -1254,6 +1313,34 @@ if(strtoupper($sun_data[0]->country) == 'INDIA')
     $t6.= "<b>".$gst[$t].".00</b><br>";
     //$test_inv.= "</tr>";
   }
+}
+
+//SMI-126 06042022 Nagashree : Addition of TCS on Sales tax
+$tcs_value = 0;
+if($tencrclub == "no")
+{
+  if($cumulative_invoice_value > 5000000)
+  {
+    $tcs_value = round($final_tot * 0.001);
+  }
+  //SMI-126 06042022 Nagashree : the cumulative value has just crossed 50 lakhs in the current invoice
+  else if(($cumulative_invoice_value + $final_tot) > 5000000)
+  {
+    $tcs_value = round((($cumulative_invoice_value + $final_tot) - 5000000) * 0.001);
+  }
+  else {
+    $tcs_value  = 0;
+  }
+  $final_tot = $final_tot + $tcs_value;
+}
+if($tcs_value > 0)
+{
+  $t1.= "<br>";
+  $t2.= "<br>";
+  $t3.= "<b><i>".$space_t."TCS ON SALES </i></b><br>";
+  $t4.= "<br>";
+  $t5.= "<br>";
+  $t6.= "<b>".$tcs_value.".00</b><br>";
 }
 
 //$test_inv.= "<tr>";
@@ -1292,9 +1379,17 @@ else
 }
 $test_inv.="</tr>";
 $test_inv.= "</table>";
+if (date('m') > 3) {
+  $year = date('y')."-".(date('y') +1);
+  $year_wo_hyphen = date('y').(date('y') +1);
+}
+else {
+  $year = (date('y')-1)."-".date('y');
+  $year_wo_hyphen = (date('y')-1).date('y');
+}
         if ($request->isMethod('get'))
         {
-            return view('invoice.invoice_detail',compact('date','transport','veh_no','inv','paid','test_inv','ponum','podate','booking','pname','access_pages','sub_type','pending_mso'));//display invoice detail in form
+            return view('invoice.invoice_detail',compact('date','transport','veh_no','inv','year','paid','test_inv','ponum','podate','booking','pname','access_pages','sub_type','pending_mso'));//display invoice detail in form
         }
         else
         {
@@ -1306,14 +1401,7 @@ $test_inv.= "</table>";
           {
             $aftergstamt = $final;
           }
-          if (date('m') > 3) {
-            $year = date('y')."-".(date('y') +1);
-            $year_wo_hyphen = date('y').(date('y') +1);
-          }
-          else {
-            $year = (date('y')-1)."-".date('y');
-            $year_wo_hyphen = (date('y')-1).date('y');
-          }
+
           //echo $year; // 2015-2016
           $r_id = dechex($inv)."-".$year_wo_hyphen;
           $request_xml='<ENVELOPE>
@@ -1552,6 +1640,49 @@ $test_inv.= "</table>";
                                  </LEDGERENTRIES.LIST>';
                                }
                               }
+                              //SMI-126 060422 Nagashree: XML addition for TCS ON SALES
+                              if($tcs_value >0)
+                              {
+                                $request_xml .= '<LEDGERENTRIES.LIST>
+                                     <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                      <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                                     </OLDAUDITENTRYIDS.LIST>
+                                     <LEDGERNAME>TCS ON SALES</LEDGERNAME>
+                                     <GSTCLASS/>
+                                     <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                                     <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                     <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                                     <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                                     <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                                     <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                                     <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                                     <AMOUNT>'.$tcs_value.'</AMOUNT>
+                                     <VATEXPAMOUNT>'.$tcs_value.'</VATEXPAMOUNT>
+                                     <SERVICETAXDETAILS.LIST>       </SERVICETAXDETAILS.LIST>
+                                     <BANKALLOCATIONS.LIST>       </BANKALLOCATIONS.LIST>
+                                     <BILLALLOCATIONS.LIST>       </BILLALLOCATIONS.LIST>
+                                     <INTERESTCOLLECTION.LIST>       </INTERESTCOLLECTION.LIST>
+                                     <OLDAUDITENTRIES.LIST>       </OLDAUDITENTRIES.LIST>
+                                     <ACCOUNTAUDITENTRIES.LIST>       </ACCOUNTAUDITENTRIES.LIST>
+                                     <AUDITENTRIES.LIST>       </AUDITENTRIES.LIST>
+                                     <INPUTCRALLOCS.LIST>       </INPUTCRALLOCS.LIST>
+                                     <DUTYHEADDETAILS.LIST>       </DUTYHEADDETAILS.LIST>
+                                     <EXCISEDUTYHEADDETAILS.LIST>       </EXCISEDUTYHEADDETAILS.LIST>
+                                     <RATEDETAILS.LIST>       </RATEDETAILS.LIST>
+                                     <SUMMARYALLOCS.LIST>       </SUMMARYALLOCS.LIST>
+                                     <STPYMTDETAILS.LIST>       </STPYMTDETAILS.LIST>
+                                     <EXCISEPAYMENTALLOCATIONS.LIST>       </EXCISEPAYMENTALLOCATIONS.LIST>
+                                     <TAXBILLALLOCATIONS.LIST>       </TAXBILLALLOCATIONS.LIST>
+                                     <TAXOBJECTALLOCATIONS.LIST>       </TAXOBJECTALLOCATIONS.LIST>
+                                     <TDSEXPENSEALLOCATIONS.LIST>       </TDSEXPENSEALLOCATIONS.LIST>
+                                     <VATSTATUTORYDETAILS.LIST>       </VATSTATUTORYDETAILS.LIST>
+                                     <COSTTRACKALLOCATIONS.LIST>       </COSTTRACKALLOCATIONS.LIST>
+                                     <REFVOUCHERDETAILS.LIST>       </REFVOUCHERDETAILS.LIST>
+                                     <INVOICEWISEDETAILS.LIST>       </INVOICEWISEDETAILS.LIST>
+                                     <VATITCDETAILS.LIST>       </VATITCDETAILS.LIST>
+                                     <ADVANCETAXDETAILS.LIST>       </ADVANCETAXDETAILS.LIST>
+                                    </LEDGERENTRIES.LIST>';
+                              }
                               $m=0;
                              foreach($compo_uni AS $ckey => $cvalue)
                              {
@@ -1726,8 +1857,8 @@ $test_inv.= "</table>";
                           </IMPORTDATA>
                          </BODY>
                         </ENVELOPE>';
-                        $file_name = 'C:\Users\admin\Downloads\invoice_'.$inv.'.xml';
-                        file_put_contents($file_name, $request_xml);
+                         $file_name    = 'Upload/invoice/invoice_'.$inv.'.xml';
+                          file_put_contents($file_name, $request_xml);
                         //downloading xml file
                         /* nagashree:commenting out this code so that file is on the server and not on client
                         header('Content-Disposition: attachment;filename=' . $file_name);
@@ -1771,15 +1902,20 @@ $test_inv.= "</table>";
             'subject'=>$subject,
             'a_file'=>$file_name
           );
-
-          Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+          try
           {
-            //var_dump($message);
-            $message->to($data['to_email']);
-            $message->subject($data['subject']);
-            $message->from('crmteam.smi@gmail.com');
-            $message->attach($data['a_file']);
-          });
+            Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+            {
+              //var_dump($message);
+              $message->to($data['to_email']);
+              $message->subject($data['subject']);
+              $message->from('crmteam.smi@gmail.com');
+              $message->attach($data['a_file']);
+            });
+          }
+          catch(Exception $e){
+            // do nothing
+          }
 
           //insert data in invoice_det table
          DB::insert('insert into invoice_det ( inv_no,date,transport,
@@ -1788,12 +1924,23 @@ $test_inv.= "</table>";
                                                 po_number,po_date,
                                                 compo,size,quantity,
                                                 rate,final_qty,total_bundle,
-                                                sub_total,final_total,gst,final_amount,wo_id)
-                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id)
+                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                 [$inv,$date,$transport,$paid,
                                                 $veh_no,$pname,$booking,$ponum,$podate,
                                                 $ncompo,$nsize,$nabc,$nrate,$t_qty,$t_bun,
-                                                $nsub,$sub_total_display,$rate_T1,$final_tot,$nwo]);
+                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo]);
+
+          $update_value =  $cumulative_invoice_value + $final_tot;
+        //  echo"<script type='text/javascript'>
+        //  alert('".$update_value."/".$sundry_debtor_id."')
+        //  location='/invoice';
+        //  </script>";
+          DB::table('customer_cumulative_invoice')
+            ->where('id',$sundry_debtor_id)
+            ->update([
+                    'cumulative_invoice_value'=> $update_value
+                    ]);
 
           $j=0;
         foreach($com AS $key => $value)

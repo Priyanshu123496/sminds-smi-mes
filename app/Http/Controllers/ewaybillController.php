@@ -13,7 +13,9 @@ use Symfony\Component\Finder\Finder;
 use Response;
 use Mail;
 use Auth;
-include 'C:\xampp\htdocs\laraSMI_APP\App\Http\Controllers\PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
+//include 'C:\xampp\htdocs\laraSMI_APP\App\Http\Controllers\PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
+
+include 'PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
 
 /*
         This controller is created for Generating Eway bill,invoice pdf,tc pdf,envelop pdf,packing list pdf:
@@ -33,25 +35,33 @@ class ewaybillController extends Controller
     //display ewaybill data function start
     public function index(Request $request)
     {
+      $pending_mso = 0;
 
-        //$from = date('2018-04-15');
-        //$yesterday = date("Y-m-d", strtotime( '-1 days' ) );
-        $yesterday = date('Y-m-d',strtotime("-1 days"));
-        if (date('m') > 3) {
-          $year = date('y')."-".(date('y') +1);
-          $year_wo_hyphen = date('y').(date('y') +1);
-        }
-        else {
-          $year = (date('y')-1)."-".date('y');
-          $year_wo_hyphen = (date('y')-1).date('y');
-        }
-        $flag=0;
-        $eway_datas= DB::table('invoice_det')
-                    ->where('eb_status','=',0)
-                    ->where('ebn','=',0)
-                    ->where('date','>=',$yesterday)
-                    ->orderBy('invoice_det.id','desc')
-                    ->get();
+      $mso_data=DB::table('main_sales_orders')
+                      ->where('SO_status','pending')
+                      ->get();
+      if(count($mso_data) > 0)
+      {
+        $pending_mso = 1;
+      }
+
+      $yesterday = date('Y-m-d',strtotime("-1 days"));
+      if (date('m') > 3) {
+        $year = date('y')."-".(date('y') +1);
+        $year_wo_hyphen = date('y').(date('y') +1);
+      }
+      else {
+        $year = (date('y')-1)."-".date('y');
+        $year_wo_hyphen = (date('y')-1).date('y');
+      }
+      $flag=0;
+      $eway_datas= DB::table('invoice_det')
+                  ->where('eb_status','=',0)
+                  ->where('ebn','=',0)
+                  ->where('date','>=',$yesterday)
+                  ->orderBy('invoice_det.id','desc')
+                  ->get();
+
         if (count($eway_datas) > 0)
         {
             foreach($eway_datas as $key=> $value)
@@ -59,18 +69,19 @@ class ewaybillController extends Controller
               /*$eway_datas is a single dimensional array which is being assigned as an element of a two dimensional array, 'invoice_Array */
               $invoice_array[] = $value;
               $invoice_list[] = array();
-
               $invoice_list[$value->inv_no]['doc_no'] = 'SMI/'.$value->inv_no.'/'.$year;
               $invoice_list[$value->inv_no]['doc_date'] = $value->date;
 							$invoice_list[$value->inv_no]['other_party_name'] = $value->party_name;
               $invoice_list[$value->inv_no]['trans_name'] = $value->transport;
-							$invoice_list[$value->inv_no]['qty'] = $value->quantity;
-							$invoice_list[$value->inv_no]['final_qty'] = $value->final_qty;
-							$invoice_list[$value->inv_no]['rate'] = $value->rate;
-							$invoice_list[$value->inv_no]['compo'] = $value->compo;
-							$invoice_list[$value->inv_no]['quantity'] = $value->quantity;
-							$invoice_list[$value->inv_no]['sub_total'] = $value->sub_total;
-							$invoice_list[$value->inv_no]['final_total'] = $value->final_total;
+				$invoice_list[$value->inv_no]['qty'] = $value->quantity;
+				$invoice_list[$value->inv_no]['final_qty'] = $value->final_qty;
+				$invoice_list[$value->inv_no]['rate'] = $value->rate;
+				$invoice_list[$value->inv_no]['compo'] = $value->compo;
+				$invoice_list[$value->inv_no]['quantity'] = $value->quantity;
+				$invoice_list[$value->inv_no]['sub_total'] = $value->sub_total;
+				$invoice_list[$value->inv_no]['final_total'] = $value->final_total;
+			  $invoice_list[$value->inv_no]['Frieght_paid'] = $value->Frieght_paid;
+              $invoice_list[$value->inv_no]['gst'] = $value->gst;
               $flag=1;
 
             }
@@ -91,6 +102,7 @@ class ewaybillController extends Controller
         							$sundry_list[$svalue->party_name]['pincode'] = $svalue->pincode;
         							$sundry_list[$svalue->party_name]['state'] = $svalue->state;
         							$sundry_list[$svalue->party_name]['distance_level'] = $svalue->distance;
+                      $sundry_list[$svalue->party_name]['tencrclub'] = $svalue->tencrclub;
         							$gstcode=substr($svalue->GST,0,2);
 
     						}
@@ -169,7 +181,7 @@ class ewaybillController extends Controller
           if ($request->isMethod('get'))
           {
 
-              return view('ewaybill.index',compact('eway_datas','access_pages','sub_type'));//display invoice detail in form
+              return view('ewaybill.index',compact('eway_datas','access_pages','sub_type' , 'pending_mso' ));//display invoice detail in form
 
           }
           else
@@ -256,21 +268,24 @@ class ewaybillController extends Controller
                                 $amount = (string)$invoice_list[$ivalue]['sub_total'];
                                 $amount_explode = explode("&", $amount);
 
-                                if(!strcmp(strtoupper($sundry_list[$party]['state']), "GUJARAT"))
-                                {
-                                  $cgst = 9;
-                                  $sgst = 9;
-                                  $igst = 0;
+                               if(!strcmp(strtoupper($sundry_list[$party]['state']), "GUJARAT"))
+							   {
+								 $cgst = 9;
+								 $cgst_value =$invoice_list[$ivalue]['gst']/2;
+								 $sgst = 9;
+								 $sgst_value =$invoice_list[$ivalue]['gst']/2;
+								 $igst = 0;
+								 $igst_value =0;
+							   }
+							   else{
+								 $cgst = 0;
+								 $cgst_value =0;
+								 $sgst = 0;
+								 $sgst_value =0;
+								 $igst = 18;
+								 $igst_value  = $invoice_list[$ivalue]['gst'];
                                 }
-                                else{
-                                  $cgst = 0;
-                                  $sgst = 0;
-                                  $igst = 18;
-                                }
-                                $total_value = $invoice_list[$ivalue]['final_total'] ;
-                                $cgst_value = $invoice_list[$ivalue]['final_total'] * $cgst * 0.01;
-                                $sgst_value = $invoice_list[$ivalue]['final_total'] * $sgst * 0.01;
-                                $igst_value = $invoice_list[$ivalue]['final_total'] * $igst * 0.01 ;
+                                $total_value = $invoice_list[$ivalue]['final_total'] +  $invoice_list[$ivalue]['Frieght_paid'] ;
                                 for($i=0 ; $i<$count_of_item ; $i++)
                                 {
                                   $item = substr($compo_explode[$i], 0, 4);
@@ -309,7 +324,7 @@ class ewaybillController extends Controller
                                 }
                                  echo $trans_list[$transport]['trans_name'];
                                 $invoicedata = array(
-                                      #"genMode"=>"Excel",
+                                      "genMode"=>"Excel",
                                       "userGstin"=>"24ADZFS2704B1Z4",
                                       "supplyType"=>"O",
                                       "subSupplyType"=>1,
@@ -334,7 +349,8 @@ class ewaybillController extends Controller
                                       "toPincode"=>(int)$sundry_list[$party]['pincode'],
                                       "toStateCode"=>(int)$returnstatecode[strtoupper($sundry_list[$party]['state'])],
 
-                                      "actualToStateCode"=>(int)$returnstatecode[strtoupper($sundry_list[$party]['state'])],											"totalValue"=> round($total_value),
+                                      "actualToStateCode"=>(int)$returnstatecode[strtoupper($sundry_list[$party]['state'])],
+                                      "totalValue"=> round($total_value),
                                       "cgstValue"=> round($cgst_value),
                                       "sgstValue"=> round($sgst_value),
                                       "igstValue"=> round($igst_value),
@@ -364,11 +380,19 @@ class ewaybillController extends Controller
                                       $inv_filename = $inv_filename.'-'.$ivalue;
                               }//end foreach of invoice wise data
                                //$jsonObj = new stdClass();
-
+								 if (date('m') > 3) {
+								$year = date('y')."-".(date('y') +1);
+								$year_wo_hyphen = date('y').(date('y') +1);
+							  }
+							  else {
+								$year = (date('y')-1)."-".date('y');
+								$year_wo_hyphen = (date('y')-1).date('y');
+							  }
+                              $inv_filename = $inv_filename.'-'.$year;
                               $jsonObj->version = "1.0.0621";
                               $jsonObj->billLists = $allinvoicedata;
                               $json = json_encode($jsonObj);
-                              $filepath = 'D:\eway_upload\eway_upload'.$inv_filename.'.json';
+                              $filepath = 'Upload/json/'.$inv_filename.'.json';
                               $fp = fopen($filepath, 'w+');
                               fwrite($fp, $json);
                               fclose($fp);
@@ -530,13 +554,11 @@ class ewaybillController extends Controller
     					 else
     					 {
                  //move uploaded file to server
-                 error_reporting(0);
-    					 move_uploaded_file($uploadtmp,"Upload/$uploadname");
-    						error_reporting(0);
-                             //$inputFileName = 'C:\Users\admin\Downloads\GridViewExport.xls';
-    						$uploadname = $_FILES["fileToUpload"]["name"];
-                //fetching uploadded file data
-                $inputFileName='C:/xampp/htdocs/laraSMI_APP/public/Upload/'.$uploadname;
+
+               move_uploaded_file($uploadtmp,"Upload/eway_xls/$uploadname");
+              $uploadname = $_FILES["fileToUpload"]["name"];
+             $inputFileName = 'Upload/eway_xls/'.$uploadname;
+
                             // echo $inputFileName;
     							//  Read excel file
     								try
@@ -565,14 +587,12 @@ class ewaybillController extends Controller
     								{
                       //getting invoice number and EWB no from the excelsheet
 
-                    // code...
-
                        $inv_no = trim($allDataInSheet[$i]["C"]);
                        //Nagashree 21092021: assumption that SMI/ is the only prefix
-                       $inv_no = substr($inv_no,4);
-                       $inv_no = strtok($inv_no, '/');
+					   $inv_no = substr($inv_no,4);
+					   $inv_no = strtok($inv_no, '/');
 
-    								   $eb_no = trim($allDataInSheet[$i]["I"]);
+					   $eb_no = trim($allDataInSheet[$i]["I"]);
                        $d_inv_no = $inv_no_old[$i-2];
                        //echo $allDataInSheet[$i]["C"];
                        //echo $d_inv_no;
@@ -581,7 +601,7 @@ class ewaybillController extends Controller
                           {
                             if($d_inv_no != '')
                             {
-                              echo "<script>alert('$inv_no invoice number is not in this excel sheet')
+                              echo "<script>alert('$d_inv_no invoice number is not in this excel sheet')
                                             window.location.replace('/ewaybill/update');
                                     </script>";
                             }
@@ -694,7 +714,7 @@ class ewaybillController extends Controller
         }//get method over
         else
         {
-              //dd($request);
+
               $main=$request->submit;
               $from=$request->from;
               $to=$request->to;
@@ -706,6 +726,10 @@ class ewaybillController extends Controller
                     return Redirect::to('/ewaybill');
 
               }//end back if
+
+
+
+
               if($main == 'Display')
               {
                 $eway_datas = DB::table('invoice_det'); // returns a query builder
@@ -733,7 +757,7 @@ class ewaybillController extends Controller
                 {
                     $eway_datas->where('party_name',$pname);
                 }
-                if($from=="" && $to=="" && $inv==""&& $pname=="")
+                if($from=="" && $to=="" && $inv=="" && $pname=="")
                 {
                     $date=date('Y-m-d');
                     $eway_datas->where('date', 'like',$date);
@@ -741,9 +765,9 @@ class ewaybillController extends Controller
                   $eway_datas = $eway_datas->get();
 
                   $_SESSION['eway_datas'] = $eway_datas;
-                  if($from=="" && $to=="" && $inv!=""&& $pname=="")
+                  if($from=="" && $to=="" && $inv!="" && $pname=="") // for updating invoice
                   {
-                    $invoice_data = DB::table('invoice_det')
+                      $invoice_data = DB::table('invoice_det')
                                   ->get();
                       $invoice_not_present_flag = 0;
                       for($i = 0;$i < count($invoice_data);$i++)
@@ -771,8 +795,571 @@ class ewaybillController extends Controller
                   //print_r($sundry_data);
                   return view('invoice.list',compact('eflag','sundry_data','eway_datas','from','to','inv_no','pname','access_pages','sub_type'));
            }
-              $content="";
-              if($main == 'generate pdf' || $main == 'Email' || $main == 'generate transporter list')
+
+           //=========================================generate xml code starts here==========================
+           if($main == 'generate XML')
+           {
+           //dd($request);
+
+              $textallxml = $request->textallxml;
+              foreach ($textallxml as  $value)
+                {
+                  $inv_noarr[]= $value;
+                }
+                for ($i = 0; $i < count($inv_noarr); $i++)
+                {//1 foreach
+                 //$value = 1;
+                 //===================================================================================
+                   //echo "<script>alert('select data')</script>";
+                   $invoice_data = DB::table('invoice_det')
+                              ->where('inv_no',$inv_noarr[$i])
+                              ->get();
+                   $inv       = $inv_noarr[$i] ;
+                   $date      = $invoice_data[0]->date;
+                   $veh_no    = $invoice_data[0]->auto_no;
+                   $booking   = $invoice_data[0]->booking;
+                   $final_tot = $invoice_data[0]->final_total;
+                   $paid      = $invoice_data[0]->Frieght_paid;
+                   $tcs_value = $invoice_data[0]->tcs_on_sales;
+
+                   $wo_id_Combo     =  trim($invoice_data[0]->wo_id);
+                   $compo_Combo     =  trim($invoice_data[0]->compo);
+                   $size_Combo      =  trim($invoice_data[0]->size);
+                   $qty_Combo       =  trim($invoice_data[0]->quantity);
+                   $rate_Combo      =  trim($invoice_data[0]->rate);
+                   $sub_total_combo =  $invoice_data[0]->sub_total;
+
+                   if (strpos($wo_id_Combo, ' & ') !== false)
+                   {
+                   $WOSArr       = explode(' & ' , $wo_id_Combo);
+                   }
+                   else
+                   {
+                   $WOSArr       = (int)$wo_id_Combo;
+                   }
+                   //=================================================
+                   if (strpos($compo_Combo, ' & ') !== false)
+                   {
+                   $COMPOArr      = explode(' & ' , $compo_Combo);
+                   }
+                   else
+                   {
+                   $COMPOArr[0]       =  $compo_Combo;
+                   }
+
+                   if (strpos($size_Combo, ' & ') !== false)
+                   {
+                     $SIZEArr      = explode(' & ' , $size_Combo);
+                   }
+                   else
+                   {
+                     $SIZEArr[0]      =  (float)$size_Combo;
+                   }
+
+                   if (strpos($qty_Combo, ' & ') !== false)
+                   {
+                     $QTYArr      = explode(' & ' , $qty_Combo);
+                   }
+                   else
+                   {
+                     $QTYArr[0]      = (float)$qty_Combo;
+                   }
+
+                   if (strpos($rate_Combo, ' & ') !== false)
+                   {
+                     $RATEArr     = explode(' & ' , $rate_Combo);
+                   }
+                   else
+                   {
+                     $RATEArr[0]      = (float)$rate_Combo;
+                   }
+
+                   if (strpos($sub_total_combo , ' & ') !== false)
+                   {
+                     $SUBTOTALArr     = explode(' & ' , $sub_total_combo);
+                   }
+                   else
+                   {
+                     $SUBTOTALArr[0]      = (float)$sub_total_combo;
+                   }
+
+
+                   //$SUBTOTALArr   = explode(' & ' , $sub_total_combo);
+
+
+                   $sun_data  = DB::table('sundry_debtors')
+                              ->where('party_name', $invoice_data[0]->party_name)
+                              ->get();
+
+                              $codeg    = substr($sun_data[0]->GST,0,2);
+                              $distance =$sun_data[0]->distance;
+                              $ncompo   = "";
+                              $len      = count($compo);
+                              $space    = 1;
+                              //=============================================================
+                              if($codeg == '24')
+                               {
+                                 $rate_g = "9%";
+                                 $tax1 = (9 * $final) / 100;
+                                 $tax1 = round($tax1);
+                                 $rate_T = $tax1 + $tax1;
+                                 $rate_T1 = $tax1 + $tax1;
+                                 $tax1 = (new invoiceController)->moneyFormatIndia($tax1);
+                                 $rate_T =  (new invoiceController)->moneyFormatIndia($rate_T);
+                                 $gst = array($tax1,$tax1);
+                                 $gname = array("SGST","CGST");
+                                 $tax = array("Central Tax","State Tax");
+                                 $pers = round(($final * 9) / 100);
+                                 $perc = round(($final * 9) / 100);
+                                 $peri = 0;
+                                 $final_tot = ($final +   $pers +   $perc +$peri);
+                               }
+                               else
+                               {
+                                    $rate_g = "18%";
+                                    $tax1 = (18 * $final) / 100;
+                                    $tax1 = round($tax1);
+                                    $rate_T = $tax1;
+                                    $rate_T1 = $tax1;
+                                    $tax1 =  (new invoiceController)->moneyFormatIndia($tax1);
+                                    $rate_T =  (new invoiceController)->moneyFormatIndia($rate_T);
+                                    $gst = array($tax1);
+                                    $gname = array("IGST");
+                                    $tax = array("Integrated Tax");
+                                    $pers =0;
+                                               $perc =0;
+                                   $peri =  round(($final * 18) / 100);
+                                   $final_tot = ($final +   $pers +   $perc + $peri);
+                                 }
+
+
+
+                              //==============================================================
+                              if(strtoupper($sun_data[0]->country) == 'INDIA')
+                              {
+                                $aftergstamt = $final_tot;
+                              }
+                              else
+                              {
+                                $aftergstamt = $final;
+                              }
+                              //==============================================================
+                              if (date('m') > 3) {
+                                $year = date('y')."-".(date('y') +1);
+                                $year_wo_hyphen = date('y').(date('y') +1);
+                              }
+                              else {
+                                $year = (date('y')-1)."-".date('y');
+                                $year_wo_hyphen = (date('y')-1).date('y');
+                              }
+                              //echo $year; // 2015-2016
+                              $r_id = dechex($inv)."-".$year_wo_hyphen;
+
+                   //xml starts here
+                   $request_xml='<ENVELOPE>
+                   <HEADER>
+                    <TALLYREQUEST>Import Data</TALLYREQUEST>
+                   </HEADER>
+                   <BODY>
+                    <IMPORTDATA>
+                     <REQUESTDESC>
+                      <REPORTNAME>Vouchers</REPORTNAME>
+                      <STATICVARIABLES>
+                       <SVCURRENTCOMPANY>Dummy SMI</SVCURRENTCOMPANY>
+                      </STATICVARIABLES>
+                     </REQUESTDESC>
+                     <REQUESTDATA>
+                      <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                       <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
+                        <ADDRESS.LIST TYPE="String">
+                         <ADDRESS>'.$sun_data[0]->Address.'</ADDRESS>
+                         <ADDRESS>'.$sun_data[0]->city.'</ADDRESS>
+                         <ADDRESS>'.$sun_data[0]->state.'-'.$sun_data[0]->pincode.'</ADDRESS>
+                         <ADDRESS>'.$sun_data[0]->country.'</ADDRESS>
+                        </ADDRESS.LIST>
+                        <BASICBUYERADDRESS.LIST TYPE="String">
+                         <BASICBUYERADDRESS>'.$sun_data[0]->Address.'</BASICBUYERADDRESS>
+                         <BASICBUYERADDRESS>'.$sun_data[0]->city.'</BASICBUYERADDRESS>
+                         <BASICBUYERADDRESS>'.$sun_data[0]->state.'-'.$sun_data[0]->pincode.'</BASICBUYERADDRESS>
+                         <BASICBUYERADDRESS>'.$sun_data[0]->country.'</BASICBUYERADDRESS>
+                        </BASICBUYERADDRESS.LIST>
+                        <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                         <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                        </OLDAUDITENTRYIDS.LIST>
+                        <DATE>'.date('Ymd',strtotime($date)).'</DATE>
+                        <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'</GUID>
+                        <STATENAME>'.$sun_data[0]->state.'</STATENAME>
+                        <COUNTRYOFRESIDENCE>'.$sun_data[0]->country.'</COUNTRYOFRESIDENCE>
+                        <PARTYGSTIN>'.$sun_data[0]->GST.'</PARTYGSTIN>
+                        <CLASSNAME>Default Voucher Class</CLASSNAME>
+                        <PARTYNAME>'.$sun_data[0]->party_name.'</PARTYNAME>
+                        <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
+                        <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
+                        <VOUCHERNUMBER>SMI/'.$inv.'/'.$year.'</VOUCHERNUMBER>
+                        <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
+                        <BASICBASEPARTYNAME>'.$sun_data[0]->party_name.'</BASICBASEPARTYNAME>
+                        <CSTFORMISSUETYPE/>
+                        <CSTFORMRECVTYPE/>
+                        <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
+                        <PLACEOFSUPPLY>'.$sun_data[0]->state.'</PLACEOFSUPPLY>
+                        <CONSIGNEEGSTIN>'.$sun_data[0]->GST.'</CONSIGNEEGSTIN>
+                        <BASICSHIPPEDBY>'.$transport.'</BASICSHIPPEDBY>
+                        <BASICBUYERNAME>'.$sun_data[0]->party_name.'</BASICBUYERNAME>
+                        <BASICFINALDESTINATION>'.$booking.'</BASICFINALDESTINATION>
+                        <BASICSHIPVESSELNO>'.$veh_no.'</BASICSHIPVESSELNO>
+                        <BASICDATETIMEOFINVOICE>'.date('d-M-Y',strtotime($date)).' at'.date('H:i').'</BASICDATETIMEOFINVOICE>
+                        <BASICDATETIMEOFREMOVAL>'.date('d-M-Y',strtotime($date)).' at'.date('H:i').'</BASICDATETIMEOFREMOVAL>
+                        <VCHGSTCLASS/>
+                        <CONSIGNEEPINNUMBER>'.$sun_data[0]->pincode.'</CONSIGNEEPINNUMBER>
+                        <CONSIGNEESTATENAME>'.$sun_data[0]->state.'</CONSIGNEESTATENAME>
+                        <ENTEREDBY>super</ENTEREDBY>
+                        <DIFFACTUALQTY>No</DIFFACTUALQTY>
+                        <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
+                        <ASORIGINAL>No</ASORIGINAL>
+                        <AUDITED>No</AUDITED>
+                        <FORJOBCOSTING>No</FORJOBCOSTING>
+                        <ISOPTIONAL>No</ISOPTIONAL>
+                        <EFFECTIVEDATE>'.date('Ymd',strtotime($date)).'</EFFECTIVEDATE>
+                        <USEFOREXCISE>No</USEFOREXCISE>
+                        <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
+                        <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
+                        <USEFORINTEREST>No</USEFORINTEREST>
+                        <USEFORGAINLOSS>No</USEFORGAINLOSS>
+                        <USEFORGODOWNTRANSFER>No</USEFORGODOWNTRANSFER>
+                        <USEFORCOMPOUND>No</USEFORCOMPOUND>
+                        <USEFORSERVICETAX>No</USEFORSERVICETAX>
+                        <ISEXCISEVOUCHER>No</ISEXCISEVOUCHER>
+                        <EXCISETAXOVERRIDE>No</EXCISETAXOVERRIDE>
+                        <USEFORTAXUNITTRANSFER>No</USEFORTAXUNITTRANSFER>
+                        <IGNOREPOSVALIDATION>No</IGNOREPOSVALIDATION>
+                        <EXCISEOPENING>No</EXCISEOPENING>
+                        <USEFORFINALPRODUCTION>No</USEFORFINALPRODUCTION>
+                        <ISTDSOVERRIDDEN>No</ISTDSOVERRIDDEN>
+                        <ISTCSOVERRIDDEN>No</ISTCSOVERRIDDEN>
+                        <ISTDSTCSCASHVCH>No</ISTDSTCSCASHVCH>
+                        <INCLUDEADVPYMTVCH>No</INCLUDEADVPYMTVCH>
+                        <ISSUBWORKSCONTRACT>No</ISSUBWORKSCONTRACT>
+                        <ISVATOVERRIDDEN>No</ISVATOVERRIDDEN>
+                        <IGNOREORIGVCHDATE>No</IGNOREORIGVCHDATE>
+                        <ISVATPAIDATCUSTOMS>No</ISVATPAIDATCUSTOMS>
+                        <ISDECLAREDTOCUSTOMS>No</ISDECLAREDTOCUSTOMS>
+                        <ISSERVICETAXOVERRIDDEN>No</ISSERVICETAXOVERRIDDEN>
+                        <ISISDVOUCHER>No</ISISDVOUCHER>
+                        <ISEXCISEOVERRIDDEN>No</ISEXCISEOVERRIDDEN>
+                        <ISEXCISESUPPLYVCH>No</ISEXCISESUPPLYVCH>
+                        <ISGSTOVERRIDDEN>No</ISGSTOVERRIDDEN>
+                        <GSTNOTEXPORTED>No</GSTNOTEXPORTED>
+                        <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+                        <ISVATPRINCIPALACCOUNT>No</ISVATPRINCIPALACCOUNT>
+                        <ISBOENOTAPPLICABLE>No</ISBOENOTAPPLICABLE>
+                        <ISSHIPPINGWITHINSTATE>No</ISSHIPPINGWITHINSTATE>
+                        <ISOVERSEASTOURISTTRANS>No</ISOVERSEASTOURISTTRANS>
+                        <ISDESIGNATEDZONEPARTY>No</ISDESIGNATEDZONEPARTY>
+                        <ISCANCELLED>No</ISCANCELLED>
+                        <HASCASHFLOW>No</HASCASHFLOW>
+                        <ISPOSTDATED>No</ISPOSTDATED>
+                        <USETRACKINGNUMBER>No</USETRACKINGNUMBER>
+                        <ISINVOICE>Yes</ISINVOICE>
+                        <MFGJOURNAL>No</MFGJOURNAL>
+                        <HASDISCOUNTS>No</HASDISCOUNTS>
+                        <ASPAYSLIP>No</ASPAYSLIP>
+                        <ISCOSTCENTRE>No</ISCOSTCENTRE>
+                        <ISSTXNONREALIZEDVCH>No</ISSTXNONREALIZEDVCH>
+                        <ISEXCISEMANUFACTURERON>No</ISEXCISEMANUFACTURERON>
+                        <ISBLANKCHEQUE>No</ISBLANKCHEQUE>
+                        <ISVOID>No</ISVOID>
+                        <ISONHOLD>No</ISONHOLD>
+                        <ORDERLINESTATUS>No</ORDERLINESTATUS>
+                        <VATISAGNSTCANCSALES>No</VATISAGNSTCANCSALES>
+                        <VATISPURCEXEMPTED>No</VATISPURCEXEMPTED>
+                        <ISVATRESTAXINVOICE>No</ISVATRESTAXINVOICE>
+                        <VATISASSESABLECALCVCH>No</VATISASSESABLECALCVCH>
+                        <ISVATDUTYPAID>Yes</ISVATDUTYPAID>
+                        <ISDELIVERYSAMEASCONSIGNEE>No</ISDELIVERYSAMEASCONSIGNEE>
+                        <ISDISPATCHSAMEASCONSIGNOR>No</ISDISPATCHSAMEASCONSIGNOR>
+                        <ISDELETED>No</ISDELETED>
+                        <CHANGEVCHMODE>No</CHANGEVCHMODE>
+                        <EWAYBILLDETAILS.LIST>
+                         <CONSIGNORADDRESS.LIST TYPE="String">
+                          <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
+                         </CONSIGNORADDRESS.LIST>
+                         <CONSIGNEEADDRESS.LIST TYPE="String">
+                          <CONSIGNEEADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.','.$sun_data[0]->state.'-'.$sun_data[0]->pincode.','.$sun_data[0]->country.'</CONSIGNEEADDRESS>
+                         </CONSIGNEEADDRESS.LIST>
+                         <DOCUMENTTYPE> Tax Invoice </DOCUMENTTYPE>
+                         <CONSIGNEEGSTIN>'.$sun_data[0]->GST.'</CONSIGNEEGSTIN>
+                         <CONSIGNEESTATENAME>'.$sun_data[0]->state.'</CONSIGNEESTATENAME>
+                         <CONSIGNEEPINCODE>'.substr($sun_data[0]->pincode, -1).'</CONSIGNEEPINCODE>
+                         <SUBTYPE>Supply</SUBTYPE>
+                         <CONSIGNORNAME>Super Metal Industries</CONSIGNORNAME>
+                         <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
+                         <CONSIGNORGSTIN>24ADZFS2704B1Z4</CONSIGNORGSTIN>
+                         <CONSIGNORSTATENAME>Gujarat</CONSIGNORSTATENAME>
+                         <CONSIGNEENAME>'.$sun_data[0]->party_name.'</CONSIGNEENAME>
+                         <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
+                         <SHIPPEDTOSTATE>'.$sun_data[0]->state.'</SHIPPEDTOSTATE>
+                         <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+                         <TRANSPORTDETAILS.LIST>
+                          <TRANSPORTMODE>Road</TRANSPORTMODE>
+                          <VEHICLENUMBER>'.$veh_no.'</VEHICLENUMBER>
+                          <VEHICLETYPE>Regular</VEHICLETYPE>
+                          <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
+                         </TRANSPORTDETAILS.LIST>
+                        </EWAYBILLDETAILS.LIST>
+                      <LEDGERENTRIES.LIST>
+                         <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                          <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                         </OLDAUDITENTRYIDS.LIST>
+                         <LEDGERNAME>'.$sun_data[0]->party_name.'</LEDGERNAME>
+                         <GSTCLASS/>
+                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                         <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                         <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                         <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+                         <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                         <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                         <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                         <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                         <BILLALLOCATIONS.LIST>
+                          <NAME>SMI/'.$inv.'/'.$year.'</NAME>
+                          <BILLTYPE>New Ref</BILLTYPE>
+                          <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
+                          <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                        </BILLALLOCATIONS.LIST>
+                        </LEDGERENTRIES.LIST>';
+                        // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
+                        if($paid > 0)
+                        {
+                          $request_xml .= '<LEDGERENTRIES.LIST>
+                           <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                            <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                           </OLDAUDITENTRYIDS.LIST>
+                           <LEDGERNAME>S Freight Outward</LEDGERNAME>
+                           <GSTCLASS/>
+                           <GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY>
+                           <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                           <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                           <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                           <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                           <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                           <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                           <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                           <AMOUNT>'.$paid.'.00</AMOUNT>
+                           <VATEXPAMOUNT>'.$paid.'.00</VATEXPAMOUNT>
+                           <RATEDETAILS.LIST>
+                            <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                           </RATEDETAILS.LIST>
+                           <RATEDETAILS.LIST>
+                            <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                           </RATEDETAILS.LIST>
+                           <RATEDETAILS.LIST>
+                            <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                           </RATEDETAILS.LIST>
+                           <RATEDETAILS.LIST>
+                            <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                           </RATEDETAILS.LIST>
+                          </LEDGERENTRIES.LIST>';
+
+                        }
+
+                        if(strtoupper($sun_data[0]->country) == 'INDIA')
+                        {
+                          for($t=0;$t<count($gst);$t++)
+                          {
+                          $request_xml.='<LEDGERENTRIES.LIST>
+                           <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                            <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                           </OLDAUDITENTRYIDS.LIST>
+                           <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
+                           <LEDGERNAME>'.$gname[$t].'</LEDGERNAME>
+                           <METHODTYPE>GST</METHODTYPE>
+                           <GSTCLASS/>
+                           <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                           <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                           <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                           <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                           <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                           <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                           <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                           <ROUNDLIMIT> 1</ROUNDLIMIT>
+                           <AMOUNT>'.$gst[$t].'.00</AMOUNT>
+                           <VATEXPAMOUNT>'.$gst[$t].'.00</VATEXPAMOUNT>
+                           </LEDGERENTRIES.LIST>';
+                         }
+                        }
+
+                        //SMI-126 060422 Nagashree: XML addition for TCS ON SALES
+                        if($tcs_value >0)
+                        {
+                          $request_xml .= '<LEDGERENTRIES.LIST>
+                               <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                               </OLDAUDITENTRYIDS.LIST>
+                               <LEDGERNAME>TCS ON SALES</LEDGERNAME>
+                               <GSTCLASS/>
+                               <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                               <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                               <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                               <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                               <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                               <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                               <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                               <AMOUNT>'.$tcs_value.'</AMOUNT>
+                               <VATEXPAMOUNT>'.$tcs_value.'</VATEXPAMOUNT>
+                               <SERVICETAXDETAILS.LIST>       </SERVICETAXDETAILS.LIST>
+                               <BANKALLOCATIONS.LIST>       </BANKALLOCATIONS.LIST>
+                               <BILLALLOCATIONS.LIST>       </BILLALLOCATIONS.LIST>
+                               <INTERESTCOLLECTION.LIST>       </INTERESTCOLLECTION.LIST>
+                               <OLDAUDITENTRIES.LIST>       </OLDAUDITENTRIES.LIST>
+                               <ACCOUNTAUDITENTRIES.LIST>       </ACCOUNTAUDITENTRIES.LIST>
+                               <AUDITENTRIES.LIST>       </AUDITENTRIES.LIST>
+                               <INPUTCRALLOCS.LIST>       </INPUTCRALLOCS.LIST>
+                               <DUTYHEADDETAILS.LIST>       </DUTYHEADDETAILS.LIST>
+                               <EXCISEDUTYHEADDETAILS.LIST>       </EXCISEDUTYHEADDETAILS.LIST>
+                               <RATEDETAILS.LIST>       </RATEDETAILS.LIST>
+                               <SUMMARYALLOCS.LIST>       </SUMMARYALLOCS.LIST>
+                               <STPYMTDETAILS.LIST>       </STPYMTDETAILS.LIST>
+                               <EXCISEPAYMENTALLOCATIONS.LIST>       </EXCISEPAYMENTALLOCATIONS.LIST>
+                               <TAXBILLALLOCATIONS.LIST>       </TAXBILLALLOCATIONS.LIST>
+                               <TAXOBJECTALLOCATIONS.LIST>       </TAXOBJECTALLOCATIONS.LIST>
+                               <TDSEXPENSEALLOCATIONS.LIST>       </TDSEXPENSEALLOCATIONS.LIST>
+                               <VATSTATUTORYDETAILS.LIST>       </VATSTATUTORYDETAILS.LIST>
+                               <COSTTRACKALLOCATIONS.LIST>       </COSTTRACKALLOCATIONS.LIST>
+                               <REFVOUCHERDETAILS.LIST>       </REFVOUCHERDETAILS.LIST>
+                               <INVOICEWISEDETAILS.LIST>       </INVOICEWISEDETAILS.LIST>
+                               <VATITCDETAILS.LIST>       </VATITCDETAILS.LIST>
+                               <ADVANCETAXDETAILS.LIST>       </ADVANCETAXDETAILS.LIST>
+                              </LEDGERENTRIES.LIST>';
+                        }
+                       //=======================================================================
+                         $CO_count = count($COMPOArr);
+
+                        for($j = 0 ; $j < $CO_count ; $j++)
+                         {
+                           $cvalue =  $COMPOArr[$j] ;
+                           $size   =  $SIZEArr[$j];
+                           $rate   =  $RATEArr[$j];  //$SUBTOTALArr
+                           $sub    =  $SUBTOTALArr[$j];
+                           $sum1   =  $QTYArr[$j];
+
+                           if (strpos($cvalue, 'CuZn') !== false)
+                           {
+                             $pro = "Brass Wire";
+                             $pro_code= "740821";
+                           }
+                           elseif (strpos($cvalue, 'CuSn') !== false)
+                           {
+                             $pro = "Tin Wire";
+                             $pro_code= "740829";
+                           }
+                           elseif (strpos($cvalue, 'Cop') !== false)
+                           {
+                             $pro = "Copper Wire";
+                             $pro_code= "740819";
+                           }
+
+                           if($size > 12)
+                           {
+                             $size.= " TH";
+                           }
+
+                           else
+                           {
+                             $size.= " MM";
+                           }
+
+                           $request_xml.='<ALLINVENTORYENTRIES.LIST>
+                           <BASICUSERDESCRIPTION.LIST TYPE="String">
+                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size.'</BASICUSERDESCRIPTION>
+                           </BASICUSERDESCRIPTION.LIST>
+                           <STOCKITEMNAME>'.$pro.'</STOCKITEMNAME>
+                           <BASICNUMPACKAGES></BASICNUMPACKAGES>
+                           <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                           <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                           <ISAUTONEGATE>No</ISAUTONEGATE>
+                           <ISCUSTOMSCLEARANCE>No</ISCUSTOMSCLEARANCE>
+                           <ISTRACKCOMPONENT>No</ISTRACKCOMPONENT>
+                           <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
+                           <ISPRIMARYITEM>No</ISPRIMARYITEM>
+                           <ISSCRAP>No</ISSCRAP>
+                           <RATE>'.$rate.'.00/kgs</RATE>
+                           <AMOUNT>'.$sub.'.00</AMOUNT>
+                           <ACTUALQTY> '.$sum1.' kgs</ACTUALQTY>
+                           <BILLEDQTY> '.$sum1.' kgs</BILLEDQTY>
+                           <BATCHALLOCATIONS.LIST>
+                            <GODOWNNAME>Main Location</GODOWNNAME>
+                            <BATCHNAME>Primary Batch</BATCHNAME>
+                            <INDENTNO/>
+                            <ORDERNO/>
+                            <TRACKINGNUMBER/>
+                            <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
+                            <AMOUNT>'.$sub.'.00</AMOUNT>
+                            <ACTUALQTY> '.$sum1.' kgs</ACTUALQTY>
+                            <BILLEDQTY> '.$sum1.' kgs</BILLEDQTY>
+                          </BATCHALLOCATIONS.LIST>
+                           <ACCOUNTINGALLOCATIONS.LIST>
+                            <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                             <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                            </OLDAUDITENTRYIDS.LIST>
+                            <LEDGERNAME>Gst Sales</LEDGERNAME>
+                            <GSTCLASS/>
+                            <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                            <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                            <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                            <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                            <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                            <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                            <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                            <AMOUNT>'.$sub.'.00</AMOUNT>
+                            </ACCOUNTINGALLOCATIONS.LIST>
+                           </ALLINVENTORYENTRIES.LIST>';
+                         }
+                         $request_xml.='
+                           </VOUCHER>
+                         </TALLYMESSAGE>
+                         <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                          <COMPANY>
+                           <REMOTECMPINFO.LIST MERGE="Yes">
+                            <NAME>16478ad1-907c-4359-829a-5ea7afaf6471</NAME>
+                            <REMOTECMPNAME>Dummy SMI</REMOTECMPNAME>
+                            <REMOTECMPSTATE>Gujarat</REMOTECMPSTATE>
+                           </REMOTECMPINFO.LIST>
+                          </COMPANY>
+                         </TALLYMESSAGE>
+                        </REQUESTDATA>
+                       </IMPORTDATA>
+                      </BODY>
+                     </ENVELOPE>';
+
+                     $public_path  = public_path();
+                     $file_name    = $public_path.'\Upload\xml\invoice_'.$inv.'.xml';
+
+                     //$file_name    = 'C:\Users\Dell\Downloads\invoice_'.$inv.'.xml';
+                     file_put_contents($file_name, $request_xml);
+                       //=======================================================================
+                   //xml ends here
+
+                }//foreach
+
+                 $inv        = $request->invno;
+                 $eway_datas = $_SESSION['eway_datas'];
+
+                   //print_r($sundry_data);
+                   return view('invoice.list',compact('request_xml','eflag','sundry_data','eway_datas','from','to','inv_no','pname','access_pages','sub_type'));
+             }
+
+
+           //========================================generate xml code ends here=============================
+
+
+
+
+           $content="";
+              if($main == 'generate pdf' || $main == 'Email')
               {
                 $eway_datas =$_SESSION['eway_datas'];
                 if(!empty($eway_datas))
@@ -782,37 +1369,36 @@ class ewaybillController extends Controller
                    {
 
                      $inv_no[]=$eway_datas[$key]->inv_no;
+                    // code...
                   }
 
                 }
 
-               //echo "<script>alert('select data')</script>";
+              //    echo "<script>alert('select data')</script>";
 
                 $text_inv_no=$request->textallinv;//store all selected invoice for invoice pdf
                 $tc=$request->textalltc;//store all selected invoice for tc pdf
                 $pack_list=$request->textallpack;//store all selected invoice for packing list pdf
                 $envelop=$request->textallenve;//store all selected invoice for envelope pdf
-                $transporter_list =$request->textalltrans;
-                $transporter_name_for_list = "";
+				$transporter_list =$request->textalltrans;
+				$transporter_name_for_list = "";
                 $date_for_list = "";
-
                 $_SESSION['eway_datas']="";
-                ?>
+        ?>
                 <style>
                 .page-break {
                     page-break-after: always;
                 }
                 </style>
-                <?php
-
+      <?php
+                  //$content="";
                   //invoice number wise invoice,tc,packing list and envelop pdf generate
+                  $munk = new Merger();
                   $finaltrans = "";
-                  $trans_head = "";
+				  $trans_head = "";
                   $trans_body = "";
-
                   foreach($inv_no AS $key => $value)
                   {
-                    //echo "<script>alert('select data')</script>";
                     $part_name = DB::table('invoice_det')
                                 ->where('inv_no',$value)
                                 ->get();
@@ -820,6 +1406,8 @@ class ewaybillController extends Controller
                                 ->where('party_name',$part_name[0]->party_name)
                                 ->get();
                     $sun_email_id=$sun_email[0]->email_id;
+                    // code...
+                    //echo $value;
                         $finalpdf1  = "";
                         $finalpdf2  = "";
                         $finalpdf3  = "";
@@ -863,6 +1451,7 @@ class ewaybillController extends Controller
                                              $sub_total = $inv_data[0]->sub_total;
                                              $final_total = $inv_data[0]->final_total;
                                              $gst_value = $inv_data[0]->gst;
+                                             $tcs_value = $inv_data[0]->tcs_on_sales;
                                              $final_amount = $inv_data[0]->final_amount;
                                              $wo_id = $inv_data[0]->wo_id;
                                              $timestamp = strtotime($inv_data[0]->date);
@@ -965,7 +1554,7 @@ class ewaybillController extends Controller
                                   {
 
                                   $rate_g = "9%";
-                                  $tax1 = (9 * $final_total) / 100;
+                                  $tax1 = $gst_value/2;
                                   $tax1= round($tax1);
                                   $rate_T = $tax1 + $tax1;
                                   $word_tax = (new invoiceController)->word_nu($rate_T);
@@ -978,7 +1567,7 @@ class ewaybillController extends Controller
                                   else
                                   {
                                   $rate_g = "18%";
-                                  $tax1 = (18 * $final_total) / 100;
+                                  $tax1 =  $gst_value;
                                   $tax1= round($tax1);
                                   $rate_T = $tax1;
                                   $word_tax = (new invoiceController)->word_nu($rate_T);
@@ -1010,14 +1599,22 @@ class ewaybillController extends Controller
                                   opp. Zydus Cadila, Ahmedabad, Gujarat - 382213<br>
                                   GSTIN/UIN: 24ADZFS2704B1Z4<br>
                                   E-Mail: info@supermetalind.com</td>";
+                                  if (date('m') > 3) {
+								          $year = date('y')."-".(date('y') +1);
+								          $year_wo_hyphen = date('y').(date('y') +1);
+								        }
+								        else {
+								          $year = (date('y')-1)."-".date('y');
+								          $year_wo_hyphen = (date('y')-1).date('y');
+      }
                                   if($ebno == '0')
                                   {
-                                  $test_inv.= "<td  valign='top' style='border:1px solid black;'>Invoice No.<br><b>"."SMI/".$value."/21-22"."</b></td>";
+                                  $test_inv.= "<td  valign='top' style='border:1px solid black;'>Invoice No.<br><b>"."SMI/".$value."/".$year."</b></td>";
 
                                   }
                                   else
                                   {
-                                  $test_inv.= "<td  valign='top' style='border:1px solid black;'>Invoice No.&nbsp;&nbsp;EwayBill No.<br><b>"."SMI/".$value."/21-22"."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$ebno."</b></td>";
+                                  $test_inv.= "<td  valign='top' style='border:1px solid black;'>Invoice No.&nbsp;&nbsp;EwayBill No.<br><b>"."SMI/".$value."/".$year."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$ebno."</b></td>";
                                   }
                                   $test_inv.="<td height='10' valign='top' style='border:1px solid black;'>Dated<br><b>".$date."</b></td>
                                   </tr>
@@ -1028,15 +1625,15 @@ class ewaybillController extends Controller
                                   <tr>
                                   <td valign='top' style='border:1px solid black;'>Supplier's Ref<br><b>".$value."</b></td>";
 
-                                  /*if ($fr_paid > 0)
+                                  if ($fr_paid > 0)
                                   {
-                                  $test_inv.= "<td valign='top' style='border:1px solid black;'>Other Reference(s)<br><b>Freight Paid : </b><b>".$fr_paid."</b></td>";
+                                  $test_inv.= "<td valign='top' style='border:1px solid black;'>Other Reference(s)<br><b>Frieght Paid : </b><b>".$fr_paid."</b></td>";
                                   }
                                   else
                                   {
                                   $test_inv.= "<td valign='top' style='border:1px solid black;'>Other Reference(s)<br>&nbsp;</td>";
-                                }*/
-                                  $test_inv.= "<td valign='top' style='border:1px solid black;'>Other Reference(s)<br>&nbsp;</td>";
+                                  }
+
                                   $test_inv.=	"
                                   </tr>
                                   <tr>
@@ -1161,25 +1758,76 @@ class ewaybillController extends Controller
 
                                      if (strpos($cvalue, 'CuZn') !== false)
                                      {
-                                       $pro = "Brass Wire";
-                                       $pro_code= "740821";
+
+                                            if (strpos($size3[$n], 'X') !== false && strpos($cvalue, 'CuZn') !== false)
+                                              {
+                                                //$cvalue = 'Brass strip';
+                                                $pro = 'Brass strip';
+                                                $pro_code= "740921";
+                                              }
+                                              if (strpos($size3[$n], 'X') == false && strpos($cvalue, 'CuZn') !== false)
+                                              {
+                                                //$cvalue = 'Brass wire';
+                                                $pro = "Brass Wire";
+                                                $pro_code= "740821";
+                                              }
+
                                      }
                                      elseif (strpos($cvalue, 'CuSn') !== false)
                                      {
-                                       $pro = "Tin Wire";
-                                       $pro_code= "740829";
+                                          if (strpos($size3[$n], 'X') !== false && strpos($cvalue, 'CuSn') !== false)
+                                          {
+                                            //$cvalue = 'Tin strip';
+                                            $pro = 'Tin strip';
+                                            $pro_code= "740829";
+                                          }
+                                          if (strpos($size3[$n], 'X') == false && strpos($cvalue, 'CuSn') !== false)
+                                          {
+                                            //$cvalue = 'Tin wire';
+                                            $pro = "Tin Wire";
+                                            $pro_code= "740829";
+                                          }
+                                          //$pro = "Tin Wire";
+                                          //$pro_code= "740829";
                                      }
 
                                      elseif (strpos($cvalue, 'CuSi') !== false)
                                      {
-                                       $pro = "S Bronze Wire";
-                                       $pro_code= "740829";
+                                          if (strpos($size3[$n], 'X') !== false && strpos($cvalue, 'CuSi') !== false)
+                                          {
+                                            //$cvalue = 'S Bronze strip';
+                                            $pro = 'S Bronze strip';
+                                            $pro_code= "740829";
+                                          }
+                                          if (strpos($size3[$n], 'X') == false && strpos($cvalue, 'CuSi') !== false)
+                                          {
+                                            //$cvalue = 'S Bronze wire';
+                                            $pro = "S Bronze Wire";
+                                            $pro_code= "740829";
+                                          }
+                                       //$pro = "S Bronze Wire";
+                                       //$pro_code= "740829";
                                      }
-                                     elseif (strpos($cvalue, 'Cop') !== false)
+                                     elseif (strpos($cvalue, 'Cu') !== false)
                                      {
-                                       $pro = "Copper Wire";
-                                       $pro_code= "740819";
+                                          if(strpos($size3[$n], 'X') !== false && strpos($cvalue, 'Cu') !== false)
+                                          {
+                                            //$cvalue = 'Copper strip';
+                                            $pro = 'Copper strip';
+                                            $pro_code= "740819";
+                                          }
+                                          if(strpos($size3[$n], 'X') == false && strpos($cvalue, 'Cu') !== false)
+                                          {
+                                            //$cvalue = 'Copper wire';
+                                            $pro = "Copper Wire";
+                                            $pro_code= "740819";
+                                          }
+
+                                        //$pro = "Copper Wire";
+                                        //$pro_code= "740819";
                                      }
+
+
                                      if($size3[$n] > 12)
                                      {
                                        $size3[$n].= " TH";
@@ -1237,7 +1885,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br>&nbsp;";
                                   $t6.= "<br>&nbsp;";
                                   $t7.= "<br>&nbsp;";
-                                  $t8.= "_______________<br><font align='right'><b>".$final_d1.".00</b><br>";
+                                  $t8.= "_______________<br><font align='right'>".$final_d1.".00<br>";
                                   //$test_inv.= "</tr>";
                                   }
                                   else
@@ -1253,18 +1901,18 @@ class ewaybillController extends Controller
                                   $t8.= "";
                                   //$test_inv.= "</tr>";
                                   }
-                                  if($fr_paid > 0)
-                                  {
-                                    $t1.= "";
-                                    $t2.= "";
-                                    $t3.= "<br><b><i>S Freight Outward</i></b>";
-                                    $t4.= "";
-                                    $t5.= "";
-                                    $t6.= "";
-                                    $t7.= "";
-                                    $t8.= "<b>".$fr_paid.".00<b><br>";
-                                  }
 
+                                  if($fr_paid > 0)
+									{
+									  $t1.= "";
+									  $t2.= "";
+									  $t3.= "<br><b><i>S Freight Outward</i></b>";
+									  $t4.= "";
+									  $t5.= "";
+									  $t6.= "";
+									  $t7.= "";
+									  $t8.= "<b>".$fr_paid.".00<b><br>";
+									}
                                   $space_t = "";
                                   for($i=0; $i<75;$i++)
                                   {
@@ -1629,7 +2277,7 @@ class ewaybillController extends Controller
                                       $r_tc.= "<br>";
                                       $r_tc.= "<table width='120%' left-margin='30%'><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
                                       $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: ".$value."</td><td>Date: ".$newDate."</td></tr>";
-                                      $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/21-22"."</td><td>Date: ".$newDate."</td></tr>";
+                                      $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$year."</td><td>Date: ".$newDate."</td></tr>";
                                       if($ponum == '0' )
                                       {
                                       $r_tc.= "<tr><td>Po No:</td><td>&nbsp;</td>";
@@ -1981,7 +2629,7 @@ class ewaybillController extends Controller
                                 $pack_hed1.= "</tr>";
                                 $pack_hed1.= "<tr>";
                                 $pack_hed1.= "<td align='left'>";
-                                $pack_hed1.= "<b>Invoice No."."SMI/".$value."/21-22"."</b>";
+                                $pack_hed1.= "<b>Invoice No."."SMI/".$value."/".$year."</b>";
                                 $pack_hed1.= "</td>";
                                 $pack_hed1.= "<td>";
                                 $pack_hed1.= "</td>";
@@ -2152,67 +2800,69 @@ class ewaybillController extends Controller
                             $final_pack = $pack_hed1;
                       }
                       //packing function end
+
                       //nagashree 220921: adding row to transporter list
-                      if(in_array($value, $transporter_list))
-                      {
-                        $pdf_generate_flag = 1;
-                          $inv_data= DB::table('invoice_det')
-                                      ->where('inv_no','=',$value)
-                                      ->orderBy('invoice_det.id','desc')
-                                      ->get();
-                         $sun__env_data= DB::table('sundry_debtors')
-                                          ->where('party_name','=',$inv_data[0]->party_name)
-                                          ->get();
+						if(in_array($value, $transporter_list))
+						{
+						  $pdf_generate_flag = 1;
+							$inv_data= DB::table('invoice_det')
+										->where('inv_no','=',$value)
+										->orderBy('invoice_det.id','desc')
+										->get();
+						   $sun__env_data= DB::table('sundry_debtors')
+											->where('party_name','=',$inv_data[0]->party_name)
+											->get();
 
-                        $inv_no=$inv_data[0]->inv_no;
-                        $ebn_no = $inv_data[0]->ebn;
-                        $F_paid=$inv_data[0]->Frieght_paid;
-                        $party_name=$inv_data[0]->party_name;
-                        $Booking=$inv_data[0]->booking;
-                        $Bundle=$inv_data[0]->total_bundle;
-                        $final_qty=$inv_data[0]->final_qty;
-                        $item_compo=$inv_data[0]->compo;
-                        $ph_no=$sun__env_data[0]->Mobile;
-                        $item_trim=substr($item_compo,0,4);
-                        //will be stored for trans_head
-                        $transporter_name_for_list = $inv_data[0]->transport;
-                        $date_for_list  = $inv_data[0]->date;
+						  $inv_no=$inv_data[0]->inv_no;
+						  $ebn_no = $inv_data[0]->ebn;
+						  $F_paid=$inv_data[0]->Frieght_paid;
+						  $party_name=$inv_data[0]->party_name;
+						  $Booking=$inv_data[0]->booking;
+						  $Bundle=$inv_data[0]->total_bundle;
+						  $final_qty=$inv_data[0]->final_qty;
+						  $item_compo=$inv_data[0]->compo;
+						  $ph_no=$sun__env_data[0]->Mobile;
+						  $item_trim=substr($item_compo,0,4);
+						  //will be stored for trans_head
+						  $transporter_name_for_list = $inv_data[0]->transport;
+						  $date_for_list  = $inv_data[0]->date;
 
-                        if($item_trim=="CuZn")
-                         {
-                           $item_compo_final="Brass Wire";
-                         }
-                       elseif($item_trim=="CuSn")
-                         {
-                           $item_compo_final="Pb Wire";
-                         }
-                       elseif($item_trim=="CuSi")
-                         {
-                           $item_compo_final="Silicon Bronze Wire";
-                         }
-                       elseif($item_trim=="Copp")
-                         {
-                           $item_compo_final="Copper wire";
-                         }
-                      else
-                        {
-                          $item_compo_final="";
-                        }
-                        $trans_body.= "<table style='font-size: 10.5pt;' width='100%'>";
-                        $trans_body.="<tr>";
-                        $trans_body.= "<td width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><center>Sr No</center></td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$value</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$ebn_no</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$party_name</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$Booking</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$Bundle</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$final_qty</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$item_compo_final</b></td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$ph_no</td>";
-                        $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$F_paid</td>";
-                        $trans_body.="</tr>";
-                          $trans_body.="</table>";
+						  if($item_trim=="CuZn")
+						   {
+							 $item_compo_final="Brass Wire";
+						   }
+						 elseif($item_trim=="CuSn")
+						   {
+							 $item_compo_final="Pb Wire";
+						   }
+						 elseif($item_trim=="CuSi")
+						   {
+							 $item_compo_final="Silicon Bronze Wire";
+						   }
+						 elseif($item_trim=="Copp")
+						   {
+							 $item_compo_final="Copper wire";
+						   }
+						else
+						  {
+							$item_compo_final="";
+						  }
+						  $trans_body.= "<table style='font-size: 10.5pt;' width='100%'>";
+						  $trans_body.="<tr>";
+						  $trans_body.= "<td width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><center>Sr No</center></td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$value</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$ebn_no</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$party_name</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$Booking</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$Bundle</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$final_qty</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$item_compo_final</b></td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$ph_no</td>";
+						  $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$F_paid</td>";
+						  $trans_body.="</tr>";
+						  $trans_body.="</table>";
                       }
+
                       //envelope  function start
                       if (in_array($value,$envelop))
                       {
@@ -2236,21 +2886,67 @@ class ewaybillController extends Controller
                         $ph_no=$sun_data[0]->Mobile;
                         $item_trim=substr($item_compo,0,4);
 
+                        $newinvoiceitem = $inv_data[0]->size;
+
                         if($item_trim=="CuZn")
                          {
-                           $item_compo_final="Brass Wire";
+                              //code changed by anjali omkar:25/02/2022:SMI-97 : starts here
+                              if (strpos($newinvoiceitem , 'X') !== false)
+                              {
+                                $item_compo_final = "Brass strip";
+
+                              }
+                              else
+                              {
+                                $item_compo_final = "Brass Wire";
+
+                              } //code changed by anjali omkar:25/02/2022:SMI-97 :ends here
+
+                              //$item_compo_final="Brass Wire"; //old code commented by anjali omkar:25/02/2022:SMI-97
                          }
                        elseif($item_trim=="CuSn")
                          {
-                           $item_compo_final="Pb Wire";
+                           // $item_compo_final="Pb Wire";
+                           if (strpos($newinvoiceitem , 'X') !== false)
+                           {
+                             $item_compo_final = "Pb strip";
+
+                           }
+                           else
+                           {
+                             $item_compo_final = "Pb Wire";
+
+                           }
                          }
                        elseif($item_trim=="CuSi")
                          {
-                           $item_compo_final="Silicon Bronze Wire";
+                          if (strpos($newinvoiceitem , 'X') !== false)
+                          {
+                            $item_compo_final = "Silicon Bronze strip";
+
+                          }
+                          else
+                          {
+                            $item_compo_final = "Silicon Bronze Wire";
+
+                          }
+                           //$item_compo_final="Silicon Bronze Wire";
                          }
                        elseif($item_trim=="Copp")
                          {
-                           $item_compo_final="Copper wire";
+                           //$item_compo_final="Copper wire";
+                           if (strpos($newinvoiceitem , 'X') !== false)
+                           {
+                             $item_compo_final = "Copper strip";
+
+                           }
+                           else
+                           {
+                             $item_compo_final = "Copper Wire";
+
+                           }
+                            //$item_compo_final="Silicon Bronze Wire";
+
                          }
                       else
                         {
@@ -2259,29 +2955,30 @@ class ewaybillController extends Controller
 
                   //formatting for envelope start
                   $contain="";
-                   $contain="<font size='20px'><b>To,</b>";
-                  if($F_paid > 0)
-                  {
-                    $contain.="
-                              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                              &nbsp;&nbsp;&nbsp;<b>Paid: ".$F_paid;
-                  }
-                  $contain.="</b>
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Invoice No : "."SMI/".$value."/21-22"."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>EWB No : ".$ebn_no."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Party Name: ".$party_name."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Booking: ".$Booking."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Bundle: ".$Bundle."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Net Weight: ".$final_qty."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Item: ".$item_compo_final."
-                  <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Mobile Number: ".$ph_no."</b></font>";
-                  $final_env=$contain;
-            //data formatting end
+                                     $contain="<font size='20px'><b>To,</b>";
+                                    if($F_paid > 0)
+                                    {
+                                      $contain.="
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;<b>Paid: ".$F_paid;
+                                    }
+                                    $contain.="</b>
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Invoice No : "."SMI/".$value."/".$year."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>EWB No : ".$ebn_no."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Party Name: ".$party_name."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Booking: ".$Booking."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Bundle: ".$Bundle."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Net Weight: ".$final_qty."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Item: ".$item_compo_final."
+                                    <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Mobile Number: ".$ph_no."</b></font>";
+                                    $final_env=$contain;
+                              //data formatting end
 
                       }//end envelope function
-                    //pdf generatting start
+
+                  //pdf generatting start
                     $m = new Merger();//new class of merger for merging multiple pdf
 
                     if($main == 'Email')
@@ -2304,12 +3001,17 @@ class ewaybillController extends Controller
                     {
                       //ob_start();
                       //ob_clean();
-                      file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf',$m->merge());
-                      if($main == 'Email')
+                      $public_path = public_path();
+                      $filepath    = $public_path.'\Upload\invoice'.$value.'.pdf';
+
+                     // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf',$m->merge());
+                     file_put_contents($filepath , $m->merge());
+
+                     if($main == 'Email')
                       {
 
                         //getting file
-                        $subject = "Invoice/Tc/Packing List of Invoice No "."SMI/".$value."/21-22";
+                        $subject = "Invoice/Tc/Packing List of Invoice No "."SMI/".$value."/".$year;
                         $headers = "From: crmteam.smi@gmail.com" . "\r\n";
                         $comment = "Dear Madam/Sir," . "<br>"."<br>"."
 
@@ -2343,7 +3045,10 @@ class ewaybillController extends Controller
                         </b>"."
                         Note:- This reminder mail is being sent automatically.";
 
-                        $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf';
+                        $public_path = public_path();
+                        $file    = $public_path.'\Upload\invoice'.$value.'.pdf';
+
+                       // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf';
                         $data=array(
                           'to_email'=>$sun_email_id,
                           'messages'=>$comment,
@@ -2380,7 +3085,14 @@ class ewaybillController extends Controller
                         //file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$final_inv_no.'.pdf', $m->merge());
                         //getting file
                         //nagashree $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf');
-                        $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf');
+                        //$content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf');
+
+                        $public_path = public_path();
+                        $filepath    = $public_path.'\Upload\invoice'.$value.'.pdf';
+
+                        $content.= file_get_contents($filepath);
+
+
                         ///$temp_content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf');
                         ///$content = $content.$temp_content;
 
@@ -2392,68 +3104,69 @@ class ewaybillController extends Controller
 
                   } //endforeach
 
-                  if($main == "generate transporter list")
-                  {
-                    $trans_head = "";
-                    $trans_head.= "<table style='font-size: 10.5pt;' width='100%'>";
-                    $trans_head.= "<tr>";
-                    $trans_head.= "<td>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "<td>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "<td align='right'>";
-                    $trans_head.= "<b>Date:".date("d-m-Y", strtotime($date_for_list));
-                    $trans_head.= "</td>";
-                    $trans_head.= "</tr>";
-                    $trans_head.= "<tr>";
-                    $trans_head.= "<td align='center'>";
-                    $trans_head.= "<b>From: M/s. SUPER METAL INDUSTRIES </b>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "<td>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "<td>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "</tr>";
-                    $trans_head.= "<tr>";
-                    $trans_head.= "<td align='center'>";
-                    $trans_head.= "<b>To:&nbsp; &nbsp;".$transporter_name_for_list."</b>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "<td>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "<td>";
-                    $trans_head.= "</td>";
-                    $trans_head.= "</tr>";
-                      $trans_head.= "</table>";
-                      $trans_head.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
-                      $trans_head.="<tr>";
-                       $trans_head.= "<th width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b><center>Sr No.</center></b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b>Inv No</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>EWB No</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Party Name</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Booking</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>No. Of Bundles</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Net Weight</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Item</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Mobile Number</b></th>";
-                      $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Paid Value</b></th>";
-                      $trans_head.="</tr>";
-                      $trans_head.= "</table>";
+                        if($main == "generate transporter list")
+		                    {
+		                      $trans_head = "";
+		                      $trans_head.= "<table style='font-size: 10.5pt;' width='100%'>";
+		                      $trans_head.= "<tr>";
+		                      $trans_head.= "<td>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "<td>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "<td align='right'>";
+		                      $trans_head.= "<b>Date:".date("d-m-Y", strtotime($date_for_list));
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "</tr>";
+		                      $trans_head.= "<tr>";
+		                      $trans_head.= "<td align='center'>";
+		                      $trans_head.= "<b>From: M/s. SUPER METAL INDUSTRIES </b>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "<td>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "<td>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "</tr>";
+		                      $trans_head.= "<tr>";
+		                      $trans_head.= "<td align='center'>";
+		                      $trans_head.= "<b>To:&nbsp; &nbsp;".$transporter_name_for_list."</b>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "<td>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "<td>";
+		                      $trans_head.= "</td>";
+		                      $trans_head.= "</tr>";
+		                        $trans_head.= "</table>";
+		                        $trans_head.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
+		                        $trans_head.="<tr>";
+		                         $trans_head.= "<th width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b><center>Sr No.</center></b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b>Inv No</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>EWB No</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Party Name</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Booking</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>No. Of Bundles</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Net Weight</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Item</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Mobile Number</b></th>";
+		                        $trans_head.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Paid Value</b></th>";
+		                        $trans_head.="</tr>";
+		                        $trans_head.= "</table>";
 
-                      $finaltrans = $trans_head.$trans_body;
-                      //echo "<script>alert('select data')</script>";
-                      $m = new Merger();//new class of merger for merging multiple pdf
-                      $view = view('invoice.invoice')->with(compact('finaltrans'));
-                      $html = $view->render();//getting data of invoice and tc from view
-                      $pdf = PDF::loadHTML($html);//load data of invoice and tc into pdf
-                      $sheet = $pdf->setPaper('c','A4','','','19.5','14');//paper size for invoice and tc
-                      $m->addRaw($pdf->stream());//add data of invoice and tc into pdf
-                      file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\transporter.pdf',$m->merge());
-                      $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\transporter.pdf');
-                      $filename = 'print.pdf';
-                      return response()->make($content, 200, ['Content-Type' => 'application/pdf',
-                      'Content-Disposition' => 'inline; filename="'. $filename.'"']);
+		                        $finaltrans = $trans_head.$trans_body;
+		                        //echo "<script>alert('select data')</script>";
+		                        $m = new Merger();//new class of merger for merging multiple pdf
+		                        $view = view('invoice.invoice')->with(compact('finaltrans'));
+		                        $html = $view->render();//getting data of invoice and tc from view
+		                        $pdf = PDF::loadHTML($html);//load data of invoice and tc into pdf
+		                        $sheet = $pdf->setPaper('c','A4','','','19.5','14');//paper size for invoice and tc
+		                        $m->addRaw($pdf->stream());//add data of invoice and tc into pdf
+		                        file_put_contents('C:\xampp\htdocs\laraSMI_APP_new\public\Upload\transporter.pdf',$m->merge());
+		                        $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP_new\public\Upload\transporter.pdf');
+		                        $filename = 'print.pdf';
+		                        return response()->make($content, 200, ['Content-Type' => 'application/pdf',
+		                        'Content-Disposition' => 'inline; filename="'. $filename.'"']);
 
-                  }
+              }
+
                   if($text_inv_no == '' && $tc == '' && $pack_list == '' && $envelop == '')
                   {
                     echo "<script>alert('Please select any invoice number')

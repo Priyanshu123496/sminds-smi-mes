@@ -88,7 +88,7 @@ class size_listController extends Controller {
 
       //print_r($final_guage_lists);
      $size_lists =$size_lists->orderBy('id','ASC')
-                  ->paginate(6);
+                  ->paginate(8);
                   $final_guage_lists = DB::table('size_lists')
                                       ->GroupBy('SWG')->get();
                                       // print_r($final_guage_lists);
@@ -106,8 +106,12 @@ class size_listController extends Controller {
 
       public function create(Request $request) //function for creating new size
       {
-  /*      $compo=DB::table('compositions')
-               ->get();*/
+       //dd($request);
+               $compo = DB::table('compositions')->get();
+
+               $size_conversions = DB::table('size_conversions') // added by anjali Omkar:24/02/2022 :jira SMI96
+                                   ->get();
+               
                $user_party = DB::table('users')
                            ->where('name',Auth::user()->name)
                          ->pluck('company_name');
@@ -137,10 +141,99 @@ class size_listController extends Controller {
                  $sub_type[]=$access_pages[$key]->sub_type;
                }
           if ($request->isMethod('get'))
-              return view('size_list.form',compact('access_pages','sub_type'));
+              return view('size_list.form',compact('access_pages','sub_type' , 'size_conversions')); // added by anjali Omkar:24/02/2022 :jira SMI96
           else {
-            /*  on submit insert the record in size_list table*/
-              $size_lists = new size_list();
+               //dd($request);
+               /* on submit insert the record in size_list table */              
+
+                // added by anjali Omkar:24/02/2022 :jira SMI96 :starts here     
+               $sizetype =  $request->sizetype;
+               $sizeguage  = '';
+               $sizeguagew = '';
+               $SIZEMM  = '';  $SIZEMMW = '';  $sizeguage   = '';
+               $SIZETH  = '';  $SIZETHW = '';  $sizeguagew  = '';
+
+               if($sizetype == 'TH' || $sizetype == 'MM')
+                 {
+                      $size  = $request->size; 
+                      $sizew = $request->sizew;
+
+                      if($sizetype == 'MM')
+                        { 
+                            //thickness/diameter values
+                            $SIZEMM =  $size;
+                            $SIZETH =  $SIZEMM * 39.3700787402;
+                            $SIZETH =  round($SIZETH , 2);
+
+                            //width values
+                            if($request->radioshape == 'Shape' )
+                            {
+                            $SIZEMMW =  $sizew;
+                            $SIZETHW =  $SIZEMMW * 39.3700787402;
+                            $SIZETHW =  round($SIZETHW , 2);
+                            }
+
+                        }
+                        else
+                        {
+                            //thickness/diameter values  thou to mm: thou * 0.0254 = …. mm
+                            $SIZETH =  $size;
+                            $SIZEMM =  $SIZETH * 0.0254;
+                            $SIZEMM =  round($SIZEMM , 2);
+
+                            //width values
+                            if($request->radioshape == 'Shape' )
+                            {
+                            $SIZETHW =  $sizew;
+                            $SIZEMMW =  $SIZETHW * 0.0254;
+                            $SIZEMMW =  round($SIZEMMW , 2);
+                            }
+
+                        }
+                        
+                 }
+               else
+                 {
+                      $sizeguage  =  $request->sizeguage;
+                      $sizeguagew =  $request->sizeguagew;
+
+                        //thickness/diameter
+                      $sizeconversionsdata1 =  DB::table('size_conversions')
+                                              ->select('MInMM', 'MInTH')
+                                              ->where('id',  $sizeguage)
+                                              ->get();
+                      $SIZETH = round($sizeconversionsdata1[0]->MInTH,2);
+                      $SIZEMM = round($sizeconversionsdata1[0]->MInMM , 2);    
+                      
+                      //width values
+                      if($request->radioshape == 'Shape' )
+                      {
+                      $sizeconversionsdata2 =  DB::table('size_conversions')
+                                              ->select('MInMM', 'MInTH')
+                                              ->where('id',  $sizeguagew)
+                                              ->get();
+                      $SIZETHW  = round($sizeconversionsdata2[0]->MInTH,2);
+                      $SIZEMMW  = round($sizeconversionsdata2[0]->MInMM , 2); 
+                      }   
+                 } 
+
+                 $size_lists = new size_list();
+                 $size_lists->shape     = $request->radioshape;  
+                 $size_lists->sizetype  = $sizetype;
+                 $size_lists->size_mm   = $SIZEMM; //$SIZEMMW size_mmw $sizetype
+                 $size_lists->size_mmw  = $SIZEMMW;
+                 $size_lists->size_th   = $SIZETH;
+                 $size_lists->size_thw  = $SIZETHW;
+                 $size_lists->SWG       = $sizeguage;
+                 $size_lists->SWGw      = $sizeguagew;
+
+                 $size_lists->save();
+                 return response()->json([
+                  'fail' => false,
+                  'redirect_url' => url('/size_list')   // added by anjali Omkar:24/02/2022 :jira SMI96 :ends here 
+              ]);
+
+             /* $size_lists = new size_list(); // old code commented by anjali Omkar:24/02/2022 :jira SMI96 :starts here 
               $size_lists->shape = $request->radioshape;
               $size_lists->size_mm = $request->size_mm;
               $size_lists->size_th = $request->size_th;
@@ -169,7 +262,7 @@ class size_listController extends Controller {
               return response()->json([
                   'fail' => false,
                   'redirect_url' => url('size_list')
-              ]);
+              ]); */     // old code commented by anjali Omkar:24/02/2022 :jira SMI96 :ends here 
           }
       }
 
@@ -181,6 +274,13 @@ class size_listController extends Controller {
 
       public function update(Request $request,$id) // for updating the record
     {
+              $size_conversions = DB::table('size_conversions')  // added by anjali Omkar:24/02/2022 :jira SMI96 
+              ->get();
+
+              $size_lists = DB::table('size_lists')
+                            ->where('id',$id)
+                            ->get();
+
              $user_party = DB::table('users')
                          ->where('name',Auth::user()->name)
                        ->pluck('company_name');
@@ -207,13 +307,102 @@ class size_listController extends Controller {
                $sub_type[]=$access_pages[$key]->sub_type;
              }
         if ($request->isMethod('get'))
-            return view('size_list.form',compact('access_pages','sub_type'),['size_list' => size_list::find($id)]);
+            return view('size_list.update',compact('access_pages','sub_type' , 'size_conversions'),['size_lists' => size_list::find($id)]);  // added by anjali Omkar:24/02/2022 :jira SMI96 
         else {
-          /*
-          Update records
-*/
+          //   Update records
+           // added by anjali Omkar:24/02/2022 :jira SMI96 starts here   
+          $size_lists = size_list::find($id);
+          $size_lists->shape = $request->radioshape;
+          $sizetype =  $request->sizetype;
+
+          $sizeguage  = '';
+          $sizeguagew = '';
+          $SIZEMM  = '';  $SIZEMMW = '';  $sizeguage   = '';
+          $SIZETH  = '';  $SIZETHW = '';  $sizeguagew  = '';
+
+          if($sizetype == 'TH' || $sizetype == 'MM')
+            {
+                 $size  = $request->size; 
+                 $sizew = $request->sizew;
+
+                 if($sizetype == 'MM')
+                   { 
+                       //thickness/diameter values
+                       $SIZEMM =  $size;
+                       $SIZETH =  $SIZEMM * 39.3700787402;
+                       $SIZETH =  round($SIZETH , 2);
+
+                       //width values
+                       if($request->radioshape == 'Shape' )
+                       {
+                       $SIZEMMW =  $sizew;
+                       $SIZETHW =  $SIZEMMW * 39.3700787402;
+                       $SIZETHW =  round($SIZETHW , 2);
+                       }
+
+                   }
+                   else
+                   {
+                       //thickness/diameter values  thou to mm: thou * 0.0254 = …. mm
+                       $SIZETH =  $size;
+                       $SIZEMM =  $SIZETH * 0.0254;
+                       $SIZEMM =  round($SIZEMM , 2);
+
+                       //width values
+                       if($request->radioshape == 'Shape' )
+                       {
+                       $SIZETHW =  $sizew;
+                       $SIZEMMW =  $SIZETHW * 0.0254;
+                       $SIZEMMW =  round($SIZEMMW , 2);
+                       }
+
+                   }
+                   
+            }
+          else
+            {
+                 $sizeguage  =  $request->guazesizehidden ;
+                 $sizeguagew =  $request->guazesizewhidden;
+
+                   //thickness/diameter
+                 $sizeconversionsdata1 =  DB::table('size_conversions')
+                                         ->select('MInMM', 'MInTH')
+                                         ->where('id',  $sizeguage)
+                                         ->get();
+                 $SIZETH = round($sizeconversionsdata1[0]->MInTH,2);
+                 $SIZEMM = round($sizeconversionsdata1[0]->MInMM , 2);    
+                 
+                 //width values
+                 if($request->radioshape == 'Shape' )
+                 {
+                 $sizeconversionsdata2 =  DB::table('size_conversions')
+                                         ->select('MInMM', 'MInTH')
+                                         ->where('id',  $sizeguagew)
+                                         ->get();
+                 $SIZETHW  = round($sizeconversionsdata2[0]->MInTH,2);
+                 $SIZEMMW  = round($sizeconversionsdata2[0]->MInMM , 2); 
+                 }   
+            } 
+
+                $size_lists->size_mm   = $SIZEMM; //$SIZEMMW size_mmw
+                $size_lists->sizetype  = $sizetype;
+                $size_lists->size_mmw  = $SIZEMMW;
+                $size_lists->size_th   = $SIZETH;
+                $size_lists->size_thw  = $SIZETHW;
+                $size_lists->SWG       = $sizeguage;
+                $size_lists->SWGw      = $sizeguagew;   // added by anjali Omkar:24/02/2022 :jira SMI96 ends here   
+
+                $size_lists->save();
+            return response()->json([
+                'fail' => false,
+                'redirect_url' => url('size_list')
+            ]);
+
+
+            /*    // old code by anjali Omkar:24/02/2022 :jira SMI96 starts here   
             $size_lists = size_list::find($id);
             $size_lists->shape = $request->radioshape;
+            
             $size_lists->size_mm = $request->size_mm;
             $size_lists->size_th = $request->size_th;
             $size_lists->SWG = $request->SWG;
@@ -232,18 +421,13 @@ class size_listController extends Controller {
             $size_lists->size_mmw = $request->size_mmw;
             $size_lists->size_thw = $request->size_thw;
             $size_lists->SWGw = $request->SWGw;
-            /*print_r($request->shape);
-            print_r($request->size_mm);
-            print_r($request->size_th);
-            print_r($request->SWG);
-            print_r($request->size_mmw);
-            print_r($request->size_thw);
-            print_r($request->SWGw);*/
+           
+            
             $size_lists->save();
             return response()->json([
                 'fail' => false,
                 'redirect_url' => url('size_list')
-            ]);
+            ]); */ // old code by anjali Omkar:24/02/2022 :jira SMI96 ends here  
         }
     }
 }//end controller

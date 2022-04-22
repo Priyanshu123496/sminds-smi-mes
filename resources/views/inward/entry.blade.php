@@ -1,20 +1,65 @@
 @extends('layouts.header')
 @section('content')
+
+<link rel="stylesheet" href="/css/styles.css" />
+<link href="/css/bootstrap.min.css" rel="stylesheet">
+<script src="/js/bootstrap.bundle.min.js"></script>
+<style>
+.btn {
+   border: none;
+   outline: none;
+   padding: 5px 8px;
+   margin-top:0;
+   cursor: pointer;
+   font-size: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.flex-container {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 30px;
+  text-align: center;
+}
+
+.flex-item-left {
+  padding: 10px;
+  flex: 48%;
+}
+
+.flex-item-right {
+  padding: 10px;
+  flex: 48%;
+}
+
+/* Responsive layout - makes a one column-layout instead of a two-column layout */
+@media (max-width: 800px) {
+  .flex-item-right, .flex-item-left {
+    flex: 100%;
+  }
+}
+</style>
+
 <!-- material entry page -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<div id=”container”>
-	  <center><h2>Inward</h2></center>
-<div style="float:left;width:100px; height:80%; margin-top: 25px; margin-left: 150px;">
-	<form method="post" action="{{action('InwardController@inwardEntry')}}" class="form">
+<center><h2>Inward</h2></center>
+<div id=”container” class="flex-container container-fluid">
+	 
+<div class="flex-item-left"> <!--  style="float:left;width:100px; height:80%; margin-top: 25px; margin-left: 150px;"  -->
+	<form method="post" action="{{action('InwardController@inwardEntry')}}" class="form-inline">
 
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
 	<table style="width:80%; height:70%; font-size:16;">
-
-		<td><p style="width:100px; font-size:16;">Party Name</p></td>
-		<td><select name="pname" id="pname" style="width:100px; font-size:16; " class="form-control" onclick="showUser(this);" required >
-
+    <tr>
+		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Party Name</p></td>
+		<td>
+		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onclick="showUser(this);" required >
+        <option value=''>Select</option>
 		<?php
 		foreach ($wo_data as $key => $value)
 		{
@@ -27,31 +72,35 @@
 		?>
 
 
-		</select></td>
+		</select><br><br></td>
 	</tr>
 	<tr>
-	<td><p style="width:100px; font-size:16;">Sr_No</p></td>
-	<td><input type="number" step="1" name="sr_no" style="width:100px; height:50px; font-size:16;" value="{{ $latest_sr_no + 1}}" autocomplete="off"></td>
+	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Sr_No</p></td>
+	<td><input type="number" step="1" name="sr_no"  class="form-control" style="width:160px; height:50px; font-size:16;" value="{{ $latest_sr_no + 1}}" autocomplete="off"><br><br></td>
 	</tr>
 	<tr>
-	<td><p style="width:100px; font-size:16;">Pcs</p></td>
-	<td><input type="number" step="1" name="pcs" style="width:100px; height:50px; font-size:16;" autocomplete="off" value=0  ></td>
+	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Pcs</p></td>
+	<td><input type="number" step="1" name="pcs"   class="form-control" style="width:160px; height:50px; font-size:16;" autocomplete="off" value=0  ><br><br></td>
 	</tr>
 
 	<tr>
-	<td rowspan="2"><p style="width:100px; font-size:16;">WT</p></td>
-
-	</tr>
-	<tr>
-
-	<td><input type="number" step="0.001" name="wt" id="wt" style="width:100px; height:50px; font-size:16;" autocomplete="off"  onfocus="weight(this);"></td>
+	<td rowspan="2" style='vertical-align:top'><p style="width:100px; font-size:16;">WT</p></td>
 
 	</tr>
 	<tr>
 
-		<td><br><center><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="submit"></center></td>
+	<td><input type="number" step="0.001" name="wt" id="wt"  class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off"  onfocus="weight(this);"><br><br></td>
 
-		<td><br><center><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Exit"></center></td>
+	</tr>
+	<tr>
+
+		<td colspan='2' >
+		<center>
+		<input type="submit" id="submit" name="submit" class="btn btn-primary" value="submit" >
+        &nbsp;
+		<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Exit">
+	    </center>
+	    </td>
 	</tr>
 
 	</table>
@@ -60,7 +109,7 @@
 </div>
 <br>
 <br>
-<div id="txtHint" style="float:right; width:100px; height:auto;  margin-right: 100px;"></div>
+<div id="txtHint"  class="flex-item-right" ></div><!-- style="float:right; width:200px; height:auto;margin-right: 100px;" -->
 
 
 </div>

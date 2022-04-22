@@ -305,7 +305,8 @@ public function getutsvalues(Request $request)//getting weight data from to weig
 
         public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
         {
-          exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
+          $out[0] = 46;
+         // exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
           	$i = $out[0];
           	//echo $i."<br>";
 
@@ -338,7 +339,7 @@ public function getutsvalues(Request $request)//getting weight data from to weig
           		}
 
           	}
-          	$value1 = $j / 100;
+          	$value1 = $j / 100;           
           	echo $value1;
         }
 // weight functionality code end
@@ -475,6 +476,7 @@ public function casted_pytnweight_4(Request $request)//getting weight data from 
 
 public function grosswt(request $request)// display gross weight record after work order selection
         {
+          //dd($request);
           $q = intval($request->q);
         //  print_r($q);
           $uts_tests = DB::table('bun_data')
@@ -492,7 +494,8 @@ public function grosswt(request $request)// display gross weight record after wo
 
             	if($flag == 0)
             	{
-                  return view('gross_weights.grosswt', compact('uts_tests','q','access_pages'));
+                  return view('gross_weights.grosswt', compact('uts_tests','q'));
+                  //echo "data found";
             	}
             	else
             	{
@@ -1000,33 +1003,33 @@ public function grosswt(request $request)// display gross weight record after wo
                           	}
 
 //table print
-                          	echo "<div class='table-responsive'><table border='1' style='height:40%; width: 40%; font-size:25;'>";
+                          	echo "<div class='table-responsive' style='overflow:auto;'><table class='table-bordered table-condensed' cellpadding='0' style='border:1px solid #000;height:40%;width:40%;font-size:14px;padding:0px'>";
                           	echo "<tr>";
-                          		echo "<th></th>";
-                          		echo "<th>Min</th>";
-                          		echo "<th>Max</th>";
+                          		echo "<th style='border:1px solid #000;'></th>";
+                          		echo "<th style='border:1px solid #000;'>Min</th>";
+                          		echo "<th style='border:1px solid #000;'>Max</th>";
                           		echo "</tr>";
                           		echo "<tr>";
 
-                          		echo "<td>UTS</td>";
-                          		echo "<td>".$min_uts."</td>";
-                          		echo "<td>".$max_uts."</td>";
+                          		echo "<td style='border:1px solid #000;'>UTS</td>";
+                          		echo "<td style='border:1px solid #000;'>".$min_uts."</td>";
+                          		echo "<td style='border:1px solid #000;'>".$max_uts."</td>";
                           		echo "</tr>";
                           		echo "<tr>";
-                          		echo "<td>Elog.</td>";
-                          		echo "<td>".$min_elog."</td>";
-                          		echo "<td>".$max_elog."</td>";
+                          		echo "<td style='border:1px solid #000;'>Elog.</td>";
+                          		echo "<td style='border:1px solid #000;'>".$min_elog."</td>";
+                          		echo "<td style='border:1px solid #000;'>".$max_elog."</td>";
 
                           	echo "</tr>";
                           	echo "</table>";
                           	echo "<br>";
-                          	echo "<table border='1' style='height:40%; width: 70%; font-size:25;' >
+                          	echo "<table class='table-bordered table-condensed' cellpadding='0' style=border:1px solid #000;'height:40%; width: 70%; font-size:14px;' >
                           	<tr>
 
-                          	<th>Bundle</th>
-                          	<th>QTY</th>
-                          	<th>Elog</th>
-                          	<th>UTS</th>
+                          	<th style='border:1px solid #000;'>Bundle</th>
+                          	<th style='border:1px solid #000;'>QTY</th>
+                          	<th style='border:1px solid #000;'>Elog</th>
+                          	<th style='border:1px solid #000;'>UTS</th>
 
 
                           	</tr>";
@@ -1037,10 +1040,10 @@ public function grosswt(request $request)// display gross weight record after wo
                               for ($i=0; $i < count($uts_tests); $i++)
                               {
                                 	echo "<tr>";
-                                echo "<td>" . $uts_tests[$i]->bundle_no . "</td>";
-                                echo "<td>" . $uts_tests[$i]->net_wt . "</td>";
-                                echo "<td>" . $uts_tests[$i]->max_elog . "</td>";
-                                echo "<td>" . $uts_tests[$i]->uts . "</td>";
+                                echo "<td style='border:1px solid #000;'>" . $uts_tests[$i]->bundle_no . "</td>";
+                                echo "<td style='border:1px solid #000;'>" . $uts_tests[$i]->net_wt . "</td>";
+                                echo "<td style='border:1px solid #000;'>" . $uts_tests[$i]->max_elog . "</td>";
+                                echo "<td style='border:1px solid #000;'>" . $uts_tests[$i]->uts . "</td>";
 
 
 
@@ -1051,10 +1054,10 @@ public function grosswt(request $request)// display gross weight record after wo
                           	}
                           	echo "<tr>";
 
-                          		echo "<td>Total</td>";
-                          		echo "<td>$sum_qty</td>";
-                          		echo "<td></td>";
-                          		echo "<td></td>";
+                          		echo "<td style='border:1px solid #000;'>Total</td>";
+                          		echo "<td style='border:1px solid #000;'>$sum_qty</td>";
+                          		echo "<td style='border:1px solid #000;'></td>";
+                          		echo "<td style='border:1px solid #000;'></td>";
                       		    echo "</tr>";
                           	  echo "</table>
                               </div>";
@@ -1142,6 +1145,12 @@ public function grosswt(request $request)// display gross weight record after wo
   //update master record
   public function mrupdate(Request $request,$id) // for updating the record
     {
+       //Anjali Omkar:16/12/2021:Added code for restricting duplicate combination of party, composition, size
+       $exi_data = DB::table('mst_rcd_uts')
+      ->select('party_name', 'composition' , 'size')
+      ->where('id','!=',$id)
+      ->get();
+     
       $compo=DB::table('compositions')
              ->get();
       $p_name=DB::table('sundry_debtors')
@@ -1155,32 +1164,51 @@ public function grosswt(request $request)// display gross weight record after wo
                   ->get();
         if ($request->isMethod('get'))
 //print_r($mr_p_name[0]);
-           return view('uts.master_form',compact('compo','sizelist','p_name','mr_p_name'),['mst_rcd_uts' => mst_rcd_uts::find($id)]);
+           return view('uts.master_form',compact('compo','sizelist','p_name','mr_p_name' ,'exi_data'),['mst_rcd_uts' => mst_rcd_uts::find($id)]);
         else
         {
           /*
           Update records
-    */
-            $mst_rcd_uts = mst_rcd_uts::find($id);
-            $mst_rcd_uts->party_name = $request->party_name;
-            $mst_rcd_uts->composition = $request->composition;
-            $mst_rcd_uts->size = $request->size;
-            $mst_rcd_uts->semi_final = $request->semi_final;
-            $mst_rcd_uts->min_uts = $request->min_uts;
-            $mst_rcd_uts->max_uts = $request->max_uts;
-            $mst_rcd_uts->min_elog = $request->min_elog;
-            $mst_rcd_uts->max_elog = $request->max_elog;
-            $mst_rcd_uts->save();
-            return response()->json([
-                'fail' => false,
-                'redirect_url' => url('MasterRecord')
-            ]);
+          */
+            //Anjali Omkar:16/12/2021:Added code for restricting duplicate combination of party, composition, size
+            $chequduplicateqry = DB::table('mst_rcd_uts')
+            ->where('party_name',$request->party_name)
+            ->where('composition', $request->composition)
+            ->where('size', $request->size)
+            ->where('id','!=',$id)
+            ->get();
+
+            if(count($chequduplicateqry) <= 0)   
+            {
+                $mst_rcd_uts = mst_rcd_uts::find($id);
+                $mst_rcd_uts->party_name = $request->party_name;
+                $mst_rcd_uts->composition = $request->composition;
+                $mst_rcd_uts->size = $request->size;
+                $mst_rcd_uts->semi_final = $request->semi_final;
+                $mst_rcd_uts->min_uts = $request->min_uts;
+                $mst_rcd_uts->max_uts = $request->max_uts;
+                $mst_rcd_uts->min_elog = $request->min_elog;
+                $mst_rcd_uts->max_elog = $request->max_elog;
+                $mst_rcd_uts->save();
+                return response()->json([
+                    'fail' => false,
+                    'redirect_url' => url('MasterRecord')
+                ]);
+            }
+           
+
         }//end else
     }//end update master record
     //add new record in master records
     public function mrcreate(Request $request)//add new reocrd
     {
       //dd($request);
+       //Anjali Omkar:16/12/2021:Added code for restricting duplicate combination of party, composition, size
+      $exi_data = '';
+      $exi_data = DB::table('mst_rcd_uts')
+            ->select('party_name', 'composition' , 'size')
+            ->get();
+
       $compo=DB::table('compositions')
              ->get();
       $p_name=DB::table('sundry_debtors')
@@ -1189,29 +1217,39 @@ public function grosswt(request $request)// display gross weight record after wo
       $sizelist = DB::table('size_lists')
                   ->get();
         if ($request->isMethod('get'))
-            return view('uts.master_form',compact('compo','sizelist','p_name'));
+            return view('uts.master_form',compact('compo','sizelist','p_name','exi_data'));
         else
           {
-            $mst_rcd_uts = new mst_rcd_uts();
-            $mst_rcd_uts->party_name = $request->party_name;
-            $mst_rcd_uts->composition = $request->composition;
-            $mst_rcd_uts->size = $request->size;
-            $mst_rcd_uts->semi_final = $request->semi_final;
-            $mst_rcd_uts->min_uts = $request->min_uts;
-            $mst_rcd_uts->max_uts = $request->max_uts;
-            $mst_rcd_uts->min_elog = $request->min_elog;
-            $mst_rcd_uts->max_elog = $request->max_elog;
-            $mst_rcd_uts->save();
-            return response()->json([
-                'fail' => false,
-                'redirect_url' => url('MasterRecord')
-            ]);
+             //Anjali Omkar:16/12/2021:Added code for restricting duplicate combination of party, composition, size 
+            $chequduplicateqry = DB::table('mst_rcd_uts')
+                                  ->where('party_name',$request->party_name)
+                                  ->where('composition', $request->composition)
+                                  ->where('size', $request->size)
+                                  ->get();
+            if(count($chequduplicateqry) <= 0)   
+            {
+                    $mst_rcd_uts = new mst_rcd_uts();
+                    $mst_rcd_uts->party_name = $request->party_name;
+                    $mst_rcd_uts->composition = $request->composition;
+                    $mst_rcd_uts->size = $request->size;
+                    $mst_rcd_uts->semi_final = $request->semi_final;
+                    $mst_rcd_uts->min_uts = $request->min_uts;
+                    $mst_rcd_uts->max_uts = $request->max_uts;
+                    $mst_rcd_uts->min_elog = $request->min_elog;
+                    $mst_rcd_uts->max_elog = $request->max_elog;
+                    $mst_rcd_uts->save();
+                    return response()->json([
+                        'fail' => false,
+                        'redirect_url' => url('MasterRecord')
+                    ]);
+            }
 
         }
     }//end mr create function
     //wo_wise uts testing record function
     public function wo_uts_rcd(Request $request)
     {
+      error_reporting(0);
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
                 ->pluck('company_name');

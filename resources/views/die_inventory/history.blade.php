@@ -3,40 +3,59 @@
   @else
 @extends('layouts.dashboard')
 @section('section')
+
   <!-- For Die History -->
-<form method="post" action="{{action('dieController@die_history')}}" class="form">
+<form method="post" action="{{action('dieController@die_history')}}" class="form form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<!--<div class="container">
---><div class="float-left">
-<input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Display">
-<input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
-<br>
-  <b>DIE NUMBER:</b><input class="form-control" id="searchoutdate"
-             placeholder="Search Die Number" name="searchdie"
-             type="number" style='width:25%' step='0.001' value='<?php echo $die; ?>'/>
-      <center><h1 style="font-size: 2.5rem">Die History</h1></center>
+
+<center>
+ <font size='5px'><b>Die History</b></font>
+</center>
+
+<div class="userflex-container">
+
+
+<div>
+<label style='font-weight: normal;font-size: 13px;'>DIE NUMBER :&nbsp;</label><input class="form-control" id="searchoutdate" placeholder="Search Die Number" name="searchdie" type="number"  step='0.001' value='<?php echo $die; ?>'/>  
 </div>
+
+
+<div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Display" style='margin-top:0px'>
+</div>
+
+<div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Clear Selection" style='margin-top:0px'>  
+</div>
+
+<div>
+
+</div>
+
 <?php
 error_reporting(0);
  ?>
-<div class="table-responsive">
-<table class="table table-bordered bg-light">
-        <thead class="bg-dark">
+</div>
+
+
+<div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;padding:0px" align="center" >
+      <table class="table table-bordered table-responsive" style='border: 1px solid #ddd;' >
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;">
              Die Old Size
             </th>
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;">
              Out Date
             </th>
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;">
              Die New Size
             </th>
 
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;">
               In Date
             </th>
 
@@ -45,22 +64,22 @@ error_reporting(0);
         <tbody>
           <tr>
             <td>
-                      <input class="form-control" id="searcholdsize"  placeholder="Search" name="searcholdsize" type="text" value='<?php echo $old_size;?>'/>
+                      <input class="form-control" id="searcholdsize"  placeholder="Search" style='width:100%' name="searcholdsize" type="text" value='<?php echo $old_size;?>'/>
             </td>
             <td>
                                 <input class="form-control" id="searchoutdate"
                                            placeholder="Search" name="searchoutdate"
-                                           type="date" value='<?php echo $outdate; ?>'/>
+                                           type="date" value='<?php echo $outdate; ?>' style='width:100%'/>
             </td>
             <td>
                                     <input class="form-control" id="searchnewsize"
                                            placeholder="Search" name="searchnewsize"
-                                           type="text" value='<?php echo $new_size; ?>'/>
+                                           type="text" value='<?php echo $new_size; ?>' style='width:100%' />
             </td>
             <td>
                                     <input class="form-control" id="searchindate"
                                            placeholder="Search" name="searchindate"
-                                           type="date" value='<?php echo $indate; ?>'/>
+                                           type="date" value='<?php echo $indate; ?>' style='width:100%'/>
             </td>
 
           </tr>
@@ -70,7 +89,9 @@ error_reporting(0);
       if(empty($die_history[0]))
       {
         ?>
-        <td style='vertical-align: middle' align='center' colspan="6"><font color='red'><h3><b>NO DATA FOUND</b></h3></font></td>";
+        <tr>
+        <td style='vertical-align: middle' align='center' colspan="4"><font color='red'><h3><b>NO DATA FOUND</b></h3></font></td>";
+        </tr>
       <?php
     }
       //

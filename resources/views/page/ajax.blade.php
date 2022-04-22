@@ -1,39 +1,4 @@
 @extends('layouts.header')
-@section('css')
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-        .affix {
-      top: 0;
-      width: 100%;
-      z-index: 9999 !important;
-  }
-
-  .affix + .container-fluid {
-      padding-top: 70px;
-  }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-    </style>
-@endsection
 @section('content')
     <!-- Modal -->
     <div class="modal fade" id="modalForm" tabindex="-1" role="dialog" data-backdrop="static">
@@ -41,6 +6,11 @@
             <div class="modal-content" id="modal_content"></div>
         </div>
     </div>
+    
+    <div id="content">
+        @include('page.index')
+    </div>
+
     <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" data-backdrop="static">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -64,9 +34,6 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div id="content">
-        @include('page.index')
     </div>
 
 @endsection

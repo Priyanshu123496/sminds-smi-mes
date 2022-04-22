@@ -30,45 +30,43 @@
     </style>
 @endsection
 @section('section')
+<style>
 
-<form method="post" action="{{url('/Mail/PostList')}}"  class="form" name="form">
+label {
+   font-weight: normal;
+   font-size: 13px;
+  
+}
+
+
+</style>
+
+<form method="post" action="{{url('/Mail/PostList')}}"  class="form-inline" name="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-right">
-    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Display">
-    <a onclick="printDiv();"
-                   class="btn btn-primary" style="color: white">Print</a>
 
-                   <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
-
-  <!--    </div>
-<div class="float-left">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
--->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-
-    <font size='5px'><b>List Of Post Dispatched Mail</b></font>
-  <!--      </div>
-
-        <div class="float-right">
-&nbsp;&nbsp;&nbsp;
--->      <!--      </div>
-
-  <div class="float-right">
-  --><?php
-error_reporting(0);
- $year=date('Y');
-?>
-  </div>
-  <br>
-  <br>
 <center>
-  <h5>From : <input type="date" name="from" style="font-size:20px;height:5%;"  value='<?php echo $from;?>'>
-    				To : <input type="date" name="to" style="font-size:20px;height:5%;" value='<?php echo $to;?>'>&nbsp;
-          Party Name :   <input list="p_name" name="p_name" value="{{ $pname }}"style="width:300px;height:5%;">
-            <datalist id="p_name" name="p_name">
+<font size='5px'><b>List Of Post Dispatched Mail</b></font><br><br>
+</center>
+
+<div class="userflex-container">
+  
+
+  <div>
+  <?php
+        error_reporting(0);
+        $year=date('Y');
+  ?>
+  </div>
+
+  <div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'></div>
+
+  <div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'  value='<?php echo $to;?>'></div>
+  
+  <div>
+      <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
+      <input list="p_name" name="p_name" value="{{ $pname }}" class="form-control input-sm"  >
+      <datalist id="p_name" name="p_name">
               <?php
 
               foreach ($sundry_data as $key => $value)
@@ -77,57 +75,53 @@ error_reporting(0);
               }
 
               ?>
-            </datalist>
-          </h5>
+     </datalist>
 
-<hr/>
-</center>
-<div class="table-responsive">
+  </div>
+
+  <div>
+  <input type="submit" id="submit" name="submit" class="btn btn-primary" value="Display" style='margin-top:0px'>
+  </div>
+
+  <div>
+  <a onclick="printDiv();"  class="btn btn-primary"  style='margin-top:0px' >Print</a>
+  </div>
+
+  <div>
+  <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Clear Selection" style='margin-top:0px'>
+  </div>
+
+
+
+
+</div><br><br>
+
+      <br><br>
+
+
+
+
+
+<div class="tableFixHead" style='padding:0px'>
 <div id='DivIdToPrint'>
-<table  border='1' class="table table-borderd">
-
-    <thead class="bg-dark" >
+<table class='table table-bordered'>
+  <thead>
 
     <tr>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Inv No
-            </th>
-            <th style="vertical-align: middle">
-                  Date
-                </th>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Party Name
-              </th>
-              <th style="vertical-align: middle">
-                    Booking
-                  </th>
-      <th style="vertical-align: middle">
-                    Composition
-                    </th>
-      <th style="vertical-align: middle">
-                      Final Size
-                          </th>
-
-      <th style="vertical-align: middle">
-            Quantity<br>(In Kg.)
-                        </th>
-
-      <th style="vertical-align: middle">
-                  LR No.
-      </th>
-        <th style="vertical-align: middle">
-                      Bundle
-        </th>
-        <th style="vertical-align: middle">
-              Email On
-        </th>
-        <th style="vertical-align: middle">
-                  Msg On
-        </th>
-
-          </tr>
+        <th>Inv No</th>
+        <th>Date</th>
+       
+        <th>Party Name</th>
+        <th>Booking</th>
+        <th>Composition</th>
+        <th style="text-align:right">Final Size</th>
+        <th style="text-align:right">Quantity (In Kg.)</th>
+        <th > LR No.</th>
+        <th > Bundle</th>
+        <th > Email On</th>
+        <th > Msg On</th>
+        </tr>
     </thead>
       </nav>
     <tbody>
@@ -135,7 +129,7 @@ error_reporting(0);
 $q=0;
 if(empty($post_datas[0]))
 {
-
+  
   echo "<tr><td colspan='11'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
 }
  ?>
@@ -154,17 +148,17 @@ if(empty($post_datas[0]))
  @endforeach
     <tr>
 
-      <td style="vertical-align: middle" align="center">{{ $final_data->inv_no }} </td>
-        <td style="vertical-align: middle" align="center">{{ date('d-m-Y',strtotime($final_data->date)) }} </td>
-        <td style="vertical-align: middle" align="center">{{$final_data->party_name}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->booking}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->compo}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->size}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->final_qty}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->lr}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->total_bundle}}</td>
-        <td style="vertical-align: middle" align="center">{{$email}}</td>
-        <td style="vertical-align: middle" align="center">{{$phn}}</td>
+      <td style="vertical-align: middle">{{ $final_data->inv_no }} </td>
+        <td style="vertical-align: middle" >{{ date('d-m-Y',strtotime($final_data->date)) }} </td>
+        <td style="vertical-align: middle">{{$final_data->party_name}}</td>
+        <td style="vertical-align: middle" >{{$final_data->booking}}</td>
+        <td style="vertical-align: middle" >{{$final_data->compo}}</td>
+        <td style="vertical-align: middle;text-align:right">{{$final_data->size}}</td>
+        <td style="vertical-align: middle;text-align:right">{{$final_data->final_qty}}</td>
+        <td style="vertical-align: middle" >{{$final_data->lr}}</td>
+        <td style="vertical-align: middle">{{$final_data->total_bundle}}</td>
+        <td style="vertical-align: middle" >{{$email}}</td>
+        <td style="vertical-align: middle">{{$phn}}</td>
         <?php
             $qty = $final_data->final_qty;
             $q   = $q+$qty;
@@ -173,7 +167,7 @@ if(empty($post_datas[0]))
 
     @endforeach
     <?php
-      echo "<tfoot>";
+      //echo "<tfoot>";
       echo "<tr>
             <th><font color='RED'><b>Total</b></font></th>
             <th></th>
@@ -186,7 +180,7 @@ if(empty($post_datas[0]))
             <th></th>
             <th></th>
             <th></th>";
-      echo "</tfoot>";
+     // echo "</tfoot>";
      ?>
 
   </tbody>

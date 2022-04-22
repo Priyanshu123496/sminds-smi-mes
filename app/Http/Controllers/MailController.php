@@ -836,34 +836,100 @@ class MailController extends Controller
                   {
                     $Size1[$i].= " MM";
                   }
-                  if (strpos($Composition1[$i], 'CuZn') !== false)
+                  if (strpos($Composition1[$i], 'CuZn') !== false) // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) starts here
                   {
-                    $pro[$i] = "Brass Wire";
-                    $pro_code[$i]= "740821";
+                   // $pro[$i] = "Brass Wire";
+                   // $pro_code[$i]= "740821";
+                        if (strpos($Size1[$i], 'X' ) !== false)
+                        {
+                          //$Composition1 = 'Brass strip';  
+                          $pro[$i]         = 'Brass strip';       
+                          $pro_code[$i]     = "740921";                            
+                        }
+                       if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuZn') !== false)
+                        {
+                          //$Composition1 = 'Brass wire';    
+                          $pro[$i]         = "Brass Wire";
+                          $pro_code[$i]    = "740821";
+                        }
                   }
                   elseif (strpos($Composition1[$i], 'CuSn') !== false)
                   {
-                    $pro[$i] = "Tin Bronze Wire";
-                    $pro_code[$i]= "740829";
+                    //$pro[$i] = "Tin Bronze Wire";
+                    //$pro_code[$i]= "740829";
+                      if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1, 'CuSn') !== false)
+                      {
+                        //$Composition1 = 'Tin Bronze strip';  
+                        $pro[$i]          = 'Tin Bronze strip';       
+                        $pro_code     = "740929";                            
+                      }
+                      if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSn') !== false)
+                      {
+                        //$Composition1 = 'Tin Bronze wire';    
+                        $pro[$i]         = "Tin Bronze Wire";
+                        $pro_code[$i]    = "740829";
+                      }
                   }
                   elseif (strpos($Composition1[$i], 'Cu') !== false)
                   {
-                    $pro[$i] = "Copper Wire";
-                    $pro_code[$i]= "740819";
+                    //$pro[$i] = "Copper Wire";
+                    //$pro_code[$i]= "740819";
+                    if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1, 'Cu') !== false)
+                    {
+                      //$Composition1 = 'Copper strip';  
+                      $pro[$i]          = 'Copper strip';       
+                      $pro_code[$i]    = "740919";                            
+                    }
+                    if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'Cu') !== false)
+                    {
+                      //$Composition1 = 'Copper wire';    
+                      $pro[$i]          = "Copper Wire";
+                      $pro_code[$i]    = "740819";
+                    }
                   }
                   elseif (strpos($Composition1[$i], 'CuSi1') !== false)
                   {
-                    $pro[$i] = "Silicon Bronze Wire";
-                    $pro_code[$i]= "740829";
+                    //$pro[$i] = "Silicon Bronze Wire";
+                    //$pro_code[$i]= "740829";
+                      if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1, 'CuSi1') !== false)
+                      {
+                        //$Composition1 = 'Silicon Bronze strip';  
+                        $pro[$i]         = 'Silicon Bronze strip';       
+                        $pro_code[$i]    = "740929";                            
+                      }
+                      if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSi1') !== false)
+                      {
+                        //$Composition1 = 'Silicon Bronze wire';    
+                        $pro[$i]         = "Silicon Bronze Wire";
+                        $pro_code[$i]   = "740829";
+                      } // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) ends here
+                  }
+                  else // else added by Anjali omkar
+                  {
+                    if (strpos($Size1[$i], 'X' ) !== false)
+                      {
+                        $pro[$i]  = $Composition1[$i]. ' strip';
+                        $pro_code[$i]    = '11';
+                      }
+                    else
+                      {
+                        $pro[$i]  = $Composition1[$i]. ' wire';
+                        $pro_code[$i]    = '11';
+                      }  
+                      
                   }
                 }
+                
                 $date1=date_create($date);
                 date_add($date1,date_interval_create_from_date_string("1 days"));
+                 $temppath = \Config::get('globals.public_path');
+                 $src = $temppath.'/images/super-metal-industries-logo.png';
+
                 $quotation = "
             			<table width='100%' style='font-size: 10pt; solid black;border-collapse:collapse;'>
 
             				<tr>
-            					<td width='3%' rowspan='2'><img src='C:/xampp/htdocs/laraSMI_APP/public/images/super-metal-industries-logo.png'></td>
+            					<td width='3%' rowspan='2'><img src='.$src.'></td>
             					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Company Name</center></td>
             					<td></td>
             					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Quote:SMI/".$q_no."/21-22</center></td>
@@ -907,6 +973,7 @@ class MailController extends Controller
             				</tr>";
             				for($i=0;$i<count($pro_code);$i++)
             				{
+
             					$quotation.="<tr>
             						<td rowspan='3' valign='top' style='border:1px solid black;'><center>".$pro_code[$i]."</center></td>
             						<td valign='top' style='border:1px solid black;'><center>".$pro[$i]."</center></td>
@@ -975,9 +1042,17 @@ class MailController extends Controller
               $m->addRaw($pdf->stream());
               ob_start();
               ob_clean();
-            file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf', $m->merge());
+             
+              $public_path = public_path();
+              $filepath    = $public_path.'\Upload\Quote\Quote_'.$q_no.'.pdf';
+              
+              // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf', $m->merge());
+              file_put_contents($filepath, $m->merge());
+           
               //getting file
-            $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf');
+              // $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf');
+              $content = file_get_contents($filepath);
+
               //open pdf
               return Response::make($content, 200, array('content-type'=>'application/pdf'));
               //return \App::make('redirect')->back();
@@ -1285,27 +1360,91 @@ class MailController extends Controller
               	for($i=0; $i<count($Composition1);$i++)
               	{
               		//$m++;
-              		if(strpos($Composition1[$i], 'CuZn') !== false)
+              		if(strpos($Composition1[$i], 'CuZn') !== false) // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) starts here
               		{
-              			$pro = "Brass Wire";
-              			$pro_code= "740821";
+              			//$pro = "Brass Wire";
+              			//$pro_code= "740821";
+                    if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1[$i], 'CuZn') !== false)
+                      {
+                        $Composition1[$i] = 'Brass strip';  
+                        $pro[$i]          = 'Brass strip';       
+                        $pro_code     = "740921";                            
+                      }
+                    if (strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'CuZn') !== false)
+                      {
+                        $Composition1[$i] = 'Brass wire';    
+                        $pro[$i]          = "Brass Wire";
+                        $pro_code     = "740821";
+                      }
               		}
               		elseif(strpos($Composition1[$i], 'CuSn') !== false)
               		{
-              			$pro = "Tin Bronze Wire";
-              			$pro_code= "740829";
+              			//$pro = "Tin Bronze Wire";
+              			//$pro_code= "740829";
+                    if(strpos($Size1[$i], 'X') !== false && strpos($Composition1, 'CuSn') !== false)
+                    {
+                      $Composition1[$i] = 'Tin Bronze strip';  
+                      $pro[$i] = 'Tin Bronze strip';       
+                      $pro_code= "740829";                            
+                    }
+                    if(strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSn') !== false)
+                    {
+                      $Composition1[$i] = 'Tin Bronze wire';    
+                      $pro[$i]= "Tin Bronze Wire";
+                      $pro_code= "740829";
+                    }
+
               		}
 
                   elseif(strpos($Composition1[$i], 'CuSi1') !== false)
               		{
-              			$pro = "Silicon Bronze Wire";
-              			$pro_code= "740829";
+              			//$pro = "Silicon Bronze Wire";
+              			//$pro_code= "740829";
+                    if(strpos($Size1[$i], 'X') !== false && strpos($Composition1[$i], 'CuSi1') !== false)
+                    {
+                      $Composition1[$i] = 'Silicon Bronze strip';  
+                      $pro[$i] = 'Silicon Bronze strip';       
+                      $pro_code= "740829";                            
+                    }
+                    if(strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'CuSi1') !== false)
+                    {
+                      $Composition1[$i] = 'Silicon Bronze wire';    
+                      $pro[$i] = "Silicon Bronze Wire";
+                      $pro_code= "740829";
+                    }
               		}
                   elseif(strpos($Composition1[$i], 'Cu') !== false)
               		{
-              			$pro = "Copper Wire";
-              			$pro_code= "740819";
+              			//$pro = "Copper Wire";
+              			//$pro_code= "740819";
+                    if(strpos($Size1[$i], 'X') !== false && strpos($Composition1[$i], 'Cu') !== false)
+                    {
+                      $Composition1[$i] = 'Copper strip';  
+                      $pro[$i] = 'Copper strip';       
+                      $pro_code= "740819";                            
+                    }
+                    if(strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'Cu') !== false)
+                    {
+                      $Composition1[$i] = 'Copper wire';    
+                      $pro[$i] = "Copper Wire";
+                      $pro_code= "740819";
+                    } // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) ends here
               		}
+                  else // added by Anjali Omkar
+                  {
+                    if(strpos($Size1[$i], 'X') !== false)
+                       {
+                        $Composition1[$i] = $Composition1[$i]." strip"; 
+                        $pro[$i] = $Composition1[$i];
+                        $pro_code= "22"; //temp dummy val
+                       }
+                       if(strpos($Size1[$i], 'X') == false)
+                       {
+                        $Composition1[$i] = $Composition1[$i]." Wire";  
+                        $pro[$i] = $Composition1[$i];
+                        $pro_code= "22"; //temp dummy vals
+                       }   
+                  }
               		if($Size1[$i] > 12)
               			{
               				$Size1[$i].= " TH";
@@ -1316,12 +1455,12 @@ class MailController extends Controller
               				$Size1[$i].= " MM";
               			}
 
-                    $final_procode.=$pro_code.',';
+                    $final_procode.=$pro_code[$i].',';
 
                     $j = $i+1;
                 		$t1.= $j."<br><br>";
                 		$t2.= "-<br><br>";
-                		$t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$Composition1[$i]." ".$Size1[$i]."<br><b>";
+                		$t3.= $pro[$i]." </b><br>&nbsp;&nbsp;&nbsp;".$Composition1[$i]." ".$Size1[$i]."<br><b>";
                 		$t4.= $pro_code."<br><br>";
                 		$t5.= $quantity1[$i]." Kgs<br><br>";
                 		$t6.= $Rate1[$i].".00<br><br>";
@@ -1636,10 +1775,16 @@ class MailController extends Controller
                 //print_r($profo_inv);
                 ob_start();
                 ob_clean();
-                file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$p_no.'.pdf', $m->merge());
+                $public_path = public_path();
+                $filepath    = $public_path.'\Upload\proforma\proforma_'.$p_no.'.pdf';
+
+                file_put_contents($filepath , $m->merge());
+
+               // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$p_no.'.pdf', $m->merge());
                 //getting file
-                $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$p_no.'.pdf');
+               // $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$p_no.'.pdf');
                 //open pdf
+                $content = file_get_contents($filepath);
                 return Response::make($content, 200, array('content-type'=>'application/pdf'));
 
             }//end view
@@ -1665,7 +1810,10 @@ class MailController extends Controller
               <br>Best Regards
               <br>Pinky
               <br>CRM Team";
-                $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
+              $public_path = public_path();
+              $file    = $public_path.'\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
+
+               // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
                 $data=array(
                   'to_email'=>$email,
                   'messages'=>$comment,
@@ -1688,6 +1836,7 @@ class MailController extends Controller
   //quotation list function
   public function quote_list(Request $request)
   {
+    $quote_datas = '';
     $user_party = DB::table('users')
                 ->where('name',Auth::user()->name)
               ->pluck('company_name');
@@ -1866,16 +2015,30 @@ class MailController extends Controller
   {
 
       //open pdf
-      $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$id.'.pdf');
+
+      $public_path = public_path();
+      $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
+      $content     = file_get_contents($filename);
+      
+      
+      //$content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$id.'.pdf');
       return Response::make($content, 200, array('content-type'=>'application/pdf'));
   }//end quote_pdf
+
+
   //generate pdf for Quotation
   public function proforma_pdf(Request $request,$id)
   {
-      $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$id.'.pdf');
+    $public_path = public_path();
+    $filename    = $public_path.'\Upload\proforma\proforma_'.$id.'.pdf';
+    $content     = file_get_contents($filename);
+
+    //  $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$id.'.pdf');
       //open pdf
       return Response::make($content, 200, array('content-type'=>'application/pdf'));
   }//end proforma_pdf
+
+  
   //pre dispatch mail list
   public function pre_list(Request $request)
   {

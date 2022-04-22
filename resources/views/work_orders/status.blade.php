@@ -30,52 +30,85 @@
     </style>
 @endsection
 @section('section')
-<form method="post" action="{{action('work_orderController@status')}}" class="form">
+<style>
+
+
+label {
+   font-weight: normal;
+   font-size: 13px;
+  
+}
+
+
+</style>
+
+<form method="post" action="{{action('work_orderController@status')}}" class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<div class="float-left">
-    <button type="submit" id="login-button" class="btn btn-primary" style="color: white">Submit</button>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Clear Selection'>
+<center><font size='5px'><b>Work Order Status</b></font><br><br>
+
+<div class='userflex-container'>
+
+<div>
+      <label style='font-weight: normal;font-size: 13px;'>Composition :&nbsp;</label>
+      <input list="compo"onfocus='this.select()' name="compo" id="compo1" value='<?php echo $compo?>' onfocusout='compovalidation();' class="form-control input-sm">
+      <datalist id="compo" name="compo">
+          <?php
+          foreach ($compo_data as $key => $value)
+          {
+            echo "<option value='".$compo_data[$key]->compo_name."' >".$compo_data[$key]->compo_name."</option>";
+          }
+          ?>
+      </datalist>
+
+  </div>
+
+  <div>
+  <label style='font-weight: normal;font-size: 13px;'>Size :&nbsp;</label>
+  <input list="size" onfocus='this.select()' name="size" id="size1" value='<?php echo $size?>' onfocusout='sizevalidation();' class="form-control input-sm">
+        <datalist id="size" name="size">
+
+          <?php
+          foreach ($so_data as $key => $value)
+          {
+            echo "<option value='".$so_data[$key]->Size."' >".$so_data[$key]->Size."</option>";
+          }
+
+          ?>
+        </datalist>
+  </div>
+
+  <div>
+                            <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
+                            <input onfocus='this.select()' list="party_name" name="party_name" id="party_name1" value='<?php echo $party?>' onfocusout='companyvalidation();' class="form-control input-sm"  >
+                            <datalist  id="party_name" name="party_name" >
+                            <?php
+                                foreach ($sundry as $key => $value)
+                                {
+                                  echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
+                                }
+                                ?>
+                            </datalist>  
+
+        </div>
+
+        <div><button type="submit" id="login-button" class="btn btn-primary" style="margin-top:0px">Submit</button></div>
+
+<div><input type="submit" id="submit" name='submit' class="btn btn-primary" style="margin-top:0px" value='Clear Selection'></div>
+     
+  
+
 
 </div>
-  <center><h4>&nbsp;Composition :<input list="compo"onfocus='this.select()' name="compo" id="compo1" value='<?php echo $compo?>' onfocusout='compovalidation();'>
-  			<datalist id="compo" name="compo">
+
+<br>
 
 
 
-  <?php
-  foreach ($compo_data as $key => $value)
-  {
-  	echo "<option value='".$compo_data[$key]->compo_name."' >".$compo_data[$key]->compo_name."</option>";
-  }
-  ?>
-  </datalist>
-  		&nbsp;Size : <input list="size" onfocus='this.select()' name="size" id="size1" value='<?php echo $size?>' onfocusout='sizevalidation();'>
-  			<datalist id="size" name="size">
-
-
-  <?php
-  foreach ($so_data as $key => $value)
-  {
-  	echo "<option value='".$so_data[$key]->Size."' >".$so_data[$key]->Size."</option>";
-  }
-
-  ?>
-</datalist>&nbsp;Party Name : <input onfocus='this.select()' list="party_name" name="party_name" id="party_name1" value='<?php echo $party?>' onfocusout='companyvalidation();'>
-  			<datalist id="party_name" name="party_name">
-
-
-  <?php
-  foreach ($sundry as $key => $value)
-  {
-  	echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
-  }
-  ?>
-  </datalist>
-    </div>
-  <table class="table table-bordered" id='demo'>
-    <thead class="bg-dark">
+   <div class="tableFixHead" style='padding:0px'>  
+  <table  class='table table-bordered' id='demo'>
+    <thead >
 
     <tr>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
@@ -86,10 +119,10 @@
               Work_Order <br>No
             </th>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th style="vertical-align: middle" >
               Party_Name
               </th>
-      <th style="vertical-align: middle">
+      <th  style="vertical-align: middle">
                     Composition
                     </th>
       <th style="vertical-align: middle">
@@ -120,7 +153,7 @@
 
           </tr>
     </thead>
-      </nav>
+      
 
     <tbody>
 
@@ -128,7 +161,6 @@
 
       if(empty($work_orders[0]))
       {
-
         echo "<tr><td colspan='12'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
       }
        ?>
@@ -199,8 +231,9 @@
 
       <tr>
     </tbody>
-</div>
+
  </table>
+ </div>
 </form>
 @endguest
 @stop

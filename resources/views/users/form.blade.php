@@ -81,15 +81,18 @@
                                       'Admin'=>'Admin',
                                       'Reviewer'=>'Reviewer',
                                       'user'=>'user',
-                                      'customer'=>'customer'
+                                      'customer'=>'customer',
+                                      'ShopFloor'=>'ShopFloor',
+                                      'Analyst'=>'Analyst'
                                       ],null,["class"=>"form-control",'required']) !!}
         </div>
     </div>
 
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
+   
     {!! Form::submit("Save",["class"=>"btn btn-primary"])!!}
+    <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
 </div>
 {!! Form::close() !!}
 

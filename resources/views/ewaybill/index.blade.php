@@ -3,28 +3,52 @@
 @else
 @extends('layouts.dashboard')
 @section('section')
+<style>
+  
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+
+/* Style the active class, and buttons on mouse-over */
+/* Responsive layout - makes a one column layout instead of a two-column layout */
+
+@media (max-width: 500px) {
+  .flex-container {
+    flex-direction: column;
+  }
+}
+
+ 
+</style>
   <!-- For display all invoice number list which are remain for generating ewaybill -->
 <form method="post" action="{{action('ewaybillController@index')}}" class="form">
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-left">
-
-      <!--  </div>
 
 
+<center>
+<font size='5px'><b>Eway Bill Generation</b></font>
+</center>
+<br>
 
-<div class="float-right">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
--->    <input type="submit" name="submit" value="Next" id="login-button" class="btn btn-primary" style="color: white",style="display:'none'">
-<!--
+<div  class="userflex-container">
+
+<div>
+<input type="submit" name="submit" value="Next" id="login-button" class="btn btn-primary" >
 </div>
-<div class="float-right">
 
---><input type="submit" name="submit" value="Generate Json File" id="login-button" class="btn btn-primary" style="color: white">
-  <center><font size='5px'><b>Eway Bill Generation</b></font></center>
+<div>
+<input type="submit" name="submit" value="Generate Json File" id="login-button" class="btn btn-primary" >  
 </div>
-  <table class="table table-bordered d" id='demo'>
 
-      <thead class="bg-dark">
+</div>
+<br>
+
+  <table class="table table-bordered" id='demo'>
+
+      <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
           <th style="vertical-align: middle" align="center">
@@ -58,12 +82,12 @@
 
           </th>
           <th style="vertical-align: middle" align="center">
-         <input id="checkall" class='checkall' type="checkbox" style='width:70%; height:20px;' onclick="select_all()" >
+         <input id="checkall" class='checkall' type="checkbox" onclick="select_all()" >
        </th>
 
       </tr>
       </thead>
-        </nav>
+       
       <tbody>
 @foreach($eway_datas as $eway_data)
     <tr>
@@ -82,6 +106,7 @@
             </tbody>
 
     </table>
+    </div>
   </form>
 
 

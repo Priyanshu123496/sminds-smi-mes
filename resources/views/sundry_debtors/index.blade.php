@@ -1,68 +1,6 @@
 @extends ('layouts.dashboard')
 <!-- display list of all sundry debtors -->
-<style>
 
-table.scroll {
-    width: 100%; /* 140px * 5 column + 16px scrollbar width */
-    border-spacing: 0;
-    table-layout: relative;
-}
-
-table.scroll tbody,
-table.scroll thead tr { display: block; }
-
-table.scroll tbody {
-    height: 400px;
-    overflow-y: scroll;
-
-}
-
-table.scroll tbody td,
-table.scroll thead th {
-    width: 1000px;
-    border-right: 1px solid black;
-    word-wrap:break-word;
-}
-
-
-table.scroll thead th:last-child {
-    width: 156px; /* 140px + 16px scrollbar width */
-}
-
-thead tr th {
-    height: 30px;
-    line-height: 30px;
-    /*text-align: left;*/
-}
-@media only screen and (min-width: 600px) {
-  table.scroll {
-      width: 100%; /* 140px * 5 column + 16px scrollbar width */
-      border-spacing: 0;
-      table-layout: relative;
-  }
-
-  table.scroll tbody,
-  table.scroll thead tr { display: block; }
-
-  table.scroll tbody {
-      height: 400px;
-      overflow-y: scroll;
-      overflow-x: scroll;
-  }
-  table.scroll tbody td,
-  table.scroll thead th {
-      width: 100px;
-      border-right: 1px solid black;
-      word-wrap:break-word;
-  }
-}
-
-
-
-tbody td:last-child, thead th:last-child {
-    border-right: none !important;
-}
-</style>
 @section('section')
 <form method="post" action="{{action('Sundry_DebtorController@index')}}" class="form">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -70,39 +8,54 @@ tbody td:last-child, thead th:last-child {
 error_reporting(0);
 ?>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-right" style="position:relative">
-    <a onclick="printDiv();"
-       class="btn btn-primary" style="color: white;">Print</a>
-       <a href="{{url('sundry_debtor')}}"
-          class="btn btn-primary">Clear Selection</a>
-        <a href="#modalForm" data-toggle="modal" data-href="{{url('sundry_debtor/create')}}"
+
+<center><h1 style="font-size: 2.5rem">Contact</h1></center><br>
+
+<div class="userflex-container">
+    <div>
+          <a onclick="printDiv();"  class="btn btn-primary" >Print</a>
+    </div>
+
+   
+
+    <div>
+    <a href="#modalForm" data-toggle="modal" data-href="{{url('sundry_debtor/create')}}"
            class="btn btn-primary">Create New Party</a>
-           <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
-          <!--<a href="#modalForm" data-toggle="modal" data-href="{{url('sundry_debtor/import')}}"
-           class="btn btn-primary">Import From Excel</a>
--->          </div>
+    </div>
+
+    <div>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
+    </div>
+
+    <div>
+          <a href="{{url('sundry_debtor')}}" class="btn btn-primary">Clear Selection</a>
+    </div>
+    
+</div>  
 
     <hr/>
 
 
-      <table class="table table-bordered">
-          <thead>
+    <div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
+      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+        <thead>
+          
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-            <th style="vertical-align: middle;width:1160px;">
+            <th style="vertical-align: middle;width:120px;">
                   Party Name
               </th>
 
-            <th style="vertical-align: middle;width:1600px">
+            <th style="vertical-align: middle;width:150px">
                     Email Id
               </th>
-            <th style="vertical-align: middle;width:730px">
+            <th style="vertical-align: middle;width:120px">
                   Mobile
                 </th>
-          <th style="vertical-align: middle;width:620px">
+          <th style="vertical-align: middle;width:120px">
                     GST Number
                 </th>
-            <th style="vertical-align: middle;width:470px">
+            <th style="vertical-align: middle;width:120px">
                   Action
               </th>
 
@@ -112,56 +65,56 @@ error_reporting(0);
           <tr style="height:50px">
             <td>
               <input onfocus="this.select();" onfocusout='tab();' class="form-control" list="searchpname" name="searchpname" id="party_name1" value="<?php echo $pname?>" style="width:190px;">
-			<datalist id="searchpname" name="searchpname">
+			              <datalist id="searchpname" name="searchpname">
 
-<option value="<?php echo $pname?>"><?php echo $pname?></option>
-<?php
-foreach ($sundry_debtor_data as $key => $value)
-{
-	echo "<option value='".$sundry_debtor_data[$key]->party_name."' >".$sundry_debtor_data[$key]->party_name."</option>";
-}
-?>
-</datalist>
+                    <option value="<?php echo $pname?>"><?php echo $pname?></option>
+                    <?php
+                    foreach ($sundry_debtor_data as $key => $value)
+                    {
+                      echo "<option value='".$sundry_debtor_data[$key]->party_name."' >".$sundry_debtor_data[$key]->party_name."</option>";
+                    }
+                    ?>
+                    </datalist>
             </td>
             <td>
               <input onfocus="this.select();" onfocusout='tab();' list="searchemail" class="form-control" name="searchemail" id="party_email1" value="<?php echo $email?>" style="width:250px;;">
-      <datalist id="searchemail" name="searchemail">
+                    <datalist id="searchemail" name="searchemail">
 
-  <option value="<?php echo $email?>"><?php echo $email?></option>
-  <?php
-  foreach ($sundry_debtor_data as $key => $value)
-  {
-  echo "<option value='".$sundry_debtor_data[$key]->email_id."' >".$sundry_debtor_data[$key]->email_id."</option>";
-  }
-  ?>
-  </datalist>
+                      <option value="<?php echo $email?>"><?php echo $email?></option>
+                      <?php
+                      foreach ($sundry_debtor_data as $key => $value)
+                      {
+                      echo "<option value='".$sundry_debtor_data[$key]->email_id."' >".$sundry_debtor_data[$key]->email_id."</option>";
+                      }
+                      ?>
+                      </datalist>
             </td>
             <td>
               <input onfocus="this.select();" onfocusout='tab();' list="searchmobile" class="form-control" name="searchmobile" id="party_mobile1" value="<?php echo $mobile?>" style="width:130px;;">
               <datalist id="searchmobile" name="searchmobile">
 
-          <option value="<?php echo $mobile?>"><?php echo $mobile?></option>
-          <?php
-          foreach ($sundry_debtor_data as $key => $value)
-          {
-          echo "<option value='".$sundry_debtor_data[$key]->Mobile."' >".$sundry_debtor_data[$key]->Mobile."</option>";
-          }
-          ?>
-          </datalist>
+                    <option value="<?php echo $mobile?>"><?php echo $mobile?></option>
+                    <?php
+                    foreach ($sundry_debtor_data as $key => $value)
+                    {
+                    echo "<option value='".$sundry_debtor_data[$key]->Mobile."' >".$sundry_debtor_data[$key]->Mobile."</option>";
+                    }
+                    ?>
+                    </datalist>
                   </td>
 
             <td>
-              <input onfocus="this.select();" onfocusout='tab();' list="searchgst" class="form-control" name="searchgst" id="party_gst1" value="<?php echo $gst?>" style="width:130px;;">
-              <datalist id="searchgst" name="searchgst">
+                  <input onfocus="this.select();" onfocusout='tab();' list="searchgst" class="form-control" name="searchgst" id="party_gst1" value="<?php echo $gst?>" style="width:130px;;">
+                  <datalist id="searchgst" name="searchgst">
 
-          <option value="<?php echo $gst?>"><?php echo $gst?></option>
-          <?php
-          foreach ($sundry_debtor_data as $key => $value)
-          {
-          echo "<option value='".$sundry_debtor_data[$key]->GST."' >".$sundry_debtor_data[$key]->GST."</option>";
-          }
-          ?>
-          </datalist>
+                  <option value="<?php echo $gst?>"><?php echo $gst?></option>
+                  <?php
+                  foreach ($sundry_debtor_data as $key => $value)
+                  {
+                  echo "<option value='".$sundry_debtor_data[$key]->GST."' >".$sundry_debtor_data[$key]->GST."</option>";
+                  }
+                  ?>
+                  </datalist>
             </td>
             <td>
             </td>
@@ -186,16 +139,17 @@ foreach ($sundry_debtor_data as $key => $value)
                   <td style="vertical-align: middle;width:160px">{{$sundry_debtor->GST}}</td>
 
                 <td style="vertical-align: middle;width:95px" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('sundry_debtor/update/'.$sundry_debtor->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i>
+                      </a>
                     @if( Auth::user()->type != 'user' )
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$sundry_debtor->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                     @endif
                 </td>
@@ -204,8 +158,9 @@ foreach ($sundry_debtor_data as $key => $value)
         </tbody>
 
     </table>
+    </div>
     <nav>
-        <ul class="pagination justify-content-end">
+        <ul class="pagination justify-content-start">
           <!--$users->appends(request()->except('page'))->render()-->
             {{$sundry_debtors->appends(request()->except('page'))->render()}}
         </ul>

@@ -41,6 +41,7 @@ class SalesController extends Controller {
     $mso_data=DB::table('main_sales_orders')
                 ->where('SO_status','pending')
                 ->get();
+                $pending_mso = 0;
       if(count($mso_data) > 0)
       {
         $pending_mso = 1;
@@ -126,7 +127,6 @@ class SalesController extends Controller {
       $sales_orders->work_order_pending_to_dispatch=$explode_quantity[$i];
       $sales_orders->SO_status='pending';
       $sales_orders->save();
-
     }
     $concat_size='';
     $to_email = DB::table('sundry_debtors')
@@ -250,6 +250,7 @@ public function mainindex(Request $request)// display all pending sales order
                   ->where('SO_status','pending')
                   ->groupBy('name')
                   ->get();
+                  $pending_mso = 0;
       if(count($sundry_data) > 0)
       {
         $pending_mso = 1;
@@ -265,11 +266,12 @@ public function mainindex(Request $request)// display all pending sales order
                   ->groupBy('size')
                   ->get();
 
-      $p_name=$request->searchname;
-      $compo_name=$request->searchcompo;
-      $size_name=$request->searchsize;
-      $date=$request->searchdate;
-      $date=$this->validateDate($date);
+      $p_name     = $request->searchname;
+      $compo_name = $request->searchcompo;
+      $size_name  = $request->searchsize;
+      $date       = $request->searchdate;
+      $date       = $this->validateDate($date);
+
       if(DateTime::createFromFormat('Y-m-d', $date))
       {
     //  print_r($date);
@@ -282,7 +284,8 @@ public function mainindex(Request $request)// display all pending sales order
                   ->where('SO_status',['pending'])
                   ->orderBy('id','DESC')
                   ->get();
-                /*  $user_party = DB::table('users')
+
+                  $user_party = DB::table('users')
                               ->where('name',Auth::user()->name)
                             ->pluck('company_name');
 
@@ -291,6 +294,7 @@ public function mainindex(Request $request)// display all pending sales order
                                   ->pluck('package');
 
                   $access_pages = DB::table('pages');
+
                   if($party_package[0] == 'Basic')
                   {
                     $access_pages->where('Basic','yes');
@@ -311,7 +315,7 @@ public function mainindex(Request $request)// display all pending sales order
                     $sub_type[]=$access_pages[$key]->sub_type;
                   }
 
-                  $sub_type=array_unique($sub_type);*/
+                  $sub_type=array_unique($sub_type);
                 //  print_r($pages);
       if($request->isMethod('get'))
       {
@@ -328,8 +332,8 @@ else
 {
 
  $sales_orders = DB::table('main_sales_orders')->where('SO_status',['pending'])->get();
- $input = Input::all();
- $c_array=$sales_orders;
+ $input   = Input::all();
+ $c_array = $sales_orders;
 //  print_r($c_array);
  if(count($sales_orders) != 0)
  {
@@ -338,13 +342,13 @@ else
 
      // code...
      $compo[] = $c_array[$key]->composition;
-     $size[] = $c_array[$key]->size;
+     $size[]  = $c_array[$key]->size;
     }
 
 
-   $main=$request->submit;
+   $main = $request->submit;
 
-   $size1 = array_unique($size);
+   $size1 = array_unique($size);  //Remove duplicate values from an array:
    $compo1 = array_unique($compo);
 
    //print_r($compo);
@@ -361,7 +365,7 @@ else
    }//end Back End
    if($main == 'Display')
    {
-     $sales_orders =  DB::table('main_sales_orders')
+        $sales_orders =  DB::table('main_sales_orders')
                  ->where('SO_status',['pending']);
         if($date !='')
         {
@@ -381,41 +385,39 @@ else
            //  $request->session()->put('searchcompo', $request->has('searchcompo') ? $request->get('searchcompo') : ($request->session()->has('searchcompo') ? $request->session()->get('searchcompo') : ''));
            $sales_orders->where('composition', 'like',$compo_name);
          }
-       // $sales_orders = $sales_orders->where('compositio', 'like', '%'.$request->session()->get('searchcompo') . '%');
-       if($size_name != '')
-       {
-         //$request->session()->put('searchsize', $request->has('searchsize') ? $request->get('searchsize') : ($request->session()->has('searchsize') ? $request->session()->get('searchsize') : ''));
-         $sales_orders->where('size', 'like',$size_name);
-       }
+          // $sales_orders = $sales_orders->where('compositio', 'like', '%'.$request->session()->get('searchcompo') . '%');
+          if($size_name != '')
+          {
+            //$request->session()->put('searchsize', $request->has('searchsize') ? $request->get('searchsize') : ($request->session()->has('searchsize') ? $request->session()->get('searchsize') : ''));
+            $sales_orders->where('size', 'like',$size_name);
+          }
             $sales_orders=$sales_orders->get();
           return view('sales_orders.main_index', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','booking','booking_data','pending_mso'));
 
    }//end display function
  //$selected = $input['selected'];
- error_reporting(0);
+   error_reporting(0);
                   //delete reocrd code start
-                  if($_POST['chklistdel'] != "")
-                  {
-                    $sdel = $_POST['chklistdel'];
-                     //var_dump($sdel);
-                    foreach($sdel AS $key => $value)
-                    {
-                      //echo $value;
-                       DB::table('main_sales_orders')
-                       ->where('id', $value)
-                       ->update([
-                                'SO_status' => 'delete'
-                               ]);
+      if($_POST['chklistdel'] != "")
+        {
+            $sdel = $_POST['chklistdel'];
+                          //var_dump($sdel);
+            foreach($sdel AS $key => $value)
+              {
+                            //echo $value;
+              DB::table('main_sales_orders')
+                ->where('id', $value)
+                ->update([
+                        'SO_status' => 'delete'
+                        ]);
+              }
+                            //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
 
-
-                    }
-                       //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
-
-   }
+        }
    //delete reocrd code end
-  echo "<script>window.location.replace('/sales_order/main');</script>";
+        echo "<script>window.location.replace('/sales_order/main');</script>";
  } //end empty condition
-   echo "<script>window.location.replace('/sales_order/main');</script>";
+        echo "<script>window.location.replace('/sales_order/main');</script>";
 }
 
 }
@@ -430,6 +432,7 @@ public function dielist(Request $request)// display all pending sales order
   $mso_data=DB::table('main_sales_orders')
               ->where('SO_status','pending')
               ->get();
+              $pending_mso = 0;
     if(count($mso_data) > 0)
     {
       $pending_mso = 1;
@@ -606,9 +609,11 @@ public function dielist(Request $request)// display all pending sales order
 
   public function index(Request $request)// display all pending sales order
     {
+      $booking_data ='';
       $mso_data=DB::table('main_sales_orders')
                   ->where('SO_status','pending')
                   ->get();
+                  $pending_mso = 0;
         if(count($mso_data) > 0)
         {
           $pending_mso = 1;
@@ -629,17 +634,17 @@ public function dielist(Request $request)// display all pending sales order
                     ->groupBy('size')
                     ->get();
 
-        $p_name=$request->searchname;
-        $compo_name=$request->searchcompo;
-        $size_name=$request->searchsize;
-        $date=$request->searchdate;
+        $p_name     =$request->searchname;
+        $compo_name =$request->searchcompo;
+        $size_name  =$request->searchsize; 
+        $date       =$request->searchdate;
 
-        $booking=$request->searchbooking;
+        $booking    =$request->searchbooking;
         $sales_orders =  DB::table('sales_orders')
                     ->where('SO_status',['pending'])
                     /*->orderBy('id','DESC')*/
                     ->get();
-                  /*  $user_party = DB::table('users')
+                  $user_party = DB::table('users')
                                 ->where('name',Auth::user()->name)
                               ->pluck('company_name');
 
@@ -668,7 +673,7 @@ public function dielist(Request $request)// display all pending sales order
                       $sub_type[]=$access_pages[$key]->sub_type;
                     }
 
-                    $sub_type=array_unique($sub_type);*/
+                    $sub_type=array_unique($sub_type);
                   //  print_r($pages);
         if($request->isMethod('get'))
         {
@@ -685,8 +690,9 @@ else
  {
 
    $sales_orders = DB::table('sales_orders')->where('SO_status',['pending'])->get();
-   $input = Input::all();
-   $c_array=$sales_orders;
+   $input   = Input::all();
+   $c_array = $sales_orders;
+   
    if(!empty($c_array))
    {
      foreach ($c_array as $key => $value)
@@ -994,14 +1000,18 @@ nagashree*/
 
   public function mainupdate(Request $request, $id)// updating sales order data
 {
-  $mso_data=DB::table('main_sales_orders')
+     $mso_data = DB::table('main_sales_orders')
               ->where('SO_status','pending')
               ->get();
+
+     $pending_mso = 0;
+
     if(count($mso_data) > 0)
     {
       $pending_mso = 1;
     }
-  $p_name=DB::table('sundry_debtors')
+
+  $p_name = DB::table('sundry_debtors')
           ->get();
   //print_r($p_name);
         $t_name=DB::table('transporter_details')
@@ -1028,7 +1038,7 @@ nagashree*/
 
       for($i=1; $i <= $request->post_row_count;$i++)
       {
-        $compo = 'compo';
+            $compo = 'compo';
             $compo .= $i;
             $final_compo[] = $request->$compo;
             //print_r($request->$compo);
@@ -1059,8 +1069,9 @@ nagashree*/
       print_r($final_rate);
       print_r($final_qty);
       print_r($final_basamt);
-      print_r($final_hardness);
-*/
+      print_r($final_hardness);*/
+
+      
       $flag = count($final_compo) - 1;
       $dcompo="";
       $dsize="";
@@ -1073,9 +1084,9 @@ nagashree*/
       for($i=1;$i<$flag;$i++)
       {
 
-        $dcompo.=$final_compo[$i];
-        $dsize.=$final_size[$i];
-        $dhardness.=$final_hardness[$i];
+        $dcompo.= $final_compo[$i];
+        $dsize.= $final_size[$i];
+        $dhardness.= $final_hardness[$i];
         $temp_hmr = "";
         //$temp_hardness = "";
         $dqty.=$final_qty[$i];
@@ -1085,7 +1096,7 @@ nagashree*/
         /*$mst_data = DB::table('mst_rcd_uts')
         ->orderBy('id','desc')
         ->first();*/
-        $mst_data=DB::table('mst_rcd_uts')
+        $mst_data =DB::table('mst_rcd_uts')
                   ->where('party_name',$request->billing)
                   ->where('size',$final_size[$i])
                   ->where('composition',$final_compo[$i])
@@ -1274,11 +1285,15 @@ try {
   }
 }
 
-      public function update(Request $request, $id)// updating sales order data
+      
+//======================================================================================================
+
+public function update(Request $request, $id)// updating sales order data
     {
       $mso_data=DB::table('main_sales_orders')
                   ->where('SO_status','pending')
                   ->get();
+                  $pending_mso = 0;
         if(count($mso_data) > 0)
         {
           $pending_mso = 1;
@@ -1452,6 +1467,7 @@ try {
     $mso_data=DB::table('main_sales_orders')
                 ->where('SO_status','pending')
                 ->get();
+                $pending_mso = 0;
       if(count($mso_data) > 0)
       {
         $pending_mso = 1;

@@ -1,5 +1,18 @@
 @extends ('layouts.dashboard')
 @section('section')
+<style>
+ label{
+font-size:14px;   
+ }  
+ 
+ 
+.col-form-label
+{
+    font-size:14px;
+    vertical-align:top;
+}
+
+</style>
 <!--Sales order insert and update-->
 <form method="post" class="form" onsubmit="consolidate()">
   <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -15,16 +28,16 @@ error_reporting(0);/*for disable all the errors*/
 var partyarray=<?php echo $p_name;?>;
 </script>
     <h4>{{isset($sales_order)?'Edit':'New'}} Sales Order details</h4>
-  <div class="col-sm-12 ">
+  <div class="col-sm-12 " >
   <div class="row">
 
       <div class="col-lg-6">
         <!-- For order number -->
             <div class="form-group">
-                      Order No : @if(isset($sales_order))  <!-- For Update -->
-                      <input  type='text' id="orderno" name='orderno' value='{{$sales_order->id}}' disabled>
+               <label>  Order No :</label> @if(isset($sales_order))  <!-- For Update -->
+                      <input  type='text' id="orderno" name='orderno' value='{{$sales_order->id}}' disabled class="form-control input-sm" style="width:70%">
                       @else  <!-- For Insert -->
-                      <input  type='text' id="orderno" name='orderno' value='' disabled>
+                      <input  type='text' id="orderno" name='orderno' value='' disabled class="form-control input-sm">
                       @endif
 
                </div>
@@ -32,7 +45,7 @@ var partyarray=<?php echo $p_name;?>;
                <!-- For BillingTo -->
               <div class="form-group">
                   <label>Billing To:</label>
-                  <input onfocus="this.select();"  list="billing" class="billing" name="billing" id="billing1" value="{{$sales_order->name}}" style="width:70%" onfocusout='validateparty(this)' autofocus>
+                  <input onfocus="this.select();" class="form-control input-sm" list="billing" class="billing" name="billing" id="billing1" value="{{$sales_order->name}}" style="width:70%" onfocusout='validateparty(this)' autofocus class="form-control input-sm">
                   <datalist id="billing" name="billing">
                   <?php
                       foreach ($p_name as $key => $value)
@@ -48,10 +61,10 @@ var partyarray=<?php echo $p_name;?>;
       <div class="col-lg-6">
         <!-- For Date -->
                 <div class="form-group">
-                      Date :@if(isset($sales_order))<!-- For update -->
-                      <input   type='date' id="odate" name='odate' value='{{ $sales_order->so_date}}'  style="height:25px" >
+                <label>Date :</label> @if(isset($sales_order))<!-- For update -->
+                      <input   type='date' id="odate" class="form-control input-sm" name='odate' value='{{ $sales_order->so_date}}'  style="height:25px;width:70%" >
                       @else<!-- For insert -->
-                      <input   type='date' id="odate" name='odate' value='{{ today()->format('Y-m-d')}}'  style="height:25px">
+                      <input   type='date' id="odate"  class="form-control input-sm" name='odate' value='{{ today()->format('Y-m-d')}}'  style="height:25px">
                       @endif
                   </div>
                     <!-- For Shipping To -->
@@ -68,7 +81,7 @@ var partyarray=<?php echo $p_name;?>;
                         $shipping = '';
                       }
                       ?>
-                      <input onfocus="this.select();"  list="shipping" name="shipping" id="shipping1" value='{{$shipping}}' style="width:70%" onfocusout="validateshippingparty(this)">
+                      <input onfocus="this.select();" class="form-control input-sm" list="shipping" name="shipping" id="shipping1" value='{{$shipping}}' style="width:70%" onfocusout="validateshippingparty(this)">
                       <datalist id="shipping" name="shipping">
                       <?php
                           foreach ($p_name as $key => $value)
@@ -82,15 +95,15 @@ var partyarray=<?php echo $p_name;?>;
   </div>
     <!-- Row Insert Design -->
   <div class="row table-responsive">
-      <table class="table table-bordered"  id="myTable" name='myTable'>
+      <table class="table table-bordered"  id="myTable" name='myTable' style='border:1px solid #ddd'>
         <thead>
           <tr>
-            <th style="width:8%">Composition</th>
-            <th style="width:8%">Size</th>
-            <th style="width:8%">SemiFinalSize</th>
-            <th style="width:8%">Quantity</th>
-            <th style="width:8%">Rate</th>
-            <th style="width:8%">Sub Total</th>
+            <th ><div style="width:120px">Composition</div></th>
+            <th ><div style="width:120px">Size</div></th>
+            <th><div style="width:120px">SemiFinalSize</div></th>
+            <th><div  style="width:120px">Quantity</div></th>
+            <th><div  style="width:120px">Rate</div></th>
+            <th><div  style="width:120px">Sub Total</div></th>
             @if(isset($sales_order))
             @else
               <th style="width:2%"><input type="button"class="form-control btn btn-success btn-xs" id="btnAdd"  onClick="insertRow()" value="+"></input></th>
@@ -116,46 +129,70 @@ var partyarray=<?php echo $p_name;?>;
               ?>
               <tr class='success'>
                 <td>
-                  <input onfocus="this.select();"  list="compo<?php echo$index;?>" class="composition" name="compo<?php echo$index;?>" id="model_code<?php echo$index;?>" value="{{$exp_compo[$k]}}" style="width:100%" onchange="fun_price(this);" onfocusout='validcompo(this)' required>
+                  <input onfocus="this.select();"  list="compo<?php echo$index;?>" class="composition form-control input-sm" name="compo<?php echo$index;?>" id="model_code<?php echo$index;?>" value="{{$exp_compo[$k]}}" style="width:100%" onchange="fun_price(this);" onfocusout='validcompo(this)' required>
                   <datalist id="compo<?php echo$index;?>" name="compo<?php echo$index;?>">
 
                 <?php
                       for($m=0; $m<count($composition); $m++)
                       {
-                        echo "<option value=".$composition[$m]->compo_name.">".$composition[$m]->compo_name."</option>";
+                        echo "<option value='".$composition[$m]->compo_name."'>".$composition[$m]->compo_name."</option>";
                       }
 
                     ?>
           </datalist>
             </td>
             <td>
-              <input onfocus="this.select();"  list="size<?php echo$index;?>" class="size" name="size<?php echo$index;?>" id="model_size<?php echo$index;?>" value="{{$exp_size[$k]}}" style="width:100%" onchange="fun_price(this);" onfocusout='validsize(this)' required>
+              <input onfocus="this.select();"  list="size<?php echo$index;?>" class="size form-control input-sm" name="size<?php echo$index;?>" id="model_size<?php echo$index;?>" value="{{$exp_size[$k]}}" style="width:100%" onchange="fun_price(this);" onfocusout='validsize(this)' required>
               <datalist id="size<?php echo$index;?>" name="size<?php echo$index;?>">
 
             <?php
-                  for($m=0; $m<count($size_list); $m++)
-                  {
-                    echo "<option value=".$size_list[$m]->size_mm.">".$size_list[$m]->size_mm."</option>";
-                    echo "<option value=".$size_list[$m]->size_mmw.">".$size_list[$m]->size_mmw."</option>";
-                    echo "<option value=".$size_list[$m]->size_th.">".$size_list[$m]->size_th."</option>";
-                    echo "<option value=".$size_list[$m]->size_thw.">".$size_list[$m]->size_thw."</option>";
+                 for($m=0; $m<count($size_list); $m++)
+                 {
+                   if($size_list[$m]->shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
+                   {
+                       if($size_list[$m]->size_mm && $size_list[$m]->size_mm !=0)  
+                       {
+                       echo "<option value='".$size_list[$m]->size_mm."'>".$size_list[$m]->size_mm."</option>";
+                       }
+                       
+                       if($size_list[$m]->size_th && $size_list[$m]->size_th !=0)  
+                       {
+                       echo "<option value='".$size_list[$m]->size_th."'>".$size_list[$m]->size_th."</option>";
+                       }
+                                             
+                 }
+                   
+                   if($size_list[$m]->shape == 'Shape')
+                   {
+                
+                         if($size_list[$m]->size_mm !='' && $size_list[$m]->size_mmw !='' && $size_list[$m]->size_mm !=0 && $size_list[$m]->size_mmw !=0)
+                         {
+                         echo "<option value='".$size_list[$m]->size_mm." X ".$size_list[$m]->size_mmw."'>".$size_list[$m]->size_mm." X ".$size_list[$m]->size_mmw."</option>";
+                         }
+                         if($size_list[$m]->size_th !='' && $size_list[$m]->size_thw !='' && $size_list[$m]->size_th !=0 && $size_list[$m]->size_thw !=0)
+                         {
+                         echo "<option value='".$size_list[$m]->size_th." X ".$size_list[$m]->size_thw."'>".$size_list[$m]->size_th." X ".$size_list[$m]->size_thw."</option>";
+                         }
+                        
                   }
+
+                 }
 
                 ?>
       </datalist>
 
             </td>
             <td>
-              <input type='text' class='semifinalsize' name='semifinalsize<?php echo$index;?>'id='semifinalsize<?php echo$index;?>' style='width:70%'onfocus='this.select();'value="{{$exp_semisize[$k]}}"  required/>
+              <input type='text' class='semifinalsize form-control input-sm' name='semifinalsize<?php echo$index;?>'id='semifinalsize<?php echo$index;?>' class="form-control input-sm" style='width:70%'onfocus='this.select();'value="{{$exp_semisize[$k]}}"  required/>
             </td>
             <td>
-              <input onfocus='this.select();'type='text' onkeypress='return isNumber(event)'  step='0.001' name='quantity<?php echo$index;?>' id='quantity<?php echo$index;?>' value="{{$exp_qty[$k]}}" class='quantity' style='width:70%' onchange='basic_amt(this);' required/>
+              <input onfocus='this.select();'type='text' onkeypress='return isNumber(event)'  step='0.001' name='quantity<?php echo$index;?>'  id='quantity<?php echo$index;?>' value="{{$exp_qty[$k]}}" class='quantity form-control input-sm' style='width:70%' onchange='basic_amt(this);' required/>
             </td>
             <td>
-              <input type='text' class='rate' name='rate<?php echo$index;?>' id='rate<?php echo$index;?>' style='width:70%' onchange='basic_amt(this);' value="{{$exp_rate[$k]}}" onkeypress='return isNumber(event)' required/>
+              <input type='text' class='rate form-control input-sm' name='rate<?php echo$index;?>' id='rate<?php echo$index;?>' style='width:70%' onchange='basic_amt(this);'  value="{{$exp_rate[$k]}}" onkeypress='return isNumber(event)' required/>
            </td>
            <td>
-             <input type="text" name='basamt<?php echo$index;?>' id='basamt<?php echo$index;?>'class='basamt' value="{{$exp_rate[$k] * $exp_qty[$k]}}" step='0.001'style='width:70%' disabled>
+             <input type="text" name='basamt<?php echo$index;?>' id='basamt<?php echo$index;?> class='basamt form-control input-sm' value="{{$exp_rate[$k] * $exp_qty[$k]}}"  step='0.001'style='width:70%' disabled>
            </td>
 
              <input type='hidden' class='post_row_count' id='post_row_count' name='post_row_count' value='{{$exp_count}}'>
@@ -173,73 +210,65 @@ var partyarray=<?php echo $p_name;?>;
           <!-- complete loading function -->
       </table>
         </div>
+         <br>
         <center>
-        <div class="row">
-        <!--  <b>Subtotal::</b><input type="number" step='0.001'  class="subtot" name="subtot" id="subtot" style="width:10%" disabled/>
-        -->
-          <!-- For final total -->
-        <b>Finaltotal::</b><input type="number" step='0.001'  class="finaltot" name="finaltot" id="finaltot"  style="width:10%" value="{{$final_tot}}" disabled />
-<input type="hidden" class='party_flag' id='party_flag' name='party_flag' value=''>  <!-- error handling for partyname -->
-        </div>
-      </center>
-    <div class="Row">
-    <h3><b>*Terms And Conditions</b></h3>
-    <font color='red'>* Mandatory Fields</font>
-    <div class="form-group">
-      <ul >
-    <table>
-      <tr style='font-size:15px'>
-        <td>
-          <div class="form-group">
-              <label><br>1) Freight Charges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;</label>
-                <input onfocus="this.select();"  list="fcharge_list" name="fcharge" id="fcharge" value="{{$sales_order->paid}}" style="width:40%" onfocusout='validatefcharge(this)' autofocus>
-                <datalist id="fcharge_list" name="fcharge_list">
-                      <option value='Paid'>Paid</option>
-                      <option value='To_Pay'>To_Pay</option>
-                      <option value='Paid_Inclusive'>Paid_Inclusive</option>
-                </datalist>
-                <!--<select name="fcharge" id="fcharge" selected='{{ $sales_order->paid }}'>
-                  <option value="Paid">Paid</option>
-                  <option value="To_Pay">To_Pay</option>
-                  <option value="Paid_Inclusive">Paid_Inclusive</option>
-                </select>-->
-            </div>
-        </td>
-      </tr>
-      <!--<tr style='font-size:15px'>
-        <td>
-          <div class="form-group">
-              <label>7) Fumigation Charges*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;</label><input type="number" step='0.001' name="fumicharge" id="fumicharge" value='{{ $so_data[0]->fumi_charge }}' required>
-            </div>
-        </td>
-      </tr>-->
-      <tr style='font-size:15px'>
-        <td>
-          <div class="form-group">
-              <label>2)  Booking*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</label>   <input  type='text' id="destination" name='destination' value='{{$sales_order->booking}}'required>
-          </div>
-        </td>
-      </tr>
-      <tr style='font-size:15px'>
-        <td>
-          <div class="form-group">
-              <label>3)  Note&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</label>   <input  type='text' id="note" name='note' value='{{$sales_order->note}}'>
-          </div>
-        </td>
-      </tr>
-    </table>
+        
+        <b><label>Finaltotal &nbsp;:&nbsp;</label></b><input type="number" step='0.001'  class="finaltot" name="finaltot" id="finaltot"  style="width:10%" value="{{$final_tot}}" disabled />
+                          <input type="hidden" class='party_flag' id='party_flag' name='party_flag' value=''>  <!-- error handling for partyname -->
+        
+       </center>
 
-    </ul>
+      <div class="Row">
+        <h3><b>*Terms And Conditions</b></h3>
+        <font color='red'>* Mandatory Fields</font>
+
+       
+
+      
+         
+                   <div class="form-group row">
+                       <label class="col-sm-2 col-form-label">1) Freight Charges</label>
+                       <div class="col-sm-9">
+                       <input onfocus="this.select();"  list="fcharge_list" name="fcharge" id="fcharge" value="{{$sales_order->paid}}"  class='form-control input-sm' style="width:40%" onfocusout='validatefcharge(this)' autofocus>
+                       <datalist id="fcharge_list" name="fcharge_list">
+                       <option value='Paid'>Paid</option>
+                       <option value='To_Pay'>To_Pay</option>
+                       <option value='Paid_Inclusive'>Paid_Inclusive</option>
+                       </datalist>
+                       </div>
+                  </div>
+
+                  <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">2)Booking *:</label>
+                        <div class="col-sm-9">
+                        <input  type='text' id="destination" name='destination' class='form-control input-sm' value='{{$sales_order->booking}}' style="width:40%" required>
+                        </div>  
+ 
+                  </div>
+                
+                  <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">3)Note:</label>
+                        <div class="col-sm-9">
+                        <input  type='text' id="note" name='note' class='form-control input-sm' style="width:40%" value='{{$sales_order->note}}'>
+
+                        </div>  
+ 
+                  </div>
+
+                  
+            
+            
+        
+         
   </div>
     </div>
 <center>
+  <br>
   <!-- Save Button -->
-    <input type='submit' id='submit'  name='submit' value='Reviewed'  class='btn btn-success'>
+  <a href="/sales_order/main"><input type='button' id='submit' name='submit'value='Back'  class='btn btn-primary' style='font-size:14px' ></a>
+    <input type='submit' id='submit'  name='submit' value='Reviewed'  class='btn btn-success' style='font-size:14px' >
   <!-- Back button -->
-    <a href="/sales_order/main"><input type='button' id='submit' name='submit'value='Back'  class='btn btn-primary'></a>
+   
 </center>
 {!! Form::close() !!}
 @stop
@@ -629,18 +658,40 @@ function isNumber(evt) {
            markup += "<option>"+ item_array[i].compo_name +"</option>";
          }
          markup += "</select></td><td><input onfocus='this.select();''  list='size"+index+"' class='size' name='size"+index+"' id='model_size"+index+"'  style='width:100%' onchange='fun_price(this);' onfocusout='validsize(this)' required><datalist id='size"+index+"' name='size"+index+"'>";
-          for(i = 0; i < size_array.length; i++)
+        for(i = 0; i < size_array.length; i++) // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
          {
-           markup += "<option>"+ size_array[i].size_mm +"</option>";
-           markup += "<option>"+ size_array[i].size_mmw +"</option>";
-           markup += "<option>"+ size_array[i].size_th +"</option>";
-           markup += "<option>"+ size_array[i].size_thw +"</option>";
+          if(size_array[i].shape == 'Round')
+           { 
+                          //markup += "<option>"+ size_array[i].shape +"</option>";  
+                        if(size_array[i].size_mm  !='')
+                        { 
+                        markup += "<option>"+ size_array[i].size_mm +"</option>";
+                        }
+                        
+                        if(size_array[i].size_th  !='')
+                        { 
+                        markup += "<option>"+ size_array[i].size_th +"</option>";
+                        }
+                    
+           }
+           if(size_array[i].shape == 'Shape')
+           {
+                if(size_array[i].size_mm  !='' && size_array[i].size_mmw !='')
+                { 
+                  markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
+                }
+                if(size_array[i].size_th  !='' && size_array[i].size_thw !='')
+                { 
+                markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
+                } 
+                       
+           }
          }
          markup += "</select></td><td><input type='text' class='semifinalsize' name='semifinalsize"+index+"'id='semifinalsize"+index+"' style='width:70%'onfocus='this.select();' required/></td><td><input onfocus='this.select();'type='text' onkeypress='return isNumber(event)'  step='0.001' name='quantity"+index+"' id='quantity"+index+"' value='0' class='quantity' style='width:70%' onchange='basic_amt(this);'/></td><td><input type='text' class='rate' name='rate"+index+"' id='rate"+index+"' style='width:70%' onkeypress='return isNumber(event)' onchange='basic_amt(this);' required/>";
          markup += "</td><td><input type='text' name='basamt"+index+"' id='basamt"+index+"'class='basamt' step='0.001'style='width:70%' disabled/></td>";
          if(index > 1)
          {
-           markup += "<td><input type='button'class='form-control btn btn-danger btn-xs' id='btndel'  onClick='deleteRow(this)' value='X'></input></td>";
+           markup += "<td><input type='button' class='btn-danger' id='btndel'  onClick='deleteRow(this)' value='X'></input></td>";
          }
          markup += "</tr>";
          //document.getElementById('partydis').innerHTML = partydis;

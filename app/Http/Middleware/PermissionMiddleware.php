@@ -4,7 +4,7 @@ use Closure;
 use Illuminate\Support\Facades\Auth;
 class PermissionMiddleware {
 
-    public function handle($request, Closure $next) {
+    /* public function handle($request, Closure $next) {
         if (Auth::user()->hasRole('Admin')) //If user has admin role
         {
           if (Auth::user()->hasPermissionTo('Administer roles & permissions')) {
@@ -26,5 +26,14 @@ class PermissionMiddleware {
             }
         }
         return $next($request);
+    } */
+
+    public function handle($request, Closure $next) {
+     if(Auth::user()->type == 'ShopFloor') 
+      {
+        return redirect("/");
+      }
+      return $next($request);
+      
     }
 }

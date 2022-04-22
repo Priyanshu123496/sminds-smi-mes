@@ -1,12 +1,44 @@
 @extends ('layouts.dashboard')
 @section('section')
+<style>
+  
+</style>
   <form method="post" action="{{action('lead_moduleController@index')}}" class="form">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
   <?php
   error_reporting(0);
   ?>
+
+<center><h1 style="font-size: 2.5rem">Lead Module</h1></center><br>
+
+<div class="userflex-container">
+    <div>
+    <a href="#modalForm" data-toggle="modal" data-href="{{url('lead_module/create')}}"
+           class="btn btn-primary">Create New Lead</a>
+    </div>
+
+    <div>
+    <a href="#modalForm" data-toggle="modal" data-href="{{url('sundry_debtor/create')}}"
+           class="btn btn-success">Convert Lead</a>
+    </div>
+
+    <div>
+    <input type='submit' name='submit' id='submit'
+                 class="btn btn-success" value='Display'></input>
+    </div>
+
+
+    <div>
+    <input type='submit' name='submit' id='submit'
+              class="btn btn-primary" value='Clear selection'/>
+    </div>
+
+    
+    
+
+</div> 
   <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-    <div class="float-right">
+   <!--  <div class="float-right">
         <a href="#modalForm" data-toggle="modal" data-href="{{url('lead_module/create')}}"
            class="btn btn-primary">Create New Lead</a>
         <a href="#modalForm" data-toggle="modal" data-href="{{url('sundry_debtor/create')}}"
@@ -15,12 +47,12 @@
               class="btn btn-primary" value='Clear selection'></input>
               <input type='submit' name='submit' id='submit'
                  class="btn btn-success" value='Display'></input>
-    </div>
-
-      <br>
-    <table class="table table-bordered bg-light d">
-
-        <thead class="bg-dark">
+    </div> -->
+<br>
+   
+    <div class="container-fluid table-responsive" style="padding: 0;border:0px;clear:both;width:100%" align="center" >
+      <table class="table table-bordered table-responsive " style='border: 1px solid #ddd;word-wrap: break-word;' >
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
             <th style="vertical-align: middle">
@@ -47,7 +79,7 @@
             <th style="vertical-align: middle">
                     Source
                 </th>
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;width:50px">
                   Status
                 </th>
             <th style="vertical-align: middle">
@@ -63,8 +95,8 @@
 <?php
 $year=date('Y');
  ?>
-                      <input class="form-control" id="searchdate" name="searchdate"
-                             type="date" value="{{$date}}"/>
+                      <input class="form-control input-sm" id="searchdate" name="searchdate"
+                             type="date" value="{{$date}}" style='line-height:15px;padding:0px;margin-right:0px;font-size:10px'/>
 
             </td>
             <td>
@@ -163,31 +195,31 @@ $year=date('Y');
         @endif
         @foreach($lead_modules as $lead_module)
             <tr>
-                <td style="vertical-align: middle">{{date('d-M-Y',strtotime($lead_module->Date))}}</td>
-                <td style="vertical-align: middle">{{ $lead_module->person_name }}</td>
-                <td style="vertical-align: middle">{{ $lead_module->company_name }}</td>
-                <td style="vertical-align: middle">{{$lead_module->ph_no}}</td>
-                <td style="vertical-align: middle" align="center">
+                <td>{{date('d-M-Y',strtotime($lead_module->Date))}}</td>
+                <td>{{ $lead_module->person_name }}</td>
+                <td>{{ $lead_module->company_name }}</td>
+                <td>{{$lead_module->ph_no}}</td>
+                <td align="center">
                     <a class="btn btn-link"  href="#modalForm" data-toggle="modal"
                        data-href="{{url('lead_module/email')}}">
                       {{ $lead_module->email_id }}</a>
                 </td>
-                <td style="vertical-align: middle">{{ $lead_module->address}}</td>
-                <td style="vertical-align: middle">@if($lead_module->otherproduct != '') {{ $lead_module->otherproduct }} @else {{$lead_module->product}}@endif</td>
-                <td style="vertical-align: middle"> @if($lead_module->othersource != '') {{ $lead_module->othersource }} @else {{$lead_module->source}}@endif</td>
-                <td style="vertical-align: middle">{{ $lead_module->status }}</td>
-                <td style="vertical-align: middle">{{$lead_module->assign}}</td>
+                <td>{{ $lead_module->address}}</td>
+                <td>@if($lead_module->otherproduct != '') {{ $lead_module->otherproduct }} @else {{$lead_module->product}}@endif</td>
+                <td> @if($lead_module->othersource != '') {{ $lead_module->othersource }} @else {{$lead_module->source}}@endif</td>
+                <td>{{ $lead_module->status }}</td>
+                <td>{{$lead_module->assign}}</td>
 
-                <td style="vertical-align: middle" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                <td align="center">
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('lead_module/update/'.$lead_module->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i></a>
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$lead_module->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                 </td>
             </tr>
@@ -195,9 +227,10 @@ $year=date('Y');
         </tbody>
       </nav>
     </table>
+    </div>
   </form>
     <nav>
-         <ul class="pagination justify-content-end">
+         <ul class="pagination justify-content-start">
            <!--$users->appends(request()->except('page'))->render()-->
              {{$lead_modules->appends(request()->except('page'))->render()}}
          </ul>

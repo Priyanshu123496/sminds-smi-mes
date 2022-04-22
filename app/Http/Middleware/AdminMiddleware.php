@@ -15,9 +15,8 @@ class AdminMiddleware
      * @return mixed
      */
      public function handle($request, Closure $next)
-       {
-         
-       if ($request->user() && $request->user()->type != 'admin')
+       {         
+       if ($request->user() && ($request->user()->type != 'admin' ||  $request->user()->type != 'Admin' ))
        {
        return new Response(view('unauthorized')->with('role', 'ADMIN'));
        }

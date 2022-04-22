@@ -36,6 +36,7 @@ class work_orderController extends Controller
         $mso_data=DB::table('main_sales_orders')
                     ->where('SO_status','pending')
                     ->get();
+                    $pending_mso = 0;          
           if(count($mso_data) > 0)
           {
             $pending_mso = 1;
@@ -355,6 +356,7 @@ public function index_delete(Request $request,$id,$wo)
 //bundle transfer code
 public function bun_trans(Request $request)
 {
+  $pending_mso = 0;
   $user_party = DB::table('users')
               ->where('name',Auth::user()->name)
             ->pluck('company_name');
@@ -702,6 +704,9 @@ public function to_trans(Request $request)
   {
 
     \Artisan::call('cache:clear');
+
+    $pending_mso = 0;
+    
     $user_party = DB::table('users')
                 ->where('name',Auth::user()->name)
               ->pluck('company_name');

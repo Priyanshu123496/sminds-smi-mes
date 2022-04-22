@@ -31,90 +31,89 @@
 @endsection
 @section('section')
 
-<form method="post" action="{{url('/Spectro/list')}}"  class="form" name="form">
+<style>
+  /******************** flex csss **************************** */
 
-<input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-left">
-    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
 
-<!--
-  </div>
-<div class="float-left">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
--->
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <font size='5px'><b>Spectro Details</b></font>
-        </div>
-<!--<div class="float-right">
--->  <?php
+
+ 
+</style>
+
+<form method="post" action="{{url('/Spectro/list')}}"  class="form-inline" name="form">
+
+<?php
 error_reporting(0);
 $year=date('Y');
 ?>
+
+<input type="hidden"  name="_token" value="{{ csrf_token() }}">
+
+
 <center>
-  <h5>Melting Date From : <input type="date" name="from" style="font-size:20px;height:5%;" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31"  value='<?php echo $from;?>'>
-    				To : <input type="date" name="to" style="font-size:20px;height:5%;" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $to;?>'>&nbsp;
-
-          </h5>
-
-<hr/>
+<font size='5px'><b>Spectro List</b></font><br><br>
 </center>
 
-<table class="table table-bordered" id='demo'>
 
-    <thead class="bg-dark">
+<div class="userflex-container">
+	
+
+
+	<div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" name="from" id="from" value='<?php echo $from;?>'></div>	
+	<div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm"   min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $to;?>' name="to"   value='<?php echo $to;?>'></div>
+     
+	<div>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="margin-top:0px"  value='Display'>
+	</div>
+
+	<div>
+    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="Clear Selection">
+	</div>
+
+
+	<div>
+	<?php
+			error_reporting(0);
+			$year=date('Y');
+			?>
+	</div>
+
+
+
+</div>
+
+
+      <br>
+
+<div class="tableFixHead" style='padding:0px'>
+<table id='demo' class='table table-bordered'>
+
+    <thead >
 
     <tr>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Batch no
-            </th>
-        <th style="vertical-align: middle">
-              Sn
-            </th>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Pb
-              </th>
-      <th style="vertical-align: middle">
-                Zn
-                    </th>
-      <th style="vertical-align: middle">
-                  Ni
-                          </th>
-      <th style="vertical-align: middle">
-         Fe
-        </th>
-      <th style="vertical-align: middle">
-          p
-                        </th>
-      <th style="vertical-align: middle">
-        Al
-      </th>
+        <th>Batch no</th>
+        <th>Sn</th>
+       
+        <th>Pb</th>
+      <th>Zn</th>
+      <th>Ni </th>
+      <th>Fe</th>
+      <th>p</th>
+      <th>Al</th>
 
-      <th style="vertical-align: middle">
-        Mn
+      <th>Mn</th>
+        <th>Bi</th>
+        <th>Si</th>
+        <th>S</th>
+        <th>Cu</th>
 
-       </th>
-        <th style="vertical-align: middle">
-          Bi
-        </th>
-        <th style="vertical-align: middle">
-            Si
-        </th>
-        <th style="vertical-align: middle">
-          S
-        </th>
-        <th style="vertical-align: middle">
-          Cu
-        </th>
-
-          </tr>
+    </tr>
     </thead>
-      </nav>
+     
     <tbody>
       <?php
       if(empty($spectro_datas[0]))
@@ -333,6 +332,7 @@ $year=date('Y');
   </tbody>
 
   </table>
+</div>
 
 </form>
 @endguest

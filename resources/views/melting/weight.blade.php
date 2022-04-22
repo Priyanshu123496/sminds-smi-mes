@@ -54,7 +54,7 @@
         </div>
 
 <div class="float-right">
-    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="OK">
+    <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="OK">
 
 </div>
 
@@ -83,6 +83,7 @@
   					<option value="CuZn30">70</option>
             <option value="CuZn25">75</option>
   					<option value="CuZn20">80</option>
+            <option value="CuZn15">85</option>
             <option value="CuZn10">90</option>
             <option value="CuSi1Mn">SiB-1</option>
             <option value="CuSi3Mn">SiB-3</option>

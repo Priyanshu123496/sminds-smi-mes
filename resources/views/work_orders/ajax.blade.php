@@ -32,6 +32,10 @@
             <div class="modal-content" id="modal_content"></div>
         </div>
     </div>
+    
+    <div id="content">
+        @include('work_orders.index')
+    </div>
     <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" data-backdrop="static">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -55,9 +59,6 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div id="content">
-        @include('work_orders.index')
     </div>
     <div class="loading">
         <i class="fa fa-refresh fa-spin fa-2x fa-fw"></i><br/>

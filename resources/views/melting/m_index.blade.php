@@ -187,7 +187,7 @@
         <td></td>
       <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <!--<button type="submit" class="btn btn-primary" style="color: white">Add</button></td>-->
-        <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Add'>
+        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add'>
     </tr>
       <tr>
         <td>&nbsp;&nbsp;&nbsp;<input type="radio" name="group1" id="radiocu"  value="Copper" onclick="check(this)" /></td>
@@ -210,7 +210,7 @@
           <tr>
             <td></td>
             <td></td>
-            <td><input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Stop'></td>
+            <td><input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'></td>
             <td></td>
             <td></td>
           </tr>
@@ -311,7 +311,7 @@ function comtextfun()
   var compo = parseFloat(document.getElementById("compo").value)+0.5;
   if (compo == 60.5)
   {
-    compo = 60.5;
+    compo = 61.5;
   }
   else if (compo == 63.5)
   {
@@ -359,7 +359,7 @@ function comtextfun()
         if(brcompo != 0 || brcompo != null)
         {
           alert("... पीतल का वजन दर्ज कर...");
-          document.getElementById("txtb1").focus();
+          //document.getElementById("txtb1").focus();
           return;
           //location. reload(true);
         }
@@ -368,7 +368,7 @@ function comtextfun()
         if(brcompo == 0 || brcompo == null)
         {
           alert("... पीतल का मेला दर्ज कर...");
-          document.getElementById("txtcomp2").focus();
+          //document.getElementById("txtcomp2").focus();
           return;
         }
       }
@@ -380,7 +380,7 @@ function comtextfun()
 
         if(brcompo == 61 || brcompo == 60)
         {
-          brcompo = 60.5;
+          brcompo = 61.5;
         }
         else if (brcompo == 63)
         {
@@ -440,14 +440,14 @@ function comtextfun()
                {
                  //10-03-2020 Priyanshu : zinc wt entered is less than zinc expected
                   alert("जस्ता " + test_diff + "kgs अधिक है");
-                  document.getElementById("txtz1").focus();
-                  return;
+                  //document.getElementById("txtz1").focus();
+                  return false;;
                 }
                 else
                 { //10-03-2020 Priyanshu : zinc wt entered is less than zinc expected
                     alert("जस्ता  " + test_diff + "kgs कम है");
-                    document.getElementById("txtz1").focus();
-                    return;
+                   // document.getElementById("txtz1").focus();
+                    return false;
                 }
               }
           }
@@ -460,14 +460,14 @@ function comtextfun()
             if(test_diff > 0.2 && accepc < cu_wt)
             { //10-03-2020 Priyanshu : zinc wt entered is less than zinc expected
                 alert("तांबा " + test_diff + " अधिक है");
-                document.getElementById("txtc1").focus();
-                return;
+               // document.getElementById("txtc1").focus();
+                return false;
             }
             if(test_diff > 0.2 && accepc > cu_wt)
             { //10-03-2020 Priyanshu : zinc wt entered is less than zinc expected
                 alert("तांबाा  " + test_diff + " कम है");
-                document.getElementById("txtc1").focus();
-                return;
+               // document.getElementById("txtc1").focus();
+                return false;
             }
           }
         }
@@ -486,8 +486,8 @@ function comtextfun()
         $(".txtzr").val(accepz);
         $(".txtcr").val(accepc);
         document.getElementById("txtz2").setAttribute("readonly", true);
-        document.getElementById("txtc2").focus();
-        return;
+        //document.getElementById("txtc2").focus();
+        return false;
       }
       else if(cu_wt2 != 0 && zinc_wt2 == 0)
       {
@@ -498,8 +498,8 @@ function comtextfun()
         $(".txtzr").val(accepz);
         $(".txtcr").val(accepc);
         document.getElementById("txtc2").setAttribute("readonly", true);
-        document.getElementById("txtz2").focus();
-        return;
+        //document.getElementById("txtz2").focus();
+        return false;
       }
       else if(zinc_wt2 !=0 && cu_wt2 !=0)
       {
@@ -512,11 +512,13 @@ function comtextfun()
             if(accepz > zinc_wt)
             {
               alert("उम्मीद के मुताबिक जस्ता " + test_diff + " kgs कम है");
-              document.getElementById("txtz2").focus();
+              //document.getElementById("txtz2").focus();
+              return false;
             }
             else {
               alert("उम्मीद के मुताबिक जस्ता " + test_diff + " kgs ज़्यादा है");
-              document.getElementById("txtz2").focus();
+              //document.getElementById("txtz2").focus();
+              return false;
             }
           }
         }
@@ -528,11 +530,13 @@ function comtextfun()
             if(accepc > cu_wt2)
             {
               alert("उम्मीद के मुताबिक तांबा " + test_diff + " kgs कम है");
-              document.getElementById("txtc2").focus();
+              //document.getElementById("txtc2").focus();
+              return false;
             }
             else {
               alert("उम्मीद के मुताबिक तांबा " + test_diff + " kgs ज़्यादा है");
-              document.getElementById("txtc2").focus();
+              //document.getElementById("txtc2").focus();
+              return false;
             }
           }
         }

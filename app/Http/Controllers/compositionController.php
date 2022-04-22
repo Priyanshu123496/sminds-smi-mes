@@ -22,7 +22,8 @@ class compositionController extends Controller {
   //record dispay of composition
   public function index(Request $request)
       {
-
+        error_reporting(0);
+        $flag=0;
         /*seraching code start */
         $user_party = DB::table('users')
                     ->where('name',Auth::user()->name)
@@ -60,7 +61,7 @@ class compositionController extends Controller {
        $compositions = $compositions->where('compo_name', 'like', '%' . $request->session()->get('searchcompo') . '%')
 
 
-       ->paginate(10);
+       ->paginate(8);
       //Ending Searching code
           if ($request->ajax())
               return view('compositions.index', compact('compositions','access_pages','sub_type'));//display all records

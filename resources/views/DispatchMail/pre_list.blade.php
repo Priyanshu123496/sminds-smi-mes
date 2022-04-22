@@ -31,88 +31,104 @@
 @endsection
 @section('section')
 
-<form method="post" action="{{url('/Mail/PreList')}}"  class="form" name="form">
+<style>
+
+label {
+   font-weight: normal;
+   font-size: 13px;
+  
+}
+
+
+
+</style>
+
+<form method="post" action="{{url('/Mail/PreList')}}"  class="form-inline" name="form">
 
   <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-  <!--<div class="container">
-    <div class="float-right">
-      &nbsp;&nbsp;&nbsp;
-    --><a onclick="printDiv();"
-                     class="btn btn-primary" style="color: white">Print</a>
-        <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Display">
-        <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
-      <!--  </div>
-  <div class="float-left">
-  -->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-
-      <font size='5px'><b>List Of Pre Dispatched Mail</b></font>
-    <!--      </div>
-
-          <div class="float-right">
-  &nbsp;&nbsp;&nbsp;
--->
-  <!--        </div>
-
-    <div class="float-right">
--->
-
-  <?php
-  error_reporting(0);
- $year=date('Y');
-  ?>
-    </div>
-    <br>
 
   <center>
-    <h5>      From : <input type="date" name="from" style="font-size:20px;height:5%;"  value='<?php echo $from;?>'>
-      				To : <input type="date" name="to" style="font-size:20px;height:5%;" value='<?php echo $to;?>'>&nbsp;
-              Party Name :  <input list="p_name" name="p_name" value="{{ $pname }}"style="width:300px;height:5%;">
-              <datalist id="p_name" name="p_name">
-                <?php
-                foreach ($sundry_data as $key => $value)
-                {
-                  echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
-                }
-                ?>
-              </datalist>
-            </h5>
+  <font size='5px'><b>List Of Pre Dispatched Mail</b></font><br><br>
+  </center>
 
-  <hr/>
+  <div class='userflex-container' >
+        
+
+        <div>
+             <?php
+             error_reporting(0);
+             $year=date('Y');
+             ?>
+        </div>
+
+        <div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'></div>
+       
+        <div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'  value='<?php echo $to;?>'></div>
+       
+        <div>
+                            <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
+                            <input list="p_name" name="p_name" value="{{ $pname }}" class="form-control input-sm"  >
+                            <datalist id="p_name" name="p_name" >
+                                  <?php
+                                    foreach ($sundry_data as $key => $value)
+                                    {
+                                      echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
+                                    }
+                                    ?>
+                            </datalist>  
+
+        </div>
+
+        <div>
+        <a onclick="printDiv();" class="btn btn-primary" style="margin-top:0px">Print</a>
+        </div>
+
+        <div>
+        <input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="Display">
+        </div>
+
+        <div>
+        <input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="Clear Selection">  
+        </div>
+  
+  
   </div>
 
 
-<div class="table-responsive">
-<table class="table table-bordered" id='demo'>
+  
+  <br>
+      <br><br>
 
-    <thead class="bg-dark">
+<div class="tableFixHead" style='padding:0px' >
+  <table class='table table-bordered' style='border:1px solid #ddd'>
+  <thead>
 
     <tr>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Wo Id
+        <th >
+             <div style="width:50px">  Wo Id</div>
             </th>
 
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Party Name
+        <th>
+              <div style="width:100px">Party Name</div>
               </th>
-      <th style="vertical-align: middle">
-                    Composition
+      <th>
+             <div style="width:100px">Composition</div>
                     </th>
-      <th style="vertical-align: middle">
-                        Final Size
+      <th style="text-align:right">
+      <div style="width:100px">Final Size</div>
                           </th>
 
-      <th style="vertical-align: middle">
-            Quantity<br>(In Kg.)
+      <th>
+      <div style="width:120px">Quantity (In Kg.)</div>
                         </th>
 
-      <th style="vertical-align: middle">
-                Email On
+      <th>
+      <div style="width:100px">Email On</div>
       </th>
-        <th style="vertical-align: middle">
-                      Msg On
+        <th>
+        <div style="width:60px">Msg On</div>
         </th>
                   </tr>
     </thead>
@@ -138,13 +154,13 @@ if(empty($pre_data[0]))
   @endforeach
     <tr>
 
-        <td style="vertical-align: middle" align="center">{{ $final_data->id % 1000 }}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->party_name}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->Composition}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->Size}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->Quantity}}</td>
-        <td style="vertical-align: middle" align="center">{{$email}}</td>
-        <td style="vertical-align: middle" align="center">{{$phn}}</td>
+        <td style="vertical-align: middle;text-align:left;" >{{ $final_data->id % 1000 }}</td>
+        <td style="vertical-align: middle;text-align:left;" >{{$final_data->party_name}}</td>
+        <td style="vertical-align: middle;text-align:left;" >{{$final_data->Composition}}</td>
+        <td style="vertical-align: middle;text-align:right;" >{{$final_data->Size}}</td>
+        <td style="vertical-align: middle;text-align:right;" >{{$final_data->Quantity}}</td>
+        <td style="vertical-align: middle;text-align:left;" >{{$email}}</td>
+        <td style="vertical-align: middle;text-align:left;" >{{$phn}}</td>
         <?php
         $Quantity = $final_data->Quantity;
 			  $q=$q+$final_data->Quantity;
@@ -153,7 +169,7 @@ if(empty($pre_data[0]))
 
     @endforeach
     <?php
-    echo "<tfoot>";
+   // echo "<tfoot>";
     echo "<tr>
                 <th><font color='RED'><b>Total</b></font></th>
                 <th></th>
@@ -164,12 +180,14 @@ if(empty($pre_data[0]))
                 <th></th>
           </tr>";
 
-    echo "</tfoot>";
+   // echo "</tfoot>";
     ?>
 
   </tbody>
 
   </table>
+</div>
+
 <div id='DivIdToPrint' style="display:none">
   <?php
     $q=0;

@@ -60,6 +60,11 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'isAdmin' => \App\Http\Middleware\AdminMiddleware::class,
-        'clearance' => \App\Http\Middleware\ClearanceMiddleware::class,
+        'clearance' => \App\Http\Middleware\ClearanceMiddleware::class, 
+        'Permission' => \App\Http\Middleware\PermissionMiddleware::class,
+        'ShopfloorM' => \App\Http\Middleware\ShopFloorMiddleware::class,
+        'Analyst' => \App\Http\Middleware\AnalystMiddleware::class,
+        'AdminAnalyst' => \App\Http\Middleware\AdminAnalystMiddleware::class,
+        
     ];
 }

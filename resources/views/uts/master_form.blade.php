@@ -5,6 +5,8 @@
 @endif
 <!-- insert or update uts master record -->
 <?php error_reporting(0);?>
+<?php // echo $exi_data;?> 
+
 <div class="modal-header">
     <h5 class="modal-title">{{isset($mst_rcd_uts)?'Edit':'New'}} Master Record</h5>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -96,14 +98,75 @@
 </div>
 <div class="modal-footer">
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
-    {!! Form::submit("Save",["class"=>"btn btn-primary"])!!}
+    <!-- <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="return checkduplicaterecord();"> Save</button> -->
+    {!! Form::submit("Save",["onclick"=>"return checkduplicaterecord();","class"=>"btn btn-primary"])!!}
 </div>
 {!! Form::close() !!}
 @section('js')
       <script src="{{asset('js/tab.js')}}"></script>
 
 @endsection
+
+
 <script>
+function checkduplicaterecord()
+ {
+   //alert('hi');
+   var ex_flag = 0;
+   var vpname = document.getElementById('party_name1').value;
+   //alert(vpname);
+   var vcomposition = document.getElementById('composition1').value;
+   //alert(vcomposition);
+   var vsize =  document.getElementById('size1').value;
+   //alert(vsize);
+   var existingcombos = <?php echo $exi_data;?>;
+
+   for(var i = 0; i < existingcombos.length; i++)
+    {
+     // alert('party_name' + existingcombos[i].party_name);
+     // alert('composition' + existingcombos[i].composition);
+     // alert('size' + existingcombos[i].size);
+      if(existingcombos[i].party_name == vpname)
+          {
+            //alert('party exists');
+          
+
+
+            for(var j = 0; j < existingcombos.length; j++)
+            {
+                if(existingcombos[j].composition == vcomposition)
+                {
+                  //alert('composition exists');
+                      for(var k = 0; k < existingcombos.length; k++)
+                       { 
+                          if(existingcombos[k].size == vsize)
+                          {
+                           // alert('size exists');
+                            ex_flag = 1;
+                            break;
+                          }                        
+
+                       }
+
+                }
+            }
+          } 
+    }
+
+    if(ex_flag == 1)
+      {
+        alert('This combination of Party, composition and size Already Exists');
+      //  $('#party_name').val('');
+      //  $('#party_name').focus();
+      return false;
+      }
+    
+
+ } 
+
+
+ 
+
 function partyvalidation(x,array)
 {
   var party_flag = 0;

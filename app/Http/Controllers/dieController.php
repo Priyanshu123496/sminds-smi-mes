@@ -56,7 +56,7 @@ class dieController extends Controller {
         $die_inventory= DB::table('die_inventory')
                      ->where('status','!=','delete')
                      ->where('status','!=','Cracked')
-                     ->get();
+                     ->paginate(6);
              if($request->isMethod('get'))
              {
                //echo"<script>alert('$request->isMethod')</script>";
@@ -97,7 +97,7 @@ class dieController extends Controller {
                   {
                     $die_inventory->where('status',$request->searchstatus);
                   }
-                   $die_inventory = $die_inventory->get();
+                   $die_inventory = $die_inventory->paginate(8);
                    $shape=$request->searchshape;
                    $die_type = $request->searchdie_type;
                    $outersize=$request->searchoutersize;

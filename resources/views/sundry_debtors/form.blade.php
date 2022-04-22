@@ -321,14 +321,25 @@
         </div>
     </div>
 
+    <div class="form-group row">
+        {!! Form::label("tencrclub","TenCrClub",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::select("tencrclub",['no'=>'no',
+                                        'yes'=>'yes'],
+                                          null,["class"=>"form-control","onchange"=>"admSelectCheck(this);","id"=>'tencrclub']) !!}
+        </div>
+    </div>
+
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
+
 @if(isset($sundry_debtor))
     <input type='submit' id='submit' name='submit' value='Save' class='btn btn-primary'>
 @else
     <input type='submit' id='submit' name='submit' value='Save' class='btn btn-primary qty1'>
 @endif
+
+<button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
 </div>
 {!! Form::close() !!}
 <script>

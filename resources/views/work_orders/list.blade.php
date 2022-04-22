@@ -38,47 +38,64 @@
 <form method="post" action="{{action('work_orderController@index')}}" class="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-left">
-    <a onclick="printDivsf();"
-       class="btn btn-primary" style="color: white">Print</a>
+<div  class="userflex-container">
+     
+    <div> <a onclick="printDivsf();" class="btn btn-primary" >Print</a></div>
+   
 
-<?php
-if(!empty($cwo_array[0]))
-{
-  ?>
-      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Back'>
+    <?php
+    if(!empty($cwo_array[0]))
+    {
+      ?>  
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Back'>
+      </div>
 
-      <button type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white">Submit</button>
+      <div>
+      <button type="submit" id="submit" name="submit" class="btn btn-primary" >Submit</button>
+      </div>
 
-
-  <?php
-}
- ?>
-    <a onclick="printDiv();"
-       class="btn btn-success" style="color: white">અંદર આપેલ વર્ક ઓર્ડર</a>
+        <?php
+      }
+      ?> 
+     <div>
+    <a onclick="printDiv();"  class="btn btn-success" >અંદર આપેલ વર્ક ઓર્ડર</a>
     </div>
-    <br>
-<?php
-error_reporting(0);
-echo "  <table class='table table-bordered' id='demo'>
 
-      <thead class='bg-dark'>";
+     <div>
+        <?php
+          error_reporting(0);
+          ?>
+     </div>
+
+    </div>
+    </div>  
+    <br>
+
+<?php
+//error_reporting(0);
+
+echo "<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #ddd;width:96%;margin:2%;padding:0px'>
+<table id='demo' class='table table-bordered'>
+
+      <thead >";
     $htmml1 = "";
     echo "<tr>";
-    echo "<th >SO No</th>";
-    echo "<th >Wo No</th>";
-    echo "<th >पार्टी नाम</th>";
-    echo "<th >Booking</th>";
-    echo "<th >Rate</th>";
-    echo "<th >रेश्यो</th>";
-    echo "<th >फाइनल साइज</th>";
-    echo "<th >सेमि फाइनल साइज</th>";
-    echo "<th >पेंडिंग आर्डर</th>";
+    echo "<th ><div style='width:60px'>SO No</div></th>";
+    echo "<th ><div style='width:60px'>Wo No</div></th>";
+    echo "<th><div style='width:120px'>पार्टी नाम</div></th>";
+    echo "<th><div style='width:60px'>Booking</div></th>";
 
-    echo "<th>डिस्पैच(Kgs)</th>";
-    echo "<th>डिस्पैच</th>";
-    echo "<th>डिलीट</th>";
-    echo "<th>Note</th>";
+    echo "<th class='numericvalcol'><div style='width:60px'>Rate</div></th>";
+    echo "<th class='numericvalcol'><div style='width:60px'>रेश्यो</div></th>";
+    echo "<th class='numericvalcol'><div style='width:60px'>फाइनल साइज</div></th>";
+    echo "<th class='numericvalcol'><div style='width:60px'>सेमि फाइनल साइज</div></th>";
+    echo "<th class='numericvalcol'><div style='width:60px'>पेंडिंग आर्डर</div></th>";
+
+    echo "<th><div style='width:60px'>डिस्पैच(Kgs)</div></th>";
+    echo "<th><div style='width:60px'>डिस्पैच</div></th>";
+    echo "<th align='center'><div style='width:60px'>डिलीट</div></th>";
+    echo "<th align='center' ><div style='width:60px'>Note</div></th>";
     echo "</tr>";
     echo "</thead>";
 
@@ -118,23 +135,25 @@ echo "  <table class='table table-bordered' id='demo'>
                   $round_wo = $cwo_array[$akey]->id % 1000;
                   echo "<td><font color='RED'><b>".$round_wo."</b></font></td>";
                   echo "<td><font color='RED'><b>".$cwo_array[$akey]->party_name."</b></font></td>";
+
                   echo "<td><font color='RED'><b>".$sarray[$sale]->booking."</b></font></td>";
-                  echo "<td><font color='RED'><b>".$sarray[$sale]->rate."</b></font></td>";
-                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->Composition."</b></font></td>";
-                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->Size."</b></font></td>";
-                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->semi_final."</b></font></td>";
-                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->Quantity."</b></font></td>";
+
+                  echo "<td class='numericvalcol'><font color='RED'><b>".$sarray[$sale]->rate."</b></font></td>";
+                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->Composition."</b></font></td>";
+                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->Size."</b></font></td>";
+                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->semi_final."</b></font></td>";
+                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->Quantity."</b></font></td>";
                   ?>
-                  <td>{!! Form::number("text_id[]",$cwo_array[$akey]->wo_dispatched,["class"=>"form-control1".($errors->has('wo_dispatched')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
+                  <td>{!! Form::number("text_id[]",$cwo_array[$akey]->wo_dispatched,["class"=>"form-control input-sm".($errors->has('wo_dispatched')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
                     {!! Form::hidden("hide[]",$cwo_array[$akey]->id,['id'=>'focus','readonly']) !!}</td>
 
                   <td style="vertical-align: middle" align="center">
-                    <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  value= "{{
-          $cwo_array[$akey]->id }} " style='width:50%; height:20px;' >
+                    <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  class="form-control input-sm" value= "{{
+          $cwo_array[$akey]->id }} " >
                   </td>
                   <td style="vertical-align: middle" align="center">
-                      <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
-          $cwo_array[$akey]->id }} " style='width:50%; height:20px;'>
+                      <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  class="form-control input-sm" value= "{{
+          $cwo_array[$akey]->id }} " >
                   </td>
                   <?php
                   echo "<td><font color='RED'><b>".$sarray[$sale]->note."</b></font></td>";
@@ -164,12 +183,12 @@ echo "  <table class='table table-bordered' id='demo'>
           echo "<tr>";
           echo "<td align='center' colspan='8'><font color='Blue'><b>Total ($cvalue) ($svalue)</b></font></td>";
 
-          echo "<td><font color='Blue'><u><b>".$d."</b></u></font></td>";
-          echo "<td></td>";
+          echo "<td class='numericvalcol'><font color='Blue'><u><b>".$d."</b></u></font></td>";
+          echo "<td></td><td></td><td></td><td></td>";
           $htmml1.= "<tr>
           <td align='center' colspan='8'><font color='Blue'><b>Total ($cvalue )($svalue)</b></font></td>
 
-          <td><font color='Blue'><u><b>".$d."</b></u></font></td>
+          <td class='numericvalcol'><font color='Blue'><u><b>".$d."</b></u></font></td>
               <td></td>
               </tr>";
           echo "</tr>";
@@ -179,14 +198,14 @@ echo "  <table class='table table-bordered' id='demo'>
       }
       echo "<tr>";
       echo "<td align='center' colspan='8'><font color='green'><b>Total ($cvalue)</b></font></td>";
-      echo "<td><font color='green'><u><b>".$t."</b></u></font></td>";
+      echo "<td class='numericvalcol'><font color='green'><u><b>".$t."</b></u></font></td>";
       echo "<td></td>";
       echo "<td></td>";
       echo "<td></td>";
       echo "<td></td>";
       $htmml1.= "<tr>
       <td align='center' colspan='8'><font color='green'><b>Total ($cvalue)</b></font></td>
-      <td><font color='green'><u><b>".$t."</b></u></font></td>
+      <td class='numericvalcol'><font color='green'><u><b>".$t."</b></u></font></td>
             <td></td>
             <td></td>
 
@@ -196,7 +215,7 @@ echo "  <table class='table table-bordered' id='demo'>
     }
     echo "<tr>";
     echo "<td align='center' colspan='8'><b>Total WO</b></td>";
-    echo "<td><font color='Red'><u><b>".$final_t."</b></u></font></td>";
+    echo "<td class='numericvalcol'><font color='Red'><u><b>".$final_t."</b></u></font></td>";
     echo "<td></td>";
     $htmml1.= "<tr>
             <td align='center' colspan='8'><b>Total WO</b></td>
@@ -207,7 +226,7 @@ echo "  <table class='table table-bordered' id='demo'>
         </tr>";
         $htmml1.= "</table>";
     echo "</tr>";
-    echo "</table>";
+    echo "</table></div>";
  ?>
  <?php
  echo "<div id='DivIdToPrint' style='display:none'>";

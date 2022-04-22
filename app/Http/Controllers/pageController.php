@@ -54,8 +54,9 @@ class pageController extends Controller {
           }
         if($request->isMethod('get'))
         {
-          $pages = DB::table('pages')
-                    ->get();
+          $pages = DB::table('pages')->paginate(8);
+         // $pages = $pages->paginate(6);
+          
           return view('page.ajax', compact('sub_type','pages','access_pages','sub_type'));
         }
         else
@@ -73,8 +74,11 @@ class pageController extends Controller {
           {
             $pages->where('page_name','like','%'.$pname.'%');
           }
-          $pages = $pages->get();
-          return view('page.ajax', compact('sub_type','pages','pname','package','sub_type','access_pages'));
+          $pages = $pages->paginate(8);
+
+         // $pages = $pages->paginate(6);
+
+          return view('page.ajax', compact('sub_type','pages','pname','package','access_pages'));
         }//end else
 
       }

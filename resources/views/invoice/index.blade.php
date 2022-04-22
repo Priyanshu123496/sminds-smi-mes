@@ -30,72 +30,124 @@
     </style>
 @endsection
 @section('section')
-<form method="post" action="{{action('invoiceController@submit')}}" class="form">
+<style>
+  /******************** flex csss **************************** */
+
+ .flex-container {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-container > div {
+		margin:5px;
+    margin-top:0px
+		text-align: center;
+	  }
+
+    table{
+      font-size:14px;
+    }
+
+.flex-container > div a {
+    border: none;
+    outline: none;
+    padding: 5px 8px;  
+    cursor: pointer;
+    font-size: 13px;
+}
+
+
+.flex-container > div .btn {
+    border: none;
+    outline: none;
+    padding: 5px 8px;
+    margin-top:0;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+
+/* Style the active class, and buttons on mouse-over */
+/* Responsive layout - makes a one column layout instead of a two-column layout */
+
+@media (max-width: 500px) {
+  .flex-container {
+    flex-direction: column;
+  }
+}
+
+ 
+</style>
+
+
+<form method="post" action="{{action('invoiceController@submit')}}" class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
-<div class="float-left">
-    <font size='5px'><b>1)Work Order Selection</b></font>
-        </div>
+<div class="flex-container">
 
--->
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>
+      <div  class="userflex-item-left">
+    
+      </div>
+      
+      <div  class="userflex-item-right">
+      <button type="submit" id="login-button" class="btn btn-primary" >OK</button>
+      </div>
 
-<!--&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
---><center> <font size='4px'><b>Invoice No.<input type="number" name="inv_no"autocomplete="off" required value='{{$inv[0] + 1}}' ></b></font></center>
-</br>
-  <table class="table table-bordered" id='demo'>
+     
 
-      <thead class="bg-dark">
+</div>
+
+<center>
+
+      <b><label style='font-weight:bold'>Invoice No. :&nbsp;</label><input type="number" class='form-control'  name="inv_no" autocomplete="off" required value='{{$inv[0] + 1}}' style='width:150px'></b>
+     
+</center>
+
+<br>
+
+<div class="tableFixHead"  style='padding:0px'>
+  <table  id='demo'  class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+
+      <thead >
 
       <tr>
-          <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-          <th style="vertical-align: middle">
-                वर्क आर्डर न.(Work order No.)
-          </th>
-          <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-          <th style="vertical-align: middle">
-                पार्टी नाम( Party name)
-          </th>
-
-          <th style="vertical-align: middle">
-                रेश्यो(Ratio)
-          </th>
-          <th style="vertical-align: middle">
-                आकार(Size)
-          </th>
-          <th style="vertical-align: middle">
-              क्वांटिटी(Kg)
-          </th>
-          <th style="vertical-align: middle">
-    Checkbox
-              </a>
+         
+          <th>वर्क आर्डर न.(Work order No.)</th>
+          <th> पार्टी नाम( Party name)</th>
+          <th>रेश्यो(Ratio)</th>
+          <th>आकार(Size)</th>
+          <th>क्वांटिटी(Kg)</th>
+          <th>Checkbox       
 
           </th>
 
       </tr>
       </thead>
-        </nav>
+        
       <tbody>
+      @php
+      if(empty($work_orders[0]))
+              {
+                @endphp
+                <td style="vertical-align:middle" align="center" colspan="6">
+
+                      <h2><font color='RED'><b>No Data Found</b></font></h2>
+                    </td>
+                @php
+              }
+          @endphp
 
         @php
           $paid_status = 0;
         @endphp
 
       @foreach($work_orders as $work_order)
-
-
-
         <tr>
         <td style="vertical-align: middle" align="center">{!! Form::label("so_id",($work_order->id) % 1000,['id'=>'focus','readonly']) !!}</td>
         <td style="vertical-align: middle" align="center">{!! Form::label("id",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
@@ -109,6 +161,7 @@
         </tbody>
 
     </table>
+            </div>
   </form>
 @endguest
 @stop

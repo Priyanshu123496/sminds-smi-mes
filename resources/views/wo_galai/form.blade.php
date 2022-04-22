@@ -28,16 +28,16 @@
 						 @endphp
 						 <tr>
 							 <td>
-								 <input list='w_id<?php echo$index;?>' name='w_id<?php echo$index;?>' id='work_id<?php echo$index;?>' class='w_id' class="form-contrl" onchange="validwo(this)" style="width:100%;" required>
-								 <datalist name="w_id<?php echo$index;?>"  id="w_id<?php echo$index;?>" style="width:100%;">
+								 <input list='w_id<?php echo $index;?>' name='w_id<?php echo $index;?>' id='work_id<?php echo $index;?>' class='w_id' class="form-contrl" onchange="validwo(this)" style="width:100%;" required>
+								 <datalist name="w_id<?php echo $index;?>"  id="w_id<?php echo $index;?>" style="width:100%;">
 						 		 @foreach($work_orders as $work_order)
 								 <option value="{{ $work_order->id }}">{{ $work_order->id % 1000 }}</option>
 								 @endforeach
 							 </datalist>
 						 </td>
 							 <td>
-			 					<input list="compo<?php echo$index;?>" name="compo<?php echo$index;?>" id="composition<?php echo$index;?>" class="compo" onchange="getautobatch(this)" style="width:100%;" required>
-			 					<datalist name='compo<?php echo$index;?>' id='compo<?php echo$index;?>'>
+			 					<input list="compo<?php echo $index;?>" name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo" onchange="getautobatch(this)" style="width:100%;" required>
+			 					<datalist name='compo<?php echo $index;?>' id='compo<?php echo$index;?>'>
 			 					@foreach($work_order_composition as $work_order)
 			 					<option value='{{$work_order->Composition}}'>{{$work_order->Composition}}</option>
 			 					@endforeach
@@ -51,16 +51,20 @@
 								</datalist>
 							</td>
 							<td>
-	              <input type='hidden' class='post_row_count' id='post_row_count<?php echo"[".$index."]";?>' name='post_row_count<?php echo"[".$index."]";?>' value=''>
+							<!--  old code commented by anjali omkar:24/01/2021: jira task 46 -->
+	            <!--   <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''> --> 
 	            </td>
 						 </tr>
 	          </tbody>
 						</table>
+						<!-- // code added by anjali omkar:24/01/2021: jira task 46 starts here  -->
+						<input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
+						<!-- // code added by anjali omkar:24/01/2021: jira task 46 ends here  -->
 						<br>
 						<div class="form-group">
 						  <label class="col-md-4 control-label"></label>
 						  <div class="col-md-4">
-							<button type="submit" class="btn btn-warning" name="submit" value="view">submit</button>
+							<button type="submit" class="btn btn-warning" name="submit" value="view" onclick='return validatewo_galai();'>submit</button>
 						  </div>
 						</div>
 	            </div>
@@ -75,6 +79,15 @@
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
 <script>
+	function validatewo_galai()
+	{
+	  var index = document.getElementById("myTable").rows.length;
+           
+	  var temp =  $(".post_row_count").val(index);
+
+	  //alert(index);
+	}
+	//==============================================================================
 
 	function showUser(str) {
   if (str.value=="") {
@@ -100,15 +113,17 @@
 </script>
 <script>
 
-    var item_array =<?php echo $work_order_composition;?>;
-		var wo_array =<?php echo $work_orders;?>;
-		function insertRow()
+    var item_array = <?php echo $work_order_composition;?>;
+	var wo_array   = <?php echo $work_orders;?>;
+	
+	function insertRow()
     {
       flag_sub = 0;
       var index = document.getElementById("myTable").rows.length;
-    	var x = document.getElementById("myTable").rows[index - 1].cells;
-      var row = $(x).closest('tr');
-      $(".post_row_count").val(index);
+      var x     = document.getElementById("myTable").rows[index - 1].cells;
+      var row   = $(x).closest('tr');
+      
+	  $(".post_row_count").val(index);
 			if(index > 1 && (row.find('.w_id').val() == ''))
       {
         alert('Please select Work Order Number');
@@ -126,10 +141,11 @@
      }
      else
      {
-      		var markup = "<tr class='success'><td><input onfocus='this.select();' list='w_id"+index+"' name='w_id"+index+"' id='work_id"+index+"' style='width:100%' class='w_id' onchange='validwo(this);' autofocus required><datalist id='w_id"+index+"' name='w_id"+index+"'>";
-          for(i = 0; i < wo_array.length; i++)
+      	var markup = "<tr class='success'><td><input onfocus='this.select();' list='w_id"+index+"' name='w_id"+index+"' id='work_id"+index+"' style='width:100%' class='w_id' onchange='validwo(this);' autofocus required><datalist id='w_id"+index+"' name='w_id"+index+"'>";
+        
+		  for(i = 0; i < wo_array.length; i++)
          {
-					 var wo = wo_array[i].id;
+		  var wo = wo_array[i].id;
           markup += "<option value="+wo+">"+ wo_array[i].id % 1000 +"</option>";
          }
          markup += "</select></td><input type='hidden' name='post_w_id"+index+"' id='post_w_id"+index+"' class='post_w_id'><td><input onfocus='this.select();' list='compo"+index+"' name='compo"+index+"' id='composition"+index+"' style='width:100%' class='compo' onchange='getautobatch(this)' autofocus required><datalist id='compo"+index+"' name='compo"+index+"'>";
@@ -248,7 +264,7 @@ function getautobatch(compoobject)
 	}
 
   var row = $(compoobject).closest('tr');
-	var lastbatcharray = <?php echo$batch_array;?>;
+	var lastbatcharray = <?php echo $batch_array;?>;
 	var findbatch = 0;
 	var duplibatch = 0;//flag for duplicate batch number not allow
 	var markup = '';
@@ -296,7 +312,7 @@ function getautobatch(compoobject)
 			}
 
 	}
-		if(document.getElementById("sample_no"+current_row_no+"").innerHTML == '')
+	if(document.getElementById("sample_no"+current_row_no+"").innerHTML == '')
 	{
 		alert('No any one batch is present for this composition either choose other composition or add spectro report for this composition');
 		row.find('.batchno').val('');

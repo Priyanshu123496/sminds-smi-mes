@@ -31,56 +31,74 @@
 @endsection
 @section('section')
 
-<form method="post" action="{{url('/Quotation')}}" target="_blank" class="form" name="form" enctype="multipart/form-data">
+<style>
+
+label {
+   font-weight: normal;
+   font-size: 13px;
+  
+}
+</style>
+
+<form method="post" action="{{url('/Quotation')}}" target="_blank" class="form-inline" name="form" enctype="multipart/form-data">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container">
-<center>
-    <font size='5px'><b>Quotation</b></font>
-</center>
 
-<hr/>
 
-<center>
-					     <b> Party Name :</b> <input list="company" name="company" id="company1" style='width:25%' onfocusout="companyvalidation();" required>
-                  			<datalist id="company" name="company">
-        <?php
-                  foreach ($sundry as $key => $value)
-                  {
-                  	echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
-                  }
-                  ?>
-                  </datalist>
-</center>
+    <center><font size='5px'><b>Quotation</b></font><br><br>
+
+              <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
+                    <input input list="company" name="company" id="company1"  class="form-control input-sm" onfocusout="companyvalidation();" required >
+                    <datalist id="company" name="company">
+                            <?php
+
+                                    foreach ($sundry as $key => $value)
+                                    {
+                                      echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
+                                    }
+
+                            ?>
+                  </datalist>  
+   </center>
+
+
+
+
 <br>
-<fieldset>
-<center>
-  <div class="row table-responsive">
-<table class="table table-bordered"  id="myTable" name='myTable'>
-  <thead>
-    <tr>
-						<th style='width:20%'>Composition</th>
-						<th style='width:20%'>Size</th>
-						<th style='width:20%'>Quantity</th>
-						<th style='width:20%'>Rate</th>
-						<th style='width:5%'><input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input></th>
-          </tr>
+
+      
+
+<div class="tableFixHead" style='padding:0px'>
+<table class='table table-bordered'  id="myTable" name='myTable'>
+        <thead>
+                <tr>
+                  <th><div style='width:120px'>Composition</div></th>
+                  <th><div style='width:120px'>Size</div></th>
+                  <th><div style='width:120px'>Quantity</div></th>
+                  <th><div style='width:120px'>Rate</div></th>
+                  <th><div style='width:120px'><input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input></div></th>
+                </tr>
          </thead>
          <tbody>
 
-          </tbody>
+         </tbody>
 					</table>
-					<br>
+</div>
+					<br><br>
+          <center>
 					<div class="form-group">
-					  <label class="col-md-4 control-label"></label>
-					  <div class="col-md-4">
-						<button type="submit" class="btn btn-warning" name="submit" value="view">View<span class="glyphicon glyphicon-send"></span></button>
-						<button type="submit" class="btn btn-warning" name="submit" value="send">Send<span class="glyphicon glyphicon-send"></span></button>
+           
+					  <div class="col-md-12">
+						<button type="submit" class="btn btn-warning" name="submit" value="view" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button>
+						<button type="submit" class="btn btn-warning" name="submit" value="send" style='font-size:16px'>Send<span class="glyphicon glyphicon-send"></span></button>
 					  </div>
+           
 					</div>
+          </center>
             </div>
-					</center>
-					</fieldset>
+				
+				
 
 
 </form>
@@ -89,43 +107,64 @@
 </div>
 
 <script>
-    var index = 1;
-    var size_array = <?php echo$size_list;?>;
+   // var index = 1;
+   
+    var size_array = <?php echo $size_list;?>;
     function insertRow()
     {
-
+       var flag = 1;
+       var index = document.getElementById("myTable").rows.length;
       var compo = <?php echo$compo; ?>;
-      var x = document.getElementById("myTable").rows[index - 1].cells;
-      var row = $(x).closest('tr');
-      var company = document.getElementById('company1').value;
-      if(company == '')
+      var nooftableRows = document.getElementById("myTable").rows.length;
+      
+           
+            var x = document.getElementById("myTable").rows[ nooftableRows- 1].cells;
+            var row = $(x).closest('tr');
+            var company = document.getElementById('company1').value;
+            if(company == '')
+            {
+              alert('Please Select Company Name');
+              $('#company1').focus();
+              flag = 0;
+              return false;
+            }
+            else if(row.find('.modelcode').val() == '')
+            {
+              alert('Please Select Composition');
+              $(row.find('.modelcode')).focus();
+              flag = 0;
+              return false;
+            }
+            else if(row.find('.size').val() == '')
+            {
+              alert('Please Enter Size');
+              $(row.find('.size')).focus();
+              flag = 0;
+              return false;
+            }
+            else if(row.find('.qty').val() == '')
+            {
+              alert('Please Enter Quantity');
+              $(row.find('.qty')).focus();
+              flag = 0;
+              return false;
+            }
+            else if(row.find('.rate').val() == '')
+            {
+              alert('Please Enter Rate');
+              $(row.find('.rate')).focus();
+              flag = 0;
+              return false;
+            }
+            else
+            {
+              flag = 1;
+            }
+      if(flag == 1)   // added by anjali omkar
       {
-        alert('Please Select Company Name');
-        $('#company1').focus();
-      }
-      else if(row.find('.modelcode').val() == '')
-      {
-         alert('Please Select Composition');
-         $(row.find('.modelcode')).focus();
-      }
-      else if(row.find('.size').val() == '')
-      {
-         alert('Please Enter Size');
-         $(row.find('.size')).focus();
-      }
-      else if(row.find('.qty').val() == '')
-      {
-         alert('Please Enter Quantity');
-         $(row.find('.qty')).focus();
-      }
-      else if(row.find('.rate').val() == '')
-      {
-         alert('Please Enter Rate');
-         $(row.find('.rate')).focus();
-      }
-      else
-      {
-        var markup = "<tr class='success'><td><input onfocus='this.select();'  list='modelcode"+index+"' name='modelcode"+index+"' id='model_code"+index+"' style='width:80%' class='modelcode' onfocusout='compovalidation(this)' autofocus required><datalist id='modelcode"+index+"' name='modelcode"+index+"'>";
+        //alert('in else');
+            
+        var markup = "<tr class='success'><td><input onfocus='this.select();'  list='modelcode"+index+"' name='modelcode"+index+"' id='model_code"+index+"'  class='form-control input-sm modelcode'   style='width:80%'  onfocusout='compovalidation(this)' autofocus required><datalist id='modelcode"+index+"' name='modelcode"+index+"'>";
         markup += "<option value=' '>Select Model Code</option>";
         for(i = 0; i < compo.length; i++)
         {
@@ -133,21 +172,95 @@
         var model_c = compo[i].compo_name;
         markup += "<option>"+ compo[i].compo_name +"</option>";
         }
-        markup += "</select></td><td><input onfocus='this.select();''  list='size"+index+"' class='size' name='size"+index+"' id='model_size"+index+"'  style='width:100%'  onfocusout='validsize(this)' required><datalist id='size"+index+"' name='size"+index+"'>";
+        markup += "</datalist></td><td><input onfocus='this.select();''  list='size"+index+"'  name='size"+index+"' id='model_size"+index+"'  class='form-control input-sm size'   style='width:100%'  onfocusout='validsize(this)' required><datalist id='size"+index+"' name='size"+index+"'>";
          for(i = 0; i < size_array.length; i++)
         {
           markup += "<option>"+ size_array[i].size_mm +"</option>";
           markup += "<option>"+ size_array[i].size_mmw +"</option>";
           markup += "<option>"+ size_array[i].size_th +"</option>";
-          markup += "<option>"+ size_array[i].size_thw +"</option>";
+          markup += "<option>"+ size_array[i].size_thw +"</option>"; 
+          if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
+                                { 
+                                                //markup += "<option>"+ size_array[i].shape +"</option>";  
+                                              if(size_array[i].size_mm  !='')
+                                              { 
+                                              markup += "<option>"+ size_array[i].size_mm +"</option>";
+                                              }
+                                              
+                                              if(size_array[i].size_th  !='')
+                                              { 
+                                              markup += "<option>"+ size_array[i].size_th +"</option>";
+                                              }
+                                              
+                                              if(size_array[i].SWG  !='')
+                                              { 
+                                              markup += "<option>"+ size_array[i].SWG +"</option>";
+                                              }
+                                              
+
+                                }
+                       if(size_array[i].shape == 'Shape')
+                              {
+                                  if(size_array[i].size_mm  !='' && size_array[i].size_mmw !='')
+                                  { 
+                                    markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
+                                  }
+                                  if(size_array[i].size_th  !='' && size_array[i].size_thw !='')
+                                  { 
+                                  markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
+                                  } 
+                                  if(size_array[i].SWG  !='' && size_array[i].size_SWGw !='')
+                                  { 
+                                  markup += "<option>"+ size_array[i].SWG +  " X "  + size_array[i].SWGw + "</option>";
+                                  }
+                              
+                              }
         }
-        markup += "</select></td><td><input type='number'  name='qty"+index+"' id='qty"+index+"' step='0.001' class='qty' required/></td><td><input type='number'  name='rate"+index+"' id='rate"+index+"' step='0.001' class='rate' required/></td></tr>";
+        markup += "</select></td><td><input type='number'  name='qty"+index+"' id='qty"+index+"' step='0.001' class='form-control input-sm qty'  required/></td><td><input type='number'  class='form-control input-sm rate'    name='rate"+index+"' id='rate"+index+"' step='0.001'  required/></td>";
+        markup += "<td><a class='btn btn-danger' title='Delete' onClick='deleteRow(this)' > x </a></td></tr>";
           //document.getElementById('partydis').innerHTML = partydis;
           $("#myTable tbody").append(markup);
         index++;
       }
 
+      
+
     }
+
+ //============================================================================================================
+ //function added by Anjali Omkar :
+ function deleteRow(x)
+{
+  var index = document.getElementById("myTable").rows.length;
+        var current_row_no = x.parentNode.parentNode.rowIndex;
+        var row = $(x).closest('tr');
+       
+        //var j=0,i;
+        for(var i = current_row_no;i < index; i++)
+        {
+          //alert(i);
+          var j=i+1;
+          var row_no = document.getElementById("myTable").rows[i].cells;
+          var current_tr = $(row_no).closest('tr');
+          if(j < index)
+          {
+            //transfering the next row data into current row
+            var nxt_row_no = document.getElementById("myTable").rows[j].cells;
+            var nxt_tr = $(nxt_row_no).closest('tr');
+            current_tr.find('.modelcode').val(nxt_tr.find('.modelcode').val());
+            current_tr.find('.size').val(nxt_tr.find('.size').val());          
+            current_tr.find('.qty').val(nxt_tr.find('.qty').val());
+            current_tr.find('.rate').val(nxt_tr.find('.rate').val());
+          }
+        }
+        //deleting last row
+        var last_row_no = document.getElementById("myTable").rows[index - 1].cells;
+        var last_tr = $(last_row_no).closest('tr');
+        //alert('last:'+last_tr.find('.modelcode').val());
+         last_tr.remove();
+}
+
+ //============================================================================================================    
 </script>
 <script>
 function validsize(size)
@@ -158,7 +271,7 @@ function validsize(size)
 
   var size_flag = 0;
   //alert('hello');
-    for(var size_for=0; size_for < size_array.length;size_for++)
+    /* for(var size_for=0; size_for < size_array.length;size_for++)
     {
       if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
       {
@@ -176,7 +289,7 @@ function validsize(size)
       row.find('.size').val('');
       row.find('.size').focus();
 
-    }
+    } */
 }
 </script>
 <script type='text/javascript'>

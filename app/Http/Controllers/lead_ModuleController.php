@@ -30,7 +30,7 @@ class lead_ModuleController extends Controller {
         $lead_modules= DB::table('lead_modules')
                      ->where('status','!=','junk lead')
                      ->where('status','!=','converted lead')
-                     ->paginate(5);
+                     ->paginate(8);
          $full_lead_modules = DB::table('lead_modules')
                       ->where('status','!=','junk lead')
                       ->where('status','!=','converted lead')
@@ -130,7 +130,7 @@ class lead_ModuleController extends Controller {
               {
                 $lead_modules->where('assign', 'like', '%' . $request->searchassign . '%');
               }
-              $lead_modules = $lead_modules->paginate(5);
+              $lead_modules = $lead_modules->paginate(8);
              return view('lead_modules.ajax', compact('date','person','company','email','product','source','status','assignperson','lead_modules','full_lead_modules','full_source','full_product'));
             }
 

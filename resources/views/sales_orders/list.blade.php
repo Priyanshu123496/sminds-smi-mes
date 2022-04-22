@@ -15,30 +15,31 @@
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<div class="float-left">
-    <a onclick="printDiv();"
-       class="btn btn-primary" style="color: white">Print</a>
+<font size='5%'><b>Combined Sales order</b></font><br><br>
 
-<?php
-if(!empty($c_array[0]))
-{
-  ?>
-      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Back'>
-    <button type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white">Submit</button>
-    &nbsp;&nbsp;  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <font size='5%'><b>Combined Sales order</b></font>
+<div class="userflex-container">
+    <div><a onclick="printDiv();" class="btn btn-primary" >Print</a> </div>
+    
+
     <?php
-}
- ?>
+    if(!empty($c_array[0]))
+    {
+      ?>  
+          
+          <div><input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Back'></div>
+          <div><button type="submit" id="submit" name="submit" class="btn btn-primary" >Submit</button></div>
+       
+        
+        <?php
+    }
+    ?>
 
 
 </div>
 </div>
-  <div class="table-responsive">
-    <table class="table table-bordered"  id="myTable">
+
+<div class="tableFixHead" style='width:96%;margin:2%;padding:0px;'>
+    <table class='table table-bordered' style='padding-left:0px;margin-left:0px' id="myTable">
       <thead>
 
       <tr>
@@ -47,23 +48,23 @@ if(!empty($c_array[0]))
 error_reporting(0);
 
 
-      echo "<th >सेल्स आर्डर न.</th>";
-      echo "<th >तारीख़</th>";
-      echo "<th >पार्टी नाम</th>";
-      echo "<th >बुकिंग</th>";
-      echo "<th >रेश्यो</th>";
-      echo "<th >रेट</th>";
-      echo "<th >फाइनल साइज</th>";
-      echo "<th >सेमि फाइनल साइज</th>";
-      echo "<th >टोटल आर्डर(Kg)</th>";
-      echo "<th >टोटल डिस्पैच</th>";
-      echo "<th >पेंडिंग आर्डर</th>";
-      echo "<th >वर्क आर्डर आपेल</th>";
-      echo "<th >वर्क आर्डर बाकी</th>";
-      echo "<th>न्यू वर्क आर्डर</th>";
-      echo "<th>नोट</th>";
-      echo "<th>डिस्पैच</th>";
-      echo "<th>डिलीट</th>";
+      echo "<th ><div style='width:60px;text-align:left;'>सेल्स आर्डर न.</div></th>";
+      echo "<th ><div style='width:70px;'>तारीख़</div></th>";
+      echo "<th ><div style='width: 175px;'>पार्टी नाम</div></th>";
+      echo "<th ><div style='width:75px;'>बुकिंग</div></th>";
+      echo "<th ><div style='width:50px;'>रेश्यो</div></th>";
+      echo "<th class='numericvalcol'><div style='width:60px;' >रेट</div></th>";
+      echo "<th class='numericvalcol'><div>फाइनल साइज</div></th>";
+      echo "<th class='numericvalcol'><div>सेमि फाइनल साइज</div></th>";
+      echo "<th class='numericvalcol'><div>टोटल आर्डर(Kg)</div></th>";
+      echo "<th class='numericvalcol'><div>टोटल डिस्पैच</div></th>";
+      echo "<th class='numericvalcol'><div>पेंडिंग आर्डर</div></th>";
+      echo "<th class='numericvalcol'><div>वर्क आर्डर आपेल</div></th>";
+      echo "<th class='numericvalcol'><div> वर्क आर्डर बाकी</div></th>";
+      echo "<th class='numericvalcol'><div>न्यू वर्क आर्डर</div></th>";
+      echo "<th ><div>नोट</div></th>";
+      echo "<th><div>डिस्पैच</div></th>";
+      echo "<th><div>डिलीट</div></th>";
 
       echo "</tr>";
       echo "</thead>";
@@ -122,7 +123,7 @@ error_reporting(0);
                         ?>
 
                         <td style="vertical-align: middle" align="center">
-                            <a class="btn btn-primary btn-sm"
+                            <a class="btn btn-primary"
                                href="{{url('sales_order/update/'.$c_array[$akey]->id)}}">
                               {{ $c_array[$akey]->id   }} </a>
                             </td>
@@ -136,26 +137,26 @@ error_reporting(0);
                         echo "<td><font color='RED'><b>".date('d-m-Y',strtotime($c_array[$akey]->so_date))."</b></font></td>";
                         echo "<td><font color='RED'><b>".$c_array[$akey]->name."</b></font></td>";
                         echo "<td><font color='RED'><b>".$c_array[$akey]->booking."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->composition."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->rate."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->size."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->hardness."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->quantity."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->Total_dispatched."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->Pending_order."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->work_order_qauntity."</b></font></td>";
-                        echo "<td><font color='RED'><b>".$c_array[$akey]->work_order_pending_to_dispatch."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->composition."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->rate."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->size."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->hardness."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->quantity."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->Total_dispatched."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->Pending_order."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->work_order_qauntity."</b></font></td>";
+                        echo "<td  class='numericvalcol'><font color='RED'><b>".$c_array[$akey]->work_order_pending_to_dispatch."</b></font></td>";
                         ?>
-                        <td>{!! Form::number("text_id[]",null,["class"=>"form-control1".($errors->has('name')?" is-invalid":""),'id'=>'focus','style'=>'width:50px']) !!}
+                        <td>{!! Form::number("text_id[]",null,["class"=>"form-control input-sm".($errors->has('name')?" is-invalid":""),'id'=>'focus',]) !!}
                               {!! Form::hidden("hide[]",$c_array[$akey]->id,['id'=>'focus','readonly']) !!}</td>
                               <td style="vertical-align: middle" align="center">{!! Form::label($c_array[$akey]->note,$sc_array[$akey]->note,['id'=>'focus','readonly']) !!}</td>
                                 <td style="vertical-align: middle" align="center">
                                   <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  value= "{{
-                                    $c_array[$akey]->id }} " style='width:50%; height:20px;' >
+                                    $c_array[$akey]->id }} "  >
                                 </td>
                                 <td style="vertical-align: middle" align="center">
                                     <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
-                                      $c_array[$akey]->id }} " style='width:50%; height:20px;'>
+                                      $c_array[$akey]->id }} " >
                                 </td>
                             <?php
                             //$d = $d + $cwo_array[$akey]->Quantity;
@@ -173,11 +174,11 @@ error_reporting(0);
         {
               echo "<tr>";
               echo "<td colspan='8'align='center'><font color='Green'><b>Total ($cvalue)($svalue)</b></font></td>";
-              echo "<td><font color='Blue'><u><b>".$quantity."</b></u></font></td>";
-              echo "<td><font color='Blue'><u><b>".$Total_dispatched."</b></u></font></td>";
-              echo "<td><font color='Blue'><u><b>".$Pending_order."</b></u></font></td>";
-              echo "<td><font color='Blue'><u><b>".$work_order_qauntity."</b></u></font></td>";
-              echo "<td><font color='Blue'><u><b>".$work_order_pending_to_dispatch."</b></u></font></td>";
+              echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$quantity."</b></u></font></td>";
+              echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$Total_dispatched."</b></u></font></td>";
+              echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$Pending_order."</b></u></font></td>";
+              echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$work_order_qauntity."</b></u></font></td>";
+              echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$work_order_pending_to_dispatch."</b></u></font></td>";
               echo "<td colspan='4'></td>";
        }
         $compo_quantity = $compo_quantity + $quantity;
@@ -190,11 +191,11 @@ error_reporting(0);
 
       echo "<tr>";
       echo "<td colspan='8'align='center'><font color='Green'><b>Total ($cvalue)</b></font></td>";
-      echo "<td><font color='Blue'><u><b>".$compo_quantity."</b></u></font></td>";
-      echo "<td><font color='Blue'><u><b>".$compo_Total_dispatched."</b></u></font></td>";
-      echo "<td><font color='Blue'><u><b>".$compo_Pending_order."</b></u></font></td>";
-      echo "<td><font color='Blue'><u><b>".$compo_work_order_qauntity."</b></u></font></td>";
-      echo "<td><font color='Blue'><u><b>".$compo_work_order_pending_to_dispatch."</b></u></font></td>";
+      echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$compo_quantity."</b></u></font></td>";
+      echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$compo_Total_dispatched."</b></u></font></td>";
+      echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$compo_Pending_order."</b></u></font></td>";
+      echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$compo_work_order_qauntity."</b></u></font></td>";
+      echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$compo_work_order_pending_to_dispatch."</b></u></font></td>";
       echo "<td colspan='4'></td>";
       echo"</tr>";
 
@@ -206,11 +207,11 @@ error_reporting(0);
     }
     echo "<tr>";
     echo "<td colspan='8'align='center'><font color='Green'><b>Total</b></font></td>";
-    echo "<td><font color='Blue'><u><b>".$final_quantity."</b></u></font></td>";
-    echo "<td><font color='Blue'><u><b>".$final_Total_dispatched."</b></u></font></td>";
-    echo "<td><font color='Blue'><u><b>".$final_Pending_order."</b></u></font></td>";
-    echo "<td><font color='Blue'><u><b>".$final_work_order_qauntity."</b></u></font></td>";
-    echo "<td><font color='Blue'><u><b>".$final_work_order_pending_to_dispatch."</b></u></font></td>";
+    echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$final_quantity."</b></u></font></td>";
+    echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$final_Total_dispatched."</b></u></font></td>";
+    echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$final_Pending_order."</b></u></font></td>";
+    echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$final_work_order_qauntity."</b></u></font></td>";
+    echo "<td  class='numericvalcol'><font color='Blue'><u><b>".$final_work_order_pending_to_dispatch."</b></u></font></td>";
     echo "<td></td>";
     echo "<td></td>";
     echo "<td></td>";

@@ -24,6 +24,17 @@ class AuthServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->registerPolicies();
+        Gate::define('isAdmin' , function($user){
+            if($user->email === 'crmteam.smi@gmail.com')
+               {
+                  return true;
+               }
+            else
+               {
+                  return false;
+               }   
+
+        });
 
         //
     }

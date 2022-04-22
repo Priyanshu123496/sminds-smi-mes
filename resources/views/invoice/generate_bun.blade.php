@@ -97,7 +97,7 @@
     <button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>
     <table class="table table-bordered" id='demo'>
 
-      <thead class="bg-dark">
+      <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
           <th style="vertical-align: middle">

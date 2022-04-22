@@ -316,12 +316,13 @@
 
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
+    
 @if(isset($transporter_details))
     <input type='submit' id='submit' name='submit' value='Save' class='btn btn-primary'>
 @else
     <input type='submit' id='submit' name='submit' value='Save' class='btn btn-primary qty1'>
 @endif
+<button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
 </div>
 {!! Form::close() !!}
 <script>

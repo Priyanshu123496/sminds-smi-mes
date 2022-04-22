@@ -5,87 +5,92 @@
 @section('section')
 @extends('layouts.header')
 @section('content')
+
+<style>
+  /******************** flex csss **************************** */
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+
+ </style>
+
 <!-- display uts master record -->
 <div class="modal fade" id="modalForm" tabindex="-1" role="dialog" data-backdrop="static">
     <div class="modal-dialog" role="document">
         <div class="modal-content" id="modal_content"></div>
     </div>
 </div>
-<div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" data-backdrop="static">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Delete Confirmation</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure want to delete?</p>
-                <input type="hidden" id="delete_token"/>
-                <input type="hidden" id="delete_id"/>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-danger"
-                        onclick="ajaxDelete('{{url('MasterRecord/delete')}}/'+$('#delete_id').val(),$('#delete_token').val())">
-                    Delete
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+
 @endsection
-<form method="post" action="{{url('/MasterRecord')}}" name="myform">
+<form method="post" action="{{url('/MasterRecord')}}" name="myform" class='form-inline'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-
-<div class="float-left">
-    &nbsp;&nbsp;&nbsp;
-    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-   <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
-
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-             <font size='5%'><b>Uts Master Record<b></font>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-               <a href="#modalForm" data-toggle="modal" data-href="{{url('MasterRecord/create')}}"
-                  class="btn btn-primary">Add New Record</a>
-      </div>
-      <?php
-      error_reporting(0);
-?>
-<br>
-<br>
 <center>
-<font style="font-size:17px;"><b>Party Name
-  								<input onfocus="this.select();" list="p_name" id='p_name1' name="p_name" onfocusout='companyvalidation()' value="{{ $name }}">
-  								<datalist id="p_name" name="p_name">
-  									<?php
-  										foreach ($sundry as $key => $value)
-  										{
-  											echo "<option value='".$value."' >";
-  										}
-  									?>
-  								</datalist>
+<font size='5%'><b>Uts Master Record<b></font>
+</center>
 
-  								Composition
-  								<input onfocus="this.select();" list="compo" name="compo" id='compo1' onfocusout='compovalidation()' value="{{ $compo_name }}">
-  								<datalist id="compo" name="compo">
+<div class="userflex-container">
+
+<div>
+ <a href="#modalForm" data-toggle="modal" data-href="{{url('MasterRecord/create')}}"  class="btn btn-primary">Add New Record</a>
+</div>
+
+
+<div>
+<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display'>
+</div>
+
+<div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Clear Selection">  
+</div>
+
+
+<div>
+<?php
+error_reporting(0);
+?>
+</div>
+</div>
+
+<div class="userflex-container">
+
+<div>
+                    <label style='font-weight: normal;font-size: 13px;'>&nbsp; Party Name :&nbsp;</label>
+                    <input list="p_name" name="p_name" id='p_name1' value="{{ $name }}"  onfocusout='companyvalidation();' class="form-control input-sm">
+                    <datalist id="p_name" name="p_name"  >
+                      <?php
+                        foreach ($sundry as $key => $value)
+                        {
+                          echo "<option value='".$value."' >";
+                        }
+                      ?>
+                    </datalist>  
+
+</div>
+
+
+<div>
+      <label style='font-weight: normal;font-size: 13px;'>Composition :&nbsp;</label>
+      <input onfocus="this.select();" list="compo" name="compo" id='compo1' onfocusout='compovalidation()' value="{{ $compo_name }}" class="form-control input-sm">
+      <datalist id="compo" name="compo">
                     <?php
                       foreach ($compo as $key => $value)
                       {
                         echo "<option value='".$value."' >";
                       }
                     ?>
-  								</datalist>
-  								Size
-  								<input onfocus="this.select();" list="size" name="size" size='size1' onfocusout='sizevalidation()'value="{{ $sizedisplay }}">
-  								<datalist id="size" name="size">
+  		</datalist>
+
+  </div>
+
+  <div>
+  <label style='font-weight: normal;font-size: 13px;'>Size :&nbsp;</label>
+  <input list="size" onfocus="this.select();" list="size" name="size" size='size1' onfocusout='sizevalidation()'value="{{ $sizedisplay }}" class="form-control input-sm">
+  <datalist id="size" name="size">
                     <?php
                       foreach ($sizelist as $key => $value)
                       {
@@ -93,133 +98,25 @@
                         $sizeth = htmlspecialchars($sizelist[$key]->size_th);
                         echo "<option value='".$sizemm."' >";
                         echo "<option value='".$sizeth."' >";
+                        
                       }
                     ?>
-                    <!--
-  									<option value="1.2">
-  									<option value="1.3">
-  									<option value="1.38">
-  									<option value="1.4">
-  									<option value="1.5">
-  									<option value="1.6">
-  									<option value="70/1">
-  									<option value="71/2">
-  									<option value="72/3">
-  									<option value="76/7">
-  									<option value="77/8">
-  									<option value="79/80">
-  									<option value="80/81">
-  									<option value="81/82">
-  									<option value="86/87">
-  									<option value="88/89">
-  									<option value="90/1">
-  									<option value="91/2">
-  									<option value="92/3">
-  									<option value="93/4">
-  									<option value="94/5">
-  									<option value="98/99">
-  									<option value="99/100">
-  									<option value="100/1">
-  									<option value="101/2">
-  									<option value="102/3">
-  									<option value="103/4">
-  									<option value="104/5">
-  									<option value="105/6">
-  									<option value="106/7">
-  									<option value="109/100">
-  									<option value="110/11">
-  									<option value="111/12">
-  									<option value="112/13">
-  									<option value="114/15">
-  									<option value="115/16">
-  									<option value="116/17">
-  									<option value="117/18">
-  									<option value="118/19">
-  									<option value="120/21">
-  									<option value="122/23">
-  									<option value="124/5">
-  									<option value="127/8">
-  									<option value="128/9">
-  									<option value="129/30">
-  									<option value="130/31">
-  									<option value="132/33">
-  									<option value="133/34">
-  									<option value="134/5">
-  									<option value="135/6">
-  									<option value="138/9">
-  									<option value="141/2">
-  									<option value="144/5">
-  									<option value="146/7">
-  									<option value="148/9">
-  									<option value="149/50">
-  									<option value="150/1">
-  									<option value="151/2">
-  									<option value="152/3">
-  									<option value="153/4">
-  									<option value="154/5">
-  									<option value="157/8">
-  									<option value="158/9">
-  									<option value="160/1">
-  									<option value="162/3">
-  									<option value="165/6">
-  									<option value="166/7">
-  									<option value="168/9">
-  									<option value="169/70">
-  									<option value="170/1">
-  									<option value="171/2">
-  									<option value="175/6">
-  									<option value="177/8">
-  									<option value="178/9">
-  									<option value="180/1">
-  									<option value="183/4">
-  									<option value="185/6">
-  									<option value="187/8">
-  									<option value="190/1">
-  									<option value="191/2">
-  									<option value="192/3">
-  									<option value="195/6">
-  									<option value="198/9">
-  									<option value="200/1">
-  									<option value="201/2">
-  									<option value="202/3">
-  									<option value="203/4">
-  									<option value="204/5">
-  									<option value="205/6">
-  									<option value="206/7">
-  									<option value="207/8">
-  									<option value="208/9">
-  									<option value="212/13">
-  									<option value="228/9">
-  									<option value="229/30">
-  									<option value="230/1">
-  									<option value="231/2">
-  									<option value="240/1">
-  									<option value="241/2">
-  									<option value="242/3">
-  									<option value="250/1">
-  									<option value="251/2">
-  									<option value="268/9">
-  									<option value="269/70">
-  									<option value="270/1">
-  									<option value="272/3">
-  									<option value="274/5">
-  									<option value="275/6">
-  									<option value="276/7">
-  									<option value="282/3">
-  									<option value="283/4">
-  									<option value="284/5">
-  									<option value="305/6">
-  									<option value="320/1">
-  									<option value="344/5">
-  									<option value="346/7">
-  									<option value="347/8">
-  									<option value="1 sqmm">-->
-  								</datalist></b></font>
-</center>
-<center>
-  <table  class='table table-borderd'>
-    <br>
-  <thead class="header">
+
+                    	</datalist>
+  </div>
+
+</div>
+
+
+<br>
+<br>
+
+  
+
+<div class="container-fluid table-responsive" style="padding: 0;border:0px;clear:both;" align="center"  align="center" >
+      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;word-wrap: break-word;' >
+    <thead >
+
 
 								<tr>
                         <th>Party Name</th>
@@ -263,9 +160,9 @@
                                 echo "<td><center>".$mst_rcd_uts[$key]->max_elog."</center></td>";
                                 ?>
                                  <td style="vertical-align: middle" align="center">
-                                      <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                                      <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                                          data-href="{{url('MasterRecord/update/'.$mst_rcd_uts[$key]->id)}}">
-                                          Edit</a>
+                                         <i class="fa fa-pencil"></i></a>
                                       <!--<input type="hidden" name="_method" value="delete"/>
                                       <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
                                          href="#modalDelete"
@@ -285,7 +182,31 @@
         </table>
         </div>
     </div>
-<hr/>
+
+</div>
+<div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Confirmation</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure want to delete?</p>
+                <input type="hidden" id="delete_token"/>
+                <input type="hidden" id="delete_id"/>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger"
+                        onclick="ajaxDelete('{{url('MasterRecord/delete')}}/'+$('#delete_id').val(),$('#delete_token').val())">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 </form>
 @endguest

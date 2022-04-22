@@ -11,63 +11,76 @@
 |
 */
 
-
+//Route::get('get', '/AccessDenied', function(){return view('AccessDenied.AccessDenied');});
 
 Auth::routes();
 
 Route::group(['middleware' => ['auth']], function ()
  {
-     Route::match(['get', 'post'],'/home', 'SalesController@index');
 
-      Route::match(['get', 'post'],'/', 'SalesController@index');
+      Route::match(['get', 'post'],'/home', 'SalesController@index')->middleware('ShopfloorM');
+
+      Route::match(['get', 'post'],'/', 'SalesController@index')->middleware('ShopfloorM');
+
+      //Route::view(‘uri’, ‘folder_name.view_name’)
+
+      Route::view('/Dashboard', 'shopfloor.shopfloorhome');
+
+
       Route::get('/ERP', 'erpController@index')->name('ERP');
       Route::get('/Manufacture', 'manufactureController@index')->name('Manufacturing');
 
           Route::match(['get', 'post'], 'laravel-send-custom-email', 'EmailController@customEmail');
           Route::group(['prefix' => 'lead_module'], function () {
-          Route::match(['get', 'post','delete'],'/', 'lead_moduleController@index');
-          Route::match(['get', 'post'], 'create', 'lead_ModuleController@create');
-          Route::match(['get', 'post'], 'email', 'lead_moduleController@email');
-          Route::match(['get', 'put'], 'update/{id}', 'lead_moduleController@update');
-          Route::delete('delete/{id}', 'lead_moduleController@delete');
+          Route::match(['get', 'post','delete'],'/', 'lead_moduleController@index')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'post'], 'create', 'lead_ModuleController@create')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'post'], 'email', 'lead_moduleController@email')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'put'], 'update/{id}', 'lead_moduleController@update')->middleware(['AdminAnalyst']);;
+          Route::delete('delete/{id}', 'lead_moduleController@delete')->middleware(['AdminAnalyst']);;
     });
           Route::group(['prefix' =>'item_ledger'], function () {
-          Route::get('/', 'item_ledgerController@index');
-          Route::match(['get', 'post'], 'create', 'item_ledgerController@create');
-          Route::match(['get', 'put'], 'update/{id}', 'item_ledgerController@update');
-          Route::delete('delete/{id}', 'item_ledgerController@delete');
+          Route::get('/', 'item_ledgerController@index')->middleware(['AdminAnalyst']);
+
+          Route::match(['get', 'post'], 'create', 'item_ledgerController@create')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'put'], 'update/{id}', 'item_ledgerController@update')->middleware(['AdminAnalyst']);
+          Route::delete('delete/{id}', 'item_ledgerController@delete')->middleware(['AdminAnalyst']);
   });
 
           Route::group(['prefix' =>'size_list'], function ()
           {
-          Route::match(['get', 'post','delete'],'/', 'size_listController@index');
-          Route::match(['get', 'post'], 'create', 'size_listController@create');
-          Route::match(['get', 'put'], 'update/{id}', 'size_listController@update');
-          Route::delete('delete/{id}', 'size_listController@delete');
+          Route::match(['get', 'post','delete'],'/', 'size_listController@index')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'], 'create', 'size_listController@create')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'put'], 'update/{id}', 'size_listController@update')->middleware(['AdminAnalyst']);
+          Route::delete('delete/{id}', 'size_listController@delete')->middleware(['AdminAnalyst']);
          });
 
           Route::group(['prefix' =>'composition'], function () {
-          Route::get('/', 'compositionController@index');
-          Route::match(['get', 'post'], 'create', 'compositionController@create');
-          Route::match(['get', 'put'], 'update/{id}', 'compositionController@update');
-          Route::delete('delete/{id}', 'compositionController@delete');
+          Route::get('/', 'compositionController@index')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'], 'create', 'compositionController@create')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'put'], 'update/{id}', 'compositionController@update')->middleware(['AdminAnalyst']);
+          Route::delete('delete/{id}', 'compositionController@delete')->middleware(['AdminAnalyst']);
           });
           Route::group(['prefix' =>'sundry_debtor'], function () {
-          Route::match(['get', 'post','delete'],'/', 'Sundry_DebtorController@index');
-          Route::match(['get', 'post'], 'create', 'Sundry_DebtorController@create');
-          Route::match(['get', 'put'], 'update/{id}', 'Sundry_DebtorController@update');
-          Route::delete('delete/{id}', 'Sundry_DebtorController@delete');
+          Route::match(['get', 'post','delete'],'/', 'Sundry_DebtorController@index')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'], 'create', 'Sundry_DebtorController@create')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'put'], 'update/{id}', 'Sundry_DebtorController@update')->middleware(['AdminAnalyst']);
+          Route::delete('delete/{id}', 'Sundry_DebtorController@delete')->middleware(['AdminAnalyst']);
 });
+
+
+
+
+
           Route::group(['prefix' =>'sales_order'], function () {
-          Route::match(['get', 'post'],'/', 'SalesController@index');
-          Route::match(['get', 'post'],'/dielist', 'SalesController@dielist');
-          Route::match(['get', 'post'],'/main', 'SalesController@mainindex');
-          Route::match(['get', 'post'], 'create', 'SalesController@create');
-          Route::match(['get', 'post'], 'update/{id}', 'SalesController@update');
-          Route::match(['get', 'post'], 'mainupdate/{id}', 'SalesController@mainupdate');
-          Route::match(['get', 'post'], 'submit', 'SalesController@submit');
-          Route::match(['get', 'post'], 'status', 'SalesController@status');
-          Route::match(['get', 'post'], 'create_post', 'SalesController@create_post');
+          Route::match(['get', 'post'],'/', 'SalesController@index')->middleware('ShopfloorM');
+          Route::match(['get', 'post'],'/dielist', 'SalesController@dielist')->middleware('ShopfloorM');
+          Route::match(['get', 'post'],'/main', 'SalesController@mainindex')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'create', 'SalesController@create')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'update/{id}', 'SalesController@update')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'mainupdate/{id}', 'SalesController@mainupdate')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'submit', 'SalesController@submit')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'status', 'SalesController@status')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'create_post', 'SalesController@create_post')->middleware('ShopfloorM');
         //  Route::delete('delete/{id}', 'SalesController@delete');
           });
 
@@ -84,43 +97,43 @@ Route::group(['middleware' => ['auth']], function ()
 
 
           Route::group(['prefix' =>'work_order'], function () {
-          Route::match(['get', 'post'], '/', 'work_orderController@index');
+          Route::match(['get', 'post'], '/', 'work_orderController@index')->middleware('Permission');
           Route::match(['get', 'post'], '/{id}/{wo}', 'work_orderController@index_delete');
-          Route::match(['get', 'post'], 'bun_trans', 'work_orderController@bun_trans');
-          Route::get('from_trans','work_orderController@from_trans');
-          Route::get('to_trans','work_orderController@to_trans');
-          Route::match(['get', 'post'], 'status', 'work_orderController@status');
-          Route::match(['get', 'post'], 'list', 'work_orderController@comb_list');
+          Route::match(['get', 'post'], 'bun_trans', 'work_orderController@bun_trans')->middleware('Permission');
+          Route::get('from_trans','work_orderController@from_trans')->middleware('Permission');
+          Route::get('to_trans','work_orderController@to_trans')->middleware('Permission');
+          Route::match(['get', 'post'], 'status', 'work_orderController@status')->middleware('Permission');
+          Route::match(['get', 'post'], 'list', 'work_orderController@comb_list')->middleware('Permission');
 
           });
           Route::group(['prefix' =>'invoice'], function () {
           Route::get('/', 'invoiceController@index');
-          Route::match(['get', 'post'], 'submit', 'invoiceController@submit');
-          Route::match(['get', 'post'], 'inv_generate_bun','invoiceController@generate_bun');
-          Route::match(['get', 'post','put'], '/inv_generate_bun/update/{id}/{bno}','invoiceController@bunupdate');
-          Route::match(['get', 'post'], 'final_generate_inv','invoiceController@generate_invoice');
-          Route::match(['get', 'post'], 'list','ewaybillController@inv_list');
-          Route::match(['get', 'post'], 'list/update/{inv_no}', 'invoiceController@update');
-          Route::get('updatenwt','invoiceController@updatenwt');
-          Route::get('updategwt','invoiceController@updategwt');
+          Route::match(['get', 'post'], 'submit', 'invoiceController@submit')->middleware('Permission');
+          Route::match(['get', 'post'], 'inv_generate_bun','invoiceController@generate_bun')->middleware('Permission');
+          Route::match(['get', 'post','put'], '/inv_generate_bun/update/{id}/{bno}','invoiceController@bunupdate')->middleware('Permission');
+          Route::match(['get', 'post'], 'final_generate_inv','invoiceController@generate_invoice')->middleware('Permission');
+          Route::match(['get', 'post'], 'list','ewaybillController@inv_list')->middleware('Permission');
+          Route::match(['get', 'post'], 'list/update/{inv_no}', 'invoiceController@update')->middleware('Permission');
+          Route::get('updatenwt','invoiceController@updatenwt')->middleware('Permission');
+          Route::get('updategwt','invoiceController@updategwt')->middleware('Permission');
           });
 
           Route::group(['prefix' =>'ewaybill'], function () {
-          Route::match(['get', 'post'],'/', 'ewaybillController@index');
-          Route::match(['get', 'post'], 'update','ewaybillController@ewbupdate');
+          Route::match(['get', 'post'],'/', 'ewaybillController@index')->middleware('Permission');
+          Route::match(['get', 'post'], 'update','ewaybillController@ewbupdate')->middleware('Permission');
 
           });
 
           Route::group(['prefix' =>'sendmail'], function () {
-          Route::match(['get', 'post'],'/', 'SendMailController@index');
+          Route::match(['get', 'post'],'/', 'SendMailController@index')->middleware('Permission');
           //Route::match(['get', 'post'], 'update','ewaybillController@ewbupdate');
 
           });
 
           Route::group(['prefix' =>'net_weight'], function () {
-          Route::match(['get','post'],'/', 'uts_testController@create');
-          Route::get('pytn_wht', 'uts_testController@pytnweight_2');
-          Route::get('net_wht', 'uts_testController@netwt');
+          Route::match(['get','post'],'/', 'uts_testController@create')->middleware('Permission');
+          Route::get('pytn_wht', 'uts_testController@pytnweight_2')->middleware('Permission');
+          Route::get('net_wht', 'uts_testController@netwt')->middleware('Permission');
 
           });
 
@@ -131,27 +144,27 @@ Route::group(['middleware' => ['auth']], function ()
           });
 
           Route::group(['prefix' =>'gross_weight'], function () {
-          Route::match(['get','post'],'/', 'uts_testController@grosscreate');
-          Route::get('pytn_wht', 'uts_testController@pytnweight_2');
-          Route::match(['get','post'],'gross_wht', 'uts_testController@grosswt');
+          Route::match(['get','post'],'/', 'uts_testController@grosscreate')->middleware('Permission');
+          Route::get('pytn_wht', 'uts_testController@pytnweight_2')->middleware('Permission');
+          Route::match(['get','post'],'gross_wht', 'uts_testController@grosswt')->middleware('Permission');
           //Route::post('gross_wht','uts_testController@grosswt');
 
           });
 
           Route::group(['prefix' =>'uts'], function () {
-          Route::match(['get','post'],'/', 'uts_testController@utsentry');
-          Route::get('pytn_wht', 'uts_testController@pytnweight');
-          Route::get('get_utsvalues', 'uts_testController@getutsvalues');
-          Route::get('uts_detail', 'uts_testController@utsdetail');
-          Route::match(['get','post'],'/Testing', 'uts_testController@wo_uts_rcd');
+          Route::match(['get','post'],'/', 'uts_testController@utsentry')->middleware(['AdminAnalyst']);
+          Route::get('pytn_wht', 'uts_testController@pytnweight')->middleware(['AdminAnalyst']);
+          Route::get('get_utsvalues', 'uts_testController@getutsvalues')->middleware(['AdminAnalyst']);
+          Route::get('uts_detail', 'uts_testController@utsdetail')->middleware(['AdminAnalyst']);
+          Route::match(['get','post'],'/Testing', 'uts_testController@wo_uts_rcd')->middleware(['AdminAnalyst']);
 
 
           });
           Route::group(['prefix' =>'MasterRecord'], function () {
-          Route::match(['get', 'post','delete'],'/', 'uts_testController@utsmaster');
-          Route::match(['get', 'post'], 'create', 'uts_testController@mrcreate');
-          Route::match(['get', 'put'], 'update/{id}', 'uts_testController@mrupdate');
-          Route::delete('delete/{id}', 'uts_testController@delete');
+          Route::match(['get', 'post','delete'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'], 'create', 'uts_testController@mrcreate')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'put'], 'update/{id}', 'uts_testController@mrupdate')->middleware(['AdminAnalyst']);
+          Route::delete('delete/{id}', 'uts_testController@delete')->middleware(['AdminAnalyst']);
           });
           Route::group(['prefix' =>'wo_galai'], function () {
           Route::match(['get','post'],'/', 'spectro_reportController@create');
@@ -160,84 +173,140 @@ Route::group(['middleware' => ['auth']], function ()
 
           });
           Route::group(['prefix' =>'transporter'], function () {
-          Route::match(['get', 'post','delete'],'/', 'TransportController@index');
-          Route::match(['get', 'post'], 'create', 'TransportController@create');
-          Route::match(['get', 'put'], 'update/{id}', 'TransportController@update');
-          Route::delete('delete/{id}', 'TransportController@delete');
+          Route::match(['get', 'post','delete'],'/', 'TransportController@index')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'], 'create', 'TransportController@create')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'put'], 'update/{id}', 'TransportController@update')->middleware(['AdminAnalyst']);
+          Route::delete('delete/{id}', 'TransportController@delete')->middleware(['AdminAnalyst']);
           });
           Route::group(['prefix' =>'melting'], function () {
           Route::match(['get', 'post'],'/', 'meltingController@index');
           Route::match(['get', 'post'],'m_index', 'meltingController@m_index');
           Route::match(['get', 'post'], 'weight', 'meltingController@meltingwt');
-          Route::match(['get', 'post'], 'gasrecord', 'meltingController@gasrecord');
+          Route::match(['get', 'post'], 'gasrecord', 'meltingController@gasrecord')->middleware('Permission');
           // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
           Route::get('m_index/pytn_wht', 'uts_testController@pytnweight');
          // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
           Route::get('weight/pytn_wht', 'uts_testController@pytnweight');
-            Route::match(['get', 'post'], 'record', 'meltingController@record');
+            Route::match(['get', 'post'], 'record', 'meltingController@record')->middleware('Permission');
           });
+          //Anjali omkar 20-04-22 Jira task- SMI-128 : Route for servo programs screen
+          Route::group(['prefix' =>'servo_programs'], function () {
+		              Route::match(['get', 'post'],'/', 'servoprogramsController@servo_programs');
+          });
+
           Route::group(['prefix' =>'Draw'], function () {
           Route::match(['get', 'post'],'/', 'DrawController@index');
-          Route::match(['get', 'post'],'planning', 'DrawController@planning');
-          Route::match(['get','post'],'data', 'DrawController@data');
-          Route::match(['get', 'post'], 'record', 'DrawController@record');
+          Route::match(['get','post'], 'Rolling', 'DrawController@rolling');
+          Route::match(['get','post'],'Rollingdata', 'DrawController@getRollingdata');
+          // commented by Anjali:21/12/2021:Draw Planning task:jira task:SMI ERP SMI-36
+          // Route::match(['get', 'post'],'planning', 'DrawController@drawplanning');
+
+          // Added by Anjali Omkar:21/12/2021:jira task:SMI ERP SMI-36  Rollingdata
+           Route::match(['get', 'post'],'planning', 'DrawController@planning');
+           Route::match(['get','post'],'Pdata', 'DrawController@Pdata');
+           Route::match(['get','post'],'Getcomposition', 'DrawController@getComposition');
+           Route::match(['get','post'],'Getsize', 'DrawController@getSize');
+           Route::match(['get','post'],'Getdiesize', 'DrawController@getDieSize');
+           Route::match(['get','post'],'GetDrawcomposition', 'DrawController@getdrawComposition');
+           Route::match(['get','post'],'GetDrawinletwiresize', 'DrawController@getdrawinletwiresize');
+           Route::match(['get','post'],'GetDrawDieSize', 'DrawController@getdrawdiesize');
+
+
+
+           Route::get('delete/{id}', 'DrawController@deldraw');
+
+           Route::match(['get','post'],'data', 'DrawController@data');
+           Route::match(['get', 'post'], 'record', 'DrawController@record')->middleware('Permission');
+           // Route::match(['get', 'post'], 'record', 'DrawController@record');
+
           });
+
+          //Commented by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
+          /*
           Route::group(['prefix' =>'Annealing'], function () {
           Route::match(['get', 'post'],'/', 'AnnealingController@index');
           Route::match(['get', 'post'],'start', 'AnnealingController@start');
           Route::match(['get','post'],'data', 'AnnealingController@data');
           Route::match(['get','post'],'data_start', 'AnnealingController@data_start');
-          Route::match(['get', 'post'], 'record', 'AnnealingController@record');
+          Route::match(['get', 'post'], 'record', 'AnnealingController@record')->middleware('Permission');
           Route::match(['get','post'],'profile_auto', 'AnnealingController@profile_auto');
           Route::match(['get','post'],'profile_trial', 'AnnealingController@profile_trial');
           //Route::match(['get','post'],'anneal_start', 'AnnealingController@anneal_start');
           Route::get('pytn_wht', 'uts_testController@casted_pytnweight_4');
           Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
+          }); */
+
+          //Added by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
+          Route::group(['prefix' =>'Annealing'], function () {
+            Route::match(['get', 'post'],'/', 'AnnealingController@index');
+            Route::match(['get', 'post'],'start', 'AnnealingController@start');
+            Route::match(['get','post'],'data', 'AnnealingController@data');
+            Route::match(['get','post'],'data_start', 'AnnealingController@data_start');
+            Route::match(['get', 'post'], 'record', 'AnnealingController@record')->middleware('Permission');
+            Route::match(['get','post'],'profile_auto', 'AnnealingController@profile_auto');
+            Route::match(['get','post'],'profile_trial', 'AnnealingController@profile_trial');
+            Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
+            Route::match(['get', 'post'], 'overall_process', 'AnnealingController@overallprocess')->middleware('Analyst');
+            Route::match(['get', 'post'], 'cannealing', 'AnnealingController@cannealing')->middleware('Analyst');
+
+
+             /*Added by anjali omkar:29/12/2021 :annealing mapping:Jira task SMI-29 */
+            Route::match(['get', 'post'],'Profileset', 'AnnealingController@annprofileset');
+            Route::match(['get','post'],'Pdata', 'AnnealingController@Pdata');
+            Route::match(['get','post'],'mapping', 'AnnealingController@annealingmapping');
+            Route::match(['get', 'post'], 'NMappingdata', 'AnnealingController@NMappingdata');
+            Route::match(['get', 'post'], 'EMappingdata', 'AnnealingController@EMappingdata');
+            Route::match(['get', 'post'], 'tgraph', 'AnnealingController@tgraph')->middleware('Analyst');
+
+
           });
+
+
           Route::group(['prefix' =>'Mail'], function () {
-          Route::match(['get','post'],'PostMail', 'MailController@PostMail');
-          Route::match(['get', 'post'], 'PreMail', 'MailController@PreMail');
-          Route::match(['get','post'],'PostList', 'MailController@post_list');
-          Route::match(['get', 'post'], 'PreList', 'MailController@pre_list');
+          Route::match(['get','post'],'PostMail', 'MailController@PostMail')->middleware('Permission');
+          Route::match(['get', 'post'], 'PreMail', 'MailController@PreMail')->middleware('Permission');
+          Route::match(['get','post'],'PostList', 'MailController@post_list')->middleware('Permission');
+          Route::match(['get', 'post'], 'PreList', 'MailController@pre_list')->middleware('Permission');
           });
           Route::group(['prefix' =>'Quotation'], function () {
-          Route::match(['get','post'],'/', 'MailController@Quotation');
-          Route::match(['get', 'post'], 'list','MailController@quote_list');
-          Route::match(['get', 'put'], 'pdf/{id}', 'MailController@quote_pdf');
+          Route::match(['get','post'],'/', 'MailController@Quotation')->middleware('Permission');
+          Route::match(['get', 'post'], 'list','MailController@quote_list')->middleware('Permission');
+          Route::match(['get', 'put'], 'pdf/{id}', 'MailController@quote_pdf')->middleware('Permission');
           });
           Route::group(['prefix' =>'Proforma'], function () {
-          Route::match(['get','post'],'/', 'MailController@Proforma');
-          Route::match(['get', 'post'], 'list','MailController@proforma_list');
-          Route::match(['get', 'put'], 'pdf/{id}', 'MailController@proforma_pdf');
+          Route::match(['get','post'],'/', 'MailController@Proforma')->middleware('Permission');
+          Route::match(['get', 'post'], 'list','MailController@proforma_list')->middleware('Permission');
+          Route::match(['get', 'put'], 'pdf/{id}', 'MailController@proforma_pdf')->middleware('Permission');
           });
           Route::group(['prefix' =>'Spectro'], function () {
-          Route::match(['get','post'],'/', 'spectro_reportController@spectro');
-          Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list');
+          Route::match(['get','post'],'/', 'spectro_reportController@spectro')->middleware('Permission');
+          Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list')->middleware('Permission');
         });
 
         Route::group(['prefix' =>'die'], function () {
-        Route::match(['get', 'post','delete'],'/', 'dieController@index');
-        Route::match(['get', 'post'], 'history', 'dieController@die_history');
-        Route::match(['get', 'post'], 'create', 'dieController@create');
-        Route::match(['get', 'post'], 'update/{id}', 'dieController@update');
+        Route::match(['get', 'post','delete'],'/', 'dieController@index')->middleware('Permission');
+        Route::match(['get', 'post'], 'history', 'dieController@die_history')->middleware('Permission');
+        Route::match(['get', 'post'], 'create', 'dieController@create')->middleware('Permission');
+        Route::match(['get', 'post'], 'update/{id}', 'dieController@update')->middleware('Permission');
         Route::delete('delete/{id}', 'dieController@delete');
         });
-        Route::group(['prefix' =>'Inward'], function () {
-        Route::match(['get','post'],'/', 'InwardController@partycreate');
-        Route::get('data', 'InwardController@partydata');
-        Route::match(['get', 'post'], 'entry','InwardController@inwardEntry');
+        Route::group(['prefix' =>'Inward'], function () { //invoicedata
+        Route::match(['get','post'],'/', 'InwardController@partycreate')->middleware('Permission');
+        Route::get('data', 'InwardController@partydata')->middleware('Permission')->middleware('Permission');
+        Route::get('invoicedata', 'InwardController@invoicedata')->middleware('Permission')->middleware('Permission');
+        Route::match(['get', 'post'], 'entry','InwardController@inwardEntry')->middleware('Permission');
       });
       Route::group(['prefix' =>'party_package'], function () {
-      Route::match(['get', 'post','delete'],'/', 'party_packageController@index');
-      Route::match(['get', 'post'], 'create', 'party_packageController@create');
-      Route::match(['get', 'put'], 'update/{id}', 'party_packageController@update');
-      Route::delete('delete/{id}', 'party_packageController@delete');
+      Route::match(['get', 'post','delete'],'/', 'party_packageController@index')->middleware('Permission');
+      Route::match(['get', 'post'], 'create', 'party_packageController@create')->middleware('Permission');
+      Route::match(['get', 'put'], 'update/{id}', 'party_packageController@update')->middleware('Permission');
+      Route::delete('delete/{id}', 'party_packageController@delete')->middleware('Permission');
       });
       Route::group(['prefix' =>'page'], function () {
-      Route::match(['get', 'post','delete'],'/', 'pageController@index');
-      Route::match(['get', 'post'], 'create', 'pageController@create');
-      Route::match(['get', 'put'], 'update/{id}', 'pageController@update');
-      Route::delete('delete/{id}', 'pageController@delete');
+      Route::match(['get', 'post','delete'],'/', 'pageController@index')->middleware('Permission');
+      Route::match(['get', 'post'], 'create', 'pageController@create')->middleware('Permission');
+      Route::match(['get', 'put'], 'update/{id}', 'pageController@update')->middleware('Permission');
+      Route::delete('delete/{id}', 'pageController@delete')->middleware('Permission');
       });
       Route::group(['prefix' =>'dep_page'], function () {
       Route::match(['get', 'post','delete'],'/', 'deppageController@index');
@@ -245,10 +314,11 @@ Route::group(['middleware' => ['auth']], function ()
       Route::match(['get', 'put'], 'update/{id}', 'deppageController@update');
       Route::delete('delete/{id}', 'deppageController@delete');
       });
+
       //routes for user control
       Route::resource('user', 'Auth\RegisterController');
-      Route::match(['get', 'post','delete'],'/user', 'Auth\RegisterController@index');
-      Route::match(['get', 'post'], 'user/create', 'Auth\RegisterController@create');
-      Route::match(['get', 'put'], 'user/update/{id}', 'Auth\RegisterController@update');
-      Route::delete('user/delete/{id}', 'Auth\RegisterController@delete');
+      Route::match(['get', 'post','delete'],'/user', 'Auth\RegisterController@index')->middleware(['AdminAnalyst']);
+      Route::match(['get', 'post'], 'user/create', 'Auth\RegisterController@create')->middleware(['AdminAnalyst']);
+      Route::match(['get', 'put'], 'user/update/{id}', 'Auth\RegisterController@update')->middleware(['AdminAnalyst']);
+      Route::delete('user/delete/{id}', 'Auth\RegisterController@delete')->middleware(['AdminAnalyst']);
 });

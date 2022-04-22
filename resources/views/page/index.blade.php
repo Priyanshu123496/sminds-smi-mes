@@ -1,31 +1,31 @@
-  @guest
-
-  @else
   @extends('layouts.dashboard')
   @section('section')
+ 
   <form method="post" action="{{action('pageController@index')}}"  class="form">
 
   <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-right">
-        <a href="#modalForm" data-toggle="modal" data-href="{{url('page/create')}}"
-           class="btn btn-primary">Add New Page </a>
-  <!--  </div>
-    <div class="float-right">
 
-    -->  <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-<!--
-    </div>
-    <div class="float-left">
+  <center><h1 style="font-size: 2.5rem">Page List</h1></center><br>
 
-    -->    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Clear Selection'>
+<div class="userflex-container">
+   <div>
+   <a href="#modalForm" data-toggle="modal" data-href="{{url('page/create')}}"  class="btn btn-primary">Add New Page </a>
+   </div>
+   <div>
+     <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
+   </div>    
+   <div>
+   <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Clear Selection'>
+   </div> 
+    
+</div>
+    
+      
+      <div class="tableFixHead"  style="padding: 0;border:0px;clear:both;" align="center"  align="center" >
+      <table class="table table-bordered table-responsive" style='border: 1px solid #ddd;' >
 
-    <!--</div>-->
-    <center><h1 style="font-size: 2.5rem">Page List</h1></center>
-      </div>
-    <table class="table table-bordered bg-light" id='demo' style="width:100%">
 
-        <thead class="bg-dark" >
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
             <th style="vertical-align: middle">
@@ -46,14 +46,17 @@
             <th width="130px" style="vertical-align: middle">Action</th>
         </tr>
         </thead>
-          </nav>
+          
         <tbody>
           <tr>
-<?php
-error_reporting(0);
- ?>
+            <?php
+            error_reporting(0);
+            ?>
             <td><input class="form-control" id="searchname" placeholder="Search" name="searchname" type="text" id="searchname" value="<?php echo $pname ; ?>"/></td>
-
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
 
 
           </tr>
@@ -69,15 +72,15 @@ error_reporting(0);
                 <td style="vertical-align: middle">{{ $page_data->Advance }}</td>
                 <td style="vertical-align: middle">{{ $page_data->Super_Advance }}</td>
                 <td style="vertical-align: middle" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('page/update/'.$page_data->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i></a>
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$page_data->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                 </td>
             </tr>
@@ -85,12 +88,17 @@ error_reporting(0);
         </tbody>
 
     </table>
-
-@endguest
+</div>
+</form>
+<nav>
+        <ul class="pagination justify-content-start">
+        {{$pages->appends(request()->except('page'))->render()}}
+         <!--  {{$pages->links('vendor.pagination.bootstrap-4')}} -->
+        </ul>
+    </nav>
 @stop
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
 
 @endsection
-</div>

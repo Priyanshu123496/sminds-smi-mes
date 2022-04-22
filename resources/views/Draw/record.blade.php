@@ -64,8 +64,8 @@
        $year=date('Y');
 ?>
 <center>
-<h4>From : <input type="date" name="from" style="font-size:20px;height:6%;" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $from;?>'>
-  				To : <input type="date" name="to" style="font-size:20px;height:6%;" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $to;?>'>
+<h4>From : <input type="date" name="from" style="font-size:20px;height:6%;" " value='<?php echo $from;?>'>
+  				To : <input type="date" name="to" style="font-size:20px;height:6%;" value='<?php echo $to;?>'>
 
 </h4>
 </center>

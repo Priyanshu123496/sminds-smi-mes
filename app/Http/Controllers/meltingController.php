@@ -7,6 +7,8 @@ use DB;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use App\Notifications\CustomEmail;
+use DateTime;
+use DateTimezone;
 use MAIL;
 use Auth;
 /*
@@ -57,7 +59,6 @@ class meltingController extends Controller
       }
           if ($request->isMethod('get'))
           {
-
               return view('melting.weight',compact('access_pages','sub_type'));
           }
 
@@ -384,34 +385,36 @@ class meltingController extends Controller
     //melting function start
     public function index (request $request)
     {
-      /*$user_party = DB::table('users')
-                  ->where('name',Auth::user()->name)
-                ->pluck('company_name');
+      $user_party = DB::table('users')
+      ->where('name',Auth::user()->name)
+    ->pluck('company_name');
 
       $party_package = DB::table('party_packages')
-                      ->where('party_name',$user_party[0])
-                      ->pluck('package');
+                ->where('party_name',$user_party[0])
+                ->pluck('package');
 
       $access_pages = DB::table('pages');
       if($party_package[0] == 'Basic')
       {
-        $access_pages->where('Basic','yes');
+      $access_pages->where('Basic','yes');
       }
       if($party_package[0] == 'Advance')
       {
-        $access_pages->where('Advance','yes');
+      $access_pages->where('Advance','yes');
       }
       if($party_package[0] == 'Super_Advance')
       {
-        $access_pages->where('Super_Advance','yes');
+      $access_pages->where('Super_Advance','yes');
       }
 
       $access_pages=$access_pages->get();
+
       foreach ($access_pages as $key => $value)
       {
         // code...
         $sub_type[]=$access_pages[$key]->sub_type;
-      }*/
+      }
+
         $melting = DB::table('melting')
                   ->orderBy('id','desc')
                   ->first();
@@ -428,399 +431,529 @@ class meltingController extends Controller
         echo "<script>alert('batch no ' + $Batch_No);
               </script>"; */
           $flag=0;
-                  error_reporting(0);
+                  //error_reporting(0);
+                  date_default_timezone_set('Asia/Calcutta');
                   //fetching data
+                  $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; // added by Anjali : undefined variable errors afer commenting error_reporting(0)
                   if($melting->status == "started" || $melting->status == "created")
-              		{
+              		{//1
 
-              			$flag=1;
-                    $casting_no = $melting->id;
-              			$Crucible_No = $melting_batch->crucible_no;
-              			$Batch_No = $melting_batch->batch_no;
-                    $Grade = $melting_batch->compo;
-              			$Melting_Start_time = "01:00:00";
-              			$Gas_reading_Melting_Start_time = "0";
-              			$Grade = $melting_batch->compo;
-                    if($melting->M_C_Start_time == "")
-                    {
-                      $M_C_Start_time = Math.floor(Date.now() / 1000);
-                    }
-                    else
-                    {
-                      // code...
-                      $M_C_Start_time = $melting->M_C_Start_time;
-                    }
-                    if($melting->Gas_Reading_On_M_C_Start_time == '')
-                    {
-                      $Gas_Reading_On_M_C_Start_time = '0';
-                    }
-                    else
-                    {
-                      // code...
-                    $Gas_Reading_On_M_C_Start_time = $melting->Gas_Reading_On_M_C_Start_time;
-                    }
-                    /*
-                    if($melting->M_C_Stop_time == "")
-                    {
-                      $M_C_Stop_time= Math.floor(Date.now() / 1000);
-                    }
-                    else
-                    {
-                      // code...*/
-                      $M_C_Stop_time = $melting->M_C_Stop_time;
-                    //}
-              			$Gas_Reading_On_M_C_STOP_time = $melting->Gas_Reading_On_M_C_STOP_time;
-              			$Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
-              			$D_C_die_Size_1 = $melting->die_Size_1;
-              			$D_C_die_Size_2 = $melting->die_Size_2;
-              			$D_C_die_Size_3 = $melting->die_Size_3;
-              			$D_C_die_Size_4 = $melting->die_Size_4;
-              			$D_C_die_Size_5 = $melting->die_Size_5;
-              			$D_C_die_Size_6 = $melting->die_Size_6;
-              			$D_C_die_Size_7 = $melting->die_Size_7;
-              			$D_C_die_Size_8 = $melting->die_Size_8;
-              			$D_C_No_1 = $melting->D_C_No_1;
-              			$D_C_No_2 = $melting->D_C_No_2;
-              			$D_C_No_3 = $melting->D_C_No_3;
-              			$D_C_No_4 = $melting->D_C_No_4;
-              			$D_C_No_5 = $melting->D_C_No_5;
-              			$D_C_No_6 = $melting->D_C_No_6;
-              			$D_C_No_7 = $melting->D_C_No_7;
-              			$D_C_No_8 = $melting->D_C_No_8;
-              			$New_Die_added_1 = $melting->New_Die_added_1;
-              			$New_Die_added_2 = $melting->New_Die_added_2;
-              			$New_Die_added_3 = $melting->New_Die_added_3;
-              			$New_Die_added_4 = $melting->New_Die_added_4;
-              			$New_Die_added_5 = $melting->New_Die_added_5;
-              			$New_Die_added_6 = $melting->New_Die_added_6;
-              			$New_Die_added_7 = $melting->New_Die_added_7;
-              			$New_Die_added_8 = $melting->New_Die_added_8;
+                          $flag=1;
+                          $casting_no = $melting->id;
+                          $Crucible_No = $melting_batch->crucible_no;
+                          $Batch_No = $melting_batch->batch_no;
+                          $Grade = $melting_batch->compo;
+                          $Melting_Start_time = "01:00:00";
+                          $Gas_reading_Melting_Start_time = "0";
+                          $Grade = $melting_batch->compo;
+                          if($melting->M_C_Start_time == "")
+                          {
+                           // $M_C_Start_time =  Math.floor(Date.now() / 1000); //commented by anjali :28/3/2022:jira smi 116
+                           $now = strtotime(now());
+                           $M_C_Start_time = floor($now / 1000);
+                          }
+                          else
+                          {
+                            // code...
+                            $M_C_Start_time = $melting->M_C_Start_time;
+                          }
+                          if($melting->Gas_Reading_On_M_C_Start_time == '')
+                          {
+                            $Gas_Reading_On_M_C_Start_time = '0';
+                          }
+                          else
+                          {
+                            // code...
+                          $Gas_Reading_On_M_C_Start_time = $melting->Gas_Reading_On_M_C_Start_time;
+                          }
 
-              		}//end if
+                          $M_C_Stop_time = $melting->M_C_Stop_time;
 
+              			      $Gas_Reading_On_M_C_STOP_time = $melting->Gas_Reading_On_M_C_STOP_time;
+              			      $Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
+              			      $D_C_die_Size_1 = $melting->die_Size_1;
+              			      $D_C_die_Size_2 = $melting->die_Size_2;
+              		      	$D_C_die_Size_3 = $melting->die_Size_3;
+              			      $D_C_die_Size_4 = $melting->die_Size_4;
+              			      $D_C_die_Size_5 = $melting->die_Size_5;
+              			      $D_C_die_Size_6 = $melting->die_Size_6;
+              			      $D_C_die_Size_7 = $melting->die_Size_7;
+              			      $D_C_die_Size_8 = $melting->die_Size_8;
+              			      $D_C_No_1 = $melting->D_C_No_1;
+              			      $D_C_No_2 = $melting->D_C_No_2;
+              			      $D_C_No_3 = $melting->D_C_No_3;
+              			      $D_C_No_4 = $melting->D_C_No_4;
+              			      $D_C_No_5 = $melting->D_C_No_5;
+              			      $D_C_No_6 = $melting->D_C_No_6;
+              			      $D_C_No_7 = $melting->D_C_No_7;
+              			      $D_C_No_8 = $melting->D_C_No_8;
+              			      $New_Die_added_1 = $melting->New_Die_added_1;
+              			      $New_Die_added_2 = $melting->New_Die_added_2;
+              			      $New_Die_added_3 = $melting->New_Die_added_3;
+              			      $New_Die_added_4 = $melting->New_Die_added_4;
+              			      $New_Die_added_5 = $melting->New_Die_added_5;
+              			      $New_Die_added_6 = $melting->New_Die_added_6;
+              			      $New_Die_added_7 = $melting->New_Die_added_7;
+              			      $New_Die_added_8 = $melting->New_Die_added_8;
+                          $DisplayStartbutton = 0; // 28/3/2022 : Anjali Omkar : hide start button
+
+          							 //Anjali omkar 20-04-2022: SMI-125  :Added 4 new controls switch1 , switch 2 , composition and size to melting screen and submit only on start.
+          							   $Fetchedservo_program =  $melting->servo_program;
+
+                          $servo_data = DB::table('servo_latest_loaded')
+                          ->where('index_s' , $Fetchedservo_program)             // added by Anjali Omkar:25/12/2021:jira task:SMI-36
+                          ->get();
+
+                          if(count($servo_data) > 0)
+                          {
+                            $New_switch1 = $servo_data[0]->switch1;
+                            $New_switch2 = $servo_data[0]->switch2;
+                            $newcompo    = $servo_data[0]->composition;
+                            $newsize     = $servo_data[0]->size;
+
+                            if($newcompo == 'CuZn40' ) { $newcompo = '60/40' ;}
+
+                            if($newcompo == 'CuZn37' ) { $newcompo = '63/37' ;}
+
+                            if($newcompo == 'CuZn35' ) { $newcompo = '65/35' ;}
+
+                            if($newcompo == 'CuZn30' ) { $newcompo = '70/30' ;}
+
+                            if($newcompo == 'CuZn25' ) { $newcompo = '75/25' ;}
+
+                            if($newcompo == 'CuZn20' ) { $newcompo = '80/20' ;}
+
+                            if($newcompo == 'CuZn10' ) { $newcompo = '90/10' ;}
+
+                            if($newcompo == 'Copper' ) { $newcompo = 'कॉपर' ;}
+
+                            if($newcompo == 'CuSn2' ) { $newcompo = 'PB2' ;}
+
+                            if($newcompo == 'CuSn5' ) { $newcompo = 'PB5' ;}
+
+                            if($newcompo == 'CuSn7' ) { $newcompo = 'PB7' ;}
+
+
+                          }
+                          else
+                          {
+                            $New_switch1 = 0;
+                            $New_switch2 = 0;
+                            $newcompo    = '';
+                            $newsize     = '';
+                          }
+
+              		}//1
               		else
-              		{
-                    //15-03-2020 Priyanshu : Starting of new casting entry first time
-                    $casting_no = $melting->id + 1;
-                    $Crucible_No = $melting_batch->crucible_no;
-              			$Batch_No = $melting_batch->batch_no;
-              			$Grade = $melting_batch->compo;
-                    $M_C_Start_time = Math.floor(Date.now() / 1000);
-                    $Gas_Reading_On_M_C_Start_time = '0';
-                    $M_C_Stop_time = '00:00:00 00:00:00';
-                    $Gas_Reading_On_M_C_STOP_time = 0;
-                    $Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
-              			$D_C_die_Size_1 = $melting->die_Size_1;
-              			$D_C_die_Size_2 = $melting->die_Size_2;
-              			$D_C_die_Size_3 = $melting->die_Size_3;
-              			$D_C_die_Size_4 = $melting->die_Size_4;
-              			$D_C_die_Size_5 = $melting->die_Size_5;
-              			$D_C_die_Size_6 = $melting->die_Size_6;
-              			$D_C_die_Size_7 = $melting->die_Size_7;
-              			$D_C_die_Size_8 = $melting->die_Size_8;
-              			$D_C_No_1 = $melting->D_C_No_1;
-              			$D_C_No_2 = $melting->D_C_No_2;
-              			$D_C_No_3 = $melting->D_C_No_3;
-              			$D_C_No_4 = $melting->D_C_No_4;
-              			$D_C_No_5 = $melting->D_C_No_5;
-              			$D_C_No_6 = $melting->D_C_No_6;
-              			$D_C_No_7 = $melting->D_C_No_7;
-              			$D_C_No_8 = $melting->D_C_No_8;
-                    $New_Die_added_1 = 0;
-              			$New_Die_added_2 = 0;
-              			$New_Die_added_3 = 0;
-              			$New_Die_added_4 = 0;
-              			$New_Die_added_5 = 0;
-              			$New_Die_added_6 = 0;
-              			$New_Die_added_7 = 0;
-              			$New_Die_added_8 = 0;
-                    $status = "started";
-              		}//end else
+              		{ //2
+                          $DisplayStartbutton = 1; // 28/3/2022 : Anjali Omkar : Display start button
+                         //15-03-2020 Priyanshu : Starting of new casting entry first time
+                         $casting_no = $melting->id + 1;
+                         //21-04-2022 Priyanshu : Assigning it value 1 as it is fix
+                         $Crucible_No = $melting_batch->crucible_no;
+                         //$Crucible_No = 1;
+              			     $Batch_No = $melting_batch->batch_no;
+              			     $Grade = $melting_batch->compo;
+                        // $M_C_Start_time = Math.floor(Date.now() / 1000); //commented by anjali :28/3/2022:jira smi 116
+                         $now = strtotime(now());
+                         $M_C_Start_time = floor($now / 1000);
+                         $Gas_Reading_On_M_C_Start_time = '0';
+                         $M_C_Stop_time = '00:00:00 00:00:00';
+                         $Gas_Reading_On_M_C_STOP_time = 0;
+                         //$Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
+                         $Total_Kg_Melted = 0;
+              			     $D_C_die_Size_1 = $melting->die_Size_1;
+              			     $D_C_die_Size_2 = $melting->die_Size_2;
+              			     $D_C_die_Size_3 = $melting->die_Size_3;
+              			     $D_C_die_Size_4 = $melting->die_Size_4;
+              			     $D_C_die_Size_5 = $melting->die_Size_5;
+              			     $D_C_die_Size_6 = $melting->die_Size_6;
+              			     $D_C_die_Size_7 = $melting->die_Size_7;
+              			     $D_C_die_Size_8 = $melting->die_Size_8;
+              			     $D_C_No_1 = $melting->D_C_No_1;
+              			     $D_C_No_2 = $melting->D_C_No_2;
+              			     $D_C_No_3 = $melting->D_C_No_3;
+              			     $D_C_No_4 = $melting->D_C_No_4;
+              			     $D_C_No_5 = $melting->D_C_No_5;
+              			     $D_C_No_6 = $melting->D_C_No_6;
+              			     $D_C_No_7 = $melting->D_C_No_7;
+              			     $D_C_No_8 = $melting->D_C_No_8;
+                         $New_Die_added_1 = 0;
+              			     $New_Die_added_2 = 0;
+              			     $New_Die_added_3 = 0;
+              			     $New_Die_added_4 = 0;
+              			     $New_Die_added_5 = 0;
+              			     $New_Die_added_6 = 0;
+              			     $New_Die_added_7 = 0;
+              			     $New_Die_added_8 = 0;
 
-        $melting_wt = DB::table('melting_batch_wt')
-                    ->where('crucible_no',$Crucible_No)
-                    ->where('batch_no',$Batch_No)
-                    ->get();
-        $total_mela=$coiler->TOTAL_WEIGHT;
-			  $compo=$melting_wt[0]->compo;
-        // 15-03-2020 Priyanshu : returning the data on page load
-          if ($request->isMethod('get'))
-            {
+          							 //Anjali Omkar :20-04-22 : SMI-125 : initialized new control vlaues ie composition , size , switch1 and switch 2
+
+          							 $newcompo = '';
+          							 $newsize  = '';
+          							 $New_switch1 = 1;
+          							 $New_switch2 = 3;
+                         $status = "started";
+              		}//2
+
+            $melting_wt = DB::table('melting_batch_wt')
+                        ->where('crucible_no',$Crucible_No)
+                        ->where('batch_no',$Batch_No)
+                        ->get();
+            $total_mela=$coiler->TOTAL_WEIGHT;
+            $compo=$melting_wt[0]->compo;
+
+             // 15-03-2020 Priyanshu : returning the data on page load
+             if ($request->isMethod('get'))
+             {//3
                return view('melting.index',compact('casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
                 'D_C_die_Size_1','D_C_die_Size_2','D_C_die_Size_3','D_C_die_Size_4','D_C_No_1','D_C_No_2','D_C_No_3','D_C_No_4',
                 'New_Die_added_1','New_Die_added_2','New_Die_added_3','New_Die_added_4','D_C_die_Size_5','D_C_die_Size_6','D_C_die_Size_7',
-                'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type'));
-          }
+                'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type', 'DisplayStartbutton','newcompo', 'newsize' ,  'New_switch1' ,'New_switch2' )); //Anjali Omkar :20-04-22 : SMI-125 :added new controls code onclick of start
+             }//3
           // 15-03-2020 Priyanshu : on click of submit
-          else
-          {
-            $main=$request->submit;
-            if($main == 'OK')
-            {
-            // 15-03-2020 Priyanshu : flag=0 when first time load the page
-            if($flag==0)
-              {
-                // 15-03-2020 Priyanshu : Initialize all variables
+            else
+             {   //4 start post request else
+              $main=$request->submit;
+                if($main == 'Start')
+                { // start button clicked code starts
+                      $gas_read_start = $machine_gas_start=0;
+                      $machine_start = $start_time = $machine_stop ="00:00:00";
+                      $machine_gas_stop = $total_qty = $rod1 = $rod2 =$rod3 = $rod4 = 0;
+                      $rod5 = $rod6 =$rod7 =$rod8 =$dia1 = $dia2 =$dia3 =$dia4 =$dia5 =0;
+                      $dia6 =$dia7 =$dia8 =$new1 =$new2 =$new3 =$new5 =$new4 =  $new6 =$new7 =$new8 = 0;
+                      // 15-03-2020 Priyanshu : Assigning all the variables
+                      $casting_no = $request->casting_no;
+                      $crucible_no = $melting_batch->crucible_no;
+                      $galai_no = $melting_batch->batch_no;
+                      $Grade = $melting_batch->compo;
+                      $start_time = "01:00:00";
+                      $gas_read_start = "0";
+                      //$machine_start = $request->machine_start;
+                      $machine_gas_start = "0";
+                      //$machine_stop = $request->machine_stop;
+                      $machine_gas_stop = "0";
 
-                $gas_read_start = $machine_gas_start=0;
-                $machine_start = $start_time = $machine_stop ="00:00:00";
-                $machine_gas_stop = $total_qty = $rod1 = $rod2 =$rod3 = $rod4 = 0;
-                $rod5 = $rod6 =$rod7 =$rod8 =$dia1 = $dia2 =$dia3 =$dia4 =$dia5 =0;
-                $dia6 =$dia7 =$dia8 =$new1 =$new2 =$new3 =$new5 =$new4 =  $new6 =$new7 =$new8 = 0;
-                // 15-03-2020 Priyanshu : Assigning all the variables
-                $casting_no = $request->casting_no;
-                $crucible_no = $melting_batch->crucible_no;
-                $galai_no = $melting_batch->batch_no;
-                $Grade = $melting_batch->compo;
-                $start_time = "01:00:00";
-                $gas_read_start = "0";
-                //$machine_start = $request->machine_start;
-                $machine_gas_start = "0";
-                //$machine_stop = $request->machine_stop;
-                $machine_gas_stop = "0";
+                      $total_qty = $request->total_qty;
+                      $rod1 = $request->rod1;
+                      $rod2 = $request->rod2;
+                      $rod3 = $request->rod3;
+                      $rod4 = $request->rod4;
+                      $rod5 = $request->rod5;
+                      $rod6 = $request->rod6;
+                      $rod7 = $request->rod7;
+                      $rod8 = $request->rod8;
+                      $dia1 = $request->dia1;
+                      $dia2 = $request->dia2;
+                      $dia3 = $request->dia3;
+                      $dia4 = $request->dia4;
+                      $dia5 = $request->dia5;
+                      $dia6 = $request->dia6;
+                      $dia7 = $request->dia7;
+                      $dia8 = $request->dia8;
+                      $new1 = $request->new1;
+                      $new2 = $request->new2;
+                      $new3 = $request->new3;
+                      $new4 = $request->new4;
+                      $new5 = $request->new5;
+                      $new6 = $request->new6;
+                      $new7 = $request->new7;
+                      $new8 = $request->new8;
 
-                $total_qty = $request->total_qty;
-                $rod1 = $request->rod1;
-                $rod2 = $request->rod2;
-                $rod3 = $request->rod3;
-                $rod4 = $request->rod4;
-                $rod5 = $request->rod5;
-                $rod6 = $request->rod6;
-                $rod7 = $request->rod7;
-                $rod8 = $request->rod8;
-                $dia1 = $request->dia1;
-                $dia2 = $request->dia2;
-                $dia3 = $request->dia3;
-                $dia4 = $request->dia4;
-                $dia5 = $request->dia5;
-                $dia6 = $request->dia6;
-                $dia7 = $request->dia7;
-                $dia8 = $request->dia8;
-                $new1 = $request->new1;
-                $new2 = $request->new2;
-                $new3 = $request->new3;
-                $new4 = $request->new4;
-                $new5 = $request->new5;
-                $new6 = $request->new6;
-                $new7 = $request->new7;
-                $new8 = $request->new8;
-                // 15-03-2020 Priyanshu : Assigning Density
-                if($crucible_no != "")
-                {
+                      if($crucible_no != "")
+                      {
 
-                  if($compo == "CuZn40")
-                  {
-                    $density = "8.40";
-                  }
-                  elseif($compo == "CuZn37")
-                  {
-                    $density = "8.45";
-                  }
-                  elseif($compo == "CuZn35")
-                  {
-                    $density = "8.45";
-                  }
-                  elseif($compo == "CuZn30")
-                  {
-                    $density = "8.55";
-                  }
-                  elseif($compo == "CuZn20")
-                  {
-                    $density = "8.67";
-                  }
-                  elseif($compo == "CuZn15")
-                  {
-                    $density = "8.65";
-                  }
-                  elseif($compo == "CuSn2")
-                  {
-                    $density = "8.9";
-                  }
-                  elseif($compo == "CuSn5")
-                  {
-                    $density = "8.85";
-                  }
-                  elseif($compo == "Cu")
-                  {
-                    $density = "8.96";
-                  }
-                  elseif($compo == "CuSi1")
-                  {
-                    $density = "8.75";
-                  }
-                  else
-                  {
-                    $density = "8.45";
-                  }
-                  $pulley="127";
-                  $status_casting = "started";
-                  $Grade = $compo;
-                  //insert record into melting table
-                  DB::insert('insert into melting (Crucible_No,Batch_No,
-                                                            Melting_Start_time,Gas_reading_Melting_Start_time,
-                                                            Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
-                                                            M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,Total_Kg_Melted,
-                                                            die_Size_1,D_C_No_1,New_Die_added_1,die_Size_2,D_C_No_2,
-                                                            New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
-                                                            D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
-                                                             die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
-                                                              die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status)
-                              values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                                                        [$crucible_no,$galai_no,$start_time,$gas_read_start,
-                                                        $Grade,$machine_start,$machine_gas_start,$machine_stop,
-                                                        $machine_gas_stop,$total_qty,$rod1,$dia1,$new1,
-                                                        $rod2,$dia2,$new2,$rod3,$dia3,$new3,
-                                                        $rod4,$dia4,$new4,$rod5,$dia5,$new5,
-                                                        $rod6,$dia6,$new6,$rod7,$dia7,$new7,
-                                                        $rod8,$dia8,$new8,$pulley,$density,$status_casting ]);
+                                   if($compo == "CuZn40")
+                                   {
+                                     $density = "8.40";
+                                   }
+                                   elseif($compo == "CuZn37")
+                                   {
+                                     $density = "8.45";
+                                   }
+                                   elseif($compo == "CuZn35")
+                                   {
+                                     $density = "8.45";
+                                   }
+                                   elseif($compo == "CuZn30")
+                                   {
+                                     $density = "8.55";
+                                   }
+                                   elseif($compo == "CuZn20")
+                                   {
+                                     $density = "8.67";
+                                   }
+                                   elseif($compo == "CuZn15")
+                                   {
+                                     $density = "8.65";
+                                   }
+                                   elseif($compo == "CuSn2")
+                                   {
+                                     $density = "8.9";
+                                   }
+                                   elseif($compo == "CuSn5")
+                                   {
+                                     $density = "8.85";
+                                   }
+                                   elseif($compo == "Cu")
+                                   {
+                                     $density = "8.96";
+                                   }
+                                   elseif($compo == "CuSi1")
+                                   {
+                                     $density = "8.75";
+                                   }
+                                   else
+                                   {
+                                     $density = "8.45";
+                                   }
+                                   $pulley="127";
+                                   $status_casting = "started";
+                                   $Grade = $compo;
+                                   $machine_start = now();
 
-                                                      return \App::make('redirect')->back();
-         } //end if
-      } //end if
+								   //Anjali Omkar :20-04-2022 : SMI-125 : posted compostion ,size , sw1 , sw2 values and fetched servo_latest_loaded.id to display the melting page values on random access by user
 
-      else
-      {
-        // 15-03-2020 Priyanshu : fetching record for aleready existing casting batch no
-        // in the melting table
-        $casting_no = $request->casting_no;
-        $crucible_no = $request->crucible_no;
-        $galai_no = $request->galai_no;
-        $start_time = "01:00:00";
-        $gas_read_start = "0";
-        $compo = $request->compo;
-        //$machine_start = $request->machine_start;
-        $machine_gas_start = "0";
-        //$machine_stop = $request->machine_stop;
-        $machine_gas_stop = "0";
-        $total_qty = $request->total_qty;
-        $rod1 = $request->rod1;
-        $rod2 = $request->rod2;
-        $rod3 = $request->rod3;
-        $rod4 = $request->rod4;
-        $rod5 = $request->rod5;
-        $rod6 = $request->rod6;
-        $rod7 = $request->rod7;
-        $rod8 = $request->rod8;
-        $dia1 = $request->dia1;
-        $dia2 = $request->dia2;
-        $dia3 = $request->dia3;
-        $dia4 = $request->dia4;
-        $dia5 = $request->dia5;
-        $dia6 = $request->dia6;
-        $dia7 = $request->dia7;
-        $dia8 = $request->dia8;
-        $new1 = $request->new1;
-        $new2 = $request->new2;
-        $new3 = $request->new3;
-        $new4 = $request->new4;
-        $new5 = $request->new5;
-        $new6 = $request->new6;
-        $new7 = $request->new7;
-        $new8 = $request->new8;
-        if($compo == "CuZn40")
-        {
-          $density = "8.40";
-        }
-        elseif($compo == "CuZn37")
-        {
-          $density = "8.45";
-        }
-        elseif($compo == "CuZn35")
-        {
-          $density = "8.45";
-        }
-        elseif($compo == "CuZn30")
-        {
-          $density = "8.55";
-        }
-        elseif($compo == "CuZn20")
-        {
-          $density = "8.67";
-        }
-        elseif($compo == "CuZn15")
-        {
-          $density = "8.65";
-        }
-        elseif($compo == "CuSn2")
-        {
-          $density = "8.9";
-        }
-        elseif($compo == "CuSn5")
-        {
-          $density = "8.85";
-        }
-        elseif($compo == "Cu")
-        {
-          $density = "8.96";
-        }
-        elseif($compo == "CuSi1")
-        {
-          $density = "8.75";
-        }
-        else
-        {
-          $density = "8.45";
-        }
-        $pulley="127";
-        $Grade = $compo;
+								   $newcompo = $request->newcompositioncmb;
+                                  $newsize  = $request->newsizecmb;
 
-            /*$test = "i am somewhere".$machine_gas_start;
-            print_r($test);*/
-             DB::table('melting')
-               ->where('id',$casting_no)
-               ->update([
-                       'Crucible_No' => $crucible_no,
-                       'Batch_No'=>$galai_no,'Melting_Start_time'=>$start_time,
-                       'Gas_reading_Melting_Start_time'=>$gas_read_start,'Grade'=>$compo,
-                       'Gas_Reading_On_M_C_Start_time'=>$machine_gas_start,
-                       'Gas_Reading_On_M_C_STOP_time'=>$machine_gas_stop,
-                       'Total_Kg_Melted'=>$total_qty,'die_Size_1'=>$rod1,
-                       'D_C_No_1'=>$dia1,'New_Die_added_1'=>$new1,'die_Size_2'=>$rod2,
-                       'D_C_No_2'=>$dia2,'New_Die_added_2'=>$new2,'die_Size_3'=>$rod3,
-                       'D_C_No_3'=>$dia3,'New_Die_added_3'=>$new3,'die_Size_4'=>$rod4,
-                       'D_C_No_4'=>$dia4,'New_Die_added_4'=>$new4,'die_Size_5'=>$rod5,
-                       'D_C_No_5'=>$dia5,'New_Die_added_5'=>$new5,'die_Size_6'=>$rod6,
-                     'D_C_No_6'=>$dia6,'New_Die_added_6'=>$new6,'die_Size_7'=>$rod7,
-                       'D_C_No_7'=>$dia7,'New_Die_added_7'=>$new7,'die_Size_8'=>$rod8,
-                       'D_C_No_8'=>$dia8,'New_Die_added_8'=>$new8,'Pulley_dia'=>$pulley,
-                       'Density'=>$density
-                       ]);
-              return \App::make('redirect')->back();
-          //header("Location:melting.php");
-        //}
-      }
-    }
-    else{
-      //code when casting is stopped
-    /*1. sAVE tOTAL KG CASTED FROM COILER_DATA TO MELTING TABLE
-    2. change status to completed
-    3. reset all coiler counters*/
-    // 22-03-2020 Nagashree : coiler counters reset python
-      $latest_casted = DB::table('coiler_data')
-                        ->orderBy('coiler_id','DESC')
-                        ->first();
-      $total_kg_casted =  $latest_casted->TOTAL_WEIGHT;
-      $casting_status = "started";
-      $casting_row = DB::table('melting')
-                  ->where('status',$casting_status)
-                  ->get();
+                                  $sw1_param = $request->newswitch1text;
+                                  $sw2_param = $request->newswitch2text;
 
-      $casting_id = $casting_row[0]->id;
-      DB::table('melting')
-        ->where('id',$casting_id)
-        ->update([
-                'Total_Kg_Casted' => $total_kg_casted,
-                'status' => "completed"]);
-      // 22-03-2020 Nagashree : coiler counters reset python
-      exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
-      //var_dump($output);
-      return \App::make('redirect')->back();
-      }  //end else
-    } //end else
+                                  $min_temp = 37;
+                                  $max_temp = 47;
+                                  $sw1 = 0;
+                                  $sw2 = 0;
+                                  //echo $compo;
+                                  $compo_substr = substr($newcompo,0,4);
+
+                                  /*if($compo_substr == 'CuZn')
+                                  {
+                                    $sw1_param =1;
+                                    $sw2_param = 3;
+                                  }
+                                  else if($compo_substr == 'CuSn')
+                                  {
+                                    $sw1_param =1;
+                                    $sw2_param = 2;
+                                  }
+                                  else
+                                  {
+                                    $sw1_param =1;
+                                    $sw2_param = 1;
+                                  }*/
+
+                                  DB::table('servo_latest_loaded')
+                                  ->where('switch1',$sw1_param)
+                                  ->where('switch2',$sw2_param)
+                                  ->update([
+                                    'composition' => $newcompo,  'size' => $newsize
+                                  ]);
+
+
+                                   $FetchServoID =  DB::table('servo_latest_loaded')
+                                                    ->where('switch1',$sw1_param)
+                                                    ->where('switch2',$sw2_param)
+                                                    ->get();
+
+                                   $ServoID  = $FetchServoID[0]->index_s ;
+
+
+
+
+
+                                     //insert record into melting table
+									 //Anjali Omkar : 20-04-22 : SMI-125 : Submitted fetched servo_latest_loaded.id in melting table
+                                     DB::insert('insert into melting (Crucible_No,Batch_No,
+                                                                               Melting_Start_time,Gas_reading_Melting_Start_time,
+                                                                               Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
+                                                                               M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,Total_Kg_Melted,
+                                                                               die_Size_1,D_C_No_1,New_Die_added_1,die_Size_2,D_C_No_2,
+                                                                               New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
+                                                                               D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
+                                                                               die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
+                                                                                 die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program)
+                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                           [$crucible_no,$galai_no,$start_time,$gas_read_start,
+                                                                           $Grade,$machine_start,$machine_gas_start,$machine_stop,
+                                                                           $machine_gas_stop,$total_qty,$rod1,$dia1,$new1,
+                                                                           $rod2,$dia2,$new2,$rod3,$dia3,$new3,
+                                                                           $rod4,$dia4,$new4,$rod5,$dia5,$new5,
+                                                                           $rod6,$dia6,$new6,$rod7,$dia7,$new7,
+                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID]);
+
+					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
+								 exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+                                  if($ret == 2000 || $ret == 3000)
+                                  {
+                                    $msg = " मशीन  1 बंद है ";
+                                    echo "<script type='text/javascript'>alert('$msg');</script>";
+                                  }
+                                  else{
+                                    $msg = "सेट हो गया -1";
+                                    echo "<script type='text/javascript'>alert('$msg');</script>";
+                                  }
+
+
+
+
+
+
+
+
+                                                                         return \App::make('redirect')->back(); // $M_C_Start_time
+                       } //end  if($crucible_no != "")
+
+                } // start button clicked code ends
+                if($main == 'Update')
+                { // update button clicked code starts
+                        $casting_no = $request->casting_no;
+                        $crucible_no = $request->crucible_no;
+                        $galai_no = $request->galai_no;
+                        $start_time = "01:00:00";
+                        $gas_read_start = "0";
+                        $compo = $request->compo;
+                        //$machine_start = $request->machine_start;
+                        $machine_gas_start = "0";
+                        //$machine_stop = $request->machine_stop;
+                        $machine_gas_stop = "0";
+                        $total_qty = $request->total_qty;
+                        $rod1 = $request->rod1;
+                        $rod2 = $request->rod2;
+                        $rod3 = $request->rod3;
+                        $rod4 = $request->rod4;
+                        $rod5 = $request->rod5;
+                        $rod6 = $request->rod6;
+                        $rod7 = $request->rod7;
+                        $rod8 = $request->rod8;
+                        $dia1 = $request->dia1;
+                        $dia2 = $request->dia2;
+                        $dia3 = $request->dia3;
+                        $dia4 = $request->dia4;
+                        $dia5 = $request->dia5;
+                        $dia6 = $request->dia6;
+                        $dia7 = $request->dia7;
+                        $dia8 = $request->dia8;
+                        $new1 = $request->new1;
+                        $new2 = $request->new2;
+                        $new3 = $request->new3;
+                        $new4 = $request->new4;
+                        $new5 = $request->new5;
+                        $new6 = $request->new6;
+                        $new7 = $request->new7;
+                        $new8 = $request->new8;
+
+                        if($compo == "CuZn40")
+                        {
+                          $density = "8.40";
+                        }
+                        elseif($compo == "CuZn37")
+                        {
+                          $density = "8.45";
+                        }
+                        elseif($compo == "CuZn35")
+                        {
+                          $density = "8.45";
+                        }
+                        elseif($compo == "CuZn30")
+                        {
+                          $density = "8.55";
+                        }
+                        elseif($compo == "CuZn20")
+                        {
+                          $density = "8.67";
+                        }
+                        elseif($compo == "CuZn15")
+                        {
+                          $density = "8.65";
+                        }
+                        elseif($compo == "CuSn2")
+                        {
+                          $density = "8.9";
+                        }
+                        elseif($compo == "CuSn5")
+                        {
+                          $density = "8.85";
+                        }
+                        elseif($compo == "Cu")
+                        {
+                          $density = "8.96";
+                        }
+                        elseif($compo == "CuSi1")
+                        {
+                          $density = "8.75";
+                        }
+                        else
+                        {
+                          $density = "8.45";
+                        }
+                        $pulley="127";
+                        $Grade = $compo;
+
+                        /*$test = "i am somewhere".$machine_gas_start;
+                        print_r($test);*/
+                        DB::table('melting')
+                          ->where('id',$casting_no)
+                          ->update([
+                                  'Crucible_No' => $crucible_no,
+                                  'Batch_No'=>$galai_no,'Melting_Start_time'=>$start_time,
+                                  'Gas_reading_Melting_Start_time'=>$gas_read_start,'Grade'=>$compo,
+                                  'Gas_Reading_On_M_C_Start_time'=>$machine_gas_start,
+                                  'Gas_Reading_On_M_C_STOP_time'=>$machine_gas_stop,
+                                  'Total_Kg_Melted'=>$total_qty,'die_Size_1'=>$rod1,
+                                  'D_C_No_1'=>$dia1,'New_Die_added_1'=>$new1,'die_Size_2'=>$rod2,
+                                  'D_C_No_2'=>$dia2,'New_Die_added_2'=>$new2,'die_Size_3'=>$rod3,
+                                  'D_C_No_3'=>$dia3,'New_Die_added_3'=>$new3,'die_Size_4'=>$rod4,
+                                  'D_C_No_4'=>$dia4,'New_Die_added_4'=>$new4,'die_Size_5'=>$rod5,
+                                  'D_C_No_5'=>$dia5,'New_Die_added_5'=>$new5,'die_Size_6'=>$rod6,
+                                'D_C_No_6'=>$dia6,'New_Die_added_6'=>$new6,'die_Size_7'=>$rod7,
+                                  'D_C_No_7'=>$dia7,'New_Die_added_7'=>$new7,'die_Size_8'=>$rod8,
+                                  'D_C_No_8'=>$dia8,'New_Die_added_8'=>$new8,'Pulley_dia'=>$pulley,
+                                  'Density'=>$density
+                                  ]);
+                          return \App::make('redirect')->back();
+
+                } // update button clicked code ends
+                if($main == 'Stop')
+                {   // stop button clicked code starts
+                        //code when casting is stopped
+                        //1. sAVE tOTAL KG CASTED FROM COILER_DATA TO MELTING TABLE
+                        //2. change status to completed
+                        //3. reset all coiler counters
+                        // 22-03-2020 Nagashree : coiler counters reset python
+                        $latest_casted = DB::table('coiler_data')
+                                          ->orderBy('coiler_id','DESC')
+                                          ->first();
+                        $total_kg_casted =  $latest_casted->TOTAL_WEIGHT;
+                        $casting_status = "started";
+                        $casting_row = DB::table('melting')
+                                    ->where('status',$casting_status)
+                                    ->get();
+
+                        $casting_id = $casting_row[0]->id;
+
+
+                        DB::table('melting')
+                          ->where('id',$casting_id)
+                          ->update([
+                                  'Total_Kg_Casted' => $total_kg_casted,
+                                  'status' => "completed" , 'M_C_Stop_time' => now()]);
+                        // 22-03-2020 Nagashree : coiler counters reset python
+                        exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
+                        //var_dump($output);
+                        return \App::make('redirect')->back();
+                } // stop button clicked code ends
+             }   //4 end  post request else
   } //ending melting function
+
+//=======================================================================================================================================================
+
+
 //date wise or batch wise display melting  gas record
 public function gasrecord(request $request)
 {
+  $from = '';
+  $to   = '';
   $user_party = DB::table('users')
               ->where('name',Auth::user()->name)
             ->pluck('company_name');
@@ -851,6 +984,7 @@ public function gasrecord(request $request)
   }
     $melting=DB::table('melting')
             ->get();
+            $crucible[] = '';
     foreach($melting AS $key => $value)
   	{
   		$crucible[] = $melting[$key]->Crucible_No;
@@ -975,6 +1109,8 @@ public function record(request $request)
   }
     $melting=DB::table('melting')
             ->get();
+
+            $crucible[] ='';
     foreach($melting AS $key => $value)
   	{
   		$crucible[] = $melting[$key]->Crucible_No;

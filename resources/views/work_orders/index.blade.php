@@ -7,88 +7,76 @@
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<div class="float-left">
-    <a onclick="printDiv();"
-       class="btn btn-primary" style="color: white">Print</a>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <a onclick="printDivqc();"
-       class="btn btn-danger navbar-btn" style="color: white">QC</a>
+<center><font size='5%'><b>Work Order &nbsp;&nbsp;</b></font></center>
 
-<?php
-if(!empty($work_orders[0]))
-{
-  ?>
+<div class="userflex-container">
+<div class="userflex-item-left" >
+   <a onclick="printDiv();" class="btn btn-primary" >Print</a>&nbsp;
 
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Back'>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Combined List'></button>
-
+  <a onclick="printDivqc();" class="btn btn-danger" >QC</a>&nbsp;
 
   <?php
-}
+  if(!empty($work_orders[0]))
+      {
+  ?>
+  <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Back'>&nbsp;
+   <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Combined List'></button>&nbsp;
+  <?php
+  }
  ?>
-    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <a onclick="printDivsf();"
-       class="btn btn-success" style="color: white">અંદર આપેલ વર્ક ઓર્ડર</a>
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-       <?php
-       if(!empty($work_orders[0]))
-       {
-         ?>
-            <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value=' Submit ( OK )'>
 
-        <?php
-        }
-          ?>
+ <a onclick="printDivsf();"  class="btn btn-success" >અંદર આપેલ વર્ક ઓર્ડર</a>&nbsp;
+
 </div>
-    </div>
-  <table class="table table-bordered " id='demo'>
+ 
+ <?php
+ if(!empty($work_orders[0]))
+  {
+  ?>
+<div class="userflex-item-right" >
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value=' Submit ( OK )'>
+     
+</div>
+ <?php
+  }
+ ?>
 
-      <thead class="bg-dark">
+</div>
+
+</div>
+
+
+<div class="tableFixHead" style='overflow-x:auto;border-right:1px solid #ddd;width:99%;margin:0.5%;padding:0px'>
+  <table class='table table-bordered' id='demo'>
+
+      <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-          <th style="vertical-align: middle">
-              सेल्स आर्डर न.
-              </th>
+          <th ><div style="width:60px">सेल्स आर्डर न.</div></th>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-          <th style="vertical-align: middle">
-              वर्क आर्डर न.
-              </th>
+          <th ><div style="width:60px">वर्क आर्डर न.</div></th>
 
-          <th style="vertical-align: middle">
-                पार्टी नाम
-            </th>
-          <th style="vertical-align: middle">
-              बुकिंग
-            </th>
-          <th style="vertical-align: middle">
-              रेश्यो
-              </th>
-          <th style="vertical-align: middle">
-              रेट
-              </th>
-          <th style="vertical-align: middle">
-              फाइनल साइज
-              </th>
-          <th style="vertical-align: middle">
-              सेमि फाइनल साइज
-            </th>
-          <th style="vertical-align: middle">
-              क्वांटिटी(Kg)
-            </th>
-          <th style="vertical-align: middle">
-              डिस्पैच(Kgs)
-                </th>
+          <th ><div style="width:120px">पार्टी नाम</div></th>
 
-          <th width="130px" style="vertical-align: middle">डिस्पैच</th>
-          <th width="130px" style="vertical-align: middle">डिलीट</th>
+          <th ><div style="width:90px">बुकिंग</div></th>
+
+          <th><div style="width:90px"> रेश्यो</div></th>
+            
+          <th class='numericvalcol'><div style="width:90px">  रेट</div></th>
+             
+          <th class='numericvalcol'><div style="width:90px"> फाइनल साइज</div></th>
+          
+          <th class='numericvalcol'><div style="width:90px"> सेमि फाइनल साइज</div></th>
+           
+          <th class='numericvalcol'><div style="width:90px"> क्वांटिटी(Kg)</div></th>
+             
+            
+          <th><div style="width:90px">  डिस्पैच(Kgs)</div></th>
+
+          <th><div style="width:90px">  डिस्पैच</div></th>
+                          
+          
+          <th><div style="width:60px">डिलीट</div></th>
 
       </tr>
       </thead>
@@ -115,24 +103,24 @@ if(!empty($work_orders[0]))
         <tr>
         <td style="vertical-align: middle" align="center">{!! Form::label("so_id",$work_order->so_id,['id'=>'focus','readonly']) !!}</td>
         <td style="vertical-align: middle" align="center">{!! Form::label("id",($work_order->id) % 1000,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("party_name",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("booking",$work_order->booking,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("Composition",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("rate",$work_order->rate,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("Size",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("semi_final",$work_order->semi_final,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("$work_order->Quantity",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::number("text_id[]",$work_order->wo_dispatched,["class"=>"form-control1".($errors->has('person_name')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
+        <td>{!! Form::label("party_name",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
+        <td>{!! Form::label("booking",$work_order->booking,['id'=>'focus','readonly']) !!}</td>
+        <td>{!! Form::label("Composition",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
+        <td class='numericvalcol'>{!! Form::label("rate",$work_order->rate,['id'=>'focus','readonly']) !!}</td>
+        <td class='numericvalcol'>{!! Form::label("Size",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
+        <td class='numericvalcol'>{!! Form::label("semi_final",$work_order->semi_final,['id'=>'focus','readonly']) !!}</td>
+        <td class='numericvalcol'>{!! Form::label("$work_order->Quantity",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
+        <td>{!! Form::number("text_id[]",$work_order->wo_dispatched,["class"=>"form-control input-sm".($errors->has('person_name')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
           {!! Form::hidden("hide[]",$work_order->id,['id'=>'focus','readonly']) !!}
         </td>
 <input type="hidden" id="flag" name="flag" style="width:60%" value='0'>
         <td style="vertical-align: middle" align="center">
           <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  value= "{{
-$work_order->id }} " style='width:50%; height:20px;' >
+$work_order->id }} "  >
         </td>
         <td style="vertical-align: middle" align="center">
             <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
-$work_order->id }} " style='width:50%; height:20px;'>
+$work_order->id }} " >
         </td>
         <?php
 
@@ -144,14 +132,17 @@ $work_order->id }} " style='width:50%; height:20px;'>
     $i=$i+1;
    @endphp
         @endforeach
+
         <tr>
-          <td style="vertical-align: middle" align="center">Total</td><td style="vertical-align: middle" align="center"><?php echo $i;?></td><td></td><td></td><td></td><td></td>
-          <td></td><td></td><td style="vertical-align: middle" align="center"><?php echo $quantity; ?></td><td></td><td></td>
+          <td style="vertical-align: middle" align="center"><b>Total</b></td><td style="vertical-align: middle" align="center"><?php echo $i;?></td><td></td><td></td><td></td><td></td>
+          <td></td><td></td><td class='numericvalcol'><b><?php echo $quantity; ?></b></td><td></td><td></td>
           <td></td>
         </tr>
+        
         </tbody>
 
     </table>
+            </div>
   </form>
 
 <div id="DivIdToPrint" class="details" style="display:none">
@@ -253,7 +244,7 @@ $work_order->id }} " style='width:50%; height:20px;'>
         @endforeach
         <tr>
           <td style="vertical-align: middle" align="center">Total</td><td></td><td></td><td></td><td></td><td></td>
-          <td></td><td></td><td style="vertical-align: middle" align="center"><?php echo $quantity; ?></td><td></td>
+          <td></td><td></td><td style="vertical-align: middle" ><?php echo $quantity; ?></td><td></td>
         </tr>
         </tbody>
 

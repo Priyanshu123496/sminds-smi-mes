@@ -34,51 +34,48 @@
 <form method="post" action="{{url('/Mail/PostMail')}}"  class="form" name="form" enctype="multipart/form-data">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
--->
-<div class="float-left">
-<!--&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 
-    <font size='5px'><b>Post Dispatch Mail</b></font>
-        </div>
+<center><font size='5px'><b>Post Mail List</b></font><br><br>
 
-<div class="float-right">
-    &nbsp;&nbsp;&nbsp;--><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="OK">
-
+<div class="userflex-container" style='float:right'>
+<div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="OK">
 </div>
-<table class="table table-bordered" id='demo'>
+</div>
 
-    <thead class="bg-dark">
+
+      <br><br>
+
+<div class="tableFixHead"  style='padding:0px'>
+  <table  id='demo'  class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+      <thead>
 
     <tr>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th>
               Invoice No.
             </th>
-        <th style="vertical-align: middle">
+        <th>
               Date
             </th>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th>
               Party Name
               </th>
-      <th style="vertical-align: middle">
+      <th>
                     Size
                     </th>
-      <th style="vertical-align: middle">
+      <th>
                         Composition
                           </th>
 
-      <th style="vertical-align: middle">
+      <th>
             Quantity<br>(In Kg.)
                         </th>
-      <th style="vertical-align: middle">Bundle
+      <th>Bundle
       </th>
 
-      <th style="vertical-align: middle">
+      <th>
                   LR No.
       </th>
 

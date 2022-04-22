@@ -24,7 +24,7 @@ class item_ledgerController extends Controller {
   public function index(Request $request)
       {
 
-
+        error_reporting(0);
         /*seraching code start */
         $request->session()->put('searchpro', $request->has('searchpro') ? $request->get('searchpro') : ($request->session()->has('searchpro') ? $request->session()->get('searchpro') : ''));
         $request->session()->put('searchcomposition', $request->has('searchcomposition') ? $request->get('searchcomposition') : ($request->session()->has('searchcomposition') ? $request->session()->get('searchcomposition') : ''));
@@ -40,7 +40,7 @@ class item_ledgerController extends Controller {
        $item_ledgers = $item_ledgers->where('size_th', 'like', '%' . $request->session()->get('searchsize_th') . '%');
        $item_ledgers = $item_ledgers->where('SWG', 'like', '%' . $request->session()->get('searchguage') . '%')
       // ->orderBy($request->session()->get('field'), $request->session()->get('sort'))
-           ->paginate(50);
+           ->paginate(8);
       //Ending Searching code
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
@@ -65,6 +65,8 @@ class item_ledgerController extends Controller {
       }
 
       $access_pages=$access_pages->get();
+
+     // $access_pages = $access_pages->paginate(4);
       foreach ($access_pages as $key => $value)
       {
         // code...

@@ -47,9 +47,10 @@ class TransportController extends Controller {
        }
            $transporter_detailss = $transporter_details->get();
            //print_r($sundry_debtorss);
-           $transporter_details = $transporter_details->paginate(4);
+           $transporter_details = $transporter_details->paginate(8);
            $transporter_data = DB::table('transporter_details')
                               ->get();
+                                       
         /*   $user_party = DB::table('users')
                        ->where('name',Auth::user()->name)
                      ->pluck('company_name');
@@ -79,7 +80,7 @@ class TransportController extends Controller {
              $sub_type[]=$access_pages[$key]->sub_type;
            }*/
       //searching code end
-
+      $sub_type ='';     $access_pages = '';
               return view('transporter_details.ajax', compact('tname','email','gst','mobile','transporter_data','sub_type','transporter_details','transporter_detailss','access_pages'));//display search wise records
       }
 

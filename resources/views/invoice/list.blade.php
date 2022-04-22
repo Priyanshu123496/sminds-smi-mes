@@ -1,158 +1,177 @@
-@guest
-@else
 @extends('layouts.dashboard')
-@section('css')
-  <!-- For listing date wiseor partywise invoices -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-    </style>
-@endsection
 @section('section')
-
-<form method="post" action="{{url('/invoice/list')}}" class="form" name="form" enctype="multipart/form-data">
+<style>label{font-weight: normal;font-size: 13px;}</style>
+<form method="post" action="{{url('/invoice/list')}}" class="form-inline" name="form" enctype="multipart/form-data">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">-->
-  <div class="float-left">
 
-      <a href="{{url('/invoice/list')}}"><input type="button" name="submit" value="Clear Selection" id="login-button" class="btn btn-primary" style="color: white"></a>
-<!--
-  </div>
-<div class="float-left">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 
-    <font size='5px'><b>List Of Invoices</b></font>
-        </div>
-
-<div class="float-right">
-
-    &nbsp;&nbsp;&nbsp;-->
-    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Display">
-<!--
-</div>
-<div class="float-right">
-    &nbsp;&nbsp;&nbsp;--><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white"  value="Email">
-
-<!--</div>-->
 <?php
-//echo $eflag;
-if($eflag == 0)
-{
-  ?>
-<!--  <div class="float-right">
--->  <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" onclick="this.form.target='_blank';return true;" value="generate pdf">
-<input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" onclick="this.form.target='_blank';return true;" value="generate transporter list">
-
-  </div>
-  <?php
    $year=date('Y');
   ?>
-  <div class="float-right">
-  <h5>From : <input type="date" name="from" style="font-size:20px;height:5%;" value='<?php echo $from;?>'>
-    				To : <input type="date" name="to" style="font-size:20px;height:5%;"   value='<?php echo $to;?>'>&nbsp;
-          Invoice No <input type="number" name="invno" style="font-size:20px;height:5%;width:10%"  value='<?php echo $batch;?>'>
-          Party Name :   <input list="p_name" name="p_name" id='pname' value="{{ $pname }}"style="width:250px;height:5%;">
-            <datalist id="p_name" name="p_name">
-              <?php
-              foreach ($sundry_data as $key => $value)
-              {
-                echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
-              }
-              ?>
-            </datalist>
+
+ <?php //print_r($SUBTOTALArr);  //echo '<br>';  $WO_count = count($WOSArr);?>
+ <?php // print_r($SIZEArr); //echo '<br>';?> 
+ <?php //echo  $invoice_data;?>  
+ <?php 
+
+ //echo $SUBTOTALArr[0];
+//echo $WO_count = count($CO_count); echo '<br>';
+//echo $WOSArr[0]; echo '<br>';
+//echo $WOSArr[1]; echo '<br>';
+//for($i = 0 ; $i <= $WO_count ; $i++)
+ {
+  // echo $cvalue = $COMPOArr[$i] ; echo '<br>';
+   //echo  $sub   =  $SUBTOTALArr[$i];   echo '<br>';
+ } 
+
+?>
+
+  
+<center>
+ <font size='5px'><b>Invoice List</b></font>
+</center>
+
+<div class="userflex-container">
+      <div>  
+      <a href="{{url('/invoice/list')}}"><input type="button" name="submit" value="Clear Selection" id="login-button" class="btn btn-primary" ></a>
+      </div>
+
+      <div>
+      <input type="submit" id="submit" name="submit" class="btn btn-primary" value="Display">  
+      </div>
+
+      <div>
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"   value="Email">
+      </div>
+
+      <?php
+      if($eflag == 0)
+      {
+      ?>
+
+      <div>
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"  onclick="this.form.target='_blank';return true;" value="generate pdf">
+      </div>
+
+      <div>
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"  onclick="this.form.target='_blank';return true;" value="generate transporter list">
+      </div>
+
+      <div>
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="generate XML" onclick="return validatexmlchkcount();">
+      </div>
+
+
+      <?php
+      }
+      ?>
+</div>     
+<br> 
+
+<?php
+ if($eflag == 0)
+  {
+      ?>
+          <div class="userflex-container">
+                <div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'></div>
+
+                <div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'  value='<?php echo $to;?>'></div>
+
+                <div><label for="from">Invoice No :&nbsp;</label><input type="number" name="invno" class="form-control input-sm"  value='<?php echo $batch;?>'></div>
+
+                <div>
+                            <label > Party Name :&nbsp;</label>
+                            <input list="p_name" name="p_name" value="{{ $pname }}" id='p_name1' class="form-control input-sm"  >
+                            <datalist id="p_name" name="p_name"  >
+                            <?php
+                              foreach ($sundry_data as $key => $value)
+                              {
+                                echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
+                              }
+                              ?>
+                            </datalist>  
+
+                  </div>
+
+          </div>  
 <?php
 }
 ?>
-</div>
-<br>
-<table class="table table-bordered" id='demo'>
 
-    <thead class="bg-dark">
+
+</div>
+
+  
+<br>
+    
+
+      <div class="tableFixHead"  style='width:99%;margin:0.5%;padding:0px;'>
+      <table id='demo' >
+    <thead>
 
     <tr>
       <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Invoice No.
+        <th style='vertical-align:top;'><div style="width:60px">
+              Invoice No.</div>
             </th>
-        <th style="vertical-align: middle">
-              Date
+            <th style='vertical-align:top;'><div style="width:100px">
+              Date</div>
             </th>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
-              Party Name
+       
+            <th style='vertical-align:top;'><div style="width:100px">
+              Party Name</div>
               </th>
-      <th style="vertical-align: middle">
-                    Composition
+             <th style='vertical-align:top;'><div style="width:100px">
+                    Composition</div>
                     </th>
-      <th style="vertical-align: middle">
-                          Final Size
+            <th style='vertical-align:top;'><div style="width:50px">
+                          Final Size</div>
                           </th>
 
-      <th style="vertical-align: middle">
-            Quantity<br>(In Kg.)
-                        </th>
-      <th style="vertical-align: middle">Rate
-      </th>
+            <th style='vertical-align:top;' class='numericvalcol'><div style="width:60px">
+                  Quantity<br>(In Kg.)</div></th>
 
-      <th style="vertical-align: middle">
-                  LR No.
-      </th>
-        <th style="vertical-align: middle">
-                      Transport
-        </th>
-        <th style="vertical-align: middle">
-              Bundle
-        </th>
-        <th style="vertical-align: middle">
-                    Mail_Status
-        </th>
-        <th style="vertical-align: middle">
+
+            <th style='vertical-align:top;'><div style="width:50px">Rate</div></th>
+
+            <th style="vertical-align:top;"><div style="width:70px">LR No.</div></th>
+       
+            <th style="vertical-align:top;"><div style="width:70px"> Transport</div></th>
+        
+            <th style="vertical-align:top;"><div style="width:50px">Bundle</div></th>
+
+
+            <th style="vertical-align:top;"><div style="width:50px">Mail_Status</div></th>
+
+
+            <th style="vertical-align:top">
                 all
                 <br><input type="checkbox" name="all" id="all" onclick="select_all()">
-              </th>
-        <th style="vertical-align: middle">
-        inv<br><input type="checkbox" name="allinv" id="allinv" class="chkdallinv" onclick="select_allinv()">
-      </th>
-      <th style="vertical-align: middle">
-      tc<br><input type="checkbox" name="alltc" id="alltc" class="chkdalltc" onclick="select_alltc()">
-    </th>
-<th style="vertical-align: middle">
-    pack_list<br>&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="allpack" id="allpack" class="chkdallpack" onclick="select_allpack()">
-  </th>
-<th style="vertical-align: middle">
-  envp<br>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="allenve" id="allenve" class="chkdallenve" onclick="select_allenve()">
-        </th>
-<th style="vertical-align: middle">
-  transporter_list<br>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="alltrans" id="alltrans" class="chkdalltrans" onclick="select_alltrans()">
-        </th>
+             </th>
+            <th style="vertical-align:top">
+                     inv<br><input type="checkbox" name="allinv" id="allinv" class="chkdallinv" onclick="select_allinv()">
+            </th>
+           <th style="vertical-align:top">
+                tc<br><input type="checkbox" name="alltc" id="alltc" class="chkdalltc" onclick="select_alltc()">
+           </th>
+           <th style="vertical-align:top" align="center">
+                 pack_list<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="allpack" id="allpack" class="chkdallpack" onclick="select_allpack()">
+           </th>
+           <th style="vertical-align:top" align="center">
+                envp<br>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="allenve" id="allenve" class="chkdallenve" onclick="select_allenve()">
+           </th>
+           <th style="vertical-align:top" align="center">
+                   transporter_list<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="alltrans" id="alltrans" class="chkdalltrans" onclick="select_alltrans()">
+           </th>
+           <th style="vertical-align:top" align="center">gen.XML
+           <br>&nbsp;&nbsp;&nbsp;<input type="checkbox" name="allxml" id="allxml" class="chkdallxmlchks" onclick="select_allxml()">
+           </th>
           </tr>
     </thead>
-      </nav>
+      
     <tbody>
+      
 <?php
 if($eflag == 0)
 {
@@ -164,7 +183,7 @@ if($eflag == 0)
   if(sizeof($eway_datas) == 0)
   {
     echo "<tr>
-      <td style='vertical-align: middle' align='center' colspan='16'>
+      <td style='vertical-align: middle' align='center' colspan='18'>
         <font color='red'><b><h3>DATA NOT FOUND</h3></b>
         </font>
       </td>
@@ -172,34 +191,44 @@ if($eflag == 0)
   }
 
   ?>
-
+  <?php $calcfinalquantity = 0;  ?>
   @foreach($eway_datas as $final_data)
 
+
+
     <tr>
-      <td style="vertical-align: middle" align="center">
+      <td align="center">
           <a class="btn btn-primary btn-sm"
              href="{{url('invoice/list/update/'.$final_data->inv_no)}}">
             {{ $final_data->inv_no  }} </a>
           </td>
-        <td style="vertical-align: middle" align="center">{{date('d-m-Y',strtotime($final_data->date))}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->party_name}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->compo}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->size}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->final_qty}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->rate}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->lr}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->transport}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->total_bundle}}</td>
-        <td style="vertical-align: middle" align="center">{{$final_data->post_status}}</td>
+        <td  align="center">{{date('d-m-Y',strtotime($final_data->date))}}</td>
+        <td  align="center">{{$final_data->party_name}}</td>
+        <td  align="center">{{$final_data->compo}}</td>
+        <td  align="center">{{$final_data->size}}</td>
+        <td   align="right">{{$final_data->final_qty}}</td>
+        <td  align="center">{{$final_data->rate}}</td>
+        <td  align="center">{{$final_data->lr}}</td>
+        <td >{{$final_data->transport}}</td>
+        <td  align="center">{{$final_data->total_bundle}}</td>
+        <td  align="center">{{$final_data->post_status}}</td>
         <td><input type='checkbox' name='textall[]'readonly id="{{$final_data->inv_no}}"  class='textall' value="{{$final_data->inv_no}}" onclick="select_alltext(this)" ></td>
         <td><input type='checkbox' name='textallinv[]' readonly id="{{$final_data->inv_no}}"   class='textallinv'   value="{{$final_data->inv_no}}"  ></td>
         <td><input type='checkbox' name='textalltc[]' readonly id="{{$final_data->inv_no}}"  class='textalltc'    value="{{$final_data->inv_no}}"  ></td>
-        <td><input type='checkbox' name='textallpack[]' readonly id="{{$final_data->inv_no}}" class='textallpack' value="{{$final_data->inv_no}}"  ></td>
-        <td><input type='checkbox' name='textallenve[]' readonly id="{{$final_data->inv_no}}" class='textallenve' value="{{$final_data->inv_no}}"  ></td>
-        <td><input type='checkbox' name='textalltrans[]' readonly id=trans class='textalltrans' value="{{$final_data->inv_no}}"></td>
-    	  </tr>
+        <td align="center"><input type='checkbox' name='textallpack[]' readonly id="{{$final_data->inv_no}}" class='textallpack' value="{{$final_data->inv_no}}"  ></td>
+        <td align="center"><input type='checkbox' name='textallenve[]' readonly id="{{$final_data->inv_no}}" class='textallenve' value="{{$final_data->inv_no}}"  ></td>
+        <td align="center"><input type='checkbox' name='textalltrans[]' readonly id='trans' class='textalltrans' value="{{$final_data->inv_no}}"></td>
+        <td align="center"><input type='checkbox' name='textallxml[]' readonly id='xml' class='textallxml' value="{{$final_data->inv_no}}"></td>
+        </tr>
+
+      <?php  $calcfinalquantity = $calcfinalquantity + $final_data->final_qty; ?>
 
     @endforeach
+
+        <tr><td colspan='5'><b>Total</b></td>
+            <td align="right">{{ $calcfinalquantity }}</td>
+            <td colspan='12'></td>
+        </tr>
 <?php
 }
 else
@@ -207,12 +236,15 @@ else
 ?>
 @if(empty($eway_datas))
 <tr>
-  <td style="vertical-align: middle" align="center" colspan="16">
+  <td style="vertical-align: middle" align="center" colspan="17">
     <font color='red'><b><h3>DATA NOT FOUND</h3></b>
     </font>
   </td>
 </tr>
+
 @endif
+
+
 @foreach($eway_datas as $eway_data)
 @foreach($eway_data as $final_data)
 
@@ -238,7 +270,8 @@ else
       <td><input type='checkbox' name='textallpack[]' readonly id='textallpack[]' class='textallpack' value="{{$final_data->inv_no}}"  ></td>
       <td><input type='checkbox' name='textalltrans[]' readonly id='textalltrans[]' class='textalltrans' value="{{$final_data->inv_no}}"></td>
       <td><input type='checkbox' name='textallenve[]' readonly id='textallenve[]' class='textallenve' value="{{$final_data->inv_no}}"  ></td>
-  	  </tr>
+      <td><input type='checkbox' name='textallxml[]' readonly id='textallxml[]' class='textallxml' value="{{$final_data->inv_no}}"></td>
+    </tr>
 
   @endforeach
   @endforeach
@@ -248,23 +281,72 @@ else
   </tbody>
 
   </table>
+</div>
 
 </form>
-@endguest
+
 @stop
-</div>
+
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
 
 @endsection
-</div>
+
 <script>
+ //code(function) added by Anjali Omkar:31/01/2021: 
+function validatexmlchkcount()
+{     
+   var count = 0;
+   var noofcheckboxes = document.querySelectorAll(".textallxml");
+   for(var i = 0; i < noofcheckboxes.length; i++) {
+           if(noofcheckboxes[i].checked == true)
+            {
+              count++;
+            }
+        }
+   //alert(count);   
+  if(noofcheckboxes.length > 0)  
+  {
+      if(count <=  0)
+      {
+        alert('Please  select at least one invoice.');
+        return false;
+      }
+      if(count > 5)
+      {
+        alert('Please select 5 (Max no of) invoices only');
+        return false;
+      }
+  }
+  else
+  {
+    alert('Please display invoices and select at least one invoice.');
+    return false;
+  }
+
+
+}
+//===========================================================================================
 function select_all()
 {
   var allinv=document.getElementById('allinv').checked;
   var alltc=document.getElementById('alltc').checked;
   var allpack=document.getElementById('allpack').checked;
   var allenve=document.getElementById('allenve').checked;
+  var allxml = document.getElementById('allxml').checked
+
+  if(allxml)
+ {
+  $(".textallxml").each(function (){
+       $(this).prop("checked", false);
+  });
+ }
+ else
+ {
+  $(".textallxml").each(function (){
+       $(this).prop("checked", true);
+  });
+ }
 
 
   if(allinv)
@@ -316,8 +398,13 @@ function select_all()
            $(this).prop("checked", true);
       });
       }
-   if ($("#all").is(':checked'))
-   {
+   if ($("#all").is(':checked')) //chkdallxmlchks
+   {   
+        $(".chkdallxmlchks").each(function ()
+        {
+           $(this).prop("checked", true);
+
+        });
 
         $(".chkdallinv").each(function ()
         {
@@ -344,6 +431,12 @@ function select_all()
    }
    else
    {
+    $(".chkdallxmlchks").each(function ()
+        {
+           $(this).prop("checked", false);
+
+        });
+
       $(".chkdalltc").each(function (){
            $(this).prop("checked", false);
       });
@@ -363,7 +456,7 @@ function select_all()
     }
 
     // set all checked checkbox count
-
+    $("#select_count").html($("input.chkdallxmlchks:checked").length+" Selected");
     $("#select_count").html($("input.chkdallinv:checked").length+" Selected");
     $("#select_count").html($("input.chkdalltc:checked").length+" Selected");
     $("#select_count").html($("input.chkdallpack:checked").length+" Selected");
@@ -372,6 +465,24 @@ function select_all()
 </script>
 
 <script>
+
+function select_allxml()
+{
+  if ($("#allxml").is(':checked'))
+  {
+      $(".textallxml").each(function (){
+           $(this).prop("checked", true);
+      });
+  }
+  else
+ {
+     $(".textallxml").each(function (){
+          $(this).prop("checked", false);
+     });
+  }
+
+    $("#select_count").html($("input.textallxml:checked").length+" Selected");
+}
 
 function select_allinv()
 {
@@ -486,7 +597,6 @@ function select_alltext(x)
     {
       $('input:checkbox[id="' + inv_no + '"]').prop('checked',true);
     }
-
 
 }
 </script>

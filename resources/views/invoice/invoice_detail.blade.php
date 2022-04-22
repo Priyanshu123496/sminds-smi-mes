@@ -31,6 +31,8 @@
 @endsection
 @section('section')
 
+
+
 <form method="post" action="{{url('/invoice/final_generate_inv')}}" class="form" onsubmit="return validateForm();" name="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -57,7 +59,7 @@
     <table  width='99%' style='font-size: 12pt; border:1px solid black;border-collapse:collapse;'>
     	<tr>
     	<td valign='top' style='border:1px solid black;'><b>Party_Name&nbsp;:&nbsp;{{$pname}}</b></td>
-      <td valign='top' style='border:1px solid black;'><b>Inv No&nbsp;:&nbsp;{{$inv}}</b></td>
+      <td valign='top' style='border:1px solid black;'><b>Inv No&nbsp;:&nbsp;SMI/{{$inv}}/{{$year}}</b></td>
       <td valign='top' style='border:1px solid black;'><b>Date&nbsp;:&nbsp;{{date('d-m-Y', strtotime($date))}}</b></td>
       </tr>
       <tr>

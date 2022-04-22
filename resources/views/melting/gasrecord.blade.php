@@ -42,27 +42,56 @@
     </style>
 @endsection
 @section('section')
+<style>
 
-<form method="post" action="{{url('/melting/gasrecord')}}" name="myform">
+
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+
+
+</style>
+
+<form method="post" action="{{url('/melting/gasrecord')}}" name="myform"  class="form form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="container">
 
-<div class="float-left">
-  <font size='5px'><b>Melting Gas Record</b></font>
+<center>
+ <font size='5px'><b>Melting Gas Record</b></font>
+</center>
+
+<div class="userflex-container">
 
 </div>
-<div class="float-right">
-  <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="OK">
-      </div>
-      <?php
-      error_reporting(0);
+<br>
+<br>
+
+<div class="userflex-container">
+<?php
+     
        $year=date('Y');
+       $from = '';
+       $to = '';
+       $batch = '';
 ?>
-<div class="float-right">
-<h5>From : <input type="date" name="from" style="font-size:20px;height:5%;" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $from;?>'>
-  				To : <input type="date" name="to" style="font-size:20px;height:5%;" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $to;?>'>&nbsp; <b>OR</b> &nbsp;
-          Crucible No : <select name="crucible" style="width:20%">
+
+<div>
+<label for="from">From Date:</label>
+<input type="date" class="form-control input-sm" name="from" id="from"  min="<?php echo $year;?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $from;?>'  >&nbsp;&nbsp;
+</div>
+  
+<div>
+<label for="to">To Date:</label>
+<input type="date" class="form-control input-sm" name="to" min="<?php echo $year;?>-04-01" max="<?php echo $year+1?>-03-31" value='<?php echo $to;?>'>&nbsp; <label>OR</label> &nbsp;
+</div>
+
+<div>
+      <label for="CrucibleNo"> Crucible No : </label>
+      <select name="crucible" class="form-control input-sm" style ='width:150px'>
   					<option value="no">Select Crucible No</option>
   					<?php
   					foreach ($crucible_uni as $key => $value)
@@ -71,47 +100,137 @@
   					}
   					?>
   					</select>
-  					Batch No <input type="number" name="batch" style="font-size:20px;height:5%;width:10%"  value='<?php echo $batch;?>'>
+</div>
+
+<div>
+<label for="CrucibleNo"> Batch No  : </label>
+<input type="number" name="batch" class="form-control input-sm"  value='<?php echo $batch;?>' style ='width:150px'>
+</div>
+
+
+<div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary" value="OK" style='margin-top:0px'>
+</div>
+
+
+<div>
+<?php
+      error_reporting(0);
+     
+?>
+</div>
+
+</div>
+
 
             <br>
-            <br>
-            <div class="container">
-                <table style="width:105%">
-								<thead class="header">
+
+            <style>
+        .tableFixHead {
+        overflow-y: auto;
+        overflow-x: scroll;
+        max-height:40em;
+        border-right: 1px solid #ddd;
+        border-left: 1px solid #ddd
+      }
+
+      .tableFixHead thead th {
+        position: sticky;
+        top: 0;
+        background:#fff;
+        z-index:1999;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      td > div > label {
+        font-weight:normal;
+        font-size:13px;
+      }
+      th ,
+      td {
+        padding: 8px;
+        font-size:13px;
+        
+       
+      }
+      th {
+        background: #fff;
+      }
+      .tableFixHead,
+      .tableFixHead td {
+        box-shadow: inset 1px -1px #ddd; 
+        
+       
+      }
+      .tableFixHead th {
+         box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;
+      }
+
+      .tableFixHead thead th:nth-child(1){
+        position:sticky;
+        left:0;
+        z-index:2000;
+        background:#fff;  
+    }
+
+
+
+ .tableFixHead tbody td:nth-child(1){
+  position:sticky;
+  left:0;
+  z-index:1000;
+  background:#fff;
+  
+  
+ }
+
+      </style>
+
+
+
+
+      
+      <div class="tableFixHead"  >
+              
+              <table >
+								<thead >
 								<tr>
-									<th>Crucible No</th>
-									<th>Batch No</th>
-									<th>Melting Start time</th>
-									<th>Gas reading Melting Start time</th>
-									<th>Grade</th>
-									<th>M/C Start time</th>
-									<th>Gas Reading On M/C Start time</th>
-									<th>M/C Stop time</th>
-									<th>Gas Reading On M/C STOP time</th>
-									<th>Total Kg Melted</th>
-									<th>Melting Time<br>(Kg/min)</th>
-									<th>Casting Time<br>(Kg/min)</th>
-									<th>Melting Gas Reading<br>(Gas/100 kg)</th>
-									<th>Casting Gas Reading<br>(Gas/100 kg)</th>
-									<th>Total Consumption</th>
+									<th style='vertical-align:top'><div style='width:120px;'>Crucible No</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Batch No</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Melting Start time</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Gas reading Melting Start time</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Grade</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>M/C Start time</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Gas Reading On M/C Start time</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>M/C Stop time</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Gas Reading On M/C STOP time</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Total Kg Melted</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Melting Time<br>(Kg/min)</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Casting Time<br>(Kg/min)</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Melting Gas Reading<br>(Gas/100 kg)</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Casting Gas Reading<br>(Gas/100 kg)</div></th>
+									<th style='vertical-align:top'><div style='width:120px;'>Total Consumption</div></th>
 
 									</tr>
 									<tr>
-									<th>a</th>
-									<th>b</th>
-									<th>c</th>
-									<th>d</th>
-									<th>e</th>
-									<th>f</th>
-									<th>g</th>
-									<th>h</th>
-									<th>i</th>
-									<th>j</th>
-									<th>k/l</th>
-									<th>m/n</th>
-									<th>o/p</th>
-									<th>q/r</th>
-									<th>s/t</th>
+									<td style='vertical-align:top'><div style='width:120px;'>a</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>b</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>c</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>d</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>e</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>f</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>g</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>h</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>i</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>j</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>k/l</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>m/n</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>o/p</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>q/r</div></td>
+									<td style='vertical-align:top'><div style='width:120px;'>s/t</div></td>
 
 									</tr>
 								</thead>
@@ -240,9 +359,7 @@
           </tbody>
         </table>
         </div>
-    </div>
-<hr/>
-</div>
+    
 </form>
 @endguest
 @stop

@@ -21,11 +21,1100 @@ use Auth;
 
       Developer :1) Jagruti Gohel
 
-@copyright of Super Metal Indurstries
+@copyright of Super Metal Indurstries*/
 
-*/
 class AnnealingController extends Controller
 {
+ public function cannealing(request $request)
+ {
+    $pending_mso = 0;
+    $batch_last    = 0;
+    $total_casted_wt = 0;
+    $CASTING_STATUS_PREV = 0;
+    $Total_Kg_Casted = 0;
+    $prev_reset = 0 ;
+    $MELTING_ID = 0;
+    $MELTING_ID_last = 0;
+    $Batch_No = 0 ; 
+    $Grade = 0 ;
+    $flag = 0;
+    //------------------------------- annealing data started ---------------------------------------------------------
+    $annealing_data = DB::table('annealing')
+                             ->where('status','started')
+                             ->get();
+    if(count($annealing_data) > 0)
+      {
+        $flag=1;
+      }                         
+
+    //================================ annealing profile ======================================================= 
+
+      $sql_melting   =  DB::table('melting_batch_wt')
+      ->orderBy('melting_ba_wid' , 'DESC')
+      ->take(1)
+      ->get();
+
+      if(count($sql_melting ))
+      {   
+      $last_Total_Kg_Melted =  $sql_melting[0]->total_kg;               
+      $batch_last           =  $sql_melting[0]->batch_no;    
+      $last_compo           =  $sql_melting[0]->compo;    
+      }
+
+      $sql_casted_wt =  DB::table('casted_weight')
+      ->where('melting_no', $batch_last)
+      ->get();  
+
+
+      if(count($sql_casted_wt))
+      {
+      $total_casted_wt = $sql_casted_wt[0]->coil_wt + $total_casted_wt;
+      }
+
+      $sql6 =  DB::table('alarm_set')   
+      ->orderBy('TIME_A' , 'DESC')
+      ->take(1)
+      ->get();    
+
+      $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
+      $reset             = $sql6[0]->RESET_STATUS;
+      $ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+
+    
+    $sql3 = DB::table('melting_temperature_data_5sec')
+            ->orderBy('TIME_MTD' , 'DESC')
+            ->take(1)
+            ->get();
+
+      
+
+    //===============================annealing obit table======================================================                        
+    $annealing_bit_data  =  DB::table('annealing_bit_data')
+                            ->take(1)
+                            ->get();  
+    
+    //===============================graph code starts here=======================================================
+    $AllAnnealingNosArray = DB::table('annealing')
+                     ->select('An_no' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->where('An_no', '>' , '0' )     
+                     ->whereIn('An_no', function ($query) {
+                      $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                       })                
+                     ->orderBy('date' , 'DESC')
+                     ->orderBy('An_no' , 'DESC')
+                     ->take(1)
+                     ->get();
+    $i = 0; 
+    $AnnealingPvarr = array();
+    $numsarr =array();
+    $Timearr = array();
+
+    $tempAnNo =   $AllAnnealingNosArray[0]->An_no;
+
+    if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
+    {
+        $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";  
+        $Heat_on_Time    = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
+        $Heat_off_Time   = strtotime($AllAnnealingNosArray[0]->Heat_off_Time);
+        $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
+
+        $diffarr = explode(".",$difference);
+        $hour    = $diffarr[0];
+        $minutes = $diffarr[1];
+
+        $minutes = (int)($minutes * 60);
+      
+        $diffarr[0] = $hour ;
+        $diffarr[1] = $minutes;
+
+        $difference = implode(".",$diffarr);
+        $difference = round($difference , 2);
+
+        $diffarr = explode(".",$difference);
+        $hour    = $diffarr[0];
+        $minutes = $diffarr[1];
+
+        $difference = implode(" hrs ",$diffarr);
+    }
+    else
+    {
+      $difference = 'NA';
+    }
+
+                        
+
+
+    $AnnealingPVQry =  DB::table('melting_temperature_data')
+                        ->select('ANNEALING_PV' )
+                        ->where('ANNEALING_ID' , $tempAnNo)
+                        ->get();  
+
+    $AnnealingPVQry2    = DB::table('melting_temperature_data')
+                          ->where('ANNEALING_ID' , $tempAnNo)
+                          ->get();  
+
+    $tempcnt        = count($AnnealingPVQry2);
+    $maxvaluelimit  = (int)$tempcnt;  
+                     
+
+    $tempannealingvalsarr = []; 
+    
+    foreach($AnnealingPVQry as $key => $value)
+       {
+         $tempannealingvalsarr[] =   $value->ANNEALING_PV;
+       }                         
+                        
+    $AnnealingPvarr[$tempAnNo] =  $tempannealingvalsarr;  
+       
+    for($i= 0 ; $i <=  $maxvaluelimit ; $i++)
+          {
+            $xaxisvals[] = $i;
+          }
+
+                
+    
+    //===============================graph code ends here=================================
+
+    return view('Annealing.cannealing' , compact('total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
+ } 
+ 
+//function added by anjali omkar:17/3/2022:overall process meaningful messages : SMI-31
+public function overallprocess(request $request)
+{
+     header("refresh: 60");
+    if($request->isMethod('get'))
+    {
+      $batch_last    = 0;
+      $total_casted_wt = 0;
+      $CASTING_STATUS_PREV = 0;
+      $Total_Kg_Casted = 0;
+      $prev_reset = 0 ;
+      $MELTING_ID = 0;
+      $MELTING_ID_last = 0;
+      $Batch_No = 0 ;  
+      $Grade = 0 ;
+      date_default_timezone_set('Asia/Calcutta'); 
+
+      $sql_melting   =  DB::table('melting_batch_wt')
+                        ->orderBy('melting_ba_wid' , 'DESC')
+                        ->take(1)
+                        ->get();
+
+      if(count($sql_melting ))
+         {   
+            $last_Total_Kg_Melted =  $sql_melting[0]->total_kg;               
+            $batch_last           =  $sql_melting[0]->batch_no;    
+            $last_compo           =  $sql_melting[0]->compo;    
+         }
+
+      $sql_casted_wt =  DB::table('casted_weight')
+         ->where('melting_no', $batch_last)
+         ->get();  
+
+
+      if(count($sql_casted_wt))
+      {
+      $total_casted_wt = $sql_casted_wt[0]->coil_wt + $total_casted_wt;
+      }
+
+      $sql6 =  DB::table('alarm_set')   
+      ->orderBy('TIME_A' , 'DESC')
+      ->take(1)
+      ->get();    
+      
+      $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
+			$reset             = $sql6[0]->RESET_STATUS;
+			$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+
+     
+        $sum=0;
+
+      if($CASTING_STATUS != $CASTING_STATUS_PREV)
+	    {//1
+        if($CASTING_STATUS_PREV == 0 && $CASTING_STATUS == 1)
+        { //2
+              $sql2 = DB::table('coiler_data') 
+                    ->orderBy('TIME__C' , 'DESC')
+                    ->take(1)
+                    ->get();  
+
+              $rem_WEIGHT =  $sql2[0]->TOTAL_WEIGHT;  
+          
+              if($prev_reset == 0)
+                {
+                    $sum = $Total_Kg_Casted + $rem_WEIGHT;
+                    
+                    DB::table('melting')
+                      ->where('id', $MELTING_ID)
+                      ->update([
+                              'Total_Kg_Casted'=> $sum
+                              ]); 
+                }
+                elseif($prev_reset == 1 )
+                {
+                  
+                  $sum = $last_Total_Kg_Casted + $rem_WEIGHT;
+
+                  DB::table('melting')
+                  ->where('id', $MELTING_ID_last)
+                  ->update([
+                          'Total_Kg_Casted'=> $sum
+                          ]); 
+                
+                }
+
+        } //2 
+        else if($CASTING_STATUS_PREV == 1 || $CASTING_STATUS_PREV == 2 && $CASTING_STATUS == 0)
+		    { //2
+                  $sql2 = DB::table('coiler_data') 
+                  ->orderBy('TIME__C' , 'DESC')
+                  ->take(1)
+                  ->get();  
+
+                  $rem_WEIGHT = floatval($sql2[0]->TOTAL_WEIGHT);
+
+                  $sum = $Total_Kg_Casted + $rem_WEIGHT;
+
+                  DB::table('melting')
+                  ->where('id', $MELTING_ID)
+                  ->update([
+                          'Total_Kg_Casted'=> $sum
+                          ]); 
+        } //2
+
+      }//1  
+
+      $sql_casting_water_parameters =  DB::table('melting_water_data_5sec')
+                                        ->orderBy('TIME_WD' , 'DESC')
+                                        ->take(1)
+                                        ->get();   
+
+      //=====================display alarm vals melting water data 5sec table code starts here ====
+      $MeltwtrData5sec_alarmcode = DB::table('melting_water_data_5sec')
+                                  ->orderBy('TIME_WD' , 'DESC')
+                                  ->take(1)
+                                  ->get(); 
+
+      //====================display alarm vals melting water data 5sec table code ends here =======
+      
+      
+      
+      $sql_weight_of_casted_wire    =  DB::table('coiler_data_5sec')
+                                      ->orderBy('TIME__C' , 'DESC')
+                                      ->take(1)
+                                      ->get();     
+      $sql_alarm =     DB::table('coiler_data')
+                        ->orderBy('TIME__C' , 'DESC')
+                        ->take(1)
+                        ->get();  
+
+      $sql3 = DB::table('melting_temperature_data_5sec')
+                                ->orderBy('TIME_MTD' , 'DESC')
+                                ->take(1)
+                                ->get();   
+      $annealing_bit_data  =  DB::table('annealing_bit_data')
+                              ->take(1)
+                              ->get();   
+
+
+
+      $fetched_al1_led = $annealing_bit_data[0]->al1_led;  
+      $fetched_al2_led = $annealing_bit_data[0]->al2_led;
+      $fetched_uuu1    = $annealing_bit_data[0]->uuu1; 
+      $fetched_nnn1    = $annealing_bit_data[0]->nnn1;
+      $annealing_bit_dataid = $annealing_bit_data[0]->id;
+
+      $last_mail_sent_timestamp = $annealing_bit_data[0]->mail_sent_timestamp;
+
+      if($fetched_al1_led == 1 || $fetched_al2_led == 1 || $fetched_uuu1 == 1  ||  $fetched_nnn1 == 1)
+        {
+          $comment = "Hello !
+         
+          <br>Following error(s) has/have occured . Please check the  error details:";
+          if($fetched_al1_led == 1)
+          {
+          $comment.= "<br>Alarm 1 lamp : ".$fetched_al1_led." - : Alarm 1 is ON / active";
+          }
+
+          if($fetched_al2_led == 1)
+          {
+          $comment.= "<br>Alarm 2 lamp : ".$fetched_al1_led." Alarm 2 is ON / active";
+          }
+         
+          if($fetched_uuu1 == 1)
+          {
+          $comment.= "<br>uuu1 : ".$fetched_uuu1."  PV exceeds Upper Set Point Limit";
+          }
+
+          if($fetched_nnn1 == 1)
+          {
+          $comment.= "<br>nnn1 ".$fetched_nnn1."  PV under Lower Set Point Limit";
+          }
+
+          $subject = "Annealing Error Message(s)";
+         // $headers = "From: devteam.sminds@gmail.com" . "\r\n";
+          $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+
+          $data=array(
+            'to_email'=>'sfapps.smi@gmail.com',
+            //'to_email'=>'officialanjaliomkar2016@gmail.com',
+            'messages'=>$comment,
+            'subject'=>$subject
+          
+          );         
+
+          
+           
+          //every 15 minutes send a mail
+
+          date_default_timezone_set('Asia/Calcutta'); 
+         
+         
+          $timedifference = 0;  $from_time = ''; $to_time = '';
+
+          if($last_mail_sent_timestamp != '')
+           {
+            $from_time = strtotime($last_mail_sent_timestamp);
+            $to_time   = strtotime(now()); 
+            $timedifference = round(abs($to_time - $from_time) / 60 , 2); // time in minutes
+           }
+          // $temp = now();
+          // echo '<script>alert('.$temp.')</script>';
+         //  echo '<script>alert('.$from_time.')</script>';
+          // echo '<script>alert('.$timedifference.')</script>';
+          
+          try
+          {               
+              if($last_mail_sent_timestamp == '' || $timedifference > 15)     
+                {     
+                      Mail::Send('DispatchMail.post_mail_body', $data ,function($message) use ($data)
+                          {
+                            $message->to($data['to_email']);
+                            $message->subject($data['subject']);
+                            $message->from('devteam.sminds@gmail.com');       
+                          });  
+                    
+                    $currenttime =  now();  
+                    $updateMailSentTimestampQry = //date("Y-m-d,h:m:s")      
+                    DB::table('annealing_bit_data')
+                    ->where('id',$annealing_bit_dataid)
+                    ->update([
+                                'mail_sent_timestamp'=>$currenttime                               
+                            ]);
+                }                         
+                      
+                                 
+          } catch (\Exception $e) 
+          {
+               echo "<script>alert(".$e.")</script>" ;//"<script>alert('SMTP error')</script>";
+          }           
+        }
+
+       
+      $pending_mso = 0;                           
+
+      return view('Annealing.overall_process', compact('sql6','last_compo','last_Total_Kg_Melted','annealing_bit_data','pending_mso' , 'last_Total_Kg_Melted' , 'batch_last' , 'last_compo' , 'Grade' ,'Batch_No' , 'CASTING_STATUS' , 'reset' , 'ANNEALING_PROFILE' ,'batch_last' , 'total_casted_wt' , 'CASTING_STATUS_PREV' , 'Total_Kg_Casted' , 'prev_reset' , 'MELTING_ID' , 'MELTING_ID_last' ,'sql_casting_water_parameters' ,'sql_weight_of_casted_wire','sql_alarm' ,'sql3' , 'MeltwtrData5sec_alarmcode'));
+    }
+    else
+    {
+      
+    } 
+} 
+
+//========================================================================================================
+//function Added by anjali omkar:31/12/2021: annealing graph:SMI-37 
+public function tgraph(request $request)
+{
+  error_reporting(0);
+  $flag=0; 
+  
+
+  $melting_temperature_data = DB::table('melting_temperature_data')
+  ->select('ANNEALING_PV', 'ANNEALING_SV')
+  ->get();
+
+
+  if($request->isMethod('get'))
+      {
+          return view('Annealing.Graph');
+      }
+  else{
+          $main = $request->submit;
+          $flag = 0;
+          if($main == 'Display')
+                 {
+                   
+                  // Calculate x axis points
+                     /* SELECT COUNT(id) FROM `melting_temperature_data`
+                      WHERE date BETWEEN '2021-04-09' AND '2021-04-13'
+                      GROUP BY date
+                      ORDER BY COUNT(id) */
+
+                     
+                      //=========================================================================
+
+                     $NoofAnnealingIDs = count($AllAnnealingAnnoArr); // count no of annealing nos
+                         
+
+                      $fromdate = $request->from;
+                      $todate   = $request->to;
+
+                     // $temp = static::selectRaw('DATE(created_at) as date');
+
+                      $annealingdata = DB::table('annealing')                    
+                     ->whereBetween('date', [$fromdate , $todate])
+                     ->where('An_no', '>' , '0' )     
+                     ->whereIn('An_no', function ($query) {
+                      $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                       })     
+                     ->orderBy('date' , 'DESC')
+                     ->orderBy('An_no' , 'DESC')
+                     ->get();
+
+                     if(count($annealingdata) > 0)
+                     {
+                       $flag = 1;
+                     }
+
+                     $AllAnnealingNosArray = DB::table('annealing')
+                     ->select('An_no' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->whereBetween('date', [$fromdate , $todate])
+                     ->where('An_no', '>' , '0' )     
+                     ->whereIn('An_no', function ($query) {
+                      $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                       })                
+                     ->orderBy('date' , 'DESC')
+                     ->orderBy('An_no' , 'DESC')
+                     ->take(10)
+                     ->get();
+                     //=============================================================================
+                     $i = 0; 
+                     $AnnealingPvarr = array();
+
+                     $numsarr =array();
+
+                     $Timearr = array();
+                    
+                     foreach($AllAnnealingNosArray AS $key=>$value)
+                       {
+                       
+                        $tempAnNo =   $AllAnnealingNosArray[$key]->An_no;
+                        if($AllAnnealingNosArray[$key]->Heat_on_Time !='' &&  $AllAnnealingNosArray[$key]->Heat_off_Time !='')
+                        {
+                        $AllAnnealingNosArray[$key]->Heat_on_Time = $AllAnnealingNosArray[$key]->Heat_on_Time.":00";  
+                        $Heat_on_Time    = strtotime($AllAnnealingNosArray[$key]->Heat_on_Time);
+                        $Heat_off_Time   = strtotime($AllAnnealingNosArray[$key]->Heat_off_Time);
+                        $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
+
+                        $diffarr = explode(".",$difference);
+                        $hour    = $diffarr[0];
+                        $minutes = $diffarr[1];
+
+                        $minutes = (int)($minutes * 60);
+                       
+                        $diffarr[0] = $hour ;
+                        $diffarr[1] = $minutes;
+
+                        $difference = implode(".",$diffarr);
+                        $difference = round($difference , 2);
+
+                        $diffarr = explode(".",$difference);
+                        $hour    = $diffarr[0];
+                        $minutes = $diffarr[1];
+
+                        $difference = implode(" hrs ",$diffarr);
+
+                       
+                        }
+                        else
+                        {
+                          $difference = 'NA';
+                        }
+
+                        $Timearr[$tempAnNo] = $difference;
+
+                        $AnnealingPVQry =  DB::table('melting_temperature_data')
+                                            ->select('ANNEALING_PV' )
+                                            ->where('ANNEALING_ID' , $tempAnNo)
+                                            ->get();  
+
+                        $AnnealingPVQry2    = DB::table('melting_temperature_data')
+                                              ->where('ANNEALING_ID' , $tempAnNo)
+                                              ->get();  
+
+                        $tempcnt        = count($AnnealingPVQry2);
+                        $tempcnt        = (int)$tempcnt;  
+                        //array_push($numsarr ,$tempcnt);  
+                        $numsarr[$tempAnNo] = $tempcnt;
+                       
+
+                        $tempannealingvalsarr = []; 
+                        
+                        foreach($AnnealingPVQry as $key => $value)
+                           {
+                             $tempannealingvalsarr[] =   $value->ANNEALING_PV;
+                           }                         
+                                            
+                        $AnnealingPvarr[$tempAnNo] =  $tempannealingvalsarr;  
+                       
+                             $i++;        
+                       }  
+                     
+                   //=============================================================================================
+                   
+                    $maxvaluelimit = max($numsarr);
+
+                    for($i= 0 ; $i <=  $maxvaluelimit ; $i++)
+                         {
+                           $xaxisvals[] = $i;
+                         }
+
+                    
+
+                     //============================================================================================ 
+                      
+                     
+
+                      return view('Annealing.Graph', compact('Heat_on_Time' , 'Heat_off_Time' , 'Timearr','tempcnt' ,'numsarr','AllAnnealingNosArray', 'AnnealingPvarr' , 'xaxisvals','annealingdata' , 'AnnealingPvarr' ,   'flag' ));
+
+                      
+
+                       
+                  
+                      //dd($request);
+                       /* working code commented for one day
+                       $fromdate = $request->from;
+                       $todate   = $request->to;
+
+                       $annealingdata = DB::table('annealing')
+                      ->select('Time' , 'An_no', 'Heat_on_Time' , 'Heat_off_Time')
+                      ->whereBetween('date', [$fromdate , $todate])
+                      ->get();
+
+                      $timedata =  $annealingdata;
+
+                      foreach ($timedata  as $key => $value)
+                      {
+                        $timedataarr[]= substr($timedata[$key]->Time, 0, 16);
+                      }
+                       
+                       $meltingtemperaturdata = DB::table('melting_temperature_data')
+                       ->select('TIME_MTD', 'ANNEALING_PV')
+                       ->get();
+
+
+                       $mdata = $meltingtemperaturdata;                      
+                      
+                       foreach ($mdata as $key => $value)
+                        {
+                          $tmptimedata           = $mdata[$key]->TIME_MTD;
+                          $mdata[$key]->TIME_MTD = substr($mdata[$key]->TIME_MTD, 0, 10);                     
+
+                          
+                          if($mdata[$key]->TIME_MTD == $fromdate || $mdata[$key]->TIME_MTD == $todate)
+                            {
+                           
+                              $mdataarr[]       = $mdata[$key]->TIME_MTD;
+                              $AnnealingPvarr[] = (int)$mdata[$key]->ANNEALING_PV;
+                             
+                              $datetime = explode(" ",$tmptimedata);
+                              $date = $datetime[0];
+                              $time = $datetime[1];
+
+                              $time  = substr($time, 0, 5);
+
+                              $time  =  str_replace(":", ".", $time);//echo '<br>';
+                              $time  = floatval($time);
+
+                              $xaxistimearr[] = $time ;
+                            }  
+                        }
+                       // $timestamp = "2012-04-02 02:57:54"
+                       // $datetime = explode(" ",$timestamp);
+                       // $date = $datetime[0];
+                       // $time = $datetime[1];                     
+
+                       if(count($annealingdata) > 0)
+                         {
+                           $flag = 1;
+                         }
+                      
+                        return view('Annealing.Graph', compact('annealingdata' , 'timedataarr' , 'mdataarr' , 'AnnealingPvarr' , 'xaxistimearr','flag'));*/ 
+                  }
+          
+         
+      }      
+
+}  
+
+//==========================================================================================
+
+/*Added by anjali omkar:29/12/2021 :annealing mapping:Jira task SMI-29 */
+public function NMappingdata(request $request)
+{
+  error_reporting(0);
+  $flag=0;
+  
+  $compositions = DB::table('compositions')
+                  ->select('compo_name', 'id')
+                  ->get();
+
+  $profileIDs   = DB::table('annealing_profile')
+                  ->select('profile_id')              
+                  ->get();
+
+  echo "<div  class='table-responsive' style='overflow:auto;' id='mytablediv'>";
+
+  echo "<input type='hidden' id='hmappingid' name='hmappingid' value='0'>";
+    
+  echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;' id='mytable'>";
+  echo "<thead>";
+  echo "<tr>";
+  
+  echo "<th style='width:20%'>Composition</th>";
+  echo "<th style='width:20%'>Min_size</th>";
+  echo "<th style='width:20%'>Max_size</th>"; 
+  echo "<th style='width:20%'>Hardness</th>";
+  echo "<th style='width:20%'>Profile ID</th>";   
+  echo "</tr>";
+  echo "</thead>";
+  echo "<tbody>";
+
+  echo "<tr>";
+
+  echo "<td>";
+  echo "<select name='compocmb' id='compocmb' class='form-control'>";
+  echo "<option value=''>Select</option>";
+  foreach($compositions AS $key => $value)
+  {
+  echo "<option value='".$compositions[$key]->compo_name."'>".$compositions[$key]->compo_name."</option>";
+  }
+  
+  echo "</select>";  
+  echo "</td>";
+
+  echo "<td><input type='number' class='form-control input-sm' name='min_sizetxt' id='min_sizetxt' /></td>";
+
+  echo "<td><input type='number' class='form-control input-sm' name='max_sizetxt' id='max_sizetxt'/></td>";
+
+  echo "<td>";
+  echo "<select name='scmb' id='scmb' class='form-control'>";
+  echo "<option value=''>Select</option>";
+  echo "<option value='R'>R</option>";
+  echo "<option value='S'>S</option>";
+  echo "<option value='D'>D</option>";
+  
+  echo "</select>";  
+  echo "</td>";
+  
+  echo "<td>";
+  echo "<select name='profilecmb' id='profilecmb' class='form-control'>";
+  echo "<option value=''>Select</option>";
+
+  foreach($profileIDs AS $key => $value)
+  {
+  echo "<option value='".$profileIDs[$key]->profile_id."'>".$profileIDs[$key]->profile_id."</option>";
+  }
+  
+  echo "</select>";  
+  echo "</td>";  
+
+ echo "</tr>";
+ echo "</tbody>";
+ echo "</table>";
+ echo "<br><br>";
+ echo "<center>";
+ echo "<input type='submit' name='submit' id='submit' value='Save' class='btn btn-success' onclick='return consolidate();'>";
+ echo "</center>";
+ echo "</div>";
+
+
+}
+
+//=====================================================================================================
+/*Added by anjali omkar:29/12/2021 :annealing mapping:Jira task SMI-29 */
+public function EMappingdata(request $request)
+{
+  error_reporting(0);
+  $flag=0;
+  $q = intval($request->q);
+
+  $mappingdata = DB::table('annealing_profile_map')
+                  ->where('id',$q)
+                  ->get();
+
+  $compositions = DB::table('compositions')
+                  ->select('compo_name', 'id')
+                  ->get();
+
+  $profileIDs   = DB::table('annealing_profile')
+                  ->select('profile_id')              
+                  ->get();
+
+  echo "<div  class='table-responsive' style='overflow:auto;' id='mytablediv'>";
+
+  echo "<input type='hidden' id='hmappingid' name='hmappingid' value='".$q."'>";
+    
+  echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;' id='mytable'>";
+  echo "<thead>";
+  echo "<tr>";
+  
+  echo "<th style='width:20%'>Composition</th>";
+  echo "<th style='width:20%'>Min_size</th>";
+  echo "<th style='width:20%'>Max_size</th>"; 
+  echo "<th style='width:20%'>Hardness</th>";
+  echo "<th style='width:20%'>Profile ID</th>";   
+  echo "</tr>";
+  echo "</thead>";
+  echo "<tbody>";
+
+  echo "<tr>";
+
+  echo "<td>";
+  echo "<select name='compocmb' id='compocmb' class='form-control'>";
+  echo "<option value=''>Select</option>"; //$mappingdata
+  foreach($compositions AS $key => $value)
+  {
+    if($mappingdata[0]->composition == $compositions[$key]->compo_name)
+      {
+      echo "<option value='".$compositions[$key]->compo_name."' selected='selected'>".$compositions[$key]->compo_name."</option>";
+      }
+    else
+      {
+        echo "<option value='".$compositions[$key]->compo_name."' >".$compositions[$key]->compo_name."</option>";
+      }  
+  }
+  
+  echo "</select>";  
+  echo "</td>";
+
+  echo "<td><input type='number' class='form-control input-sm' name='min_sizetxt' id='min_sizetxt' value='".$mappingdata[0]->min_size."'/></td>";
+
+  echo "<td><input type='number' class='form-control input-sm' name='max_sizetxt' id='max_sizetxt' value='".$mappingdata[0]->max_size."'/></td>";
+
+  echo "<td>";
+  echo "<select name='scmb' id='scmb' class='form-control'>";
+  echo "<option value=''>Select</option>";
+  if($mappingdata[0]->hardness == 'R')
+  {
+  echo "<option value='R' selected='selected'>R</option>";
+  }
+  if($mappingdata[0]->hardness == 'S')
+  {
+  echo "<option value='S' selected='selected'>S</option>";
+  }
+  if($mappingdata[0]->hardness == 'D')
+  {
+  echo "<option value='D' selected='selected'>D</option>";
+  }
+  
+  echo "</select>";  
+  echo "</td>";
+  
+  echo "<td>";
+  echo "<select name='profilecmb' id='profilecmb' class='form-control'>";
+  echo "<option value=''>Select</option>";
+   
+  foreach($profileIDs AS $key => $value)
+  {
+    if($mappingdata[0]->profile_id == $profileIDs[$key]->profile_id)  
+    {
+      echo "<option value='".$profileIDs[$key]->profile_id."' selected='selected'>".$profileIDs[$key]->profile_id."</option>";
+    }
+    else
+    {
+      echo "<option value='".$profileIDs[$key]->profile_id."'>".$profileIDs[$key]->profile_id."</option>";
+    }
+  }
+  
+  echo "</select>";  
+  echo "</td>";  
+
+ echo "</tr>";
+ echo "</tbody>";
+ echo "</table>";
+ echo "<br><br>";
+ echo "<center>";
+ echo "<input type='submit' name='submit' id='submit' value='Save' class='btn btn-success' onclick='return consolidate();'>";
+ echo "</center>";
+ echo "</div>";
+
+
+}
+
+
+//========================================================================================================
+
+ //Added by Anjali Omkar:27/12/2021:Jira task SMIERP/SMI-29
+ public function annealingmapping(request $request) //annealing_profile
+ {
+  error_reporting(0);
+  $flag=0;
+  
+  $mappingIDs = DB::table('annealing_profile_map')
+                ->pluck('id');
+
+  $annealing_mapping_data = DB::table('annealing_profile_map')
+                            ->get();
+
+  if($request->isMethod('get'))
+    {
+      return view('Annealing.mapping', compact('annealing_mapping_data' , 'mappingIDs'));
+    } 
+  else
+    {
+     // dd($request); //$request->e_sv1;
+      $submit_value = $request->submit;
+      $hmappingid   = $request->hmappingid;
+      if($submit_value == "Save")
+        {
+              $composition = $request->compocmb;
+              $min_size    = $request->min_sizetxt;
+              $max_size    = $request->max_sizetxt;
+              $hardness    = $request->scmb;
+              $profileid   = $request->profilecmb;
+
+              if($hmappingid !='' && $hmappingid > 0)
+              {
+               
+                DB::table('annealing_profile_map')
+                ->where('id', $id)
+                ->update([
+                        'composition'=>$composition,'min_size'=>$min_size, 'max_size'=>$max_size, 
+                        'hardness'=> $hardness , 'profile_id' =>$profileid
+                        ]); 
+                        return \App::make('redirect')->back();      
+                  
+              }
+              else
+              {
+                DB::table('annealing_profile_map')->insert([
+                  'composition' => $composition,
+                  'min_size' => $min_size ,
+                  'max_size' => $max_size,
+                  'hardness' => $hardness , 
+                  'profile_id' =>$profileid 
+                ]);
+                return \App::make('redirect')->back();
+              }
+        }
+    }  
+
+
+ } 
+ 
+//========================================================================================================
+   //Added by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
+  public function annprofileset(request $request) //annealing_profile
+  {
+          error_reporting(0);
+          $flag=0;
+
+          $profileIDs = DB::table('annealing_profile')
+                        ->pluck('profile_id');
+
+          $annealing_profile_data = DB::table('annealing_profile')
+                                    ->get();
+          if($request->isMethod('get'))
+            {
+            return view('Annealing.ProfileSet', compact('annealing_profile_data' , 'profileIDs'));
+            } 
+          else
+            {
+             // dd($request);
+              
+              $q = intval($request->s_profile);
+
+              $sv1 = $request->e_sv1;
+              $sv2 = $request->e_sv2;
+              $sv3 = $request->e_sv3;
+              $sv4 = $request->e_sv4;
+              $sv5 = $request->e_sv5;
+              $sv6 = $request->e_sv6;
+              $sv7 = $request->e_sv7;
+              $sv8 = $request->e_sv8;
+              $out1 = $request->e_out1;
+              $out2 = $request->e_out2;
+              $out3 = $request->e_out3;
+              $out4 = $request->e_out4;
+              $out5 = $request->e_out5;
+              $out6 = $request->e_out6;
+              $out7 = $request->e_out7;
+              $out8 = $request->e_out8;
+              $soak2 = $request->st2;
+              $soak4 = $request->st4;
+              $soak6 = $request->st6;
+              $soak8 = $request->st8;
+              $ramp1 = $request->rt1;
+              $ramp3 = $request->rt3;
+              $ramp5 = $request->rt5;
+              $ramp7 = $request->rt7;
+
+              DB::table('annealing_profile')
+              ->where('profile_id', $q)
+              ->update([
+                      'Sv1'=>$sv1,'Ramp1'=>$ramp1,'Out1'=>$out1,
+                      'Sv2'=>$sv2,'Soak2'=>$soak2,'Out2'=>$out2,
+                      'Sv3'=>$sv3,'Ramp3'=>$ramp3,'Out3'=>$out3,
+                      'Sv4'=>$sv4,'Soak4'=>$soak4,'Out4'=>$out4,
+                      'Sv5'=>$sv5,'Ramp5'=>$ramp5,'Out5'=>$out5,
+                      'Sv6'=>$sv6,'Soak6'=>$soak6,'Out6'=>$out6,
+                      'Sv7'=>$sv7,'Ramp7'=>$ramp7,'Out7'=>$out7,
+                      'Sv8'=>$sv8,'Soak8'=>$soak8,'Out8'=>$out8
+                      ]); 
+
+                    //  return view('Annealing.ProfileSet', compact('annealing_profile_data' , 'profileIDs')); 
+                  
+                    echo "<script>window.location.replace('/Annealing/Profileset');</script>";            
+            }   
+             
+               
+         
+  }
+  //================================================================================================
+   //Added by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
+  public function Pdata(request $request)
+  {
+    $q = intval($request->q);
+    $aflag = 0;
+
+    
+    $selectedprofiledata = DB::table('annealing_profile')
+                          ->where('profile_id',$q)
+                          ->get();
+    if(count($selectedprofiledata) > 0) 
+    {
+      $aflag = 1;
+    }      
+    if($aflag == 1)       
+    {
+      $sv1   = $selectedprofiledata[0]->Sv1;
+      $ramp1 = $selectedprofiledata[0]->Ramp1;
+      $out1  = $selectedprofiledata[0]->Out1;
+
+      $sv2   = $selectedprofiledata[0]->Sv2;
+      $soak2 = $selectedprofiledata[0]->Soak2; 
+      $out2  = $selectedprofiledata[0]->Out2; 
+
+      $sv3   = $selectedprofiledata[0]->Sv3;
+      $ramp3 = $selectedprofiledata[0]->Ramp3;
+      $out3 =  $selectedprofiledata[0]->Out3;
+
+      $sv4  =  $selectedprofiledata[0]->Sv4;
+      $soak4 = $selectedprofiledata[0]->Soak4; 
+      $out4 = $selectedprofiledata[0]->Out4;
+
+      $sv5   =  $selectedprofiledata[0]->Sv5;
+      $ramp5 =  $selectedprofiledata[0]->Ramp5;
+      $out5  =  $selectedprofiledata[0]->Out5;
+
+      $sv6   =  $selectedprofiledata[0]->Sv6;
+      $soak6 =  $selectedprofiledata[0]->Soak6; 
+      $out6  =  $selectedprofiledata[0]->Out6;
+
+      $sv7   = $selectedprofiledata[0]->Sv7;
+      $ramp7 =  $selectedprofiledata[0]->Ramp7;
+      $out7  =  $selectedprofiledata[0]->Out7;
+
+      $sv8   = $selectedprofiledata[0]->Sv8;
+      $soak8 =  $selectedprofiledata[0]->Soak8; 
+      $out8  =  $selectedprofiledata[0]->Out8;
+
+      echo "<div  class='table-responsive' style='width:100%;overflow:auto;'>";
+      echo "<table  id='anntable' cellpadding='5'>
+			<tr>
+				<td><center></center></td>
+				<td><center>SV</center></td>
+				<td><center>Ramp Time</center></td>
+				<td><center>Soak Time</center></td>
+				<td><center>Out<center></td>
+				
+			</tr>";
+
+      
+
+      echo "<tr>";
+      echo "<td><center>1</center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_sv1' value='$sv1' ></center>&nbsp;</td>";
+      echo "<td><center><input  class='form-control input-sm'type='number' name='rt1' value='$ramp1' ></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_out1' value='$out1' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>2</center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_sv2' value='$sv2' ></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='st2' value='$soak2' ></center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_out2' value='$out2' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>3</center></td>";
+      echo "<td><center><input class='form-control input-sm'  type='number' name='e_sv3' value='$sv3' ></center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='rt3' value='$ramp3'></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_out3' value='$out3' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>4</center></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_sv4' value='$sv4' ></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='st4' value='$soak4' ></center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_out4' value='$out4' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>5</center></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_sv5' value='$sv5' ></center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='rt5' value='$ramp5' ></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_out5' value='$out5' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>6</center></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_sv6' value='$sv6' ></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='st6' value='$soak6' ></center>&nbsp;</td>";
+      echo "<td><center><input class='form-control input-sm' type='number' name='e_out6' value='$out6'></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>7</center>&nbsp;</td>";
+      echo "<td><center><input type='number' class='form-control input-sm' name='e_sv7' value='$sv7' ></center>&nbsp;</td>";
+      echo "<td><center><input type='number' class='form-control input-sm' name='rt7' value='$ramp7'></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input type='number' class='form-control input-sm' name='e_out7' value='$out7' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    echo "<tr>";
+      echo "<td><center>8</center></td>";
+      echo "<td><center><input type='number' class='form-control input-sm' name='e_sv8' value='$sv8' ></center>&nbsp;</td>";
+      echo "<td></td>";
+      echo "<td><center><input type='number' class='form-control input-sm' name='st8' value='$soak8' ></center>&nbsp;</td>";
+      echo "<td><center><input type='number' class='form-control input-sm' name='e_out8' value='$out8' ></center>&nbsp;</td>";
+    echo "</tr>";
+    
+    
+    echo "<tr><br>
+    <td colspan='5'><center><br><input type='submit' name='submit' value='submit' class='btn btn-primary' style='font-size:14px;'  ></center></td>
+    </tr>
+    </table>";
+
+    echo "</div>";
+
+
+    }   
+    else
+    {
+           echo 'No data found!';
+    }
+    
+
+  }
+//==================================================================================================
 
     //annealing function start main display
     public function index (request $request)

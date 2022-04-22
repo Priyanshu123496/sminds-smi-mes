@@ -15,20 +15,40 @@
     </style>
 @endsection
 @section('section')
-<form method="post" action="{{action('SalesController@status')}}" class="form">
+
+<style>
+  /******************** flex csss **************************** */
+
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+
+
+ 
+</style>
+<form method="post" action="{{action('SalesController@status')}}" class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-right">
-    <button type="submit" id="login-button" class="btn btn-primary" style="color: white">Submit</button>
 
-<?php
- $year=date('Y');
- //print_r($sub_type);
- //print_r($access_pages);
-?>
-    <h5>From : <input type="date" name="from" style="font-size:20px;height:5%;"  value='<?php echo $from;?>'>
-      				To : <input type="date" name="to" style="font-size:20px;height:5%;"  value='<?php echo $to;?>'>&nbsp;
-              Party Name : <input list="party_name" name="party_name" style="font-size:20px;height:5%;" id="party_name1" value='<?php echo $pname?>' onfocus='this.select()' onfocusout="companyvalidation();">
+<center><font size='5px'><b>Client Order History</b></font><br><br>
+
+<div class="userflex-container">
+
+   
+  
+	<div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'></div>	
+	<div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm"   value='<?php echo $to;?>' name="to" value='<?php echo $to;?>' ></div>
+     
+
+
+  
+  <div>
+  
+ <label for="CrucibleNo">Party Name : </label>&nbsp;<input list="party_name" name="party_name"  id="party_name1" value='<?php echo $pname?>' onfocus='this.select()' class="form-control input-sm" onfocusout="companyvalidation();">
                 			<datalist id="party_name" name="party_name">
 
 
@@ -39,66 +59,85 @@
                 }
                 ?>
                 </datalist>
-                Status :
-              <select name="status" id="status" style="font-size:20px;height:5%;">
+  </div>
+
+  
+
+  <div>
+
+         
+  <label for="CrucibleNo">Status : </label>&nbsp;
+              <select name="status" id="status" class="form-control input-sm" style='line-height:17px'>
               <option value="All"><?php echo "All"?></option>
               <option value="pending"><?php echo "pending"?></option>
               <option value="dispatch"><?php echo "Dispatch"?></option>
               </select>
             </h5>
 
-  <hr/>
+  </div>
 
-    </div>
-  <table class="table table-bordered" id='demo'>
-    <thead class="bg-dark">
+  <div>
+  <button type="submit" id="login-button" class="btn btn-primary" style='margin-top:0px' >Submit</button>
+  </div>
+
+
+
+
+
+</div>
+
+<br><br>
+
+
+<div class="tableFixHead" style='padding:0px'>
+<table class="table table-bordered table-responsive" style='border:1px solid #ddd;word-wrap: break-word;'  id='demo'>
 
     <tr>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th>
               Sales_Order<br> No
             </th>
-        <th style="vertical-align: middle">
+        <th>
               Date
             </th>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th>
               Booking
               </th>
-      <th style="vertical-align: middle">
+      <th>
                     Composition
                     </th>
-      <th style="vertical-align: middle">
+      <th>
                       Rate
                           </th>
-      <th style="vertical-align: middle">
+      <th>
          Final Size
         </th>
-      <th style="vertical-align: middle">
+      <th>
         Semi FInal Size
                         </th>
-      <th style="vertical-align: middle">Total order(In Kgs.)
+      <th>Total order(In Kgs.)
       </th>
 
-      <th style="vertical-align: middle">
+      <th>
                 Total Dispatch
       </th>
-        <th style="vertical-align: middle">
+        <th>
                       Pending Order
         </th>
-        <th style="vertical-align: middle">
+        <th>
               Work Order Quantity
         </th>
-        <th style="vertical-align: middle">
+        <th>
                   So Status
         </th>
-        <th style="vertical-align: middle">
+        <th>
                   Work Order remain
         </th>
 
           </tr>
     </thead>
-      </nav>
+    
 
     <tbody>
 <?php
@@ -112,7 +151,9 @@ $i=0;
 if(empty($so_data[0]))
 {
   ?>
-  <td style="vertical-align: middle" align="center" colspan='13'><font color='RED'><h2><b>No Data Found</b></h2></font></font></td>
+  <tr>
+  <td style="vertical-align: middle;" align="center" colspan='13'><font color='RED'><h2><b>No Data Found</b></h2></font></font></td>
+</tr>
 <?php
 }
  ?>
@@ -253,8 +294,9 @@ if(!empty($so_data[0]))
 }
  ?>
     </tbody>
-</div>
+
  </table>
+ </div>
 </form>
 @endguest
 @stop

@@ -52,7 +52,7 @@ class Sundry_DebtorController extends Controller {
          $sundry_debtors = $sundry_debtors->orderBy('party_name','asc');
           $sundry_debtorss = $sundry_debtors->get();
           //print_r($sundry_debtorss);
-         $sundry_debtors = $sundry_debtors->paginate(4);
+         $sundry_debtors = $sundry_debtors->paginate(8);
 
          $sundry_debtor_data = DB::table('sundry_debtors')
                             ->get();
@@ -63,6 +63,7 @@ class Sundry_DebtorController extends Controller {
 
       public function create(Request $request)//create new party record
       {
+
         $exi_data =DB::table('sundry_debtors')
                         ->orderBy('party_name','asc')
                         ->get();
@@ -102,7 +103,7 @@ class Sundry_DebtorController extends Controller {
                       $sundry_debtors->state = $request->state;
                       $sundry_debtors->GST = $request->GST;
                       $sundry_debtors->distance = $request->distance;
-
+                      $sundry_debtors->tencrclub = $request->tencrclub;
                       $sundry_debtors->save();
                       DB::table('lead_modules')->whereIn('company_name', [$request->party_name])->update(['status' => 'converted lead']);
                       return response()->json([
@@ -156,6 +157,7 @@ class Sundry_DebtorController extends Controller {
             $sundry_debtors->state = $request->state;
             $sundry_debtors->GST = $request->GST;
             $sundry_debtors->distance = $request->distance;
+            $sundry_debtors->tencrclub = $request->tencrclub;
             $sundry_debtors->save();
             return response()->json([
                 'fail' => false,

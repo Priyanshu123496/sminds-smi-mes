@@ -2,13 +2,7 @@
 @section('section')
 @guest
 @else
-<style>
- td {
-   border:solid 1px #fab;
-    width:100px;
-   word-wrap:break-word;
- }
-</style>
+
 <!-- This file is not used  -->
 <?php
 error_reporting(0);
@@ -17,79 +11,72 @@ error_reporting(0);
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
+<center><font size='5%'><b>Main Sales Order &nbsp;&nbsp;</b></font></center><br>
 
-  <div class="float-left">
+  <div class="userflex-container">
+      <div>
       <a onclick="printDiv();"
-         class="btn btn-primary" style="color: white">Print</a>
+         class="btn btn-primary" >Print</a>
+      </div>
+      
+      <div>
+      <a href='{{url("/sales_order/main")}}' class="btn btn-primary" >Clear Selection</a>
+      </div>
 
-    <a href='{{url("/sales_order/main")}}'><input type="button" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Clear Selection'></a>
-
-      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-      <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Combined List'>
-  <button type="submit" id="login-button" class="btn btn-primary" style="color: white">Submit</button>
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display'>
+      </div>
+     
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Combined List'>
+      </div>
+      
+      <div>
+      <button type="submit" id="login-button" class="btn btn-primary" >Submit</button>
+      </div>
+     
   </div>
 </div>
-  <div class="table-responsive">
-    <table class="table table-bordered d"  id="myTable">
-      <thead>
 
-      <tr>
+
+<div class="tableFixHead" style='width:96%;margin:2%;padding:0px;'>
+    <table class='table table-bordered' style='padding-left:0px;margin-left:0px' id="myTable">
+      <thead>
+       <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-            <th style="vertical-align: middle">
-                सेल्स आर्डर न.
-              </th>
-            <th style="vertical-align: middle">
-                  तारीख़
-                </th>
-            <th style="vertical-align: middle">
-                  पार्टी नाम
-              </th>
-            <th style="vertical-align: middle">
-                  रेश्यो
-                </th>
-            <th style="vertical-align: middle">
-                रेट
-              </th>
-            <th style="vertical-align: middle">
-                  फाइनल साइज
-                </th>
-            <th style="vertical-align: middle">
-                  सेमि फाइनल साइज
-              </th>
-            <th style="vertical-align: middle">
-                  टोटल आर्डर(Kg)
-              </th>
-            <th style="vertical-align: middle">
-                नोट
-                </th>
-                <th width="130px" style="vertical-align: middle">डिलीट</th>
-            <!--
-            <th width="130px" style="vertical-align: middle">डिस्पैच</th>
-            <th width="130px" style="vertical-align: middle">डिलीट</th>
-          -->
+            <th><div style='width:60px;text-align:left;'>सेल्स आर्डर न.</div></th>
+            <th><div style='width:70px;'>तारीख़</div></th>
+            <th><div style='width: 175px;'>पार्टी नाम</div></th>
+            <th><div style='width:50px;'>  रेश्यो</div></th>
+            <th class='numericvalcol'><div style='width:60px;' >रेट</div></th>
+            <th class='numericvalcol'><div>फाइनल साइज</div></th>
+            <th class='numericvalcol'><div>सेमि फाइनल साइज</div></th>
+            <th class='numericvalcol'><div  style='width:100px;'>टोटल आर्डर(Kg)</div></th>
+            <th><div style='width:100px;'>नोट</div></th>
+            <th><div style='width:50px;'>डिलीट</div></th>
+           
         </tr>
         </thead>
-          </nav>
+         
         <tbody>
           <?php
           $year=date('Y');
            ?>
 
           <tr>
-            <td></td>
-            <td>
-
-                      <input class="form-control" id="searchdate"
+            <td style='padding:5px;'></td>
+            <td style='margin-right:0px;'>
+                    
+                      <input class="form-control input-sm" id="searchdate"
                              value="{{ request()->session()->get('searchdate') }}"
 
                              placeholder="Search Date" name="searchdate"
-                             type="date" id="searchdate" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31" style='width:100px'/>
+                             type="date" id="searchdate" min="<?php echo $year?>-04-01" max="<?php echo $year+1?>-03-31"  style='line-height:15px;padding:0px;margin-right:0px;font-size:10px;width:100px'/>
+                     
 
             </td>
             <td>
-              <input list='searchname' id="searchname1"  class="form-control" name="searchname" value="{{ $p_name }}"  style="width:70px">
+              <input list='searchname' id="searchname1"  class="form-control input-sm" name="searchname" value="{{ $p_name }}" >
               <datalist id='searchname' name='searchname'>
 
                 <?php
@@ -107,7 +94,7 @@ error_reporting(0);
 
             <td>
 
-              <input  list='searchcompo' id="searchcompo1"  class="form-control" name="searchcompo" value="{{ $compo_name }}" style="width:70px">
+              <input  list='searchcompo' id="searchcompo1"  class="form-control input-sm" name="searchcompo" value="{{ $compo_name }}" style='width:50px;' >
               <datalist id='searchcompo' name='searchcompo'>
                   <?php
 
@@ -120,9 +107,9 @@ error_reporting(0);
                 </datalist>
             </td>
             <td></td>
-            <td>
+            <td style='padding-right:0px' >
 
-              <input list='searchsize' id="searchsize1" class="form-control" name="searchsize"  value="{{ $size_name }}" style="width:70px">
+              <input list='searchsize' id="searchsize1" class="form-control input-sm" name="searchsize"  value="{{ $size_name }}" style='width:110px;'>
               <datalist id='searchsize' name='searchsize'>
                     <?php
 
@@ -137,41 +124,45 @@ error_reporting(0);
             </td>
             <td></td>
             <td></td>
-            <td></td>
+            <td></td><td></td>
           </tr>
+
+
           @php
               $i=1;
               $quantity=0;
               if(empty($sales_orders[0]))
               {
                 @endphp
+                <tr>    
                 <td style="vertical-align: middle" align="center" colspan="13">
 
                       <h2><font color='RED'><b>No Data Found</b></font></h2>
                     </td>
+                </tr>    
                 @php
               }
           @endphp
 
           @foreach($sales_orders as $sales_order)
               <tr>
-                  <td style="vertical-align: middle" align="center">
-                      <a class="btn btn-primary btn-sm"  href="{{url('sales_order/mainupdate/'.$sales_order->id)}}">
+                  <td align="center">
+                      <a class="btn btn-primary"  href="{{url('sales_order/mainupdate/'.$sales_order->id)}}">
                         {{ $sales_order->id  }} </a>
                       </td>
 
-                  <td style="vertical-align: middle" align="center">{!! Form::label("so_date",date('d-m-Y',strtotime($sales_order->so_date)),['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("name",$sales_order->name,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("composition",$sales_order->composition,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("rate",$sales_order->rate,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("size",$sales_order->size,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("$sales_order->hardness",$sales_order->hardness,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("$sales_order->quantity",$sales_order->quantity,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">{!! Form::label("$sales_order->note",$sales_order->note,['id'=>'focus','readonly']) !!}</td>
-                  <td style="vertical-align: middle" align="center">
+                  <td><div style='width:100px;padding-right:0px'>{!! Form::label("so_date",date('d-m-Y',strtotime($sales_order->so_date)),['id'=>'focus','readonly']) !!}</div></td>
+                  <td><div style='width: 175px;'>{!! Form::label("name",$sales_order->name,['id'=>'focus','readonly']) !!}</div></td>
+                  <td ><div style='width:50px;'>{!! Form::label("composition",$sales_order->composition,['id'=>'focus','readonly']) !!}</div></td>
+                  <td class='numericvalcol'><div style='width:60px;' >{!! Form::label("rate",$sales_order->rate,['id'=>'focus','readonly']) !!}</div></td>
+                  <td class='numericvalcol'><div>{!! Form::label("size",$sales_order->size,['id'=>'focus','readonly']) !!}</div></td>
+                  <td><div>{!! Form::label("$sales_order->hardness",$sales_order->hardness,['id'=>'focus','readonly']) !!}</div></td>
+                  <td class='numericvalcol'><div  style='width:100px;'>{!! Form::label("$sales_order->quantity",$sales_order->quantity,['id'=>'focus','readonly']) !!}</div></td>
+                  <td><div style='width:80px;'>{!! Form::label("$sales_order->note",$sales_order->note,['id'=>'focus','readonly']) !!}</div></td>
+                  <td align="center"><div style='width:70px;text-align:center'>
                       <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
-                  $sales_order->id }} " style='width:50%; height:20px;'>
-                  </td>
+                  $sales_order->id }} " >
+                  </div></td>
 
 <?php
     $exp_compo = explode('|',$sales_order->composition);
@@ -187,8 +178,8 @@ error_reporting(0);
           @endforeach
           <tr>
             <td align='center'><font color='red'><b>Total</b></font></td><td></td><td></td><td></td><td></td>
-            <td></td><td></td><td align='center'><b><?php echo $quantity; ?></td>
-            <td></td>
+            <td></td><td></td><td class='numericvalcol'><b><?php echo $quantity; ?></td>
+            <td></td><td></td>
           </tr>
           </tbody>
 
@@ -198,7 +189,7 @@ error_reporting(0);
 <div id="DivIdToPrint" class="details" style="display:none">
   <table border='1' id='test' >
 
-      <thead class="bg-dark" style="color: white">
+      <thead class="bg-dark" >
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
           <th style="vertical-align: middle">

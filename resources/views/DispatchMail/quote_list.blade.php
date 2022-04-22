@@ -2,104 +2,128 @@
 
 @else
 @extends('layouts.dashboard')
+<style>
+  /******************** flex csss **************************** */
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+ 
+</style>
 @section('section')
 <!-- old Quotation list -->
-<form method="post" action="{{url('/Quotation/list')}}"  class="form" name="form">
+
+
+
+<form method="post" action="{{url('/Quotation/list')}}"  class="form-inline" name="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-left">
-    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-    <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
-<!--
-  </div>
-<div class="float-left">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
--->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 
-<font size='5px'><b>List Of Quotation</b></font>
-  <!--      </div>
+<center><font size='5px'><b>List Of Quotation</b></font></center><br><br>
 
-
-
-  <div class="float-right">
-  -->
 <?php
-error_reporting(0);
-
-?>
-  </div>
-  <br>
-  <br>
-  <?php
    $year=date('Y');
    ?>
-<center>
-  <h5>From : <input type="date" name="from" style="font-size:20px;height:5%;"  value='<?php echo $from;?>'>
-    				To : <input type="date" name="to" style="font-size:20px;height:5%;"  value='<?php echo $to;?>'>&nbsp;
-          Party Name :   <input list="p_name" name="p_name" id='p_name1' value="{{ $pname }}" style="width:300px;height:5%;" onfocusout='companyvalidation();'>
-            <datalist id="p_name" name="p_name">
-              <?php
-              foreach ($sundry_data as $key => $value)
-              {
-                echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
-              }
-              ?>
-            </datalist>
-          </h5>
 
-<hr/>
-</center>
+<div class="userflex-container">
+         
+          <div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'  ></div>
 
-<table class="table table-bordered" id='demo'>
+          <div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'  value='<?php echo $to;?>'></div>
+  
+          <div>
+                    <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
+                    <input list="p_name" name="p_name" id='p_name1' value="{{ $pname }}"  onfocusout='companyvalidation();' class="form-control input-sm">
+                    <datalist id="p_name" name="p_name"  >
+                      <?php
+                      foreach ($sundry_data as $key => $value)
+                      {
+                        echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
+                      }
+                      ?>
+                    </datalist>  
 
-    <thead class="bg-dark">
+          </div>
 
+          <div>
+          <input type="submit" id="submit" name='submit' class="btn btn-primary" style="margin-top:0px" value='Display'>
+          </div>
+
+          <div>
+          <input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="Clear Selection">  
+          </div>
+
+
+  <div>
+  <?php
+error_reporting(0);
+?>
+  </div>
+
+</div>
+<style>
+  thead tr th {
+    height: 30px;
+    line-height: 20px;
+    vertical-align:top;
+    /*text-align: left;*/
+}
+</style>
+
+
+
+  <br>
+  
+
+
+<div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;"  >
+      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+        <thead>
     <tr>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        
+        <th style='vertical-align:top;'>
               Quotation No
             </th>
-        <th style="vertical-align: middle">
+        <th style='vertical-align:top;'>
               Date
             </th>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+       
+        <th style='vertical-align:top;'>
               Party Name
               </th>
-      <th style="vertical-align: middle">
+      <th style='vertical-align:top;'>
                     Composition
                     </th>
-      <th style="vertical-align: middle">
+      <th style='vertical-align:top;'>
                            Size
                           </th>
-      <th style="vertical-align: middle">
+      <th style='vertical-align:top;'>
          Rate
         </th>
-      <th style="vertical-align: middle">
+      <th style='vertical-align:top;'>
             Quantity<br>(In Kg.)
                         </th>
-      <th style="vertical-align: middle">Sub Total
+      <th style='vertical-align:top;'>Sub Total
       </th>
 
-      <th style="vertical-align: middle">
+      <th style='vertical-align:top;'>
                   SGST
       </th>
-        <th style="vertical-align: middle">
+        <th style='vertical-align:top;'>
                       CGST
         </th>
-        <th style="vertical-align: middle">
+        <th style='vertical-align:top;'>
               IGST
         </th>
-        <th style="vertical-align: middle">
+        <th style='vertical-align:top;'>
                   Total
         </th>
 
 
           </tr>
     </thead>
-      </nav>
+      
     <tbody>
       <?php
       if(empty($quote_datas[0]))

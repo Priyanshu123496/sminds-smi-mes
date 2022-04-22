@@ -4,6 +4,20 @@
     {!! Form::open(['id'=>'frm']) !!}
 @endif
 <!-- This file is not used instead of this using newso.blade.php-->
+<style>
+ label{
+font-size:14px;   
+ }  
+ 
+ 
+.col-form-label
+{
+  font-size:14px;
+  vertical-align:top;
+}
+
+</style>
+
 <?php
 error_reporting(0);
 ?>

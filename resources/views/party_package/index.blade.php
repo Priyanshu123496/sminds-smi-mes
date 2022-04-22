@@ -5,26 +5,26 @@
   <form method="post" action="{{action('party_packageController@index')}}"  class="form">
 
   <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-right">
-        <a href="#modalForm" data-toggle="modal" data-href="{{url('party_package/create')}}"
-           class="btn btn-primary">Add New Party Package </a>
-  <!--  </div>
-    <div class="float-right">
 
-    -->  <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'>
-<!--
-    </div>
-    <div class="float-left">
+  <center>
+  <font><h1 style="font-size: 2.5rem">Party wise Package List</h1></font><br>
+</center>
 
-    -->    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Clear Selection'>
+   <div class="userflex-container">
+        <div><a href="#modalForm" data-toggle="modal" data-href="{{url('party_package/create')}}"
+           class="btn btn-primary">Add New Party Package </a></div>
 
-    </div>
-    <center><h1 style="font-size: 2.5rem">Party wise Package List</h1></center>
+         <div><input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Display'></div>  
+         <div> <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Clear Selection'></div>
+   </div>
+
+
+   
     <hr/>
-<table class="table table-bordered bg-light" id='demo' style="width:100%">
+    <div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
+      <table class="table table-bordered table-responsive" style='border: 1px solid #ddd;' >
 
-        <thead class="bg-dark">
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
             <th style="vertical-align: middle">
@@ -34,10 +34,10 @@
                     package
                 </th>
 
-            <th width="130px" style="vertical-align: middle">Action</th>
+            <th  style="vertical-align: middle">Action</th>
         </tr>
         </thead>
-          </nav>
+         
         <tbody>
           <tr>
 <?php
@@ -56,7 +56,7 @@ error_reporting(0);
                   <option value='Advance'>Advance</option>
                   <option value='Super Advance'>Super Advance</option>
               </select></td>
-
+              <td></td>   
           </tr>
         @php
             $i=1;
@@ -69,15 +69,15 @@ error_reporting(0);
                 <td style="vertical-align: middle">{{ $party_package_data->package }}</td>
 
                 <td style="vertical-align: middle" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('party_package/update/'.$party_package_data->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i></a>
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$party_package_data->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                 </td>
             </tr>
@@ -85,6 +85,7 @@ error_reporting(0);
         </tbody>
 
     </table>
+</div>
 
 @endguest
 @stop

@@ -24,17 +24,699 @@ use Auth;
 */
 class DrawController extends Controller
 {
+//added by Anjali Omkar:27/05/2022:Rolling under shopfloor
+public function getRollingdata(request $request)
+{
 
-    //draw function start main index
+  $q = intval($request->q);
+
+  
+
+  $wocheckdata  =DB::table('rolling')
+                 ->where('rolling_id' , $q)
+                 ->where('status' , 'Started')
+                 ->get();
+                
+  if(count($wocheckdata) > 0)
+  {
+    echo $wocheckdata;
+  }        
+  else
+  {
+    echo '0';
+  }         
+}
+
+public function rolling(request $request)
+{
+  /*$record = DB::table("work_orders")
+            ->select('*')
+            ->where('Size','like', '%'.'X'.'%')
+            ->where('WO_status','pending')
+            ->whereNotIn('id',function($query) {
+
+    $query->select('wo_id')->from('rolling')->where('status' , 'finished'); 
+ 
+ })->get();*/
+
+
+  
+
+  $wocheckdata  =DB::table('rolling')
+                   ->where('status' , 'Started')
+                 ->get();
+  $record = DB::table('work_orders')
+                 ->where('Size','like', '%'.'X'.'%')
+                 ->orwhere('Size','like', '%'.'*'.'%')
+                 ->where('WO_status','pending')
+                 ->get();                
+  if(count($wocheckdata) > 0) // if wo is started 
+  {
+    $DisplayWorkOrders =  DB::table('rolling')    
+    ->orderBy('rolling_id' , 'DESC')
+    ->take(3)
+    ->get();
+   
+    $existrollingid =  $wocheckdata[0]->rolling_id;
+    $existwoid      =  $wocheckdata[0]->wo_id;
+
+   } 
+  else
+  {
+    $DisplayWorkOrders = DB::table('rolling')
+    ->where('status' , 'finished')
+    ->orderBy('rolling_id' , 'DESC')
+    ->take(3)
+    ->get();  
+
+    $existrollingid = 0;
+    $existwoid      = 0; 
+  }          
+
+if ($request->isMethod('get'))
+  {   
+   return view('draw.rolling' , compact('record' , 'DisplayWorkOrders' , 'existrollingid','existwoid'));       
+  }
+else
+  {
+   // $roll_1_thickness = $roll_2_thickness = $roll_3_thickness = $roll_4_thickness = 0;
+   // $roll_1_width =  $roll_2_width =  $roll_3_width =  $roll_4_width = 0;
+    $weight  = 0;
+
+    //dd($request);
+        $Wo_id            = $request->WO ;
+        $draw_size        = $request->diesize;
+        $roll_1_thickness = $request->rollingsize1;
+        if($roll_1_thickness =='')
+        {
+          $roll_1_thickness = 0;
+        }
+        $roll_1_width     = $request->rollingwidth1;
+        if( $roll_1_width =='')
+        {
+          $roll_1_width = 0;
+        }
+        $roll_2_thickness = $request->rollingsize2;
+        if($roll_2_thickness =='')
+        {
+          $roll_2_thickness = 0;
+        }
+        $roll_2_width     = $request->rollingwidth2;
+        if($roll_2_width =='')
+        {
+          $roll_2_width = 0;
+        }
+        $roll_3_thickness = $request->rollingsize3;
+        if($roll_3_thickness =='')
+        {
+          $roll_3_thickness= 0;
+        }
+        $roll_3_width     = $request->rollingwidth3;
+        if($roll_3_width =='')
+        {
+          $roll_3_width = 0;
+        }
+        $roll_4_thickness = $request->rollingsize4;
+        if( $roll_4_thickness =='')
+        {
+          $roll_4_thickness = 0;
+        }
+        $roll_4_width     = $request->rollingwidth4;
+        if($roll_4_width=='')
+        {
+          $roll_4_width = 0;
+        }
+        $weight           = $request->weight; 
+        if( $weight=='')
+        {
+          $weight = 0;
+        }
+       
+    $datasubmitflag = 0;
+    if(isset($request->Start))
+      {        
+          DB::insert('insert into rolling (wo_id,draw_size,roll_1_thickness,roll_1_width,roll_2_thickness,roll_2_width,roll_3_thickness,	roll_3_width , roll_4_thickness , roll_4_width , weight , status)
+                                                        values(?,?,?,?,?,?,?,?,?,?,?,?)',[$Wo_id,$draw_size,$roll_1_thickness,$roll_1_width,$roll_2_thickness,$roll_2_width,$roll_3_thickness,$roll_3_width,$roll_4_thickness,$roll_4_width,$weight, 'Started']);
+                                                             
+          $datasubmitflag  = 1;                                       
+      }
+      if(isset($request->Stop))
+      {
+        $rollingid = $request->rollingidhidden;
+        DB::table('rolling')
+        ->where('rolling_id', $rollingid)
+        ->update([
+                   'weight' =>  $weight,                   
+                   'status' => 'finished'
+        ]);
+
+        $datasubmitflag  = 1;   
+      }  
+      
+      if($datasubmitflag == 1)
+      {
+        echo "<script>window.location.replace('/Draw/Rolling');</script>";
+      }
+  }  
+
+
+}
+
+//========================================================================================================
+//added by Anjali Omkar:21/12/2021: Draw Planning : jira task  SMI-36
+
+public function planning (request $request)  {
+
+    error_reporting(0);
+    $flag=0;
+
+    $WOsForMachine1 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 1)
+    ->get();
+
+$WOsForMachine2 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 2)
+    ->get();
+
+$WOsForMachine3 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 3)
+    ->get();
+
+$WOsForMachine4 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 4)
+    ->get();
+
+$WOsForMachine5 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 5)
+    ->get();
+
+$WOsForMachine6 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 6)
+    ->get();
+
+$WOsForMachine7 = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')
+    ->where('draw.Machine_no', 7)
+    ->get();
+
+
+
+
+   /* $draw_data = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->where('draw.planning_status','!=','finished')
+    ->orderBy("draw.Machine_No",'asc')->get(); */
+
+    $draw_data = DB::table('draw')
+    ->where('draw.planning_status','!=','finished')
+    ->orderBy("Machine_No",'asc')->get();
+
+
+
+    /*$WOsForMachine = DB::table('draw')
+            ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+            ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+            ->where('draw.Machine_no', $q)
+            ->get(); */
+
+    if(count($draw_data) > 0)
+    {
+    $flag=1;
+    }
+    $user_party = DB::table('users')
+                ->where('name',Auth::user()->name)
+              ->pluck('company_name');
+
+    $party_package = DB::table('party_packages')
+                    ->where('party_name',$user_party[0])
+                    ->pluck('package');
+
+    $access_pages = DB::table('pages');
+    if($party_package[0] == 'Basic')
+    {
+      $access_pages->where('Basic','yes');
+    }
+    if($party_package[0] == 'Advance')
+    {
+      $access_pages->where('Advance','yes');
+    }
+    if($party_package[0] == 'Super_Advance')
+    {
+      $access_pages->where('Super_Advance','yes');
+    }
+
+    $access_pages=$access_pages->get();
+    $user_party = DB::table('users')
+                ->where('name',Auth::user()->name)
+              ->pluck('company_name');
+
+    $party_package = DB::table('party_packages')
+                    ->where('party_name',$user_party[0])
+                    ->pluck('package');
+
+  $access_pages = DB::table('pages');
+  if($party_package[0] == 'Basic')
+  {
+    $access_pages->where('Basic','yes');
+  }
+  if($party_package[0] == 'Advance')
+  {
+    $access_pages->where('Advance','yes');
+  }
+  if($party_package[0] == 'Super_Advance')
+  {
+    $access_pages->where('Super_Advance','yes');
+  }
+
+  $access_pages=$access_pages->get();
+  foreach ($access_pages as $key => $value)
+  {
+    // code...
+    $sub_type[]=$access_pages[$key]->sub_type;
+  }
+
+  $sub_type = array_unique($sub_type);
+
+
+    $DistinctMachineNo = DB::table('draw')
+                          ->select('Machine_no')
+                          ->orderBy("Machine_No",'asc')
+                          ->distinct()->get();
+   // $DistinctMachineNo = array_unique($DistinctMachineNo);
+
+   $Allcompositions = DB::table('compositions')
+   ->get();
+
+    $NotDispatchedWorkOrdersarray = DB::table('work_orders')
+                                    ->select('id' , 'WO_status')
+                                    ->where('WO_status','pending')
+                                    ->get();
+
+
+      if ($request->isMethod('get'))
+        {
+          return view('draw.planning',compact('Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
+        }
+      else
+        {//else1
+                //dd($request);
+                $submit_value = $request->submit;
+               if($submit_value == "save")
+                {
+                         // dd($request);
+                          $row_count          = $request->post_row_count; //composition inletwiresize WT
+                          if($row_count == '')
+                          {
+                            $submitted = 1;
+                          }
+                          else
+                          {
+                                  $originalrows       = $request->originalrows + 1;
+
+                                  $MachineNo = $request->draw; //newWO WT
+
+                                  $NewWo         = "";
+                                  $concat_compo  = "";
+                                  $concat_inletwiresize   ="";
+                                  $concat_quantity = '';
+                                  $submitted = 0;
+                                  $NewCompo = '' ;
+                                  $NewSize  = '';
+
+
+                                for ($i = $originalrows; $i <= $row_count; $i++)
+                                {
+                                  $NewWo                = $request->newWO[$i];
+                                  if($NewWo != '0')
+                                      {
+                                          $NewWo                = $request->newWO[$i]; //composition size
+                                          $NewCompo             = $request->composition[$i];
+                                          $NewSize              = $request->size[$i];
+                                          $concat_inletwiresize = $request->inletwiresize[$i];
+                                          $concat_diesize       = $request->diesize[$i];
+                                          $concat_WT            = $request->WT[$i];
+
+                                          DB::table('draw')->insert([
+                                            'Machine_no' => $MachineNo,
+                                            'Melting_Batch_No' =>$NewCompo,
+                                            'wo_final_size' =>$NewSize ,
+                                            'wo_no' => $NewWo ,
+                                            'Inlet_wire_size' => $concat_inletwiresize,
+                                            'Die_size' =>  $concat_diesize ,
+                                            'WT' => $concat_WT ,
+                                            'planning_status' => 'planned'
+                                          ]);
+                                      }
+                                    else
+                                      {
+                                        $NewWo                = $request->newWO[$i];  //Compocmb
+                                        $NewCompo             = $request->Compocmb[$i];
+                                        $NewSize              = $request->size[$i];
+                                        $concat_inletwiresize = $request->inletwiresize[$i];
+                                        $concat_diesize       = $request->diesize[$i];
+                                        $concat_WT            = $request->WT[$i];
+
+                                        DB::table('draw')->insert([
+                                          'Machine_no' => $MachineNo,
+                                          'Melting_Batch_No' =>$NewCompo,
+                                          'wo_final_size' =>$NewSize ,
+                                          'wo_no' => $NewWo ,
+                                          'Inlet_wire_size' => $concat_inletwiresize,
+                                          'Die_size' =>  $concat_diesize ,
+                                          'WT' => $concat_WT ,
+                                          'planning_status' => 'planned'
+                                        ]);
+                                      }
+
+                                  $NewWo         = "";
+                                  $concat_compo  = "";
+                                  $concat_inletwiresize   ="";
+                                  $concat_quantity = '';
+                                  $submitted = 0;
+
+                                if($i == $row_count)
+                                {
+                                  $submitted = 1;
+                                }
+                                }
+                          }
+                          if($submitted == 1)
+                          {
+                          echo "<script>window.location.replace('/Draw/planning');</script>";
+                          }
+                  }
+
+
+        }//else1
+  }
+
+//21/12/2021 added by Anjali : the functionality for draw planning
+
+ function getComposition(request $request)
+ {
+
+  $q = intval($request->q);
+
+  $FetchCompoVal = DB::table('work_orders')
+                   ->select('Composition')
+                   ->where('id', $q)
+                   ->get();
+  echo $FetchCompoVal[0]->Composition;
+ }
+
+ function getSize(request $request)
+ {
+  $q = intval($request->q);
+
+   $FetchSizeVal = DB::table('work_orders')
+                   ->select('Size')
+                   ->where('id', $q)
+                   ->get();
+  echo $FetchSizeVal[0]->Size;
+
+ }
+
+ function getDieSize(request $request)
+ {
+  $q = intval($request->q);
+
+   $FetchSizeVal = DB::table('draw')
+                   ->select('Die_size')
+                   ->where('id', $q)
+                   ->get();
+  echo $FetchSizeVal[0]->Size;
+
+ }
+
+
+
+//=====================================================================================================
+
+  public function Pdata(request $request)
+   {
+      $flag = 0;
+      $q = intval($request->q);
+
+      $originalrows = 0;
+
+     /* $WOsForMachine = DB::table('draw')
+            ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+            ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+            ->where('draw.planning_status','!=','finished')
+            ->where('draw.Machine_no', $q)
+            ->get(); */
+      $WOsForMachine = DB::table('draw')
+            ->where('draw.planning_status','!=','finished')
+            ->where('draw.Machine_no', $q)
+            ->get();
+
+      $originalrows = count($WOsForMachine);
+
+      //echo $WOsForMachine;
+
+      if(count($WOsForMachine) > 0) { $flag = 1; }
+
+      echo "<input type='hidden' class='originalrows' id='originalrows' name='originalrows' value='".$originalrows."'>";
+
+      //if ($flag == 1)
+
+      {
+      echo "<div  class='table-responsive' style='overflow:auto;'>";
+
+      echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;' id='wotable'>";
+      echo "<thead>";
+      echo "<tr>";
+                   echo "<th style='width:70px'>WO <br> (वर्क आर्डर न.) </th>";
+
+                    echo "<th style='width:70px'>Composition <br> (कम्पोझीशन)</th>";
+                    echo "<th style='width:70px'>WO Size <br> (वर्क आर्डर साइज) </th>";
+                    echo "<th style='width:70px'>Inlet Wire Size <br> (स्टार्ट साइज)</th>";
+                    echo "<th style='width:70px'>Die Size <br> (डाई साइज)</th>";
+                    echo "<th style='width:70px'>Quantity <br> (वजन)</th>";
+
+                    echo "<th style='width:70px'>Status <br> (स्टेटस)</th>";
+
+                    echo "<th style='width:70px'><a class='btn btn-success' title='Add' style='font-size:14px;' onclick='insertRow();'>
+                                    + </a></th>";
+      echo "</tr>";
+      echo "</thead>";
+
+      echo "<tbody>";
+
+      foreach($WOsForMachine AS $key => $value)
+                        {
+                          $round_wo = 0;
+                            echo "<tr>";
+                            $round_wo = $WOsForMachine[$key]->wo_no % 1000;
+                            echo "<td  style='width:70px'>".$round_wo."</td>";
+
+
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->Melting_Batch_No."</td>";
+
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->wo_final_size."</td>";
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->Inlet_wire_size."</td>";
+
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->Die_size."</td>";
+
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->WT."</td>";
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->planning_status."</td>";
+
+
+                            echo "<td style='width:50px'>";
+                            echo "<input type = 'hidden' id=drawarr['".$WOsForMachine[$key]->draw_id."'] name=drawarr['".$WOsForMachine[$key]->draw_id."'] value='".$WOsForMachine[$key]->draw_id."' />";
+                            if($WOsForMachine[$key]->planning_status == 'Planned' || $WOsForMachine[$key]->planning_status == 'planned')
+                            {
+                              echo "<a class='btn btn-danger' title='Delete' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$WOsForMachine[$key]->draw_id." , $q );'>
+                                    <i class='fa fa-trash-o'></i></a> ";
+                            }
+                            echo "</td>";
+
+                            echo "</tr>";
+                        }
+      echo "</tbody>";
+
+      echo "</table>";
+
+      echo '<br>';
+
+      echo '<center> <div  class="form-group" > ';
+
+      echo "<input type='submit' id='submit' name='submit' onclick='return consolidate();' value='save'  class='btn btn-success btn-lg'/>";
+
+      echo ' </div> </center>';
+
+      echo "</div>";
+      }
+
+
+  }
+
+
+//===============================================================================================
+function deldraw(Request $request, $id)
+{
+  //dd($request);
+   DB::table('draw')->where('draw_id','=',$id)->delete();
+
+  echo $draw_data = DB::table('draw')
+                            ->where('End_Time' , '0' )             // added by Anjali Omkar:25/12/2021:jira task:SMI-36
+                            ->orderBy("Machine_No",'asc')
+                            ->get();
+}
+
+//01/12/2021 added by Anjali : the functionality for draw planning
+
+/*
+public function drawplanning (request $request)
+{
+  error_reporting(0);
+          $flag=0;
+
+   /*
+
+   SELECT `MachineNo` , WorkOrderNo , WorkOrderStatus FROM
+   ( SELECT MachineNo , WO1 AS WorkOrderNo , WO1_Status AS WorkOrderStatus
+   FROM draw_planning
+   UNION ALL
+   SELECT MachineNo , WO2 AS WorkOrderNo , WO2_Status AS WorkOrderStatus
+   FROM draw_planning
+   UNION ALL
+   SELECT MachineNo , WO3 AS WorkOrderNo , WO3_Status AS WorkOrderStatus
+   FROM draw_planning
+   UNION ALL
+   SELECT MachineNo , WO4 AS WorkOrderNo , WO4_Status AS WorkOrderStatus
+   FROM draw_planning
+   UNION ALL
+   SELECT MachineNo , WO5 AS WorkOrderNo , WO5_Status AS WorkOrderStatus FROM draw_planning )
+   AS A ORDER BY MachineNo , WorkOrderNo;
+
+   $reserves = DB::table('reserves')->selectRaw('*, count(*)')->groupBy('day');
+
+
+
+  $drawPlanning_data = DB::table('draw_planning')
+                      ->select('*')
+                      ->orderBy("MachineNo",'asc')
+                      ->get();
+
+  $CounterQry =    DB::table('draw_planning')
+                      ->selectRaw('MachineNo,count(*) AS MWoCounter')
+                      ->groupBy('MachineNo')
+                      ->orderBy("MachineNo")
+
+                      ->get();
+
+  if(count($drawPlanning_data) > 0)
+                      {
+                        $flag=1;
+                      }
+
+  return view('draw.DrawPlanning' , compact('drawPlanning_data' , 'CounterQry' , 'WOCounterArr'));
+
+
+}
+*/
+
+
+  //draw function start main index
+
+  //=====================================================================================================
+  function getdrawComposition(request $request)
+ {
+  $q = intval($request->q);
+
+  $FetchCompoVal = DB::table('draw')
+                      ->select('Melting_Batch_No')
+                      ->where('draw_id', $q)
+                      ->get();
+
+
+  echo $FetchCompoVal[0]->Melting_Batch_No;
+ }
+
+ function getdrawinletwiresize(request $request)
+ {
+  $q = intval($request->q);
+
+  $FetchSizeVal = DB::table('draw')
+  ->select('Inlet_wire_size')
+  ->where('draw_id', $q)
+  ->get();
+
+
+echo $FetchSizeVal[0]->Inlet_wire_size;
+
+
+ }
+
+ function getdrawdiesize(request $request)
+ {
+
+  //dd($request);
+  $q = intval($request->q);
+
+  $Fetchdiesize = DB::table('draw')
+                      ->select('Die_size')
+                      ->where('draw_id', $q)
+                      ->get();
+
+  echo $Fetchdiesize[0]->Die_size;
+
+ }
+  //======================================================================================================
     public function index (request $request)
     {
           error_reporting(0);
           $flag=0;
+
+          $DistinctMachineNo = DB::table('draw')
+                              ->select('Machine_no')
+                              ->orderBy("Machine_No",'asc')
+                              ->distinct()->get();
+
+          /*  new query of $draw_data : added by anjali omkar 3/1/2021 :jira task 45    */
           $draw_data = DB::table('draw')
-                            ->whereIn('draw_id',DB::table('draw')->addSelect(DB::raw('Max(draw_id) as total'))
-                            ->groupBy(DB::raw("Machine_No")))
+                            ->where('End_Time' , '0' )             // added by Anjali Omkar:25/12/2021:jira task:SMI-36
                             ->orderBy("Machine_No",'asc')
                             ->get();
+
+          /*  original query of $draw_data : commented by anjali omkar 3/1/2021 :jira task 45
+          $draw_data = DB::table('draw')
+                               ->where('End_Time' , '0' )
+                             //->where('planning_status','planned')
+                             //->orwhere('planning_status','started')
+                             ->whereIn('draw_id',DB::table('draw')->addSelect(DB::raw('Max(draw_id) as total'))
+                             ->groupBy(DB::raw("Machine_No")))
+                             ->orderBy("Machine_No",'asc')
+                             ->get(); */
+
+
           if(count($draw_data) > 0)
           {
             $flag=1;
@@ -65,13 +747,14 @@ class DrawController extends Controller
           $access_pages=$access_pages->get();
           $user_party = DB::table('users')
                       ->where('name',Auth::user()->name)
-                    ->pluck('company_name');
+                      ->pluck('company_name');
 
           $party_package = DB::table('party_packages')
                           ->where('party_name',$user_party[0])
                           ->pluck('package');
 
           $access_pages = DB::table('pages');
+
           if($party_package[0] == 'Basic')
           {
             $access_pages->where('Basic','yes');
@@ -86,6 +769,7 @@ class DrawController extends Controller
           }
 
           $access_pages=$access_pages->get();
+
           foreach ($access_pages as $key => $value)
           {
             // code...
@@ -95,7 +779,7 @@ class DrawController extends Controller
           $sub_type=array_unique($sub_type);
           if ($request->isMethod('get'))
             {
-               return view('draw.index',compact('draw_data','flag','access_pages','sub_type'));
+               return view('draw.index',compact('draw_data','flag','access_pages','sub_type','DistinctMachineNo'));
             }
           //on submit code
           else
@@ -103,7 +787,9 @@ class DrawController extends Controller
             //on start button insert data
             if(isset($request->Start))
             {
-                	$date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
+                  //dd($request);
+
+                  $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
                 	$Start = $date->format('H:i a');
                 	$machine = $request->machine_no;
                 	$Start_Size = $request->Start_Size;
@@ -123,13 +809,96 @@ class DrawController extends Controller
                   if($wo_id == "no")
                 		{
                 			echo "<script>alert('Select any Wo');</script>";
-                      //return \App::make('redirect')->back();
+
                 		}
                 		else
                 		{
-                      DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time)
-                                                    values(?,?,?,?,?,?,?)',[$machine,$batch,$wo_id,$Start_Size,$Die_Size,$WT,$Start]);
-                     return \App::make('redirect')->back();
+                      //Added by Anjali Omkar:25/12/2021
+
+                      $invaliddata = 0;
+
+                      $posteddrawID   = $wo_id ; //the actual posted value is drawid
+
+
+                     if( $posteddrawID > 0)
+                     {
+                      $FetchWorkOrderID = DB::table('draw') //fetch work order id
+                                          ->select('wo_no')
+                                          ->where('draw_id',$posteddrawID)
+                                          ->get();
+
+                      $tempwoid         =   $FetchWorkOrderID[0]->wo_no;
+
+
+                      $CheckWorkorderStatus =  DB::table('draw')
+                                              ->where('draw_id',$posteddrawID)
+                                             // ->where('wo_no',$wo_id)
+                                              ->pluck('planning_status');
+
+                      $CheckDrawStatus      = DB::table('draw')
+                                              ->select('wo_no', 'planning_status')
+                                              ->where('Machine_no', $machine)
+                                             // ->where('draw_id',$posteddrawID)
+                                              ->get();
+
+                      if($CheckDrawStatus[0]->wo_no != '' &&  $CheckDrawStatus[0]->wo_no > 0)  //check if another wo is assigned to this draw and its status
+                          {
+                            if($CheckDrawStatus[0]->planning_status == 'started' || $CheckDrawStatus[0]->planning_status == 'Started')
+                                {
+                                   echo "<script>alert('Another work order is already assigned to this draw');</script>";
+                                   $invaliddata = 1;
+                                }
+                          }
+
+                        /* if(count($CheckWorkorderStatus) > 0) // check if work order is present in draw table
+                            {
+                              if($CheckWorkorderStatus[0] == 'started' ||  $CheckWorkorderStatus[0] == 'Started')
+                                  {
+                                    $invaliddata = 1;
+                                  }
+                            } */
+
+                        }
+                        else
+                        {
+                          $tempwoid = 0;  // for zero number work order id
+                          $invaliddata = 0 ;
+                        }
+
+                      if($invaliddata == 0)
+                      {
+                        $checkdrawinfo =  DB::table('draw')
+                        ->where('Machine_no',$machine)
+                        ->where('wo_no',$tempwoid)
+                        ->where('draw_id',$posteddrawID)
+                        ->where('planning_status', 'planned')
+                        ->get();
+
+                        if(count($checkdrawinfo) > 0)
+                        {
+                          DB::table('draw')
+                          ->where('Machine_no',$machine) //draw_id
+                         // ->where('wo_no',$wo_id)
+                         ->where('draw_id',$posteddrawID)
+                          ->update([
+                                     'Machine_no' => $machine,
+                                     'Melting_Batch_No' => $batch,
+                                     //'wo_no' => $wo_id,
+                                     'Inlet_wire_size' => $Start_Size,
+                                     'Die_size' => $Die_Size,
+                                     'WT' => $WT,
+                                     'Start_Time' => $Start ,
+                                     'planning_status' => 'Started'
+                          ]);
+
+                        }
+                        else
+                        {
+                            DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time,	planning_status)
+                                                        values(?,?,?,?,?,?,?,?)',[$machine,$batch,$tempwoid,$Start_Size,$Die_Size,$WT,$Start, 'Started']);
+                        }
+                              return \App::make('redirect')->back();
+                      }
 
                 		}
                     exec("C:\python34\python C:\Users\admin\PycharmProjects\reset_draw_counters\reset_draw_counters.py $machine");
@@ -138,7 +907,7 @@ class DrawController extends Controller
             //on stop button update data
             if(isset($request->Stop))
             {
-
+                 //dd($request);
                 $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
                 $stop = $date->format('H:i a');
               	$machine = $request->machine_no;
@@ -146,46 +915,133 @@ class DrawController extends Controller
               	$Die_Size = $request->Die_Size;
               	$WT = $request->WT;
             		$batch = $request->batch_no;
-            		$wo_id = $request->wo_id;
+            		$posteddrawID = $request->draw_id;
+                //$posteddrawID   = $wo_id ;
             	  DB::table('draw')
-                	 ->where('Machine_no',$machine)
-                   ->where('wo_no',$wo_id)
-                   ->where('Melting_Batch_No',$batch)
+                   ->where('draw_id',$posteddrawID)
                    ->update([
                               'Machine_no' => $machine,
                               'Melting_Batch_No' => $batch,
-                              'wo_no' => $wo_id,
+                             // 'wo_no' => $wo_id,
                               'Inlet_wire_size' => $Start_Size,
                               'Die_size' => $Die_Size,
                               'WT' => $WT,
-                              'End_Time' => $stop
+                              'End_Time' => $stop ,
+                              'planning_status' => 'finished'
                    ]);
                   exec("C:\python34\python C:\Users\admin\PycharmProjects\reset_draw_counters\move_draw_to_registers.py $machine");
               		return \App::make('redirect')->back();
             }//end stop
             return \App::make('redirect')->back();
-          } //end else*/
+          } //end else
 
   } //ending draw function
+
+
 
 //dispay data format function
 public function data(request $request)
 {
       $q = intval($request->q);
-      $dflag=0;
+      $dflag=0;  $density  = 0;
+
+     /* $WOsForMachine = DB::table('draw')
+      ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+      ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+      ->where('draw.planning_status','!=','finished')
+      ->where('draw.Machine_no', $q)
+      ->get();*/
+
+      $WOsForMachine = DB::table('draw')
+      ->where('draw.planning_status','!=','finished')
+      ->where('draw.Machine_no', $q)
+      ->get();
+
+$originalrows = count($WOsForMachine);
+
+//echo $WOsForMachine;
+
+if(count($WOsForMachine) > 0) //{ $flag = 1; }
+
+{
+echo "<div  class='table-responsive' style='overflow:auto;'>";
+
+echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;' id='wotable' border='1'>";
+echo "<thead>";
+echo "<tr>";
+             echo "<th style='width:70px'>(वर्क आर्डर न.)<br>WO</th>";
+
+              echo "<th style='width:50px'>(कम्पोझीशन)<br>Composition</th>";
+              echo "<th style='width:50px'>(वर्क आर्डर साइज)<br>WO Size</th>";
+              echo "<th style='width:50px'>(स्टार्ट साइज)<br>Inlet Wire Size</th>";
+              echo "<th style='width:50px'>(डाई साइज)<br>Die Size</th>";
+              echo "<th style='width:50px'>(वजन)<br>Quantity</th>";
+
+              echo "<th style='width:50px'>(स्टेटस)<br>Status</th>";
+
+echo "</tr>";
+echo "</thead>";
+
+echo "<tbody>";
+
+foreach($WOsForMachine AS $key => $value)
+                  {
+                      echo "<tr>";
+                      echo "<td  style='width:70px'>".($WOsForMachine[$key]->wo_no % 1000)."</td>";
+
+
+
+                      echo "<td style='width:50px'>".$WOsForMachine[$key]->Melting_Batch_No."</td>";
+
+
+                      echo "<td style='width:50px'>".$WOsForMachine[$key]->wo_final_size."</td>";
+
+                      echo "<td style='width:50px'>".$WOsForMachine[$key]->Inlet_wire_size."</td>";
+
+
+                      echo "<td style='width:50px'>".$WOsForMachine[$key]->Die_size."</td>";
+
+
+                      echo "<td style='width:50px'>".$WOsForMachine[$key]->WT."</td>";
+
+                      echo "<td style='width:50px'>".$WOsForMachine[$key]->planning_status."</td>";
+
+                      echo "</tr>";
+                  }
+echo "</tbody>";
+
+echo "</table><br><br>";
+
+
+$dflag= 0;
 
       if($q != "no")
       {
-          $cw_array=DB::table('work_orders')
+          //Commented by Anjali Omkar:4/1/2022:jira task SMI ERP/ SMI-45
+
+         /* $cw_array = DB::table('work_orders')
                   ->where('WO_status','pending')
-                  ->get();
+                  ->get(); */
+
+
+           //Added by Anjali Omkar:4/1/2022:jira task SMI ERP/ SMI-45
+          $cw_array = DB::table('draw')
+                      ->where('Machine_no',$q)
+                      ->where('planning_status', '!=' , 'finished') // Added by Anjali Omkar:27/12/2021
+                      ->get();
+
+
           //print($cw_array);
-          //assuming there would be on ly one row whose end_time is zero for that Machine_no
+          //assuming there would be only one row whose end_time is zero for that Machine_no
           //logic can be changed
+
           $array = DB::table('draw')
                   ->where('Machine_no',$q)
-                  ->where('End_Time',"0")
+                  ->where('planning_status','Started') // Added by Anjali Omkar:27/12/2021
                   ->get();
+
+          // echo $array;
+
           if(count($array) > 0)
           {
             $dflag=1;
@@ -203,66 +1059,91 @@ public function data(request $request)
               }
             }
           }
-          echo "<center><form method='post' action='{{action('DrawController@index')}}'><table style='font-size:30;'>
-        	<tr>";
-        	echo "<th><center>मशीन न.<br>(Machine No)</center></th>";
-        	echo "<th><center>गलाइ न.<br>Melting No*</center></th>";
-        	echo "<th><center>वर्क आर्डर न.<br>Wo No*</center></th>";
-        	echo "<th><center>स्टार्ट साइज<br>Inlet wire Size</center></th>
-        	</tr>";
-        	if($dflag == 1)
-        	{
-        		foreach($array AS $key => $value)
-        		{
-        			echo "<tr>";
-        			echo "<td><center><input type='number' name='machine_no' value='".$q."' readonly style='height:40px; width:80%; font-size:24;'></center></td>";
-        			echo "<td><center><input type='text' name='batch_no' value='".$array[$key]->Melting_Batch_No."' required style='height:40px; width:80%; font-size:24;'></center></td>";
-    					echo "<td><center><select name='wo_id' style='height:40px; width:100%; font-size:24;'>";
-    					$round_wo1 = $array[$key]->wo_no % 1000;
-    					echo "<option value='".$array[$key]->wo_no."'>".$round_wo1."</option>";
-    					echo "<option value='0'>0(test)</option>";
-              foreach ($cw_array as $key1 => $value1)
-    					{
-    						$round_wo = $cw_array[$key1]->id % 1000;
-    						echo "<option value=".$cw_array[$key1]->id." >".$round_wo."</option>";
-    					}
-    					echo "</select></center></td>";
-        			echo "<td><center><input type='number' step='0.01' name='Start_Size' value='".$array[$key]->Inlet_wire_size."' required style='height:40px; width:80%; font-size:24;'></center></td>";
-            	echo "</tr>";
-        		}//end foreach
-        	}//end if
 
-        	else
-        	{
-        		echo "<tr>";
-        		echo "<td><center><input type='number' name='machine_no' value='".$q."' readonly style='height:40px; width:80%; font-size:24;'></center></td>";
-            echo "<td><select name='batch_no' style='width:150px; height:50px;' required>";
-            for($i = 0; $i < count($composition_list);$i++){
-            echo "<option value=".$composition_list[$i].">".$composition_list[$i]."</option>";
-            }
-            echo "</select></center></td>";
-        		#echo "<td><center><input type='number' name='batch_no' required style='height:40px; width:80%; font-size:24;'></center></td>";
-      			echo "<td><center><select name='wo_id' required style='height:40px; width:80%; font-size:24;'>";
-      			//echo "<option value='no'>Select WO</option>";
-      			echo "<option value='0'>0(test)</option>";
-      			foreach ($cw_array as $key1 => $value)
-      			{
-      				$round_wo = $cw_array[$key1]->id % 1000;
-      				echo "<option value=".$cw_array[$key1]->id." >".$round_wo."</option>";
-      			}
-      			echo "</select></center></td>";
-        		echo "<td><center><input type='number' step='0.01' name='Start_Size' required style='height:40px; width:80%; font-size:24;'></center></td>";
-      		  echo "</tr>";
-        	}//end else
-        	echo "</table>";
-        	echo "<table style='font-size:30;'>
+          echo "<center>
+                        <form method='post' action='{{action('DrawController@index')}}'>
+                        <div class='table-responsive' ><table style='font-size:18px;line-height:25px' cellspacing='0' >
+        	              <tr>";
+        	                    echo "<th style='padding-right:9px'><center>मशीन न.<br>(Machine No)</center></th>";
+                              echo "<th style='padding-right:9px'><center>वर्क आर्डर न.<br>Wo No*</center></th>";
+        	                    echo "<th style='padding-right:9px'><center>कंपोझिशन<br>Composition</center></th>";
+        	                    echo "<th style='padding-right:9px'><center>स्टार्ट साइज<br>Inlet wire Size</center></th>
+        	               </tr>";
+
+
+        	            if($dflag > 0) // if wo is started for machine
+        	                {
+        		                foreach($array AS $key => $value)
+        		                  {
+                                echo "<tr>";
+                                echo "<td style='padding-right:9px'><center><input class='form-control' type='number' id='machine_no'  name='machine_no' value='".$q."' readonly ></center></td>";
+                                $round_wo1 = $array[$key]->wo_no % 1000;
+                                echo "<td style='padding-right:9px'><center>";
+                               /*  <select class='form-control' id='wo_id' name='wo_id' required  style='display:none'>";
+
+                                echo "<option value='".$array[$key]->wo_no."'>".$round_wo1."</option>";
+                                echo "<option value='0'>0(test)</option>";
+                                foreach ($array as $key1 => $value1)
+                                {
+                                  $round_wo = $array[$key1]->id % 1000;
+                                  echo "<option value=".$array[$key1]->id." >".$round_wo."</option>";
+                                }
+    					                 echo "</select> */
+    					       echo "<input type='hidden' id='draw_id' name='draw_id' value='".$array[$key]->draw_id."'>";
+                               echo "<input type='text' readonly='true'  id='wo_id' name='wo_id' value='".$round_wo1."' class='form-control'>";
+                               echo "</center></td>";
+
+                               echo "<td style='padding-right:9px'><center><input class='form-control' type='text' id='batch_no' name='batch_no' value='".$array[$key]->Melting_Batch_No."' required readonly='true'></center></td>";
+
+        			                 echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='0.01' id='Start_Size' name='Start_Size' value='".$array[$key]->Inlet_wire_size."' required readonly='true' ></center></td>";
+
+                               echo "</tr>";
+        	                 	 }//end foreach
+        	                }//end if
+        	              else
+        	                {
+                              echo "<tr>";
+                              echo "<td style='padding-right:9px'><center><input class='form-control' type='number' id='machine_no' name='machine_no' value='".$q."' readonly  ></center></td>";
+
+                              echo "<td style='padding-right:9px'><center>
+                                    <select class='form-control' name='wo_id' id='wo_id' required  onchange='showdrawcompo(this);showsdrawinletwiresize(this);showdrawdiesize(this);' >";
+                                    echo "<option value=''>Select</option>";
+
+                                    foreach ($cw_array as $key1 => $value)
+                                    {
+                                      $round_wo = $cw_array[$key1]->wo_no % 1000;
+                                      echo "<option value=".$cw_array[$key1]->draw_id." >".$round_wo."</option>";
+                                    }
+                                    echo "</select>";
+                                    echo "</center>
+                                   </td>";
+                                  echo "<td style='padding-right:9px'>";
+                                  /* <select class='form-control' name='batch_no' id='batch_no' required  >";
+                                  for($i = 0; $i < count($composition_list);$i++){
+                                  echo "<option value=".$composition_list[$i].">".$composition_list[$i]."</option>";
+                                  }
+                                  echo "</select> */
+
+                                  echo "<input class='form-control' type='text' id='batch_no' name='batch_no' required readonly='true' >";
+
+                                  echo "</center></td>";
+
+                                  echo "<td style='padding-right:9px' ><center>
+                                  <input class='form-control' type='number' step='0.01' name='Start_Size' id='Start_Size' required readonly='true' ></center></td>";
+                                  echo "</tr>";
+        	                  }//end else
+                            echo "</table></div>";
+                            echo "<br><br>";
+
+        	echo "<div class='table-responsive' ><table style='font-size:18px;line-height:25px' >
         	<tr>
-        	<th><center>डाई साइज<br>Die Size</center></th>
-        	<th><center>वजन<br>WT</center></th>
-        	<th><center>Start/End</center></th>
+        	<th style='padding-right:9px'><center>डाई साइज<br>Die Size</center></th>
+        	<th style='padding-right:9px'><center>वजन<br>WT</center></th>
+        	<th style='padding-right:9px'><center>Start/End</center></th>
         	</tr>";
-        	if($dflag == 1)
+        	if($dflag > 0)
         	{
+            $draw_counter_data = '';
             $draw_counter_data = DB::table('draw_counters_5sec')->where('DRAW_COUNTER_ID',1)->get();
             //print($draw_counter_data);
             $counter[1]= $draw_counter_data[0]->COUNT_1;
@@ -292,169 +1173,34 @@ public function data(request $request)
               $weight_of_wire_in_gms = round($length_of_wire * 3.14 * $diameter_of_die * $diameter_of_die *  $density / 4000,2);
               $weight_of_wire = round($weight_of_wire_in_gms/1000);
               echo "<tr>";
-        			echo "<td><center><input type='number' name='Die_Size' step='0.01' value='".$array[$key]->Die_size."' style='height:40px; width:80%; font-size:24;' required></center></td>";
-        			echo "<td><center><input type='number' step='0.01' name='WT' value='".$weight_of_wire."' style='height:40px; width:80%; font-size:24;'></center></td>";
-        			echo "<td><center><input type='submit' name='Stop' class='Stop' style='height:40px; width:100%; font-size:24;' value='Stop/ख़तम'></button></center></td>";
+			  //Anjali omkar :20-4-22: Changed step to any for both integer and decimal entry
+        			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' name='Die_Size' id='Die_Size' step='any' value='".$array[$key]->Die_size."' readonly='true'  required></center></td>";
+        			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='any' name='WT' id='WT' value='".$weight_of_wire."' ></center></td>";
+        		//Anjali omkar :20-4-22:Onclick of stop button added validation to restrict zero and blank entry in weight control	
+					echo "<td style='padding-right:9px'><center><input class='form-control' type='submit' name='Stop' id='Stop' class='Stop'  onclick='return checkdrawweight();' value='Stop/ख़तम'  ></button></center></td>";
         			echo "</tr>";
         		}//end foreach
         	}//end if
         	else
         	{
         		echo "<tr>";
-        		echo "<td><center><input type='number' name='Die_Size' step='0.01' required style='height:40px; width:80%; font-size:24;'></center></td>";
-        		echo "<td><center><input type='number' step='0.01' name='WT' style='height:40px; width:80%; font-size:24;'></center></td>";
-        		echo "<td><center><input type='submit' name='Start' class='Start' style='height:40px; width:100%; font-size:24;' value='Start/शुरू'></button></center></td>";
+        		echo "<td style='padding-right:9px'><center><input class='form-control' type='number' name='Die_Size' id='Die_Size' step='0.01' required readonly='true' ></center></td>";
+        		echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='0.01' name='WT' id='WT' ></center></td>";
+        		echo "<td style='padding-right:9px'><center><input type='submit' name='Start' id='Start' class='Start' value='Start/शुरू' ></button></center></td>"; //onclick='return CheckWOstatus();'
         		echo "</tr>";
         	}//end else
-        	echo "</table>";
+        	echo "</table></div>";
         	echo "</center>";
           echo "</form>";
       }//end q
-}//end data function
-/*
-// 18-09-2021 Priyanshu : adding the functionality for draw planning
 
-public function planning (request $request)
-{
-      error_reporting(0);
-      $flag=0;
-      $draw_data = DB::table('draw')
-                        ->whereIn('draw_id',DB::table('draw')->addSelect(DB::raw('Max(draw_id) as total'))
-                        ->groupBy(DB::raw("Machine_No")))
-                        ->orderBy("Machine_No",'asc')
-                        ->get();
-      if(count($draw_data) > 0)
-      {
-        $flag=1;
-      }
+  }//first if ends
+  else
+  {
+    echo "<center><div class='alert alert-danger' role='alert' style='width:50%;font-size:16px'>No work orders are planned or started for this machine! <br> इस मशीन के लिए कोई वर्क आर्डर प्लानड नहीं है ! </div></center>";
+  }
+}
 
-      $user_party = DB::table('users')
-                  ->where('name',Auth::user()->name)
-                ->pluck('company_name');
-
-      $party_package = DB::table('party_packages')
-                      ->where('party_name',$user_party[0])
-                      ->pluck('package');
-
-      $access_pages = DB::table('pages');
-      if($party_package[0] == 'Basic')
-      {
-        $access_pages->where('Basic','yes');
-      }
-      if($party_package[0] == 'Advance')
-      {
-        $access_pages->where('Advance','yes');
-      }
-      if($party_package[0] == 'Super_Advance')
-      {
-        $access_pages->where('Super_Advance','yes');
-      }
-
-      $access_pages=$access_pages->get();
-      $user_party = DB::table('users')
-                  ->where('name',Auth::user()->name)
-                ->pluck('company_name');
-
-      $party_package = DB::table('party_packages')
-                      ->where('party_name',$user_party[0])
-                      ->pluck('package');
-
-      $access_pages = DB::table('pages');
-      if($party_package[0] == 'Basic')
-      {
-        $access_pages->where('Basic','yes');
-      }
-      if($party_package[0] == 'Advance')
-      {
-        $access_pages->where('Advance','yes');
-      }
-      if($party_package[0] == 'Super_Advance')
-      {
-        $access_pages->where('Super_Advance','yes');
-      }
-
-      $access_pages=$access_pages->get();
-      foreach ($access_pages as $key => $value)
-      {
-        // code...
-        $sub_type[]=$access_pages[$key]->sub_type;
-      }
-
-      $sub_type=array_unique($sub_type);
-      if ($request->isMethod('get'))
-        {
-           return view('draw.index',compact('draw_data','flag','access_pages','sub_type'));
-        }
-      //on submit code
-      else
-      {
-        //on start button insert data
-        if(isset($request->Start))
-        {
-              $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
-              $Start = $date->format('H:i a');
-              $machine = $request->machine_no;
-              $Start_Size = $request->Start_Size;
-              $Die_Size = $request->Die_Size;
-              if($request->WT == '')
-              {
-                  $WT = 0;
-              }
-              else
-              {
-                // code...
-                  $WT = $request->WT;
-              }
-
-              $batch = $request->batch_no;
-              $wo_id = $request->wo_id;
-              if($wo_id == "no")
-                {
-                  echo "<script>alert('Select any Wo');</script>";
-                  //return \App::make('redirect')->back();
-                }
-                else
-                {
-                  DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time)
-                                                values(?,?,?,?,?,?,?)',[$machine,$batch,$wo_id,$Start_Size,$Die_Size,$WT,$Start]);
-                 return \App::make('redirect')->back();
-
-                }
-                exec("C:\python34\python C:\Users\admin\PycharmProjects\reset_draw_counters\reset_draw_counters.py $machine");
-          }//end start button
-
-        //on stop button update data
-        if(isset($request->Stop))
-        {
-
-            $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
-            $stop = $date->format('H:i a');
-            $machine = $request->machine_no;
-            $Start_Size = $request->Start_Size;
-            $Die_Size = $request->Die_Size;
-            $WT = $request->WT;
-            $batch = $request->batch_no;
-            $wo_id = $request->wo_id;
-            DB::table('draw')
-               ->where('Machine_no',$machine)
-               ->where('wo_no',$wo_id)
-               ->where('Melting_Batch_No',$batch)
-               ->update([
-                          'Machine_no' => $machine,
-                          'Melting_Batch_No' => $batch,
-                          'wo_no' => $wo_id,
-                          'Inlet_wire_size' => $Start_Size,
-                          'Die_size' => $Die_Size,
-                          'WT' => $WT,
-                          'End_Time' => $stop
-               ]);
-              exec("C:\python34\python C:\Users\admin\PycharmProjects\reset_draw_counters\move_draw_to_registers.py $machine");
-              return \App::make('redirect')->back();
-        }//end stop
-        return \App::make('redirect')->back();
-      } //end else*/
-/*
-} //ending of planning draw function */
 
 //date wise  display draw record
 public function record(request $request)

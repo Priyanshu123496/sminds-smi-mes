@@ -1,12 +1,22 @@
 @extends ('layouts.dashboard')
 @section('section')
 <!-- listing item ledgers list -->
-    <div class="float-right">
+    
+<center><h1 style="font-size: 2.5rem">Item Ledger</h1></center><br>
+
+
+<div class="userflex-container">
+    <div>
         <a href="#modalForm" data-toggle="modal" data-href="{{url('item_ledger/create')}}"
            class="btn btn-primary">Create New Item</a>
+   
     </div>
-    <table class="table table-bordered bg-light">
-        <thead class="bg-dark">
+ </div>
+
+   
+    <div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
+      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
             <th style="vertical-align: middle">
@@ -28,6 +38,7 @@
             <th width="130px" style="vertical-align: middle">Action</th>
         </tr>
         </thead>
+        
         <tbody>
           <tr>
             <td>
@@ -93,26 +104,35 @@
 
 
                 <td style="vertical-align: middle" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('item_ledger/update/'.$item_ledger->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i></a>
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$item_ledger->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                 </td>
             </tr>
         @endforeach
         </tbody>
     </table>
+    </div>
+
     <nav>
+        <ul class="pagination justify-content-start">
+          <!--$users->appends(request()->except('page'))->render()-->
+            {{$item_ledgers->appends(request()->except('page'))->render()}}
+        </ul>
+    </nav>
+
+   <!--  <nav>
         <ul class="pagination justify-content-end">
             {{$item_ledgers->links('vendor.pagination.bootstrap-4')}}
         </ul>
-    </nav>
+    </nav> -->
 @stop
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>

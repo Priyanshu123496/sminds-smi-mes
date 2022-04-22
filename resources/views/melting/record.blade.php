@@ -4,7 +4,7 @@
 @extends('layouts.dashboard')
 @section('css')
 <!-- melting record -->
-    <style>
+<style>
         .loading {
             background: lightgrey;
             padding: 15px;
@@ -39,93 +39,187 @@
           -webkit-appearance: none;
         }
 
-    </style>
+  
+ 
+</style>
+
 @endsection
 @section('section')
+<style>
 
-<form method="post" action="{{url('/melting/record')}}" name="myform">
+
+table.print {
+    table-layout: fixed;
+}
+table.print td,table.print th
+{
+    border: 1px solid black;
+    word-wrap:break-word;
+    width: 90px;
+    height: 1.4em;
+    white-space: nowrap;
+}
+
+/******************** flex csss **************************** */
+
+ .flex-container {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-container > div {
+		margin:5px;
+    margin-top:0px
+		text-align: center;
+	  }
+
+    table{
+      font-size:14px;
+    }
+
+.flex-container > div a {
+    border: none;
+    outline: none;
+    padding: 5px 8px;  
+    cursor: pointer;
+    font-size: 13px;
+}
+
+
+.flex-container > div .btn {
+    border: none;
+    outline: none;
+    padding: 5px 8px;
+    margin-top:0;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+/* Style the active class, and buttons on mouse-over */
+
+
+/* Responsive layout - makes a one column layout instead of a two-column layout */
+@media (max-width: 500px) {
+  .flex-container {
+    flex-direction: column;
+  }
+}
+
+ 
+ 
+
+</style>
+
+<form method="post" action="{{url('/melting/record')}}" name="myform" class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-left">
-    &nbsp;&nbsp;&nbsp;
-    <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='OK'>
-<!--
-  </div>
-<div class="float-left">
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-
-    <font size='5px'><b>Melting Record</b></font>
-        </div>
 
 
+<center>
+<font size='5px'><b>Melting Record</b></font>
+</center>
+<br>
 
-  <div class="float-right">
-  -->  <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
+  
+
 <?php
 error_reporting(0);
 $year=date('Y');
-//echo $cruci;
-?>
-  </div>
-<div class="float-right">
-<h5>From : <input type="date" name="from" style="font-size:20px;height:5%;"  value='<?php echo $from;?>'>
-  				To : <input type="date" name="to" style="font-size:20px;height:5%;" value='<?php echo $to;?>'>&nbsp; <b>OR</b> &nbsp;
-          Crucible No : <input list='crucible' name='crucible' id='cruci' value='{{$cruci}}' style="width:10%;height:5%;">
-          <datalist name="crucible" id='crucible' style="width:20%;height:5%;">
-  					<?php
-  					foreach ($crucible_uni as $key => $value)
-  					{
-  						echo "<option value=".$value." >".$value."</option>";
-  					}
-  					?>
-          </datalist>
-  					Batch No <input type="number" name="batch" style="font-size:20px;height:5%;width:10%"  value='<?php echo $batch;?>'>
 
-            <br>
-            <br>
-          </div>
-          <div class="table-responsive">
-              <table id="example2" class="table table-bordered table-fixed-header table-hover table-responsive">
-              <thead class="header">
+?>
+
+<div class="userflex-container">
+ 
+ 
+      <div>
+          <label for="from">From Date:</label>
+          <input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'  >&nbsp;&nbsp;
+      </div>
+  
+      <div>
+          <label for="from">To Date:</label>
+          <input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'>&nbsp; <label>OR</label> &nbsp;
+      </div>
+
+      <div>
+      <label for="CrucibleNo"> Crucible No : </label>
+      <input list='crucible' name='crucible' class="form-control input-sm" id='cruci' value='{{$cruci}}' style ='width:135px' >
+                <datalist name="crucible" id='crucible' >
+                  <?php
+                  foreach ($crucible_uni as $key => $value)
+                  {
+                    echo "<option value=".$value." >".$value."</option>";
+                  }
+                  ?>
+                </datalist>
+      </div>
+
+      
+      <div><label for="CrucibleNo"> Batch No  : </label>
+      <input type="number" name="batch"   value='<?php echo $batch;?>' class="form-control input-sm" style ='width:135px'>
+      </div>
+
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='OK' style='margin-top:0px'>
+      </div>
+      
+      <div>
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Clear Selection" style='margin-top:0px'>
+      </div>
+
+      </div>
+
+                </div>
+      <br>
+
+      
+     
+  
+      <div class="tableFixHead" style='overflow-x:scroll;width:96%;margin:2%;padding:0px;border:1px solid #ddd'>
+    <table  class='table table-bordered' style='padding:0px;margin-left:0px'>
+              
+              <thead>
               <tr>
-                <th>Crucible No</th>
-                <th>Batch No</th>
-                <th>Melting Start time</th>
-                <th>Gas reading Melting Start time</th>
-                <th>Grade</th>
-                <th>M/C Start time</th>
-                <th>Gas Reading On M/C Start time</th>
-                <th>M/C Stop time</th>
-                <th>Gas Reading On M/C STOP time</th>
-                <th>Total Kg Melted</th>
-                <th>D/C die Size 1</th>
-                <th>D/C No 1</th>
-                <th>New Die added 1</th>
-                <th>D/C die Size 2</th>
-                <th>D/C No 2</th>
-                <th>New Die added 2</th>
-                <th>D/C die Size 3</th>
-                <th>D/C No 3</th>
-                <th>New Die added 3</th>
-                <th>D/C die Size 4</th>
-                <th>D/C No 4</th>
-                <th>New Die added 4</th>
-                <th>D/C die Size 5</th>
-                <th>D/C No 5</th>
-                <th>New Die added 5</th>
-                <th>D/C die Size 6</th>
-                <th>D/C No 5</th>
-                <th>New Die added 6</th>
-                <th>D/C die Size 7</th>
-                <th>D/C No 7</th>
-                <th>New Die added 7</th>
-                <th>D/C die Size 8</th>
-                <th>D/C No 8</th>
-                <th>New Die added 8</th>
+                <th style='vertical-align:top'><div style='width:120px;'>Crucible No</div></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Batch No</div></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Melting Start time</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Gas reading Melting Start time</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Grade</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>M/C Start time</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Gas Reading On M/C Start time</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>M/C Stop time</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Gas Reading On M/C STOP time</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>Total Kg Melted</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 1</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 1</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 1</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 2</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 2</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 2</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 3</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 3</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 3</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 4</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 4</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 4</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 5</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 5</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 5</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 6</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 5</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 6</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 7</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 7</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>New Die added 7</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C die Size 8</div style=></th>
+                <th style='vertical-align:top'><div style='width:120px;'>D/C No 8</div style=></th>
+                <th style='vertical-align:top; border-right: 1px solid #ddd;'><div style='width:120px;'>New Die added 8</div style=></th>
                 </tr>
               </thead>
               <tbody>
@@ -220,9 +314,7 @@ $year=date('Y');
           </tbody>
         </table>
         </div>
-    </div>
-<hr/>
-</div>
+    
 </form>
 @endguest
 @stop

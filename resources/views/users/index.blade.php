@@ -1,5 +1,6 @@
 @extends ('layouts.dashboard')
 @section('section')
+
 <center>
   <!--<h3><b>Dispatch Detail</b></h3>-->
 </center>
@@ -9,39 +10,48 @@
 error_reporting(0);
 ?>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}"><input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-right">
 
+<div class="userflex-container">
+    <div>
     <a href="#modalForm" data-toggle="modal" data-href="{{url('user/create')}}"
        class="btn btn-primary">Create New User</a>
+    </div>   
+    <div>
        <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
-       <a href="{{url('/user')}}"><input type="button" id="login-button" class="btn btn-primary" style="color: white" value="Clear Selection"></a>
+    </div>      
+    <div>   
+       <a href="{{url('/user')}}"><input type="button" id="login-button" class="btn btn-primary"  value="Clear Selection"></a>
+     </div> 
 </div>
 <hr/>
-    <table class="table table-bordered bg-light">
-        <thead class="bg-dark">
+<div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
+      <table class="table table-bordered table-responsive" style='border: 1px solid #ddd;' >
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;width:120px">
               User Name
             </th>
-            <th style="vertical-align: middle">
+            <th style="vertical-align: middle;width:120px">
               Company Name
             </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:120px">
               Email Id
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:120px">
               Type
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;width:30px;text-align:center;padding:0px">
               Action
           </th>
         </tr>
         </thead>
         <tbody>
+
           <tr style="height:50px">
+
             <td>
-              <input  onfocus="this.select();" onfocusout="tab();" list="searchname" class="form-control" name="searchname" id="price_level1" value="<?php echo $name;?>" style="width:280px;">
+              <input  onfocus="this.select();" onfocusout="tab();" list="searchname" class="form-control" name="searchname" id="price_level1" value="<?php echo $name;?>" >
                 <datalist id="searchname" name="searchname">
                   <?php
                   foreach ($user_data as $key => $value)
@@ -51,8 +61,9 @@ error_reporting(0);
                   ?>
           </datalist>
             </td>
+
             <td>
-              <input  onfocus="this.select();" onfocusout="tab();" list="searchcname" class="form-control" name="searchcname" id="searchcom_name1" value="<?php echo $sundry_debtor_data[$cname]->party_name;?>" style="width:280px;">
+              <input  onfocus="this.select();" onfocusout="tab();" list="searchcname" class="form-control" name="searchcname" id="searchcom_name1" value="<?php echo $sundry_debtor_data[$cname]->party_name;?>">
                 <datalist id="searchcname" name="searchcname">
                   <?php
                   foreach ($sundry_debtor_data as $key => $value)
@@ -65,8 +76,9 @@ error_reporting(0);
                   ?>
           </datalist>
             </td>
+
             <td>
-              <input onfocus="this.select();" onfocusout="tab();" list="searchemail" class="form-control" name="searchemail" id="party_email1" value="<?php echo $email;?>" style="width:230px;">
+              <input onfocus="this.select();" onfocusout="tab();" list="searchemail" class="form-control" name="searchemail" id="party_email1" value="<?php echo $email;?>">
                 <datalist id="searchemail" name="searchemail">
                   <?php
                   foreach ($user_data as $key => $value)
@@ -78,7 +90,7 @@ error_reporting(0);
             </td>
 
             <td>
-              <input onfocus="this.select();" onfocusout="tab();" list="searchtype" class="form-control" name="searchtype" id="usertype1" value="<?php echo $type;?>" style="width:230px;">
+              <input onfocus="this.select();" onfocusout="tab();" list="searchtype" class="form-control" name="searchtype" id="usertype1" value="<?php echo $type;?>" >
                 <datalist id="searchtype" name="searchtype">
                   <option value='Admin' >{{Admin}}</option>
                   <option value='Reviewer' >{{Reviewer}}</option>
@@ -86,6 +98,7 @@ error_reporting(0);
                   <option value='customer' >{{customer}}</option>
                 </datalist>
             </td>
+
             <td>
             </td>
           </tr>
@@ -96,10 +109,12 @@ error_reporting(0);
       if(empty($users[0]))
       {
         @endphp
+        <tr>
         <td style="vertical-align: middle" align="center" colspan="5">
 
               <h2><font color='RED'><b>No Data Found</b></font></h2>
             </td>
+        </tr>    
         @php
       }
   @endphp
@@ -110,17 +125,17 @@ error_reporting(0);
                 <td style="vertical-align: middle">{{ $sundry_debtor_data[$user->company_name - 1]->party_name }}</td>
                 <td style="vertical-align: middle">{{ $user->email }}</td>
                 <td style="vertical-align: middle">{{ $user->type }}</td>
-                <td style="vertical-align: middle;width:95px" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                <td style="vertical-align: middle;" align="center">
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('user/update/'.$user->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i></a>
                     @if( Auth::user()->type != 'user' )
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$user->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                     @endif
                 </td>
@@ -129,6 +144,7 @@ error_reporting(0);
         @endforeach
         </tbody>
       </table>
+    </div>
       <nav>
           <ul class="pagination justify-content-end">
               {{$users->appends(request()->except('page'))->render()}}

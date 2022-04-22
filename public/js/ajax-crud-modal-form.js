@@ -56,7 +56,7 @@ function ajaxDelete(filename, token, content) {
         url: filename,
         success: function (data) {
             $('#modalDelete').modal('hide');
-            $("#" + content).html(data);
+            //$("#" + content).html(data);
             $('#modalForm').modal('hide');
             ajaxLoad(data.redirect_url);
             location.reload(true);

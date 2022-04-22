@@ -4,6 +4,7 @@
 @extends('layouts.header')
 @section('css')
 <!-- melting entry -->
+
     <style>
     body
     {
@@ -39,22 +40,63 @@
     </style>
 @endsection
 @section('content')
-<form method="post" action="{{action('meltingController@index')}}" class="form">
+<link rel="stylesheet" href="/css/styles.css" />
+<link href="/css/bootstrap.min.css" rel="stylesheet">
+<script src="/js/bootstrap.bundle.min.js"></script>
+
+<form method="post" action="{{action('meltingController@index')}}"  class="form form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
   <div class="table-responsive">
-  <body>
-<center>
-    <font size='5px'><b>Casting-ढलाई</b></font>
-  </ceter>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+   <br>
+   <!--Anjali Omkar : 20-04-2022 : SMI-125 : added new controls composition , size , switch1 , switch2   -->
+  &nbsp;&nbsp;  <font size='5px'><b>Casting-ढलाई</b></font>&nbsp;&nbsp;
+  
 <!--<button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>-->
-<input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='OK'>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='Stop casting'>
+<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Update' style="font-size:15px">
+&nbsp;
+<?php if ($DisplayStartbutton == 0)
+   {    
+	?>	
+	<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' style="font-size:15px" >&nbsp;&nbsp;&nbsp;&nbsp;
+	<label>Composition</label><input type="text" id="newcompotext" name="newcompotext" readOnly  class='form-control input-sm' value="<?php echo $newcompo;?>"/> &nbsp;
+	<label>Size</label><input type="text" id="newsizetext" name="newsizetext" readOnly class='form-control input-sm' value="<?php echo $newsize; ?>"/>
+	<?php
+   } 
+if ($DisplayStartbutton == 1){
+?>
+
+<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Start' style="font-size:15px;" >
+&nbsp;&nbsp;&nbsp;&nbsp;
+<label>Composition</label>
+        <select name="newcompositioncmb" id="newcompositioncmb"  class="form-control selectpicker" >
+        <option value='CuZn40'>60/40</option>
+		<option value='CuZn37'>63/37</option>
+		<option value='CuZn35'>65/35</option>
+		<option value='CuZn30'>70/30</option>
+		<option value='CuZn25'>75/25</option>
+		<option value='CuZn20'>80/20</option>
+		<option value='CuZn10'>90/10</option>
+		<option value='Copper'>कॉपर </option>
+		<option value='CuSn2'>PB2</option>
+		<option value='CuSn5'>PB5</option>
+		<option value='CuSn7'>PB7</option>
+        </select>
+
+<label>Size</label>
+		<select name="newsizecmb" id="newsizecmb" class="form-control selectpicker" >
+		<option> 8 </option>
+		<option> 10 </option>
+		<option> 12 </option>
+		</select>
+	
+
+<?php } ?>
+
+&nbsp;<label>Switch 1</label><input type="number" id="newswitch1text" name="newswitch1text"   class='form-control input-sm' <?php if ($DisplayStartbutton == 0) { ?> readOnly <?php } ?> value="<?php echo $New_switch1;?>" style="width:40px" min="1" max="3"/>
+
+
+&nbsp;<label>Switch 2</label><input type="number" id="newswitch2text" name="newswitch2text"  class='form-control input-sm' <?php if ($DisplayStartbutton == 0) { ?> readOnly <?php } ?> value="<?php echo $New_switch2;?>" style="width:40px" min="1" max="3"/>
   <hr/>
     <center>
   		<br><br>
@@ -70,9 +112,9 @@
   			</tr>
 
   			<tr>
-          <td><center><input type="number" name="casting_no" value="<?php echo $casting_no; ?>" id="casting_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required ></center></td>
-  				<td><center><input type="number" name="crucible_no" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required value = 1 readonly></center></td>
-  				<td><center><input type="number" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></center></td>
+          <td><center><input type="number" name="casting_no" class="form-control" value="<?php echo $casting_no; ?>" id="casting_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required ></center></td>
+  				<td><center><input type="number" name="crucible_no" class="form-control" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required value = 1 readonly></center></td>
+  				<td><center><input type="number" name="galai_no" class="form-control" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></center></td>
 
   				<?php
   					if($Grade == "CuZn40")
@@ -124,23 +166,25 @@
   						$com = "Si1";
   					}
   				?>
-          <td><center><input type="number" name="compo" value="<?php echo $com;?>" id="compo" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></center></td>
+          <td><center><input type="number" class="form-control" name="compo" value="<?php echo $com;?>" id="compo" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></center></td>
 
-
-
+		  <td><center><input type="number" class="form-control" step="any" name="total_qty" value="<?php echo $Total_Kg_Melted;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readonly ></td>
+         
   			  <?php
-  				if($Total_Kg_Melted == 0)
+				//commented by anjali omkar:28/3/2022:jira smi 116
+  			/* 	if($Total_Kg_Melted == 0)
   					{
   				?>
-  				<td><center><input type="number" step="0.01" name="total_qty" value="<?php echo $total_mela;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readOnly ></td>
+  				<td><center><input type="number" class="form-control" step="0.01" name="total_qty" value="<?php echo $total_mela;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readOnly ></td>
   				<?php
   					}
   					else
   					{
   				?>
-  				<td><center><input type="number" step="0.01" name="total_qty" value="<?php echo $Total_Kg_Melted;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readOnly></td>
+  				<td><center>
+					  <input type="number" class="form-control" step="0.01" name="total_qty" value="<?php echo $Total_Kg_Melted;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readOnly></td>
   				<?php
-  					}
+  					} */
 
   				?>
   			</tr>
@@ -167,28 +211,28 @@
 
   			<tr>
   				<td>रोड साइज <br>(Rod Size)</td>
-  				<td><input type="number" step="0.1" name="rod1" value="<?php echo $D_C_die_Size_1;?>" id="rod1" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" step="0.1" name="rod2" value="<?php echo $D_C_die_Size_2;?>" id="rod2" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" step="0.1" name="rod3" value="<?php echo $D_C_die_Size_3;?>" id="rod3" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" step="0.1" name="rod4" value="<?php echo $D_C_die_Size_4;?>" id="rod4" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod1" value="<?php echo $D_C_die_Size_1;?>" id="rod1" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod2" value="<?php echo $D_C_die_Size_2;?>" id="rod2" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod3" value="<?php echo $D_C_die_Size_3;?>" id="rod3" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod4" value="<?php echo $D_C_die_Size_4;?>" id="rod4" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
 
   			</tr>
 
   			<tr>
   				<td>डाई कूलर न.<br>(Die Cooler No.)</td>
-  				<td><input type="number" name="dia1" id="dia1" value="<?php echo $D_C_No_1;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="dia2" id="dia2" value="<?php echo $D_C_No_2;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="dia3" id="dia3" value="<?php echo $D_C_No_3;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="dia4" id="dia4" value="<?php echo $D_C_No_4;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia1" id="dia1" value="<?php echo $D_C_No_1;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia2" id="dia2" value="<?php echo $D_C_No_2;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia3" id="dia3" value="<?php echo $D_C_No_3;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia4" id="dia4" value="<?php echo $D_C_No_4;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
 
   			</tr>
 
   			<tr>
   				<td>नया डाई<br>(New Die)</td>
-  				<td><input type="number" name="new1" id="new1" value="<?php echo $New_Die_added_1;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="new2" id="new2" value="<?php echo $New_Die_added_2;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="new3" id="new3" value="<?php echo $New_Die_added_3;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="new4" id="new4" value="<?php echo $New_Die_added_4;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new1" id="new1" value="<?php echo $New_Die_added_1;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new2" id="new2" value="<?php echo $New_Die_added_2;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new3" id="new3" value="<?php echo $New_Die_added_3;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new4" id="new4" value="<?php echo $New_Die_added_4;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
 
   			</tr> 	</table>
         <center>
@@ -205,24 +249,24 @@
   			</tr>
   			<tr>
   				<td>रोड साइज <br>(Rod Size)</td>
-  				<td><input type="number" step="0.1" name="rod5" value="<?php echo $D_C_die_Size_5;?>" id="rod5" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" step="0.1" name="rod6" value="<?php echo $D_C_die_Size_6;?>" id="rod6" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" step="0.1" name="rod7" value="<?php echo $D_C_die_Size_7;?>" id="rod7" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" step="0.1" name="rod8" value="<?php echo $D_C_die_Size_8;?>" id="rod8" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod5" value="<?php echo $D_C_die_Size_5;?>" id="rod5" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod6" value="<?php echo $D_C_die_Size_6;?>" id="rod6" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod7" value="<?php echo $D_C_die_Size_7;?>" id="rod7" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" step="0.1" name="rod8" value="<?php echo $D_C_die_Size_8;?>" id="rod8" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
   			</tr>
   			<tr>
   				<td>डाई कूलर न.<br>(Die Cooler No.)</td>
-  				<td><input type="number" name="dia5" id="dia5" value="<?php echo $D_C_No_5;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="dia6" id="dia6" value="<?php echo $D_C_No_6;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="dia7" id="dia7" value="<?php echo $D_C_No_7;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="dia8" id="dia8" value="<?php echo $D_C_No_8;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia5" id="dia5" value="<?php echo $D_C_No_5;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia6" id="dia6" value="<?php echo $D_C_No_6;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia7" id="dia7" value="<?php echo $D_C_No_7;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="dia8" id="dia8" value="<?php echo $D_C_No_8;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
   			</tr>
   			<tr>
   				<td>नया डाई<br>(New Die)</td>
-  				<td><input type="number" name="new5" id="new5" value="<?php echo $New_Die_added_5;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="new6" id="new6" value="<?php echo $New_Die_added_6;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="new7" id="new7" value="<?php echo $New_Die_added_7;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
-  				<td><input type="number" name="new8" id="new8" value="<?php echo $New_Die_added_8;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new5" id="new5" value="<?php echo $New_Die_added_5;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new6" id="new6" value="<?php echo $New_Die_added_6;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new7" id="new7" value="<?php echo $New_Die_added_7;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
+  				<td><input type="number" class="form-control" name="new8" id="new8" value="<?php echo $New_Die_added_8;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
   			</tr>
     		</table>
       </div>

@@ -43,58 +43,145 @@
 @endsection
 @section('section')
 
-<form method="post" action="{{url('/Annealing/record')}}" name="myform">
+<style>
+
+
+table.print {
+    table-layout: fixed;
+}
+table.print td,table.print th
+{
+    border: 1px solid black;
+    word-wrap:break-word;
+    width: 90px;
+    height: 1.4em;
+    white-space: nowrap;
+}
+
+/******************** flex csss **************************** */
+
+ .flex-container {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-container > div {
+		margin:5px;
+    margin-top:0px
+		text-align: center;
+	  }
+
+    table{
+      font-size:14px;
+    }
+
+.flex-container > div a {
+    border: none;
+    outline: none;
+    padding: 5px 8px;  
+    cursor: pointer;
+    font-size: 13px;
+}
+
+
+.flex-container > div .btn {
+    border: none;
+    outline: none;
+    padding: 5px 8px;
+    margin-top:0;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+label {
+    font-weight: normal;
+    font-size: 13px;
+   
+}
+
+/* Style the active class, and buttons on mouse-over */
+
+
+/* Responsive layout - makes a one column layout instead of a two-column layout */
+@media (max-width: 500px) {
+  .flex-container {
+    flex-direction: column;
+  }
+}
+
+ 
+ 
+
+</style>
+
+<form method="post" action="{{url('/Annealing/record')}}" name="myform" class='form form-inline'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
 
-<div class="float-left">
-  <font size='5px'><b>Annealing Record</b></font>
-
-</div>-->
-<div class="float-right">
-  <input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="OK">
-      </div>
-      <?php
+<?php
       error_reporting(0);
       $year=date('Y');
 
 
 ?>
-<center>
-<h4>From : <input type="date" name="from" style="font-size:20px;height:6%;"  value='<?php echo $from;?>'>
-  				To : <input type="date" name="to" style="font-size:20px;height:6%;"  value='<?php echo $to;?>'>
 
-</h4>
-</center>
+
 <center>
-  <div class='table-responsive'>
-  <table  class="table table-bordered">
-  <thead class="header">
+ <font size='5px'><b>Annealing Record</b></font>
+</center>
+
+
+<div class="userflex-container">
+
+
+
+<div>
+          <label for="from">From Date:</label>
+          <input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'  >
+      </div>
+  
+      <div>
+          <label for="from">To Date:</label>
+          <input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'>&nbsp; 
+      </div>
+
+      <div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="OK">
+</div>
+
+
+</div><br>
+
+
+
+  
+<div class="tableFixHead" style='overflow-x:scroll;width:96%;margin:2%;padding:0px;border:1px solid #ddd'>
+    <table  class='table table-bordered' style='padding-left:0px;margin-left:0px'>
+  <thead>
 								<tr>
-                  <th>Annealing No</th>
-									<th>Date</th>
-									<th>Heat on Time</th>
-									<th>AMP reading heat on</th>
-									<th>Heat off Time</th>
-									<th>AMP reading heat off</th>
-									<th>M_O No 1</th>
-									<th>Size 1</th>
-									<th>WT 1</th>
-									<th>M_O No 2</th>
-									<th>Size 2</th>
-									<th>WT 2</th>
-									<th>M_O No 3</th>
-									<th>Size 3</th>
-									<th>WT 3</th>
-									<th>M_O No 4</th>
-									<th>Size 4</th>
-									<th>WT 5</th>
-									<th>M_O No 6</th>
-									<th>Size 6</th>
-									<th>WT 6</th>
-									<th>Total</th>
-									<th>Total AMP consumed</th>
+                   <th style='vertical-align:top'><div style='width:120px;'>Annealing No</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Date</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Heat on Time</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat on</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Heat off Time</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat off</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 1</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Size 1</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>WT 1</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 2</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Size 2</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>WT 2</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 3</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Size 3</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>WT 3</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 4</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Size 4</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>WT 5</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 6</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Size 6</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>WT 6</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Total</div></th>
+									 <th style='vertical-align:top'><div style='width:120px;'>Total AMP consumed</div></th>
 									</tr>
 
 								</thead>
@@ -178,8 +265,7 @@
         </table>
         </div>
 
-<hr/>
-</div>
+
 </form>
 @endguest
 @stop

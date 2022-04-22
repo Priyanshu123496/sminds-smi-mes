@@ -1,68 +1,6 @@
 @extends ('layouts.dashboard')
 <!-- list all transporter details -->
-<style>
 
-table.scroll {
-    width: 100%; /* 140px * 5 column + 16px scrollbar width */
-    border-spacing: 0;
-    table-layout: relative;
-}
-
-table.scroll tbody,
-table.scroll thead tr { display: block; }
-
-table.scroll tbody {
-    height: 400px;
-    overflow-y: scroll;
-
-}
-
-table.scroll tbody td,
-table.scroll thead th {
-    width: 1000px;
-    border-right: 1px solid black;
-    word-wrap:break-word;
-}
-
-
-table.scroll thead th:last-child {
-    width: 156px; /* 140px + 16px scrollbar width */
-}
-
-thead tr th {
-    height: 30px;
-    line-height: 30px;
-    /*text-align: left;*/
-}
-@media only screen and (min-width: 600px) {
-  table.scroll {
-      width: 100%; /* 140px * 5 column + 16px scrollbar width */
-      border-spacing: 0;
-      table-layout: relative;
-  }
-
-  table.scroll tbody,
-  table.scroll thead tr { display: block; }
-
-  table.scroll tbody {
-      height: 400px;
-      overflow-y: scroll;
-      overflow-x: scroll;
-  }
-  table.scroll tbody td,
-  table.scroll thead th {
-      width: 100px;
-      border-right: 1px solid black;
-      word-wrap:break-word;
-  }
-}
-
-
-
-tbody td:last-child, thead th:last-child {
-    border-right: none !important;
-}
-</style>
 @section('section')
 <form method="post" action="{{action('TransportController@index')}}" class="form">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -70,7 +8,32 @@ tbody td:last-child, thead th:last-child {
 error_reporting(0);
 ?>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="float-right" style="position:relative">
+
+<center><h1 style="font-size: 2.5rem">Transpoter</h1></center><br>
+
+<div class='userflex-container'>
+
+<div>
+<a onclick="printDiv();"  class="btn btn-primary" >Print</a>
+</div>
+
+
+<div>
+<a href="#modalForm" data-toggle="modal"  data-href="{{url('transporter/create')}}"  class="btn btn-primary">Create New Transporter</a>
+</div>
+
+<div>
+<input type="submit" id="submit" name='submit' class="btn btn-primary display"  value='Display'>
+</div>
+
+
+<div>
+<a href="{{url('transporter')}}"  class="btn btn-primary">Clear Selection</a>
+</div>
+
+</div>
+
+<!-- <div class="float-right" style="position:relative">
     <a onclick="printDiv();"
        class="btn btn-primary" style="color: white;">Print</a>
        <a href="{{url('transporter')}}"
@@ -78,15 +41,17 @@ error_reporting(0);
         <a href="#modalForm" data-toggle="modal" data-href="{{url('transporter/create')}}"
            class="btn btn-primary">Create New Transporter</a>
            <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
-          <!--<a href="#modalForm" data-toggle="modal" data-href="{{url('transporter/import')}}"
+          <a href="#modalForm" data-toggle="modal" data-href="{{url('transporter/import')}}"
            class="btn btn-primary">Import From Excel</a>
--->          </div>
+          </div> -->
 
     <hr/>
 
 
-      <table class="table table-bordered">
-          <thead>
+      
+    <div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
+      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
+        <thead>
         <tr>
             <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
             <th style="vertical-align: middle;width:1160px;">
@@ -186,16 +151,17 @@ foreach ($transporter_data as $key => $value)
                   <td style="vertical-align: middle;width:160px">{{$transporter->GST}}</td>
 
                 <td style="vertical-align: middle;width:95px" align="center">
-                    <a class="btn btn-primary btn-sm" title="Edit" href="#modalForm" data-toggle="modal"
+                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('transporter/update/'.$transporter->id)}}">
-                        Edit</a>
+                       <i class="fa fa-pencil"></i>
+                      </a>
                     @if( Auth::user()->type != 'user' )
                     <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger btn-sm" title="Delete" data-toggle="modal"
+                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
                        href="#modalDelete"
                        data-id="{{$transporter->id}}"
                        data-token="{{csrf_token()}}">
-                        Delete
+                       <i class="fa fa-trash-o"></i>
                     </a>
                     @endif
                 </td>
@@ -204,8 +170,9 @@ foreach ($transporter_data as $key => $value)
         </tbody>
 
     </table>
+    </div>
     <nav>
-        <ul class="pagination justify-content-end">
+        <ul class="pagination justify-content-start">
           <!--$users->appends(request()->except('page'))->render()-->
             {{$transporter_details->appends(request()->except('page'))->render()}}
         </ul>
@@ -263,6 +230,7 @@ foreach ($transporter_data as $key => $value)
     <script src="{{asset('js/tab.js')}}"></script>
 
 @endsection
+
 <script>
 function printDiv()
 {
