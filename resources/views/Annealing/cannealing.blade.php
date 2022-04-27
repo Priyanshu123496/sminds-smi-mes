@@ -118,8 +118,8 @@ else
 ?>
 
 <form>
-<div  class='table-responsive' style='width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;padding:0px'>
-<table  class='table table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
+<div class="tableFixHead" style='padding:0px;margin:0px;'>
+      <table>
           <thead>
   			<tr>
         <th>An no<br>(तपाई न)</th>
@@ -159,7 +159,7 @@ else
               else {
                 echo "<tr>";
               }
-                echo "<td>".$annealing_data[$key]->An_no."</td>";
+                echo "<td>".$annealing_data[$key]->an_id."</td>";
                 echo "<td>".$annealing_data[$key]->date."</td>";
                 echo "<td>".$annealing_data[$key]->Heat_on_Time."</td>";
                 echo "<td>".$annealing_data[$key]->Heat_off_Time."</td>";
