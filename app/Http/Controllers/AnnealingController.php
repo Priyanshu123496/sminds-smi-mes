@@ -94,14 +94,15 @@ class AnnealingController extends Controller
                             ->get();  
     
     //===============================graph code starts here=======================================================
+     //Anjali Omkar:SMI-132: Fetch an_id column  from db.annealing table instead of An_no
     $AllAnnealingNosArray = DB::table('annealing')
-                     ->select('An_no' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
-                     ->where('An_no', '>' , '0' )     
-                     ->whereIn('An_no', function ($query) {
+                     ->select('an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->where('an_id', '>' , '0' )     
+                     ->whereIn('an_id', function ($query) {
                       $query->select('ANNEALING_ID')->from('melting_temperature_data');
                        })                
                      ->orderBy('date' , 'DESC')
-                     ->orderBy('An_no' , 'DESC')
+                     ->orderBy('an_id' , 'DESC')
                      ->take(1)
                      ->get();
     $i = 0; 
@@ -109,7 +110,7 @@ class AnnealingController extends Controller
     $numsarr =array();
     $Timearr = array();
 
-    $tempAnNo =   $AllAnnealingNosArray[0]->An_no;
+    $tempAnNo =   $AllAnnealingNosArray[0]->an_id;
 
     if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
     {
@@ -459,9 +460,11 @@ public function tgraph(request $request)
                       $fromdate = $request->from;
                       $todate   = $request->to;
 
+                     //Anjali Omkar:SMI-132: Fetch an_id column  from db.annealing table instead of An_no
+
                      // $temp = static::selectRaw('DATE(created_at) as date');
 
-                      $annealingdata = DB::table('annealing')                    
+                     /*  $annealingdata = DB::table('annealing')                    
                      ->whereBetween('date', [$fromdate , $todate])
                      ->where('An_no', '>' , '0' )     
                      ->whereIn('An_no', function ($query) {
@@ -486,7 +489,36 @@ public function tgraph(request $request)
                      ->orderBy('date' , 'DESC')
                      ->orderBy('An_no' , 'DESC')
                      ->take(10)
+                     ->get(); */
+
+                     $annealingdata = DB::table('annealing')                    
+                     ->whereBetween('date', [$fromdate , $todate])
+                     ->where('an_id', '>' , '0' )     
+                     ->whereIn('an_id', function ($query) {
+                      $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                       })     
+                     ->orderBy('date' , 'DESC')
+                     ->orderBy('An_no' , 'DESC')
                      ->get();
+
+                     if(count($annealingdata) > 0)
+                     {
+                       $flag = 1;
+                     }
+
+                     $AllAnnealingNosArray = DB::table('annealing')
+                     ->select('an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->whereBetween('date', [$fromdate , $todate])
+                     ->where('an_id', '>' , '0' )     
+                     ->whereIn('an_id', function ($query) {
+                      $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                       })                
+                     ->orderBy('date' , 'DESC')
+                     ->orderBy('an_id' , 'DESC')
+                     ->take(10)
+                     ->get();
+
+
                      //=============================================================================
                      $i = 0; 
                      $AnnealingPvarr = array();
@@ -498,7 +530,7 @@ public function tgraph(request $request)
                      foreach($AllAnnealingNosArray AS $key=>$value)
                        {
                        
-                        $tempAnNo =   $AllAnnealingNosArray[$key]->An_no;
+                        $tempAnNo =  $AllAnnealingNosArray[$key]->an_id; //$AllAnnealingNosArray[$key]->An_no;
                         if($AllAnnealingNosArray[$key]->Heat_on_Time !='' &&  $AllAnnealingNosArray[$key]->Heat_off_Time !='')
                         {
                         $AllAnnealingNosArray[$key]->Heat_on_Time = $AllAnnealingNosArray[$key]->Heat_on_Time.":00";  
@@ -1531,7 +1563,10 @@ public function EMappingdata(request $request)
           $tapai_no = $request->tapai_no;
           date_default_timezone_set('Asia/Kolkata');
           $date = date("Y-m-d");
-          $start_time = date("h:i");
+
+          //Anjali Omkar:SMI-132: Change Start time to 24 hour format
+          
+          $start_time =  date("H:i");  //date("h:i");
           $p_value = DB::table('annealing')
                                 ->where('An_no',$tapai_no)
                                 ->where('status','created')
