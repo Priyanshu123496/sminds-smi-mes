@@ -189,10 +189,16 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('weight/pytn_wht', 'uts_testController@pytnweight');
             Route::match(['get', 'post'], 'record', 'meltingController@record')->middleware('Permission');
           });
-          //Anjali omkar 20-04-22 Jira task- SMI-128 : Route for servo programs screen
+
+          //Anjali omkar 20-04-22 :SMI-128 : Route for servo programs screen
           Route::group(['prefix' =>'servo_programs'], function () {
 		              Route::match(['get', 'post'],'/', 'servoprogramsController@servo_programs');
           });
+
+          //Anjali omkar 24-04-22:SMI-129 : Route for Melting energy meter Screen
+          Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
+
+
 
           Route::group(['prefix' =>'Draw'], function () {
           Route::match(['get', 'post'],'/', 'DrawController@index');

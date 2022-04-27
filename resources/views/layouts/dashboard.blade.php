@@ -135,6 +135,7 @@
             <li><a class="dropdown-item"   href="{{ url ('/work_order/status') }}">Wo Status</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Spectro/list') }}">Spectro Details</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/sales_order/status') }}">Client Order History</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/menergy') }}">Melting Energy</a></li>
           </ul>
         </li>
         @endif
