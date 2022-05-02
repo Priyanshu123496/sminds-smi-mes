@@ -1,63 +1,38 @@
 @extends('layouts.dashboard')
 @section('section')
 <style>
-
-.form-group{
-   
-  padding-left:10px
-}
-
-label{
-    font-size:14px;font-weight:normal; 
-}
-
-#temptable
-{
-   padding-left:330px;
-   
-}
-#tablediv
-{
-   margin-left:350px;
-   width:250px;
-}
-
-@media only screen and (min-width: 401px) {
-  input[type="text"]{
-     
-      margin-top:10px;
-   }
-
-   
-}
-
-@media only screen and (max-width: 300px) {
-
-#temptable
-{
-   padding-left:0px;
-}
-
-#tablediv
-{
-   width:100%;
-   margin-left:0px;
-}
-
-.form-group{
-   padding-left:0px;
-  
-}
-
+ 
 input[type="text"]{
-      width:100%;
-      margin-top:0px;
+     
+     margin-top:10px;
+  }
 
-   }
+
+@media (min-width: 768px) {
+  form {
+text-align:left;
+margin: 0 auto; 
+width:450px;
+min-height:2000px;
+
 
 }
+}
+
+@media (max-width: 767px) {
+  form {
+text-align:left;
+margin: 0 auto; 
+width:auto;
+min-height:2000px;
+
+
+}
+}
+
 </style>
 
+<div class='container-fluid'>
 <form method="post"  name="myform" class="form-inline" autocomplete='off'>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
@@ -68,9 +43,8 @@ input[type="text"]{
 <br><br>
 <?php //echo sizeof($compoarr);?>
 
-<div  id='temptable' >
 
-<div class="form-group" >
+<div class="form-group" style="text-align:left">
 <label >Alloy<font style='color:red'>*</font></label>&nbsp;&nbsp;&nbsp;
        
        
@@ -123,7 +97,7 @@ input[type="text"]{
 
  
 <div class='form-group' id='Fabrication2div'>
-<label>Fabri.2</label>
+<label>Fabri.2&nbsp;</label>
            <input type="text" class='form-control input-sm decimal' value="<?php echo $fabrication2; ; ?>"  name="fabrication2" id="fabrication2"   >
         
 </div>
@@ -138,12 +112,13 @@ input[type="text"]{
        
 </div>
 
-</div>
-<br><br><br><br>
+
+
+<br><br>
 
 <?php if( sizeof($compoarr) > 0) { ?>
-<div  class='table-responsive' style='overflow-x:auto;overflow-y:auto;border:1px solid #ddd;max-height:30em;' id='tablediv'>
-        <table id='compotable' class='table-bordered table-condensed' style='border:1px solid #ddd;line-height:12px' cellpadding='0' cellspacing='0' style='text-align:right;overflow:auto;padding:0px;margin:0px'>
+<div class="tableFixHead" style='padding:0;margin:0'>
+        <table id='compotable' class='table-responsive table-bordered table-condensed' style='border:1px solid #ddd;padding:0; margin:0' cellpadding='0' cellspacing='0' >
           <thead>
   			 <tr>
                 <th>Composition</th>
@@ -167,6 +142,8 @@ input[type="text"]{
 <?php } ?>
 
 </form>
+</div>
+
 <script>
 
  //Anjali Omkar : 28-4-2022: smi-130: validation to allow only numbers and restrict only one number after decimal point in textbox  
