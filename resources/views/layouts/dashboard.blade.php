@@ -194,6 +194,7 @@
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/overall_process') }}"> Overall Production Data </a></li>
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : Added sub menu for new screen Servo Programs -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
+              <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
             </ul>
         </li>
         @endif

@@ -197,6 +197,9 @@ Route::group(['middleware' => ['auth']], function ()
 
           //Anjali omkar 24-04-22:SMI-129 : Route for Melting energy meter Screen
           Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
+          
+          //Anjali omkar 24-04-22:SMI-130 : Route for rate calculation Screen
+          Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index');
 
 
 
