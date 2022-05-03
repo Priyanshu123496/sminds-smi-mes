@@ -155,6 +155,9 @@
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
             <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Mela </a></li>
+            <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
+            <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
+            
 
 
           </ul>
