@@ -201,6 +201,9 @@ Route::group(['middleware' => ['auth']], function ()
           //Anjali omkar 24-04-22:SMI-130 : Route for rate calculation Screen
           Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index');
 
+          //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen
+          Route::match(['get', 'post'], 'weight_calibration', 'WeightCalibrationController@index');
+
 
 
           Route::group(['prefix' =>'Draw'], function () {
