@@ -2,33 +2,49 @@
 @section('section')
 <style>
  
-input[type="text"]{
-     
-     margin-top:10px;
-  }
 
 
-@media (min-width: 768px) {
+ /* styles for browsers larger than and equal to 768px; */
+@media (min-width: 768px) 
+ {
+      form {
+               text-align:left;
+               margin: 0 auto; 
+               width:610px;
+               min-height:2000px;
+
+
+               }
+               #mytable {
+               width:300px;
+               }
+
+      input[type="text"]{
+         
+         margin-top:10px;
+      }
+
+}
+
+/* styles for browsers less than 768px; */
+@media (max-width: 767px) 
+{
   form {
-text-align:left;
-margin: 0 auto; 
-width:450px;
-min-height:2000px;
+      text-align:left;
+      margin: 0 auto; 
+      width:auto;
+      min-height:2000px;
 
 
-}
-}
+   }
 
-@media (max-width: 767px) {
-  form {
-text-align:left;
-margin: 0 auto; 
-width:auto;
-min-height:2000px;
-
+      #mytable{
+      width:auto;
+      }
 
 }
-}
+
+
 
 </style>
 
@@ -79,12 +95,12 @@ min-height:2000px;
 </div>
 
 <div class='form-group' id='Sidiv'> 
-         <label>Si</label>
+         <label>Si&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
           <input type="text" class='form-control input-sm decimal' value="<?php echo $sirate; ; ?>" name='sirate' id='sirate'   />
 </div>
 
 <div class='form-group' id='Mndiv'>
-          <label>Mn</label>
+          <label>Mn&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
           <input type="text" class='form-control input-sm decimal' value="<?php echo $mnrate; ; ?>" name='mnrate' id='mnrate'   />
 </div>
  
@@ -117,8 +133,8 @@ min-height:2000px;
 <br><br>
 
 <?php if( sizeof($compoarr) > 0) { ?>
-<div class="tableFixHead" style='padding:0;margin:0'>
-        <table id='compotable' class='table-responsive table-bordered table-condensed' style='border:1px solid #ddd;padding:0; margin:0' cellpadding='0' cellspacing='0' >
+<div class="tableFixHead" style='padding:0;margin:0' id='mytable' >
+        <table id='compotable' class='table-responsive table-bordered table-condensed' align='right' style='border:1px solid #ddd;padding:0; margin:0' >
           <thead>
   			 <tr>
                 <th>Composition</th>
