@@ -60,20 +60,32 @@ if($_SESSION['favcolor'] != "")
 				else
 				{
 					$cwo_array=$work_orders;
-			?>
-		<h3><b>	WO No:<select name="w_id"  onchange="showUser(this);" required >
-			<option value="no">Select WO</option>
-			<?php
-			foreach ($cwo_array as $key => $value)
-			{
-				$round_wo = $cwo_array[$key]->id % 1000;
-				echo "<option value=".$cwo_array[$key]->id." >".$round_wo."</option>";
-			}
-			?>
-			</select>
-		</b>
-	</h3>
-			<?php
+
+							?>
+							<div style='width:350px; text-align:left;'>
+									<h3><b><label>	Weighing Scale No : </label>
+									<select name="d_id" id='d_id'  required style='width:90px'>
+											<option value="2" >2</option>
+											<option value="4">4</option>
+											<option value="5">5</option>
+											</select>
+									</b>
+									</h3>
+
+									<h3><b><label >	WO No &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:  </label><select name="w_id"  onchange="showUser(this);" required >
+									<option value="no">Select WO</option>
+									<?php
+									foreach ($cwo_array as $key => $value)
+									{
+										$round_wo = $cwo_array[$key]->id % 1000;
+										echo "<option value=".$cwo_array[$key]->id." >".$round_wo."</option>";
+									}
+									?>
+									</select>
+									</b>
+									</h3>
+						   </div>
+							<?php
 				}
 
 			?>
@@ -121,29 +133,86 @@ if($_SESSION['favcolor'] != "")
 <script type="text/javascript">
 function weight(x)
 {
-						$.get('net_weight/pytn_wht', function(data)
-						  {
-								if(x.value <= 0.5)
+	var deviceid = document.getElementById("d_id").value;
+
+						if(deviceid == 2)
+						{
+								$.get('net_weight/pytn_wht', function(data)
 								{
-												 if(data>200 && data<250)
-															 {
-															 alert('Overloaded WT');
-															 }
-															 else if(data == 600)
-															 {
-															 alert('Weighing machine is Off');
-															 }
-															 else if(data == 655.35)
-															 {
-															 		x.value = 0;
-															 }
-															 else
-															 {
+										if(x.value <= 0.5)
+										{
+														if(data>200 && data<250)
+																	{
+																	alert('Overloaded WT');
+																	}
+																	else if(data == 600)
+																	{
+																	alert('Weighing machine is Off');
+																	}
+																	else if(data == 655.35)
+																	{
+																			x.value = 0;
+																	}
+																	else
+																	{
 
-															 		x.value = data ;
+																			x.value = data ;
 
-															 }
-								}
-});
+																	}
+										}
+								});
+						}  
+						
+						
+						if(deviceid == 4) //uts_testController - casted_pytnweight_4 function
+						{
+									$.get('casted_weight/pytn_wht', function(data)
+										{
+										if(data>1500 && data<1550)
+											{
+											alert('Overloaded WT');
+											return false;
+											}
+										else if(data == 60000)
+											{
+											alert('Weighing machine is Off');
+											return false;
+											}
+											// zero value -->
+										else if(data > 65553)
+											{
+											x.value = 0;
+											}
+										else
+											{
+
+											x.value = data ;
+
+											}
+
+										});
+						}   
+						if(deviceid == 5) //uts_testController - pytnweight function
+						{
+								$.get('melting/m_index/pytn_wht', function(data)
+													{
+														if(data > 200 && data < 250)
+														{
+															alert('Overloaded WT'); return false;
+														}
+														else if(data == 600)
+														{
+															alert('Weighing machine is Off'); return false;
+														}
+														else if(data > 655)
+														{
+														x.value = 0;
+														}
+														else
+														{
+														x.value = data ;
+														}
+												  });
+						}   					
 }
 </script>

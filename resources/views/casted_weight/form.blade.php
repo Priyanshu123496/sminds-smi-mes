@@ -16,38 +16,71 @@ body{
 </h1>
 </center>
 </div>
+<script>
+
+//Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number 	
+$(document).ready(function(){
+showUser(document.getElementById('melting_id'));
+getcoilnumber(document.getElementById('melting_id').value);
+});
+
+</script>
+
+
 
 <div class="table responsive">
-<div style="float:left;width:200px; height:100%;">
+<div style="float:left;width:200px; height:100%;backgrund:pink">
 	<form method="post" action="{{action('uts_testController@casted_create')}}" name="myForm" id="myForm" >
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
 	<table style="width:90%; height:80%; font-size:80%;">
 		<tr>
-	<td><p style="width:200px; font-size:30;">Bhatti No</p></td>
-	<td><select name="melting_id" style="width:150px; font-size:24; height:100px;" onclick="showUser(this);" required >
-	<option value="{{$melting_batch_last[0]->batch_no}}" selected>{{ $melting_batch_last[0]->batch_no }}</option>
-  </select></td>
+	<td><p style="width:200px; font-size:30;">Casting No धलाई </p></td>
+	<td><select name="melting_id" id="melting_id" style="width:150px; font-size:24; height:100px;" onclick="showUser(this);" onchange="showUser(this);getcoilnumber(this.value);" required >
+    <?php 
+	       foreach($melting_batch_last as $key => $value) /* Added by Anjali Omkar : 5/5/2022 :SMI-134 : display records using loop */
+		         {  ?>
+		   				<option value="<?php echo $melting_batch_last[$key]->id; ?>"   ><?php echo $melting_batch_last[$key]->id ?></option>
+           <?php } ?>
+    
+
+
+    </select></td>
 	</tr>
 		<tr>
-	<td><p style="width:200px; font-size:30;">Dc No.</p></td>
+	<td><p style="width:200px; font-size:30;">Dc No. <br>डाइ कुलर</p></td>
 	<td><select name="dc_id" style="width:150px; font-size:24; height:100px;" required >
 	<option value="">Select DC</option>
-  @foreach($dc_data_list as $die_cooler)
-<option value="{{ $die_cooler->dc_no}}">{{ $die_cooler->dc_no }}</option>
-@endforeach
+		@foreach($dc_data_list as $die_cooler)
+		<option value="{{ $die_cooler->dc_no}}">{{ $die_cooler->dc_no }}</option>
+		@endforeach
 	</select></td>
 	</tr>
 	<tr>
-	<td><p style="width:200px; font-size:30;">Coil No</p></td>
-	<td><input type="number" step="1" name="coil_id" style="width:150px; height:100px; font-size:24;" autocomplete="off" value= "{{ $latest_coil_no + 1}}" ></td>
+	<td><p style="width:200px; font-size:30;">Coil No <br> कॉइल नं.</p></td>
+	<td><input type="number" step="1" name="coil_id"  id="coil_id"  min='1' style="width:150px; height:100px; font-size:24;" autocomplete="off"  ></td>
+
+	</tr>
+
+
+	<tr> <!-- //05/04/2022 Anjali Omkar: SMI-134 : added combo for device id -->
+	<td><p style="width:200px; font-size:30;">Weighing Scale No <br>वजन  काटा  नं.</p></td>
+	<td>
+	<select style="width:150px; font-size:24; height:100px;" required  name='deviceid' id='deviceid'>
+                            <option value=''>Select</option>
+                            <option value='2'>2</option>
+                            <option value='4'>4</option>
+                            <option value='5'>5</option>
+    </select>    
+	</td>
+	</tr>
+
+
+	<tr>
+	<td rowspan="2"><p style="width:200px; font-size:30;">WT <br> वजन </p></td>
 
 	</tr>
 	<tr>
-	<td rowspan="2"><p style="width:200px; font-size:30;">WT</p></td>
-
-	</tr>
-	<tr>
-	<td><input type="number" step="0.001" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
+	<td><input type="number" step="any" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this,document.getElementById('deviceid').value);"></td>
 
 	</tr>
 	<tr>
@@ -57,7 +90,11 @@ body{
 	</table>
 	</form>
 </div>
+
+
 <div id="txtHint" style="height:300px;float:left; width:250px; margin-left:170px"></div>
+
+</div>
 </body>
 @endsection
 @section('js')
@@ -66,6 +103,34 @@ body{
 @endsection
 <script>
 
+//Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number and set max value of coil number by Ajax call
+function getcoilnumber(CastingNo)
+{
+	//alert(CastingNo);
+    if (CastingNo =="" && CastingNo == "no")
+	{
+    document.getElementById("coil_id").value="";
+    return;
+    }
+	if (window.XMLHttpRequest) {
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} else { // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+	xmlhttp.onreadystatechange=function() {
+		if (this.readyState==4 && this.status==200) {
+			//alert(this.responseText);
+		document.getElementById("coil_id").value = this.responseText;
+		document.getElementById("coil_id").max = this.responseText;   
+		}
+	}
+	xmlhttp.open("GET", "casted_weight/getcoilnumber?q=" + CastingNo ,true);
+	xmlhttp.send();
+}	
+
+//==============================================================================================
+
 	function showUser(str) {
   if (str.value=="" && str.value=="no") {
     document.getElementById("txtHint").innerHTML="";
@@ -73,8 +138,8 @@ body{
   }
 
 	$('#myForm').submit(function() {
-	    var c = alert("Click OK to continue?");
-	    //return c; //you can just return c because it will be true or false
+	   // var c = alert("Click OK to continue?");
+	   // return c; //you can just return c because it will be true or false
 	});
 
   if (window.XMLHttpRequest) {
@@ -94,9 +159,11 @@ body{
 </script>
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 <script type="text/javascript">
-function weight(x)
+function weight(x , deviceid)
 {
-						$.get('casted_weight/pytn_wht', function(data)
+	//05/04/2022 Anjali Omkar: SMI-134 : commented old weight feyching code 
+
+						/* $.get('casted_weight/pytn_wht', function(data)
 							{
 
 												 if(data>1500 && data<1550)
@@ -119,6 +186,87 @@ function weight(x)
 
 															 }
 
-});
+}); */
+
+//05/04/2022 Anjali Omkar: SMI-134 : added  device code for weight fetching from python code as per deviceid
+if(deviceid == 2) //uts_testController - pytnweight_2 function
+     {
+        $.get('net_weight/pytn_wht', function(data)
+				{
+
+                    if(data>200 && data<250)
+                        {
+                            alert('Overloaded WT');
+                            return false;
+                        }
+                    else if(data == 600)
+                        {
+                        alert('Weighing machine is Off');
+                        return false;
+                        }
+					else if(data > 655)
+						{
+						x.value = 0;
+					    }
+					else
+						{
+						x.value = data ;
+
+						}
+                });                                 
+
+
+     }
+  if(deviceid == 4) //uts_testController - casted_pytnweight_4 function
+     {
+        $.get('casted_weight/pytn_wht', function(data)
+							{
+
+												 if(data>1500 && data<1550)
+															 {
+															 alert('Overloaded WT');
+                               return false;
+															 }
+															 else if(data == 60000)
+															 {
+															 alert('Weighing machine is Off');
+                               return false;
+															 }
+															 <!--  // zero value -->
+															 else if(data > 65553)
+															 {
+																	x.value = 0;
+															 }
+															 else
+															 {
+
+																	x.value = data ;
+
+															 }
+
+                          });
+     }   
+  if(deviceid == 5) //uts_testController - pytnweight function
+     {
+        $.get('melting/m_index/pytn_wht', function(data)
+							{
+                                 if(data > 200 && data < 250)
+                                 {
+							        alert('Overloaded WT'); return false;
+								 }
+								else if(data == 600)
+								 {
+								    alert('Weighing machine is Off'); return false;
+								 }
+                                else if(data > 655)
+								{
+								   x.value = 0;
+								}
+								else
+								{
+								  x.value = data ;
+								}
+                          });
+     }   
 }
 </script>

@@ -50,36 +50,35 @@ body{
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
 	<table style="width:90%; height:80%; font-size:80%;">
 		<tr>
-	<td><p style="width:200px; font-size:30;">Device id</p></td>
-	<td><select name="d_id" style="width:150px; font-size:24; height:100px;" required >
-	<option value="1" selected>1</option>
-	<option value="2">2</option>
-	<option value="3">3</option>
+	<td><p style="width:200px; font-size:30;">Weighing Scale No <br>वजन काटा नं.</p></td>
+	<td>
+	<select name="d_id" id='d_id' style="width:150px; font-size:24; height:100px;" required >
+	
+	<option value="2" >2</option>
 	<option value="4">4</option>
 	<option value="5">5</option>
-	<option value="6">6</option>
-	<option value="7">7</option>
-	<option value="8">8</option>
-  </select></td>
+	
+    </select>
+    </td>
 	</tr>
 		<tr>
-	<td><p style="width:200px; font-size:30;">WO No.</p></td>
-	<td><select name="w_id" style="width:150px; font-size:24; height:100px;" onchange="showUser(this);" required >
+	<td><p style="width:200px; font-size:30;">WO No. <br> वर्क आर्डर नं. </p></td>
+	<td><select name="w_id" style="width:150px; font-size:24; height:100px;" onchange="showUser(this);getbundlenumber(this.value);" required >
 	<option value="">Select WO</option>
-  @foreach($work_orders as $work_order)
-<option value="{{ $work_order->id }}">{{ $work_order->id % 1000 }}</option>
-@endforeach
+					@foreach($work_orders as $work_order)
+					<option value="{{ $work_order->id }}">{{ $work_order->id % 1000 }}</option>
+					@endforeach
 	</select></td>
 	</tr>
 
 	<tr>
-	<td><p style="width:200px; font-size:30;">Bundle_no</p></td>
-	<td><input type="number" step="1" name="bundle_no" style="width:150px; height:100px; font-size:24;" autocomplete="off" required ></td>
+	<td><p style="width:200px; font-size:30;">Bundle_no <br> बंडल नं </p></td>
+	<td><input type="number" step="1" name="bundle_no" id="bundle_no" min='1' style="width:150px; height:100px; font-size:24;" autocomplete="off" required ></td>
 
 	</tr>
 
 	<tr>
-	<td rowspan="2"><p style="width:200px; font-size:30;">WT</p></td>
+	<td rowspan="2"><p style="width:200px; font-size:30;">WT <br> वजन</p></td>
 
 	</tr>
 	<tr>
@@ -89,7 +88,7 @@ body{
 -->
 	<!--
 	Priyanshu : new weighing module is installed -->
-	<td><input type="number" step="0.001" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
+	<td><input type="number" step="any" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
 
 	</tr>
 	<tr>
@@ -132,31 +131,109 @@ body{
 </script>
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 <script type="text/javascript">
-function weight(x)
+
+function getbundlenumber(woid)
 {
-						$.get('net_weight/pytn_wht', function(data)
-							{
+//alert(CastingNo);
+if (woid =="")
+	{
+    document.getElementById("bundle_no").value="";
+    return;
+    }
+	if (window.XMLHttpRequest) {
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} else { // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+	xmlhttp.onreadystatechange=function() {
+		if (this.readyState==4 && this.status==200) {
+			//alert(this.responseText);
+		document.getElementById("bundle_no").value = this.responseText;
+		document.getElementById("bundle_no").max = this.responseText;   
+		}
+	}
+	xmlhttp.open("GET", "net_weight/getbundlenumber?q=" + woid ,true);
+	xmlhttp.send();
+}
 
-												 if(data>200 && data<250)
-															 {
-															 alert('Overloaded WT');
-															 }
-															 else if(data == 600)
-															 {
-															 alert('Weighing machine is Off');
-															 }
-															 <!--  // Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
-															 else if(data > 655)
-															 {
-																	x.value = 0;
-															 }
-															 else
-															 {
+function weight(x)
+{  
+	var deviceid = document.getElementById("d_id").value;
 
-																	x.value = data ;
+	                    if(deviceid == 2)
+						{
+									$.get('net_weight/pytn_wht', function(data)
+									{
+									if(data>200 && data<250)
+									{
+									alert('Overloaded WT');
+									}
+									else if(data == 600)
+									{
+									alert('Weighing machine is Off');
+									}
+									// Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
+									else if(data > 655)
+									{
+									x.value = 0;
+									}
+									else
+									{
+									x.value = data ;
+									}
 
-															 }
+									});
+						}	
+						if(deviceid == 4) //uts_testController - casted_pytnweight_4 function
+						{
+									$.get('casted_weight/pytn_wht', function(data)
+										{
+										if(data>1500 && data<1550)
+											{
+											alert('Overloaded WT');
+											return false;
+											}
+										else if(data == 60000)
+											{
+											alert('Weighing machine is Off');
+											return false;
+											}
+											// zero value -->
+										else if(data > 65553)
+											{
+											x.value = 0;
+											}
+										else
+											{
 
-});
+											x.value = data ;
+
+											}
+
+										});
+						}   
+						if(deviceid == 5) //uts_testController - pytnweight function
+						{
+								$.get('melting/m_index/pytn_wht', function(data)
+													{
+														if(data > 200 && data < 250)
+														{
+															alert('Overloaded WT'); return false;
+														}
+														else if(data == 600)
+														{
+															alert('Weighing machine is Off'); return false;
+														}
+														else if(data > 655)
+														{
+														x.value = 0;
+														}
+														else
+														{
+														x.value = data ;
+														}
+												  });
+						}   
 }
 </script>

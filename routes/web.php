@@ -133,14 +133,16 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'net_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@create')->middleware('Permission');
           Route::get('pytn_wht', 'uts_testController@pytnweight_2')->middleware('Permission');
-          Route::get('net_wht', 'uts_testController@netwt')->middleware('Permission');
+          Route::get('net_wht', 'uts_testController@netwt')->middleware('Permission'); 
+          Route::get('getbundlenumber', 'uts_testController@getbundlenumber')->middleware('Permission');
 
           });
 
           Route::group(['prefix' =>'casted_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@casted_create');
           Route::get('pytn_wht', 'uts_testController@casted_pytnweight_4');
-          Route::get('net_wht', 'uts_testController@casted_netwt');
+          Route::get('net_wht', 'uts_testController@casted_netwt'); 
+          Route::get('getcoilnumber', 'uts_testController@getcoilnumber');
           });
 
           Route::group(['prefix' =>'gross_weight'], function () {

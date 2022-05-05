@@ -215,6 +215,20 @@ class uts_testController extends Controller
                   }//end else
         }
 
+    public function getbundlenumber(Request $request)
+    {
+      $q = intval($request->q);
+
+      $uts_tests = DB::table('bun_data')
+                        ->where('wo_id', '=', $q)
+                        ->Where('inv_status', '!=', 'deleted')
+                        ->orderBy('bundle_no','asc')
+                        ->get();
+
+        echo $temp = count($uts_tests) + 1 ;
+        	
+    }    
+
     public function netwt(Request $request)// display all net weights records at right side
     {
       $q = intval($request->q);
@@ -305,8 +319,8 @@ public function getutsvalues(Request $request)//getting weight data from to weig
 
         public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
         {
-          $out[0] = 46;
-         // exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
+         // $out[0] = 46;
+           exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
           	$i = $out[0];
           	//echo $i."<br>";
 
@@ -339,14 +353,17 @@ public function getutsvalues(Request $request)//getting weight data from to weig
           		}
 
           	}
-          	$value1 = $j / 100;           
+          	$value1 = $j / 100;      
+
+           // $value1 = 622;
+            
           	echo $value1;
         }
 // weight functionality code end
 
 public function pytnweight_2(Request $request)//getting weight data from to weighing machine for net weight and gross weight
 {
-  exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_2.py", $out, $status);
+    exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_2.py", $out, $status);
     $i = $out[0];
     //echo $i."<br>";
 
@@ -379,14 +396,16 @@ public function pytnweight_2(Request $request)//getting weight data from to weig
       }
 
     }
-    $value1 = $j / 100;
+    $value1 = $j / 100;   
+
+    //$value1 = 644;
     echo $value1;
 }
 // net weight functionality code end
 
 public function casted_pytnweight_4(Request $request)//getting weight data from to weighing machine for net weight and gross weight
 {
-  exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_4.py", $out, $status);
+     exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_4.py", $out, $status);
     $i = $out[0];
     //echo $i."<br>";
 
@@ -423,7 +442,11 @@ public function casted_pytnweight_4(Request $request)//getting weight data from 
     {
       $j = 0 ;
     }
-    $value1 = $j / 100;
+
+    $value1 = $j / 100;  
+
+   // $value1 = 64199;
+    
     echo $value1;
 }
 // net weight functionality code end
@@ -1199,6 +1222,10 @@ public function grosswt(request $request)// display gross weight record after wo
 
         }//end else
     }//end update master record
+
+    
+
+
     //add new record in master records
     public function mrcreate(Request $request)//add new reocrd
     {
@@ -1320,6 +1347,21 @@ public function grosswt(request $request)// display gross weight record after wo
 
     }//end uts record function
 
+    //Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number 
+    public function getcoilnumber(Request $request)
+    {
+      $q = intval($request->q);
+
+      $casted_weight_data = DB::table('casted_weight')
+                    ->where('Melting_no', $q)
+                    ->get();
+
+
+      echo $latest_coil_no = count($casted_weight_data) + 1;
+
+      
+    }
+
     // 22042021 Priyanshu : creating following function for Casted material weighing through weighing scale
     public function casted_create(Request $request)
     {
@@ -1357,15 +1399,35 @@ public function grosswt(request $request)// display gross weight record after wo
       //$melting_batch_last = DB::table('melting_batch_wt')
         //            ->where('status', '=', 'started')
         //            ->get();
-        $melting_batch_last = DB::table('melting_batch_wt')
+
+        //05/04/2022 Anjali Omkar: SMI-134 : fetch data from melting table instead of melting_batch_wt
+
+        /* $melting_batch_last = DB::table('melting_batch_wt')
                     //  ->where('status', '=', 'started')
                       ->orderBy('batch_no','dsc')
                       ->LIMIT(2)
-                      ->get();
+                      ->get(); */
 
-      $casted_weight_data = DB::table('casted_weight')
+          $melting_batch_last = DB::table('melting')
+                              //  ->where('status', '=', 'started')
+                              ->orderBy('id','dsc')
+                              ->LIMIT(5)
+                              ->get();           
+
+
+        //05/04/2022 Anjali Omkar: SMI-134 : check column melting.id instead of batch no
+      /* $casted_weight_data = DB::table('casted_weight')
                     ->where('Melting_no', '=', $melting_batch_last[0]->batch_no )
+                    ->get(); */
+                    
+          $casted_weight_data = DB::table('casted_weight')
+                    ->where('Melting_no', '=', $melting_batch_last[0]->id )
                     ->get();
+
+
+
+
+
       $latest_coil_no = count($casted_weight_data);
 
       $dc_data_list = DB::table('die_cooler')
@@ -1374,13 +1436,17 @@ public function grosswt(request $request)// display gross weight record after wo
         if ($request->isMethod('get'))
             return view('casted_weight.form', compact('sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no'));
         else {
-                      $flag=1;
-                      $flag1=1;
-                      //$d_id = $request->d_id;
+                      $flag  = 1;
+                      $flag1 = 1;
+                      
                       $melting_id = $request->melting_id;
-                      $dc_id = $request->dc_id;
-                      $coil_id = $request->coil_id;
-                      $wt = $request->wt;
+                      $dc_id      = $request->dc_id;
+                      $coil_id    = $request->coil_id;
+                      $wt         = $request->wt;
+
+                      $deviceid = $request->deviceid; //05/04/2022 Anjali Omkar: SMI-134 : post value of Weighing Scale No
+
+                     // $casted_wt_latest = '';
                       if($melting_id == 'no')
                       {
                         echo "<script>alert('Select Melting batch Number');
@@ -1388,18 +1454,18 @@ public function grosswt(request $request)// display gross weight record after wo
                       }
                       if($wt!='')
                       {
-                               $casted_wt_latest = DB::table('casted_weight')
+                               /* $casted_wt_latest = DB::table('casted_weight')
                                              ->where('melting_no', '=', $melting_id)
                                              ->get();
                                if(count($casted_wt_latest) > 0  )
                                {
 
-                               $flag=0;
+                               $flag=0;  
 
                                }
                                if($wt != 0)
                                {
-                               if($flag == 0)
+                               if($flag == 0) // if record exists flag
                                  {
                                    foreach($casted_wt_latest AS $nkey => $nvalue)
                                    {
@@ -1428,8 +1494,44 @@ public function grosswt(request $request)// display gross weight record after wo
                                }
 
                                \Artisan::call('cache:clear');
-                                   return redirect()->back()->with('status','Cache Cleared!');
-                            }//end if
+                                   return redirect()->back()->with('status','Cache Cleared!'); */
+                                   
+                                 
+                                    //05/04/2022 Anjali Omkar: SMI-134 : if combination of Casting No & coil_no exists then update record else insert new.
+                                   $casted_wt_latest = DB::table('casted_weight')
+                                   ->where('melting_no', $melting_id)
+                                   ->where('coil_no', $coil_id)
+                                   ->get();  
+                                   
+                                   $flag = 1;
+
+                                   if(count($casted_wt_latest) > 0  )
+                                    {
+                                    $flag=0;  
+                                    }  
+
+                                    if($flag == 0) // if record exists flag
+                                    {
+                                      DB::table('casted_weight')
+                                      ->where('melting_no', $melting_id)
+                                      ->where('coil_no',$casted_wt_latest[0]->coil_no)
+                                      ->update([
+                                               'coil_wt' => $wt , 'deviceid' => $deviceid
+                                              ]);
+                                    }
+                                    else
+                                    {
+                                      DB::insert('insert into casted_weight (melting_no,dc_no,coil_no, deviceid , coil_wt)
+                                                               values(?,?,?,?,?)',[$melting_id,$dc_id,$coil_id, $deviceid , $wt]);
+                                    }
+
+                                    //return view('casted_weight.form', compact('casted_wt_latest' , 'sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no')); 
+
+                                    \Artisan::call('cache:clear');
+                                     return redirect()->back()->with('status','Cache Cleared!');
+                           
+                           
+                       }//end if
 
                     }//end else
                   }//end else
@@ -1465,7 +1567,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
                   foreach($casted_weight_list AS $key => $value)
                   {
-                        echo "<tr bgcolor='red'>";
+                        echo "<tr>";
                         echo "<td>".$casted_weight_list[$key]->coil_no."</td>";
                         echo "<td>".$casted_weight_list[$key]->coil_wt."</td>";
                         $sum_qty = $sum_qty + $casted_weight_list[$key]->coil_wt;
