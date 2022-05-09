@@ -24,6 +24,7 @@
               {
                 //alert('in4');
                 alert('Please enter valid work order');
+                
                 row.find('.WO').focus();
                 row.find('.WO').val('');
                 return false;
@@ -60,7 +61,6 @@
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
 <center><font size='5%'><b>Sales Order &nbsp;&nbsp;</b></font></center>
-
 
 
 <div class="userflex-container">
@@ -272,25 +272,28 @@
                   <td >{!! Form::label("so_date",date('d-m-Y',strtotime($sales_order->so_date)),['id'=>'focus','readonly']) !!}</td>
                   <td >{!! Form::label("$sales_order->name",$sales_order->name,['id'=>'focus','readonly']) !!}</td>
                   <td ><div style='width:50px;'><b>{!! Form::label("$sales_order->booking",$sales_order->booking,['id'=>'focus','readonly']) !!}</b></div></td>
+                 
                   <td>{!! Form::label("$sales_order->composition",$sales_order->composition,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->rate",$sales_order->rate,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->size",$sales_order->size,['id'=>'focus','readonly']) !!}</td>
+                  
                   <td>{!! Form::label("$sales_order->hardness",$sales_order->hardness,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->quantity",$sales_order->quantity,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->Total_dispatched",$sales_order->Total_dispatched,['id'=>'focus','readonly']) !!}</td>
+                 
                   <td class='numericvalcol'>{!! Form::label("$sales_order->Pending_order",$sales_order->Pending_order,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->work_order_qauntity",$sales_order->work_order_qauntity,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->work_order_pending_to_dispatch",$sales_order->work_order_pending_to_dispatch,['id'=>'focus','readonly']) !!}</td>
-                  <td class='numericvalcol'  ><div style='width:50px;'>{!! Form::number("text_id[]",null,["class"=>"form-control input-sm WO".($errors->has('person_name')?" is-invalid":""),'id'=>'focus','step'=>'0.01']) !!}
+                  <td class='numericvalcol'  ><div style='width:50px;'>
+                  <input class="form-control input-sm WO" id="focus<?php echo $sales_order->id;?>" step="0.01" name="text_id[]" type="number" oninput="Change_inputstatus1(<?php echo $sales_order->id;?>);">
+                 <?php // {!! Form::number("text_id[]",null,["class"=>"form-control input-sm WO".($errors->has('person_name')?" is-invalid":""),'id'=>'focus','step'=>'0.01']) !!}  ?>
                         {!! Form::hidden("hide[]",$sales_order->id,['id'=>'focus','readonly']) !!}</div></td>
                 <td>{!! Form::label("$sales_order->note",$sales_order->note,['id'=>'focus','readonly']) !!}</td>
                   <td style="vertical-align: middle" align="center">
-                    <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  value= "{{
-$sales_order->id }} "  >
+                    <input type="checkbox" class='chklistitem' name= "chklistitem[]" id="chklistitem<?php echo $sales_order->id;?>" value= "{{ $sales_order->id }} " onclick="Change_inputstatus2(<?php echo $sales_order->id;?>);" >
                   </td>
                   <td style="vertical-align: middle" align="center">
-                      <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
-  $sales_order->id }} ">
+                      <input type='checkbox' class='chklistdel' name='chklistdel[]' id='chklistdel<?php echo $sales_order->id;?>'  value= "{{ $sales_order->id }} " onclick="Change_inputstatus3(<?php echo $sales_order->id;?>);">
                   </td>
 <?php
 
@@ -418,12 +421,15 @@ $sales_order->id }} "  >
                 <td style="vertical-align: middle">{{$sales_order->so_date}}</td>
                 <td style="vertical-align: middle">{{$sales_order->name}}</td>
                 <td style="vertical-align: middle">{{$sales_order->composition}}</td>
+               
                 <td style="vertical-align: middle">{{$sales_order->rate}}</td>
                 <td style="vertical-align: middle">{{$sales_order->size}}</td>
                 <td style="vertical-align: middle">{{$sales_order->hardness}}</td>
+               
                 <td style="vertical-align: middle">{{$sales_order->quantity}}</td>
                 <td style="vertical-align: middle">{{$sales_order->Total_dispatched}}</td>
                 <td style="vertical-align: middle">{{$sales_order->Pending_order}}</td>
+               
                 <td style="vertical-align: middle">{{$sales_order->work_order_qauntity}}</td>
                 <td style="vertical-align: middle">{{$sales_order->work_order_pending_to_dispatch}}</td>
                 <?php
@@ -461,6 +467,85 @@ $sales_order->id }} "  >
 
 
 <script>
+
+ // Anjali Omkar :09-05-2022 : SMI-135 : disable relevant dispatch checkbox and delete checkbox if work order is entered in a row
+function Change_inputstatus1(soid) 
+{
+//alert(soid);
+var vfocus       = 'focus'+ soid;
+//
+var vchklistitem = 'chklistitem' + soid ; 
+var vchklistdel  =  'chklistdel' + soid ;
+
+document.getElementById(vchklistitem).checked = false;
+document.getElementById(vchklistdel).checked = false;
+
+    if(document.getElementById(vfocus).value !='' &&  document.getElementById(vfocus).value > 0)
+    {
+      document.getElementById(vchklistitem).disabled= true;
+      document.getElementById(vchklistdel).disabled = true;
+      
+    }
+    else
+    {
+       
+        document.getElementById(vchklistitem).disabled= false;
+        document.getElementById(vchklistdel).disabled = false;
+    }
+
+}
+
+//===============================================================================
+// Anjali Omkar :09-05-2022 : SMI-135 : disable relevant work order textbox and  delete checkbox if dispatch checkbox is clicked in a row
+function Change_inputstatus2(soid)
+{
+  //alert(soid);
+  var vfocus       = 'focus'+ soid;
+  //
+  var vchklistitem = 'chklistitem' + soid ; 
+  var vchklistdel  =  'chklistdel' + soid ;
+
+  if(document.getElementById(vchklistitem).checked == true)
+  {
+    document.getElementById(vchklistdel).disabled = true;
+    document.getElementById(vfocus).readOnly = true;
+    document.getElementById(vfocus).value = '';
+  }
+  else
+  {
+    document.getElementById(vchklistdel).disabled = false;
+    document.getElementById(vfocus).readOnly = false;
+  }
+
+
+}
+
+//=================================================================================
+// Anjali Omkar :09-05-2022 : SMI-135 : disable relevant work order textbox and  dispatch checkbox if  delete checkbox is clicked in a row
+function Change_inputstatus3(soid)
+{
+  //alert(soid);
+  var vfocus       = 'focus'+ soid;
+  //
+  var vchklistitem = 'chklistitem' + soid ; 
+  var vchklistdel  =  'chklistdel' + soid ;
+
+  if(document.getElementById(vchklistdel).checked == true)
+  {
+    document.getElementById(vchklistitem).disabled = true;
+    document.getElementById(vfocus).readOnly = true;
+    document.getElementById(vfocus).value = '';
+  }
+  else
+  {
+    document.getElementById(vchklistitem).disabled = false;
+    document.getElementById(vfocus).readOnly = false;
+  }
+
+
+}
+
+
 /*opening print window for sales order */
 function printDiv()
 {

@@ -608,395 +608,425 @@ public function dielist(Request $request)// display all pending sales order
   }
 
   public function index(Request $request)// display all pending sales order
-    {
-      $booking_data ='';
-      $mso_data=DB::table('main_sales_orders')
+  {
+    $booking_data ='';
+    $mso_data=DB::table('main_sales_orders')
+                ->where('SO_status','pending')
+                ->get();
+                $pending_mso = 0;
+      if(count($mso_data) > 0)
+      {
+        $pending_mso = 1;
+      }
+      $sundry_data=DB::table('sales_orders')
+                  ->select('name')
                   ->where('SO_status','pending')
+                  ->groupBy('name')
                   ->get();
-                  $pending_mso = 0;
-        if(count($mso_data) > 0)
+      $compo_data=DB::table('sales_orders')
+                  ->select('composition')
+                  ->where('SO_status','pending')
+                  ->groupBy('composition')
+                  ->get();
+      $size_data=DB::table('sales_orders')
+                  ->select('size')
+                  ->where('SO_status','pending')
+                  ->groupBy('size')
+                  ->get();
+
+      $p_name     =$request->searchname;
+      $compo_name =$request->searchcompo;
+      $size_name  =$request->searchsize;
+      $date       =$request->searchdate;
+
+      $booking    =$request->searchbooking;
+      $sales_orders =  DB::table('sales_orders')
+                  ->where('SO_status',['pending'])
+                  /*->orderBy('id','DESC')*/
+                  ->get();
+                $user_party = DB::table('users')
+                              ->where('name',Auth::user()->name)
+                            ->pluck('company_name');
+
+                  $party_package = DB::table('party_packages')
+                                  ->where('party_name',$user_party[0])
+                                  ->pluck('package');
+
+                  $access_pages = DB::table('pages');
+                  if($party_package[0] == 'Basic')
+                  {
+                    $access_pages->where('Basic','yes');
+                  }
+                  if($party_package[0] == 'Advance')
+                  {
+                    $access_pages->where('Advance','yes');
+                  }
+                  if($party_package[0] == 'Super_Advance')
+                  {
+                    $access_pages->where('Super_Advance','yes');
+                  }
+
+                  $access_pages=$access_pages->get();
+                  foreach ($access_pages as $key => $value)
+                  {
+                    // code...
+                    $sub_type[]=$access_pages[$key]->sub_type;
+                  }
+
+                  $sub_type=array_unique($sub_type);
+                //  print_r($pages);
+      if($request->isMethod('get'))
+      {
+         if ($request->ajax())
+        return view('sales_orders.index', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','access_pages','sub_type','pending_mso'));
+        else
         {
-          $pending_mso = 1;
+          return view('sales_orders.ajax', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','access_pages','sub_type','pending_mso'));
+
         }
-        $sundry_data=DB::table('sales_orders')
-                    ->select('name')
-                    ->where('SO_status','pending')
-                    ->groupBy('name')
-                    ->get();
-        $compo_data=DB::table('sales_orders')
-                    ->select('composition')
-                    ->where('SO_status','pending')
-                    ->groupBy('composition')
-                    ->get();
-        $size_data=DB::table('sales_orders')
-                    ->select('size')
-                    ->where('SO_status','pending')
-                    ->groupBy('size')
-                    ->get();
-
-        $p_name     =$request->searchname;
-        $compo_name =$request->searchcompo;
-        $size_name  =$request->searchsize; 
-        $date       =$request->searchdate;
-
-        $booking    =$request->searchbooking;
-        $sales_orders =  DB::table('sales_orders')
-                    ->where('SO_status',['pending'])
-                    /*->orderBy('id','DESC')*/
-                    ->get();
-                  $user_party = DB::table('users')
-                                ->where('name',Auth::user()->name)
-                              ->pluck('company_name');
-
-                    $party_package = DB::table('party_packages')
-                                    ->where('party_name',$user_party[0])
-                                    ->pluck('package');
-
-                    $access_pages = DB::table('pages');
-                    if($party_package[0] == 'Basic')
-                    {
-                      $access_pages->where('Basic','yes');
-                    }
-                    if($party_package[0] == 'Advance')
-                    {
-                      $access_pages->where('Advance','yes');
-                    }
-                    if($party_package[0] == 'Super_Advance')
-                    {
-                      $access_pages->where('Super_Advance','yes');
-                    }
-
-                    $access_pages=$access_pages->get();
-                    foreach ($access_pages as $key => $value)
-                    {
-                      // code...
-                      $sub_type[]=$access_pages[$key]->sub_type;
-                    }
-
-                    $sub_type=array_unique($sub_type);
-                  //  print_r($pages);
-        if($request->isMethod('get'))
-        {
-           if ($request->ajax())
-          return view('sales_orders.index', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','access_pages','sub_type','pending_mso'));
-          else
-          {
-            return view('sales_orders.ajax', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','access_pages','sub_type','pending_mso'));
-
-          }
-        }
+      }
 
 else
+{
+
+ $sales_orders = DB::table('sales_orders')->where('SO_status',['pending'])->get();
+ $input   = Input::all();
+ $c_array = $sales_orders;
+
+ if(!empty($c_array))
  {
+   foreach ($c_array as $key => $value)
+    {
 
-   $sales_orders = DB::table('sales_orders')->where('SO_status',['pending'])->get();
-   $input   = Input::all();
-   $c_array = $sales_orders;
-   
-   if(!empty($c_array))
+     // code...
+     $compo[] = $c_array[$key]->composition;
+     $size[] = $c_array[$key]->size;
+    }
+
+
+   $main=$request->submit;
+
+   $size1 = array_unique($size);
+   $compo1 = array_unique($compo);
+
+   //print_r($compo);
+   if($main == 'Combined List')
    {
-     foreach ($c_array as $key => $value)
-      {
-
-       // code...
-       $compo[] = $c_array[$key]->composition;
-       $size[] = $c_array[$key]->size;
-      }
-
-
-     $main=$request->submit;
-
-     $size1 = array_unique($size);
-     $compo1 = array_unique($compo);
-
-     //print_r($compo);
-     if($main == 'Combined List')
-     {
-        return view('sales_orders.list',compact('c_array','size1','compo1','access_pages','sub_type','pending_mso'));
-     }//end if
+      return view('sales_orders.list',compact('c_array','size1','compo1','access_pages','sub_type','pending_mso'));
+   }//end if
 /*nagashree
-     if($main == 'Die List')
+   if($main == 'Die List')
+   {
+     $die_list = DB::table('die_inventory')->where('status',['Inhouse'])->pluck('diameter')->toArray();
+     foreach ($c_array as $key => $value)
      {
-       $die_list = DB::table('die_inventory')->where('status',['Inhouse'])->pluck('diameter')->toArray();
-       foreach ($c_array as $key => $value)
-       {
-          if(in_array($c_array[$key]->size,$die_list))
-          {
-            $die_list_print[$key]['final_size']="In-house";
-          }
-          else {
-            $die_list_print[$key]['final_size']=$c_array[$key]->size;
-          }
-          if(in_array($c_array[$key]->size,$die_list) == 0)
-          {
-          $die_list_print[$key]['semifinal_size'] = "In-house";
-          }
-          else {
-            $die_list_print[$key]['semifinal_size']=$c_array[$key]->hardness;
-          }
-          $die_list_print[$key]['party_name'] = $c_array[$key]->name;
-          $die_list_print[$key]['id'] = $c_array[$key]->id;
-      }
-      //print_r($die_list_print);
-        return view('sales_orders.dielist',compact('die_list_print','access_pages','sub_type'));
-     }//end if
+        if(in_array($c_array[$key]->size,$die_list))
+        {
+          $die_list_print[$key]['final_size']="In-house";
+        }
+        else {
+          $die_list_print[$key]['final_size']=$c_array[$key]->size;
+        }
+        if(in_array($c_array[$key]->size,$die_list) == 0)
+        {
+        $die_list_print[$key]['semifinal_size'] = "In-house";
+        }
+        else {
+          $die_list_print[$key]['semifinal_size']=$c_array[$key]->hardness;
+        }
+        $die_list_print[$key]['party_name'] = $c_array[$key]->name;
+        $die_list_print[$key]['id'] = $c_array[$key]->id;
+    }
+    //print_r($die_list_print);
+      return view('sales_orders.dielist',compact('die_list_print','access_pages','sub_type'));
+   }//end if
 nagashree*/
-     if($main == 'Back' || $main == 'Clear Selection')
-     {
-         //print_r($main);
-       echo "<script>window.location.replace('/sales_order');</script>";
-     } //end Back End
-     if($main == 'Display')
-     {
-       $sales_orders =  DB::table('sales_orders')
-                   ->where('SO_status',['pending']);
-          if($date !='')
-          {
-            $sales_orders->where('so_date', 'like',$date);
-          }
-          if($booking!='')
-          {
-            $sales_orders->where('booking','like',$booking);
-          }
-           if($p_name != '')
-           {
-
-             $sales_orders->where('name', 'like',$p_name);
-           }
-           if($compo_name != '')
-           {
-             //  $request->session()->put('searchcompo', $request->has('searchcompo') ? $request->get('searchcompo') : ($request->session()->has('searchcompo') ? $request->session()->get('searchcompo') : ''));
-             $sales_orders->where('composition', 'like',$compo_name);
-           }
-         // $sales_orders = $sales_orders->where('compositio', 'like', '%'.$request->session()->get('searchcompo') . '%');
-         if($size_name != '')
+   if($main == 'Back' || $main == 'Clear Selection')
+   {
+       //print_r($main);
+     echo "<script>window.location.replace('/sales_order');</script>";
+   } //end Back End
+   if($main == 'Display')
+   {
+     $sales_orders =  DB::table('sales_orders')
+                 ->where('SO_status',['pending']);
+        if($date !='')
+        {
+          $sales_orders->where('so_date', 'like',$date);
+        }
+        if($booking!='')
+        {
+          $sales_orders->where('booking','like',$booking);
+        }
+         if($p_name != '')
          {
-           //$request->session()->put('searchsize', $request->has('searchsize') ? $request->get('searchsize') : ($request->session()->has('searchsize') ? $request->session()->get('searchsize') : ''));
-           $sales_orders->where('size', 'like',$size_name);
+
+           $sales_orders->where('name', 'like',$p_name);
          }
-              $sales_orders=$sales_orders->get();
-            return view('sales_orders.ajax', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','booking','booking_data','pending_mso'));
+         if($compo_name != '')
+         {
+           //  $request->session()->put('searchcompo', $request->has('searchcompo') ? $request->get('searchcompo') : ($request->session()->has('searchcompo') ? $request->session()->get('searchcompo') : ''));
+           $sales_orders->where('composition', 'like',$compo_name);
+         }
+       // $sales_orders = $sales_orders->where('compositio', 'like', '%'.$request->session()->get('searchcompo') . '%');
+       if($size_name != '')
+       {
+         //$request->session()->put('searchsize', $request->has('searchsize') ? $request->get('searchsize') : ($request->session()->has('searchsize') ? $request->session()->get('searchsize') : ''));
+         $sales_orders->where('size', 'like',$size_name);
+       }
+            $sales_orders=$sales_orders->get();
+          return view('sales_orders.ajax', compact('sales_orders','sundry_data','p_name','compo_data','compo_name','size_data','size_name','booking','booking_data','pending_mso'));
 
-     }//end display function
-   //$selected = $input['selected'];
-   error_reporting(0);
+   }//end display function
+ //$selected = $input['selected'];
+ error_reporting(0);
 
-   //work order generating code start
-    $so_ids = $input['hide'];
-    $txt_vals = $input['text_id'];
+ //work order generating code start
+  $so_ids = $input['hide'];
+  $txt_vals = $input['text_id'];
 
-    $so_txt_com = array_combine($so_ids,$txt_vals);
+  $so_txt_com = array_combine($so_ids,$txt_vals);
 
-    foreach ($so_txt_com as $key => $value)
-              {
-                if($value != "")
-                {
-                  if($value <= 500)
-                  {
-                    foreach($c_array as $key1 => $c_arrays)
-                    {
-                      if($c_arrays->id==$key)
-                      {
-                     //   echo $c_arrays->id;
-                           $c_array[$key1]->work_order_qauntity=$c_array[$key1]->work_order_qauntity + $value;
-                           $c_array[$key1]->work_order_pending_to_dispatch = $c_array[$key1]->Pending_order - $c_array[$key1]->work_order_qauntity;
-                           //echo $c_array[$key1]->work_order_pending_to_dispatch;
-                           $order_id = $c_array[$key1]->id;
-                           $date = $c_array[$key1]->so_date;
-                           $name = $c_array[$key1]->name;
-                           $booking = $c_array[$key1]->booking;
-                           $ratio =$c_array[$key1]->composition;
-                           $rate = $c_array[$key1]->rate;
-                          $final_size = $c_array[$key1]->size;
-                          $semi_final_size = $c_array[$key1]->hardness;
-                          $total_order =$c_array[$key1]->quantity;
-                          $hmr_no = $c_array[$key1]->hmr_no;
-
-                           /*
-                           $values = array('party_name' => $name ,'Composition' => $ratio,
-                                           'Size'=>$final_size,'semi_final' =>$semi_final_size,
-                                           'Quantity'=>$txt_vals,
-                                           'so_id'=>$order_id,'WO_status'=>'pending',
-                                           'post_status'=>'no','hmr_no'=>$hmr_no);
-                                         //var_dump($values);
-                          DB::table('work_orders')->insert($values);
-                          */
-                         $woq=$c_array[$key1]->work_order_qauntity;
-                        $wopd=$c_array[$key1]->work_order_pending_to_dispatch;
-                       //echo $wopd;
-
-
-
-
-                               DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
-                                                             values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,$value,$order_id,'pending','no',$hmr_no]);
-
-                                 DB::table('sales_orders')
-                                 ->where('id', $key)
-                                 ->update([
-                                          'work_order_qauntity' => $woq,
-                                          'work_order_pending_to_dispatch' => $wopd
-                                        ]);
-                  }
-               }
-             }
-
-             else
+  foreach ($so_txt_com as $key => $value)
             {
-              foreach($c_array as $key1 => $c_arrays)
+              if($value != "")
               {
-                if($c_arrays->id==$key)
+                if($value <= 500)
                 {
-                   $c_array[$key1]->work_order_qauntity=$c_array[$key1]->work_order_qauntity + $value;
-                   $c_array[$key1]->work_order_pending_to_dispatch = $c_array[$key1]->Pending_order - $c_array[$key1]->work_order_qauntity;
-                   $order_id = $c_array[$key1]->id;
-                   $date = $c_array[$key1]->so_date;
-                   $name = $c_array[$key1]->name;
-                   $booking = $c_array[$key1]->booking;
-                   $ratio =$c_array[$key1]->composition;
-                   $rate = $c_array[$key1]->rate;
-                   $final_size = $c_array[$key1]->size;
-                   $semi_final_size = $c_array[$key1]->hardness;
-                   $total_order =$c_array[$key1]->quantity;
-                   $hmr_no = $c_array[$key1]->hmr_no;
-
-                  $wo = intval($value/500);
-                  $wo1=$wo;
-                  //echo $wo;
-                  while($wo > 0)
+                  foreach($c_array as $key1 => $c_arrays)
                   {
-                    //inserting record in work order
-                     DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
-                                                   values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,'500',$order_id,'pending','no',$hmr_no]);
-/*
-                     $values = (string)['party_name' => $name ,'Composition' => $ratio,
-                                     'Size'=>$final_size,'semi_final' =>$semi_final_size,
-                                     'Quantity'=>'500',
-                                     'so_id'=>$order_id,'WO_status'=>'pending',
-                                     'post_status'=>'no','hmr_no'=>$hmr_no];
-                                     //var_dump($values);
-                     DB::table('work_orders')->insert($values);
-*/										$wo = $wo - 1;
-                  }
-                  $sum = $value - (500 * $wo1);
-                  if($sum != 0)
-                  {
-                       $values = array('party_name' => $name ,'Composition' => $ratio,
-                       'Size'=>$final_size,'semi_final' =>$semi_final_size,
-                       'Quantity'=>$sum,
-                       'so_id'=>$order_id,'WO_status'=>'pending',
-                       'post_status'=>'no','hmr_no'=>$hmr_no);
-                                     //var_dump($values);
-                       DB::table('work_orders')->insert($values);
-                  }
+                    if($c_arrays->id==$key)
+                    {
+                   //   echo $c_arrays->id;
+                        // Priyanshu Goradia & Anjali Omkar: 09-05-2022 : SMI-135 : Solving Calculation error in Pending_to plan qty, asigning variable instead of changing direct array
+                        // initialize varibles to zero if a blank value is found 
 
-                  //updating sales order feild: work_order_quantity and pending to dispatch
+                         $woq = 0;  
+                         $wopd = 0;
+                         $woq=$c_array[$key1]->work_order_qauntity;
+                         if($woq == '') {$woq = 0;}
 
-                  $woq=$c_array[$key1]->work_order_qauntity;
-                  $wopd=$c_array[$key1]->work_order_pending_to_dispatch;
-                   DB::table('sales_orders')
-                   ->where('id', $key)
-                   ->update([
-                            'work_order_qauntity' => $woq,
-                            'work_order_pending_to_dispatch' => $wopd
-                           ]);
+                         $wopd=$c_array[$key1]->work_order_pending_to_dispatch;
+                          if($wopd == '') {$wopd= 0;}
+                         $woq = $c_array[$key1]->work_order_qauntity + $value;
+                         $wopd = round(($c_array[$key1]->Pending_order - $woq) , 2);
+                         //$wopd = $c_array[$key1]->Pending_order - $woq;
+                         //09-05-2022 Priyanshu Goradia & Anjali: Solving Calculation error in Pending_to plan qty - End of change
+                         $c_array[$key1]->work_order_qauntity = $c_array[$key1]->work_order_qauntity + $value;
+                         $c_array[$key1]->work_order_pending_to_dispatch = $c_array[$key1]->Pending_order - $c_array[$key1]->work_order_qauntity;
+                         //echo $c_array[$key1]->work_order_pending_to_dispatch;
+                         $order_id = $c_array[$key1]->id;
+                         $date = $c_array[$key1]->so_date;
+                         $name = $c_array[$key1]->name;
+                         $booking = $c_array[$key1]->booking;
+                         $ratio =$c_array[$key1]->composition;
+                         $rate = $c_array[$key1]->rate;
+                        $final_size = $c_array[$key1]->size;
+                        $semi_final_size = $c_array[$key1]->hardness;
+                        $total_order =$c_array[$key1]->quantity;
+                        $hmr_no = $c_array[$key1]->hmr_no;
+
+                         /*
+                         $values = array('party_name' => $name ,'Composition' => $ratio,
+                                         'Size'=>$final_size,'semi_final' =>$semi_final_size,
+                                         'Quantity'=>$txt_vals,
+                                         'so_id'=>$order_id,'WO_status'=>'pending',
+                                         'post_status'=>'no','hmr_no'=>$hmr_no);
+                                       //var_dump($values);
+                        DB::table('work_orders')->insert($values);
+                        */
+
+                     //echo $wopd;
+
+
+
+
+                             DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
+                                                           values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,$value,$order_id,'pending','no',$hmr_no]);
+
+                               DB::table('sales_orders')
+                               ->where('id', $key)
+                               ->update([
+                                        'work_order_qauntity' => $woq,
+                                        'work_order_pending_to_dispatch' => $wopd
+                                      ]);
                 }
-              }
              }
-
            }
 
-       }
-         // work order generating code end
-           //dispatch function start here
-                    //error_reporting(0);
-                     error_reporting(0);
-                    if($_POST['chklistitem'] != "")
+           else
+          {
+            foreach($c_array as $key1 => $c_arrays)
+            {
+              if($c_arrays->id==$key)
+              {
+                // Priyanshu Goradia & Anjali Omkar: 09-05-2022 : SMI-135 : Solving Calculation error in Pending_to plan qty, asigning variable instead of changing direct array
+                // initialize varibles to zero if a blank value is found 
+
+                 $woq = 0;
+                 $wopd = 0;
+                 $woq=$c_array[$key1]->work_order_qauntity;
+                 if($woq == '') {$woq = 0;}
+
+                 $wopd=$c_array[$key1]->work_order_pending_to_dispatch;
+                  if($wopd == '') {$wopd= 0;}
+                 $woq = $c_array[$key1]->work_order_qauntity + $value;
+                 $wopd = round(($c_array[$key1]->Pending_order - $woq) , 2);
+                 //09-05-2022 Priyanshu Goradia & Anjali: Solving Calculation error in Pending_to plan qty - End of change
+
+                 $c_array[$key1]->work_order_qauntity = $c_array[$key1]->work_order_qauntity + $value;
+                 $c_array[$key1]->work_order_pending_to_dispatch = $c_array[$key1]->Pending_order - $c_array[$key1]->work_order_qauntity;
+
+                 $order_id = $c_array[$key1]->id;
+                 $date = $c_array[$key1]->so_date;
+                 $name = $c_array[$key1]->name;
+                 $booking = $c_array[$key1]->booking;
+                 $ratio =$c_array[$key1]->composition;
+                 $rate = $c_array[$key1]->rate;
+                 $final_size = $c_array[$key1]->size;
+                 $semi_final_size = $c_array[$key1]->hardness;
+                 $total_order =$c_array[$key1]->quantity;
+                 $hmr_no = $c_array[$key1]->hmr_no;
+
+                $wo = intval($value/500);
+                $wo1=$wo;
+                //echo $wo;
+                while($wo > 0)
+                {
+                  //inserting record in work order
+                   DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
+                                                 values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,'500',$order_id,'pending','no',$hmr_no]);
+/*
+                   $values = (string)['party_name' => $name ,'Composition' => $ratio,
+                                   'Size'=>$final_size,'semi_final' =>$semi_final_size,
+                                   'Quantity'=>'500',
+                                   'so_id'=>$order_id,'WO_status'=>'pending',
+                                   'post_status'=>'no','hmr_no'=>$hmr_no];
+                                   //var_dump($values);
+                   DB::table('work_orders')->insert($values);
+*/										$wo = $wo - 1;
+                }
+                $sum = $value - (500 * $wo1);
+                if($sum != 0)
+                {
+                     $values = array('party_name' => $name ,'Composition' => $ratio,
+                     'Size'=>$final_size,'semi_final' =>$semi_final_size,
+                     'Quantity'=>$sum,
+                     'so_id'=>$order_id,'WO_status'=>'pending',
+                     'post_status'=>'no','hmr_no'=>$hmr_no);
+                                   //var_dump($values);
+                     DB::table('work_orders')->insert($values);
+                }
+
+                //updating sales order feild: work_order_quantity and pending to dispatch
+
+
+                 DB::table('sales_orders')
+                 ->where('id', $key)
+                 ->update([
+                          'work_order_qauntity' => $woq,
+                          'work_order_pending_to_dispatch' => $wopd
+                         ]);
+              }
+            }
+           }
+
+         }
+
+     }
+       // work order generating code end
+         //dispatch function start here
+                  //error_reporting(0);
+                   error_reporting(0);
+                  if($_POST['chklistitem'] != "")
+                  {
+                    $alert="";
+                    //echo "checkbox for dispatch";
+                    $sdis = $_POST['chklistitem'];
+                    foreach($sdis AS $key => $value)
                     {
-                      $alert="";
-                      //echo "checkbox for dispatch";
-                      $sdis = $_POST['chklistitem'];
-                      foreach($sdis AS $key => $value)
+                      //if work order not dispatch but try to dispatch sales_order alert shown
+
+                        $work_orders = DB::table('work_orders')->where([
+                                 'WO_status' => 'pending',
+                                 'so_id' =>$value
+                                ])
+                                ->get();
+                      $i=0;
+
+                    if(count($work_orders) > 0)
                       {
-                        //if work order not dispatch but try to dispatch sales_order alert shown
 
-                          $work_orders = DB::table('work_orders')->where([
-                                   'WO_status' => 'pending',
-                                   'so_id' =>$value
-                                  ])
-                                  ->get();
-                        $i=0;
+                          $alert.= "Work order exist of ".$value." First DISPATCH Work order No. :".$work_orders[0]->id % 1000 ."\\n";
+                          $i=1;
+                         //  echo "<script>alert('".$alert."')</script>";
 
-                      if(count($work_orders) > 0)
-                        {
-
-                            $alert.= "Work order exist of ".$value." First DISPATCH Work order No. :".$work_orders[0]->id % 1000 ."\\n";
-                            $i=1;
-                           //  echo "<script>alert('".$alert."')</script>";
-
-                        }
-
-                        //else update sales_order
-                      else
-                        {
-                           DB::table('sales_orders')
-                           ->where('id', $value)
-                           ->update([
-                                    'SO_status' => 'dispatch'
-                                   ]);
                       }
-                    }
-                      if($i==1)
-                      {
-                        echo "<script>alert('".$alert."')</script>";
-                      }
-                       //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
-                    }
 
-                     //end dispatch code
-                     error_reporting(0);
-                    //delete reocrd code start
-                    if($_POST['chklistdel'] != "")
-                    {
-                      $sdel = $_POST['chklistdel'];
-                       //var_dump($sdel);
-                      foreach($sdel AS $key => $value)
+                      //else update sales_order
+                    else
                       {
-                        //echo $value;
                          DB::table('sales_orders')
                          ->where('id', $value)
                          ->update([
-                                  'SO_status' => 'delete'
+                                  'SO_status' => 'dispatch'
                                  ]);
+                    }
+                  }
+                    if($i==1)
+                    {
+                      echo "<script>alert('".$alert."')</script>";
+                    }
+                     //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
+                  }
 
-                           $work_orders = DB::table('work_orders')->where([
-                                          'WO_status' => 'pending',
-                                          'so_id' =>$value
-                                         ])
-                                         ->get();
+                   //end dispatch code
+                   error_reporting(0);
+                  //delete reocrd code start
+                  if($_POST['chklistdel'] != "")
+                  {
+                    $sdel = $_POST['chklistdel'];
+                     //var_dump($sdel);
+                    foreach($sdel AS $key => $value)
+                    {
+                      //echo $value;
+                       DB::table('sales_orders')
+                       ->where('id', $value)
+                       ->update([
+                                'SO_status' => 'delete'
+                               ]);
 
-                       if(count($work_orders) > 0)
-                         {
+                         $work_orders = DB::table('work_orders')->where([
+                                        'WO_status' => 'pending',
+                                        'so_id' =>$value
+                                       ])
+                                       ->get();
 
-                         DB::table('work_orders')
-                         ->where('so_id', $value)
-                         ->update([
-                                  'WO_status' => 'delete'
-                                 ]);
-                          }
+                     if(count($work_orders) > 0)
+                       {
+
+                       DB::table('work_orders')
+                       ->where('so_id', $value)
+                       ->update([
+                                'WO_status' => 'delete'
+                               ]);
+                        }
 
 
-                      }
-                         //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
+                    }
+                       //return \App::make('redirect')->back()->with('flash_success', 'Thank you,!');
 
-     }
-     //delete reocrd code end
-     echo "<script>window.location.replace('/sales_order');</script>";
-   } //end empty condition
-    // echo "<script>window.location.replace('/sales_order/submit');</script>";
+   }
+   //delete reocrd code end
+   echo "<script>window.location.replace('/sales_order');</script>";
+ } //end empty condition
+  // echo "<script>window.location.replace('/sales_order/submit');</script>";
 }
 
-  }
+}
+
+
+//===================================================================================================================
 
   public function mainupdate(Request $request, $id)// updating sales order data
 {

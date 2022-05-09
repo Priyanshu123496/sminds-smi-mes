@@ -115,12 +115,11 @@
         </td>
 <input type="hidden" id="flag" name="flag" style="width:60%" value='0'>
         <td style="vertical-align: middle" align="center">
-          <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  value= "{{
+          <input type="checkbox"  name= "chklistitem[]" id="chklistitem<?php echo $work_order->id;?>" onclick="change_inputstatus1(<?php echo $work_order->id;?>);"  value= "{{
 $work_order->id }} "  >
         </td>
         <td style="vertical-align: middle" align="center">
-            <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value= "{{
-$work_order->id }} " >
+            <input type='checkbox' name='chklistdel[]' id='chklistdel<?php echo $work_order->id;?>' onclick="change_inputstatus2(<?php echo $work_order->id;?>);" value="{{$work_order->id }} " >
         </td>
         <?php
 
@@ -463,6 +462,43 @@ $work_order->id }} " >
 @endsection
 </div>
 <script>
+  // Anjali Omkar :09-05-2022 : SMI-135 : disable relevant   delete checkbox  if dispatch checkbox is clicked in a row
+function change_inputstatus1(woid)
+{
+  var vchklistitem = 'chklistitem' + woid ; 
+  var vchklistdel  =  'chklistdel' + woid ;
+
+  if(document.getElementById( vchklistitem).checked == true)
+  {
+    document.getElementById(vchklistdel).disabled = true;
+   
+  }
+  else
+  {
+    document.getElementById(vchklistdel).disabled = false;
+   
+  }
+}
+
+// Anjali Omkar :09-05-2022 : SMI-135 : disable relevant  dispatch checkbox if delete checkbox is clicked in a row
+function change_inputstatus2(woid)
+{
+  var vchklistitem = 'chklistitem' + woid ; 
+  var vchklistdel  =  'chklistdel' + woid ;
+
+  if(document.getElementById(vchklistdel).checked == true)
+  {
+    document.getElementById(vchklistitem).disabled = true;
+   
+  }
+  else
+  {
+    document.getElementById(vchklistitem).disabled = false;
+   
+  }
+}
+
+
 function printDiv()
 {
 
