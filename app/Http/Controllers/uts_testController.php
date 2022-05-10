@@ -1507,6 +1507,25 @@ public function grosswt(request $request)// display gross weight record after wo
 
                                    if(count($casted_wt_latest) > 0  )
                                     {
+
+                                        $old_coil_wt  = $casted_wt_latest[0]->coil_wt;
+
+                                        //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for existing coil weight for relevant melting(casting) record
+                                        $sql_melting  = DB::table('melting')
+                                                        ->where('id', $melting_id)
+                                                        ->get();
+
+                                        $temp_Total_Kg_Casted =  $sql_melting[0]->Total_Kg_Casted;
+
+                                        $Total_Kg_Casted = $temp_Total_Kg_Casted - $old_coil_wt + $wt ;
+
+
+                                        DB::table('melting')
+                                        ->where('id', $melting_id)
+                                        ->update([
+                                              'Total_Kg_Casted'=> $Total_Kg_Casted
+                                              ]); 
+
                                     $flag=0;  
                                     }  
 
@@ -1523,6 +1542,22 @@ public function grosswt(request $request)// display gross weight record after wo
                                     {
                                       DB::insert('insert into casted_weight (melting_no,dc_no,coil_no, deviceid , coil_wt)
                                                                values(?,?,?,?,?)',[$melting_id,$dc_id,$coil_id, $deviceid , $wt]);
+                                      
+                                       //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for new coil weight for relevant melting(casting) record                         
+                                      $sql_melting  = DB::table('melting')
+                                                      ->where('id', $melting_id)
+                                                      ->get();
+       
+                                               $temp_Total_Kg_Casted =  $sql_melting[0]->Total_Kg_Casted;
+       
+                                               $Total_Kg_Casted = $temp_Total_Kg_Casted  + $wt ;
+       
+       
+                                               DB::table('melting')
+                                               ->where('id', $melting_id)
+                                               ->update([
+                                                     'Total_Kg_Casted'=> $Total_Kg_Casted
+                                                     ]);                               
                                     }
 
                                     //return view('casted_weight.form', compact('casted_wt_latest' , 'sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no')); 
