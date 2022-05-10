@@ -196,7 +196,7 @@ public function overallprocess(request $request)
       $Grade = 0 ;
       date_default_timezone_set('Asia/Calcutta'); 
 
-      $sql_melting   =  DB::table('melting_batch_wt')
+      $sql_melting   =  DB::table('melting_batch_wt')         // actual melting table data
                         ->orderBy('melting_ba_wid' , 'DESC')
                         ->take(1)
                         ->get();
@@ -208,7 +208,10 @@ public function overallprocess(request $request)
             $last_compo           =  $sql_melting[0]->compo;    
          }
 
-      $sql_casted_wt =  DB::table('casted_weight')
+
+      //Anjali Omkar : 10-5-2022 : SMI -135 : change formaula to calculate total casted weight
+
+      /* $sql_casted_wt =  DB::table('casted_weight')
          ->where('melting_no', $batch_last)
          ->get();  
 
@@ -216,7 +219,18 @@ public function overallprocess(request $request)
       if(count($sql_casted_wt))
       {
       $total_casted_wt = $sql_casted_wt[0]->coil_wt + $total_casted_wt;
-      }
+      } */
+
+
+      $sql_casted_wt   = DB::table('melting')
+                      ->select(DB::raw('SUM(Total_Kg_Casted) as Total_Kg_Casted'))
+                      ->groupBy('Batch_No')
+                      ->where('Batch_No' , $batch_last)
+                      ->get(); 
+        
+
+      $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted;
+
 
       $sql6 =  DB::table('alarm_set')   
       ->orderBy('TIME_A' , 'DESC')
@@ -2547,5 +2561,5 @@ public function profile_data(request $request)
             </tr>
             </table>";
       //end display data format
-}//end profile data function
+ }//end profile data function
 }//end controller
