@@ -117,9 +117,10 @@ else
 }
 ?>
 
-<form>
+<div class='container-fluid'>
+<form method="post"  name="myform" class="form-inline" autocomplete='off' style='min-height:1000px'>
 <div class="tableFixHead" style='padding:0px;margin:0px;'>
-      <table>
+      <table  style='padding:0px;margin:0px;'>
           <thead>
   			<tr>
         <th>An no<br>(तपाई न)</th>
@@ -316,7 +317,7 @@ else
 
 </div>
 </form>
-
+</div>
 <script>
 
 let AnnealingPvarr = JSON.parse('<?php echo json_encode($AnnealingPvarr); ?>');

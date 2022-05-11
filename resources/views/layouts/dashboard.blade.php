@@ -195,6 +195,8 @@
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/overall_process') }}"> Overall Production Data </a></li>
+             <li><a class="dropdown-item"   href="{{ url ('/Annealing/melting_data_process') }}"> Melting Production Data </a></li>
+             <!-- <li><a class="dropdown-item"   href="{{ url ('/Annealing/annealing_data_process') }}"> Annealing Production Data </a></li> -->
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : Added sub menu for new screen Servo Programs -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>

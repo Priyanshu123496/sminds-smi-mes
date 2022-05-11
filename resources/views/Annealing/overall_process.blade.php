@@ -1,14 +1,13 @@
 @extends('layouts.dashboard')
 @section('section')
 <style>
+	
     label {
     font-weight: normal;
     font-size: 13px;
 
 }
-* {
-  box-sizing: border-box;
-}
+
 
 .flex-container {
   display: flex;
@@ -65,7 +64,13 @@ $WEIGHT_5 = round($sql_weight_of_casted_wire[0]->WEIGHT_5,1);
 $WEIGHT_6 = round($sql_weight_of_casted_wire[0]->WEIGHT_6,1);
 $WEIGHT_7 = round($sql_weight_of_casted_wire[0]->WEIGHT_7,1);
 $WEIGHT_8 = round($sql_weight_of_casted_wire[0]->WEIGHT_8,1);
-$TOTAL_WEIGHT = round($sql_weight_of_casted_wire[0]->TOTAL_WEIGHT,1 );
+
+
+
+//Anjali Omkar:11-05-2022: Calculate the total weight in blade instead of table column value 
+//$TOTAL_WEIGHT = round($sql_weight_of_casted_wire[0]->TOTAL_WEIGHT,1 );// 
+
+$TOTAL_WEIGHT = $WEIGHT_1 + $WEIGHT_2 + $WEIGHT_3 + $WEIGHT_4 + $WEIGHT_5 + $WEIGHT_6 + $WEIGHT_7 + $WEIGHT_8;
 
 $coil_alarm[1] = $sql_alarm[0]->LENGTH_1;
 $coil_alarm[2] = $sql_alarm[0]->LENGTH_2;
@@ -98,6 +103,8 @@ for($i = 1;$i<9;$i++)
     $WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;    
 
 	$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+
+	$MoltenSVPV_difference = abs($MOLTEN_SV - $FURNACE_PV_BOTTOM); 
 
     if($CASTING_STATUS == 1 || $CASTING_STATUS == 2)
 	{
@@ -145,9 +152,11 @@ for($i = 1;$i<9;$i++)
 		$set = "OFF";
 	}
 
+	
+
 
 ?>
-<form method="post"  name="myform" class="form-inline">
+<form method="post"  name="myform" class="form-inline" style='min-height:1500px'>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
 
@@ -249,6 +258,7 @@ for($i = 1;$i<9;$i++)
 									<td></td>
 								</tr>
 								<tr>
+								    <td></td>
 									<td>TOTAL KG</td>
 									<td><label><?php echo $TOTAL_WEIGHT;?></label></td>
 								</tr>
@@ -291,15 +301,24 @@ for($i = 1;$i<9;$i++)
                                     <td>{{ $annealing_bit_data[0]->nnn1 }} </td>
 									<td style="vertical-align:top"> PV under Lower Set Point Limit</td>
 								</tr>
-                     </table>  
+                     </table>  <br>
                      
+					 <?php
+					  if($CASTING_STATUS == 1  &&  $MoltenSVPV_difference > 20) 
+						{
+							?>
+						<div class='alert-danger' style='font-size:15px'>MOLTEN TEMP BOTTOM SV & PV difference has exceeded than 20</div>
+							<?php		
+						}
+						?>
                     
 
 
                      
                     
                      </div> 
-                      <div>   <!-- flex container ends here -->
+                     
+					  
  
 </form>   
 
