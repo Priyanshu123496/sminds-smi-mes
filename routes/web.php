@@ -262,6 +262,8 @@ Route::group(['middleware' => ['auth']], function ()
             Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
             Route::match(['get', 'post'], 'overall_process', 'AnnealingController@overallprocess')->middleware('Analyst');
             Route::match(['get', 'post'], 'cannealing', 'AnnealingController@cannealing')->middleware('Analyst');
+            Route::match(['get', 'post'], 'melting_data_process', 'AnnealingController@melting_data_process')->middleware('Analyst');
+            Route::match(['get', 'post'], 'annealing_data_process', 'AnnealingController@annealing_data_process')->middleware('Analyst');
 
 
              /*Added by anjali omkar:29/12/2021 :annealing mapping:Jira task SMI-29 */
