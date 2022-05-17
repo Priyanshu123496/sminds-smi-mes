@@ -2121,7 +2121,7 @@ else {
         ->where('party_name',$part_name[0]->party_name)
         ->get();
 
-        $sun_email_id = 'devteam.sminds@gmail.com';//$sun_email[0]->email_id;
+        $sun_email_id = $sun_email[0]->email_id ; //'devteam.sminds@gmail.com';//$sun_email[0]->email_id;
 
         $finalpdf1  = "";
         $finalpdf2  = "";
