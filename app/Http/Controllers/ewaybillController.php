@@ -1424,7 +1424,6 @@ class ewaybillController extends Controller
                           $Rate=$quantity=$booking=$veh_no=$transport=$ebno=$ponum="";
 
                                  $inv_data= DB::table('invoice_det')
-
                                              ->where('inv_no','=',$value)
                                              ->orderBy('invoice_det.id','desc')
                                              ->get();
@@ -1456,6 +1455,8 @@ class ewaybillController extends Controller
                                              $wo_id = $inv_data[0]->wo_id;
                                              $timestamp = strtotime($inv_data[0]->date);
                                              $lr=$inv_data[0]->lr;
+                                          
+                                                                
 
                                    //$compo_uni = array_unique($Composition1);
                                    $Size1=$Composition1=$Rate1=$Quantity1=$Sub_total1="";
@@ -1470,6 +1471,13 @@ class ewaybillController extends Controller
 
                                   //$compo_uni = array_unique($Composition1);
                                   $pieces = explode(" & ", $wo_id);//getting workorder number invoice wise
+
+                                 
+                                  $salesorders_id = $array[0]->so_id;
+                                  $fetch_freightType =  DB::table('sales_orders')
+                                                        ->where('id',$salesorders_id)
+                                                          ->get();
+                                  $fetched_PaidType  =  $fetch_freightType[0]->paid;
 
                                   foreach($pieces AS $pkey => $pvalue)
                                   {
@@ -1599,14 +1607,16 @@ class ewaybillController extends Controller
                                   opp. Zydus Cadila, Ahmedabad, Gujarat - 382213<br>
                                   GSTIN/UIN: 24ADZFS2704B1Z4<br>
                                   E-Mail: info@supermetalind.com</td>";
-                                  if (date('m') > 3) {
-								          $year = date('y')."-".(date('y') +1);
-								          $year_wo_hyphen = date('y').(date('y') +1);
-								        }
-								        else {
-								          $year = (date('y')-1)."-".date('y');
-								          $year_wo_hyphen = (date('y')-1).date('y');
-      }
+                                  if (date('m') > 3)
+                                   {
+                                    $year = date('y')."-".(date('y') +1);
+                                    $year_wo_hyphen = date('y').(date('y') +1);
+								                   }
+                                 else 
+                                  {
+                                    $year = (date('y')-1)."-".date('y');
+                                    $year_wo_hyphen = (date('y')-1).date('y');
+                                  }
                                   if($ebno == '0')
                                   {
                                   $test_inv.= "<td  valign='top' style='border:1px solid black;'>Invoice No.<br><b>"."SMI/".$value."/".$year."</b></td>";
@@ -1721,8 +1731,8 @@ class ewaybillController extends Controller
                                   $t8 = "<td style='border:1px solid black;' align='right' valign='top'><b>";
                                   //$test_inv.= "</tr>";
                                   $m=0;
-                                  foreach($compo_uni AS $ckey => $cvalue)
-                                  {
+                              foreach($compo_uni AS $ckey => $cvalue)
+                                {
 
                                   unset($wo_fid);
                                   foreach($wo_compo AS $wwkey => $wwvalue)
@@ -1903,16 +1913,19 @@ class ewaybillController extends Controller
                                   }
 
                                   if($fr_paid > 0)
-									{
-									  $t1.= "";
-									  $t2.= "";
-									  $t3.= "<br><b><i>S Freight Outward</i></b>";
-									  $t4.= "";
-									  $t5.= "";
-									  $t6.= "";
-									  $t7.= "";
-									  $t8.= "<b>".$fr_paid.".00<b><br>";
-									}
+                                      {
+                                        if($fetched_PaidType != 'Paid_Inclusive') 
+                                        { 
+                                            $t1.= "";
+                                            $t2.= "";
+                                            $t3.= "<br><b><i>S Freight Outward aa</i></b>";
+                                            $t4.= "";
+                                            $t5.= "";
+                                            $t6.= "";
+                                            $t7.= "";
+                                            $t8.= "<b>".$fr_paid.".00<b><br>";
+                                        }   
+                                      }
                                   $space_t = "";
                                   for($i=0; $i<75;$i++)
                                   {
@@ -2123,7 +2136,7 @@ class ewaybillController extends Controller
                                         }
                                       }
 
-                                    }
+                              }
                                     $so_wo = array_combine($wo_id1,$so);//combing sales order no and wo number
                                     $so_uni = array_unique($so);//getting unique so id
                                     print_r($wo_id1);
@@ -2184,7 +2197,7 @@ class ewaybillController extends Controller
                                                         ->where('composition',$compo)
                                                         ->where('size',$size)
                                                         ->get();
-                                //print_r($result_m);
+                                          //print_r($result_m);
                                                 $min_uts = $result_m[0]->min_uts;
                                                 $max_uts =$result_m[0]->max_uts;
                                                 $min_elog = $result_m[0]->min_elog;
@@ -2522,7 +2535,7 @@ class ewaybillController extends Controller
                                       $r_tc.= "<b>SUPER METAL INDUSTRIES<br>";
                                       $r_tc.= "<br><br>";
                                       $r_tc.= "QUALITY CHECKING</b></td></tr>";
-                                      $r_tc.= "<br><br><br><br>";
+                                      $r_tc.= "<br><br><br><br><br>";
                                       $r_tc.="</table>";
                                       if($break < count($compo_uni))
                                       {
@@ -2608,6 +2621,19 @@ class ewaybillController extends Controller
                                 //packing list data formatting
                                 $pack_hed1 = "";
                                 $pack_hed1 = "<table style='font-size: 10.5pt;' width='100%'>";
+                                
+                                $pack_hed1.= "<tr>";
+                                $pack_hed1.= "<td>";
+                                $pack_hed1.= "</td>";
+                                $pack_hed1.= "<td align='center' style='font-size:18px' >";
+                                $pack_hed1.= "<b>Packing List</b>";
+                                //$pack_hed1.= "<br>";
+                                $pack_hed1.= "</td>";
+                                //$pack_hed1.= "<td>";
+                                //$pack_hed1.= "</td>";
+                                $pack_hed1.= "</tr>";
+
+
                                 $pack_hed1.= "<tr>";
                                 $pack_hed1.= "<td>";
                                 $pack_hed1.= "</td>";
@@ -2648,7 +2674,7 @@ class ewaybillController extends Controller
                                       $sub_nw_total = 0; // sales order wise net_weight total
                                       $sub_gw_total = 0; //sales order wise gross_weight total
                                       ///$pack_hed1.= "<br>";
-                                      $pack_hed1.= "<div>";
+                                      $pack_hed1.= "<br><div>";
                                       $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%'>";
                                       $pack_hed1.="<tr>";
                                       $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>WO_NO</b></td>";
@@ -2785,7 +2811,7 @@ class ewaybillController extends Controller
                                       $j++;
                             }
                             ///$pack_hed1.= "<br>";
-                            $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
+                            $pack_hed1.= "<br><table style='font-size: 11pt; border:1px solid black;' width='100%'>";
                             $pack_hed1.="<tr>";
                             $pack_hed1.= "<th width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Final<br><center>$final_bun</center></b></td>";
                             $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
@@ -2956,7 +2982,7 @@ class ewaybillController extends Controller
                   //formatting for envelope start
                   $contain="";
                                      $contain="<font size='20px'><b>To,</b>";
-                                    if($F_paid > 0)
+                                    if($F_paid > 0 && $fetched_PaidType !='To_Pay')
                                     {
                                       $contain.="
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -2964,6 +2990,15 @@ class ewaybillController extends Controller
                                                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                 &nbsp;&nbsp;&nbsp;<b>Paid: ".$F_paid;
                                     }
+                                    else
+                                    {
+                                      $contain.="
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                &nbsp;&nbsp;&nbsp;<b>To Pay: ".$F_paid;
+                                    }
+
                                     $contain.="</b>
                                     <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Invoice No : "."SMI/".$value."/".$year."
                                     <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>EWB No : ".$ebn_no."
@@ -2998,7 +3033,7 @@ class ewaybillController extends Controller
                     $m->addRaw($pdf->stream());//add data of invoice and tc into pdf
                     $final_inv_no.= $value;
                     if($pdf_generate_flag == 1)
-                    {
+                    { // if($pdf_generate_flag == 1) starts
                       //ob_start();
                       //ob_clean();
                       $public_path = public_path();
@@ -3100,7 +3135,7 @@ class ewaybillController extends Controller
 
                       }
 
-                    }
+                    } // if($pdf_generate_flag == 1) ends
 
                   } //endforeach
 
@@ -3185,7 +3220,7 @@ class ewaybillController extends Controller
                   }
                   echo "<script>window.location.replace('/invoice/list');</script>";
           } //end ok if
-      } //end else
+} //end else
 
     } //end function
 }//end controller

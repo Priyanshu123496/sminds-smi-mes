@@ -150,7 +150,7 @@ function checksizeconversion(sizeconval , controlid)
 function checkboxchgfun()
 {
 var sizetype = document.getElementById('sizetype').value;
-alert(sizetype);
+//alert(sizetype);
 if(document.getElementById('radioshape2').checked) // if shape is shape
       {
         if(sizetype == '' || sizetype =='Guage')  

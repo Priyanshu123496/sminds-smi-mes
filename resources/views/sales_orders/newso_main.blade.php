@@ -1,4 +1,4 @@
-@extends ('layouts.dashboard')
+@extends('layouts.dashboard')
 @section('section')
 <style>
  label{
@@ -265,7 +265,7 @@ var partyarray=<?php echo $p_name;?>;
 <center>
   <br>
   <!-- Save Button -->
-  <a href="/sales_order/main"><input type='button' id='submit' name='submit'value='Back'  class='btn btn-primary' style='font-size:14px' ></a>
+  <a href="/sales_order/main"><input type='button' id='submit' name='submit' value='Back'  class='btn btn-primary' style='font-size:14px' ></a>
     <input type='submit' id='submit'  name='submit' value='Reviewed'  class='btn btn-success' style='font-size:14px' >
   <!-- Back button -->
    
@@ -411,6 +411,8 @@ function deleteRow(x)
 </script>
   <!-- For validate composition -->
 <script>
+
+ 
 function validcompo(compo)
 {
   var y = compo.parentNode.parentNode.rowIndex;
@@ -441,32 +443,103 @@ function validcompo(compo)
 </script>
   <!-- For Validate size -->
 <script>
+ //Anjali Omkar :12-05-2022 : SMI-138 : Changed validation function for size with thickness and width   
 function validsize(size)
 {
+  //alert('in function validsize');
   var y = size.parentNode.parentNode.rowIndex;
   var x = document.getElementById("myTable").rows[y].cells;
   var row = $(size).closest('tr');
   var size_flag = 0;
-  //alert('hello');
-    for(var size_for=0; size_for < size_array.length;size_for++)
-    {
-      if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
-      {
-         size_flag = 1;
-        break;
-      }
-      else
-      {
-         size_flag = 0;
-      }
-    }
+
+        let text      = row.find('.size').val();
+        let finaltext = text.replace(" ", "");   //   console.log(finaltext);
+       
+        let position1 = finaltext.search("X");
+        let position2 = finaltext.search("\\*");
+        
+        //console.log(position1);  console.log(position2);
+        
+        const myArray = [];
+
+        var selected_thickness = '';
+        var selected_width     = '';
+
+           if(position1 > 0)
+            {
+              myArray.push(finaltext.split("X"));
+            }
+           else if(position2 > 0)
+            {
+              myArray.push(finaltext.split("\\*"));
+            }
+           else
+            {
+              console.log('round');
+            }  
+
+           
+
+  if(position1 > 0 || position2 > 0)  // if shape is shape
+        {
+         
+            selected_thickness = myArray[0][0].replace(" ", ""); 
+            selected_width     = myArray[0][1].replace(" ", ""); 
+
+        // alert('in position1 > 0 || position2 > 0');
+          for(var size_for=0; size_for < size_array.length;size_for++)
+          {
+            
+           
+              if((size_array[size_for].size_mm == selected_thickness) && (size_array[size_for].size_mmw == selected_width))
+                  {
+                   
+                        //alert('data matching');
+                        size_flag = 1;
+                        break;
+                       
+                  }
+               else if((size_array[size_for].size_th == selected_thickness) && (size_array[size_for].size_thw == selected_width))
+                  {
+                   
+                        //alert('data matching');
+                        size_flag = 1;
+                        break;
+                       
+                  }
+                else
+               {
+                 size_flag = 0;
+               } 
+          }
+              
+        } 
+    else{   // if shape is round
+          for(var size_for=0; size_for < size_array.length;size_for++)
+            {      
+
+                      if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
+                      {
+                        size_flag = 1;
+                        break;
+                      }
+                      else
+                      {
+                        size_flag = 0;
+                      }
+                
+                
+            }
+        }    
+   
     if(size_flag == 0 && row.find('.size').val() != '')
     {
       alert('please Enter Valid size');
       row.find('.size').val('');
-      row.find('.size').focus();
+      //row.find('.size').focus();
     }
 }
+
 </script>
   <!-- For fetching semi final size from master record based on party name,size and composition -->
 <script type='text/javascript'>
@@ -570,6 +643,9 @@ function isNumber(evt) {
 
     var item_array =<?php echo $composition;?>;
     var size_array =<?php echo $size_list;?>;
+
+    console.log(size_array);
+
     function insertRow()
     {
       flag_sub = 0;

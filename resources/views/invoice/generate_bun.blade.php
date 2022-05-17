@@ -1,6 +1,3 @@
-@guest
-
-@else
 @extends('layouts.dashboard')
 @section('css')
 <!-- selection of bundle -->
@@ -138,12 +135,13 @@
           </th>
           <th style="vertical-align: middle"colspan="2" >
                               <center>Freight Paid
-
+               <!--  //  Anjali Omkar : 13-05-2022 : Added new frieght charge option 'Paid_Inclusive' in validation  same as main sales order and set min to 1    -->
               <br>
               @php
               $f_paid = $_SESSION['f_paid'];
-              if($f_paid == "Paid")
-              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' required>";
+              echo $f_paid;
+              if($f_paid == "Paid" ||  $f_paid == "Paid_Inclusive")  
+              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' required min='1'>";
               else
               echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' value='0'>";
 @endphp
@@ -247,7 +245,7 @@
     </table>
 
   </form>
-@endguest
+
 @stop
 </div>
 <!-- validation of vehicle number -->

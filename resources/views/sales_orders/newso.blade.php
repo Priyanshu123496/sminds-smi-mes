@@ -1,4 +1,4 @@
-@extends ('layouts.dashboard')
+@extends('layouts.dashboard')
 @section('section')
 <style>
  label{
@@ -143,7 +143,7 @@ var partyarray=<?php echo $p_name;?>;
           </datalist>
             </td>
             <td>
-              <input onfocus="this.select();"  list="size<?php echo $index;?>" class="size form-control input-sm" name="size<?php echo $index;?>" id="model_size<?php echo$index;?>" value="{{$exp_size[$k]}}" style="width:100%" onchange="fun_price(this);"  required> <!-- onfocusout='validsize(this)' -->
+              <input onfocus="this.select();"  list="size<?php echo $index;?>" class="size form-control input-sm" name="size<?php echo $index;?>" id="model_size<?php echo$index;?>" value="{{$exp_size[$k]}}" style="width:100%" onchange="fun_price(this);"  required onfocusout='validsize(this);'> <!-- onfocusout='validsize(this)' -->
               <datalist id="size<?php echo $index;?>" name="size<?php echo $index;?>">
 
             <?php
@@ -238,6 +238,7 @@ var partyarray=<?php echo $p_name;?>;
                           <datalist id="fcharge_list" name="fcharge_list">
                           <option value='Paid'>Paid</option>
                           <option value='To_Pay'>To_Pay</option>
+                          <option value='Paid_Inclusive'>Paid_Inclusive</option> <!-- Anjali Omkar : 13-05-2022 : Added new frieght charge option same as main sales order -->
                           </datalist>
                        </div>
                   </div>
@@ -322,7 +323,8 @@ function validatefcharge(x)
 {
   var fpaid = x.value.trim();
   var flag_freight = 0;
-  if(fpaid == "Paid" || fpaid == "To_Pay")
+  //  <!-- Anjali Omkar : 13-05-2022 : Added new frieght charge option in validation same as main sales order -->
+  if(fpaid == "Paid" || fpaid == "To_Pay"  || fpaid == "To_Pay"  || fpaid == "Paid_Inclusive") 
   {
     flag_freight = 1;
   }
@@ -441,7 +443,104 @@ function validcompo(compo)
 </script>
   <!-- For Validate size -->
 <script>
+//Anjali Omkar :12-05-2022 : SMI-138 : Changed validation function for size with thickness and width  
 function validsize(size)
+{
+ // alert('in function validsize');
+  var y = size.parentNode.parentNode.rowIndex;
+  var x = document.getElementById("myTable").rows[y].cells;
+  var row = $(size).closest('tr');
+  var size_flag = 0;
+
+        let text      = row.find('.size').val();
+        let finaltext = text.replace(" ", "");   //   console.log(finaltext);
+       
+        let position1 = finaltext.search("X");
+        let position2 = finaltext.search("\\*");
+        
+        //console.log(position1);  console.log(position2);
+        
+        const myArray = [];
+
+        var selected_thickness = '';
+        var selected_width     = '';
+
+           if(position1 > 0)
+            {
+              myArray.push(finaltext.split("X"));
+            }
+           else if(position2 > 0)
+            {
+              myArray.push(finaltext.split("\\*"));
+            }
+           else
+            {
+              console.log('round');
+            }  
+
+           
+
+  if(position1 > 0 || position2 > 0) // if shape is shape
+        {
+         
+            selected_thickness = myArray[0][0].replace(" ", ""); 
+            selected_width     = myArray[0][1].replace(" ", ""); 
+
+        // alert('in position1 > 0 || position2 > 0');
+          for(var size_for=0; size_for < size_array.length;size_for++)
+          {
+            
+           
+              if((size_array[size_for].size_mm == selected_thickness) && (size_array[size_for].size_mmw == selected_width))
+                  {
+                   
+                        //alert('data matching');
+                        size_flag = 1;
+                        break;
+                       
+                  }
+               else if((size_array[size_for].size_th == selected_thickness) && (size_array[size_for].size_thw == selected_width))
+                  {
+                   
+                        //alert('data matching');
+                        size_flag = 1;
+                        break;
+                       
+                  }
+                else
+               {
+                 size_flag = 0;
+               } 
+          }
+              
+        } 
+    else{  // if shape is round
+          for(var size_for=0; size_for < size_array.length;size_for++)
+            {      
+
+                      if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
+                      {
+                        size_flag = 1;
+                        break;
+                      }
+                      else
+                      {
+                        size_flag = 0;
+                      }
+                
+                
+            }
+        }    
+   
+    if(size_flag == 0 && row.find('.size').val() != '')
+    {
+      alert('please Enter Valid size');
+      row.find('.size').val('');
+      //row.find('.size').focus();
+    }
+}
+
+/* function validsize(size)
 {
   var y = size.parentNode.parentNode.rowIndex;
   var x = document.getElementById("myTable").rows[y].cells;
@@ -467,7 +566,7 @@ function validsize(size)
       row.find('.size').focus();
 
     }
-}
+} */
 </script>
   <!-- For packing charge -->
 <script>
@@ -692,7 +791,7 @@ function isNumber(evt) {
            var model_c = item_array[i].compo_name;
            markup += "<option>"+ item_array[i].compo_name +"</option>";
          }
-         markup += "</select></td><td><input onfocus='this.select();''  list='size"+index+"' autocomplete='off' class='size form-control input-sm' name='size"+index+"' id='model_size"+index+"'  style='width:100%' onchange='fun_price(this);'  required><datalist id='size"+index+"' name='size"+index+"'>"; //onfocusout='validsize(this)'
+         markup += "</select></td><td><input onfocus='this.select();''  list='size"+index+"' autocomplete='off' class='size form-control input-sm' name='size"+index+"' id='model_size"+index+"'  style='width:100%' onchange='fun_price(this);' onfocusout='validsize(this);'  required><datalist id='size"+index+"' name='size"+index+"' >"; //onfocusout='validsize(this)'
           for(var i = 0; i < size_array.length; i++)
          {
           if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 

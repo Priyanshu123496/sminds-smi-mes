@@ -3,13 +3,13 @@
     page-break-after: always;
 }
 </style>
+
 <?php
 if($finalpdf1 != "")
 {
 echo"<div class='page-break'>";
 
 	echo $finalpdf1;
-
 
 echo"</div>";
 }
