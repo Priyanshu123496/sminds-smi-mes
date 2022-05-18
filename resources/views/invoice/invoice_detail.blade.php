@@ -1,6 +1,3 @@
-@guest
-
-@else
 @extends('layouts.dashboard')
 @section('css')
 <!-- final display data for generating invoice -->
@@ -64,7 +61,11 @@
       </tr>
       <tr>
       <td valign='top' style='border:1px solid black;'><b>Transport Name&nbsp;:&nbsp;{{$transport}}</b></td>
-      @if($f_paid == 0)
+      <?php 
+      //Anjali Omkar : 13-05-2022 : SMI-138 : Wrong Variable name used for frieght paid or not comparison
+      // @if($f_paid == 0) ?>
+
+      @if($paid == 0)
       <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;NO</b></td>
       @else
       <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;{{$paid}}</b></td>
@@ -108,7 +109,6 @@
 
 <br>
   </form>
-@endguest
 @stop
 </div>
 @section('js')
