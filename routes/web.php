@@ -163,11 +163,13 @@ Route::group(['middleware' => ['auth']], function ()
 
           });
           Route::group(['prefix' =>'MasterRecord'], function () {
-          Route::match(['get', 'post','delete'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
           Route::match(['get', 'post'], 'create', 'uts_testController@mrcreate')->middleware(['AdminAnalyst']);
           Route::match(['get', 'put'], 'update/{id}', 'uts_testController@mrupdate')->middleware(['AdminAnalyst']);
+          //Anjali Omkar : 23-05-2022 : SMI-139 : Add delete row/record to UTS Master record
           Route::delete('delete/{id}', 'uts_testController@delete')->middleware(['AdminAnalyst']);
           });
+
           Route::group(['prefix' =>'wo_galai'], function () {
           Route::match(['get','post'],'/', 'spectro_reportController@create');
           Route::get('pytn_wht', 'uts_testController@pytnweight');

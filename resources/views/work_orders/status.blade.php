@@ -42,7 +42,12 @@ label {
 
 </style>
 
-<form method="post" action="{{action('work_orderController@status')}}" class="form-inline">
+
+<?php 
+ //print_r($temparr);
+?>
+
+<form method="post" action="{{action('work_orderController@status')}}" class="form-inline" style='min-height:1500px'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
@@ -104,49 +109,49 @@ label {
 
 <br>
 
+<?php //print_r($work_orders); exit; ?>
 
-
-   <div class="tableFixHead" style='padding:0px'>  
-  <table  class='table table-bordered' id='demo'>
+   <div class="tableFixHead" style='padding:0px;margin:0px;border:1px solid #ddd'>  
+  <table  class='table table-bordered' id='demo' style="word-wrap:break-word;padding:0px;margin:0px;">
     <thead >
 
     <tr>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle">
+        <th style="vertical-align:top;width:45px;">
               Sales_Order<br> No
             </th>
-        <th style="vertical-align: middle">
+        <th style="vertical-align: top;width:45px;">
               Work_Order <br>No
             </th>
         <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th style="vertical-align: middle" >
+        <th style="vertical-align:top" >
               Party_Name
               </th>
-      <th  style="vertical-align: middle">
+      <th  style="vertical-align:top;width:50px;text-align:left">
                     Composition
                     </th>
-      <th style="vertical-align: middle">
+      <th style="vertical-align:top;width:45px;">
                           Wo_size
                           </th>
-      <th style="vertical-align: middle">
+      <th style="vertical-align:top;width:45px;">
          Die_Size
         </th>
-      <th style="vertical-align: middle">
+      <th style="vertical-align:top;width:45px;">
           WO_QTY
                         </th>
-      <th style="vertical-align: middle">Actual_QTY
+      <th style="vertical-align:top;width:70px;">Actual_QTY
       </th>
 
-      <th style="vertical-align: middle">
+      <th style="vertical-align:top;width:55px;">
                 WO_Status
       </th>
-        <th style="vertical-align: middle">
+        <th style="vertical-align:top;width:55px;">
                       Inv_no
         </th>
-        <th style="vertical-align: middle">
+        <th style="vertical-align:top;width:90px;">
               Date
         </th>
-        <th style="vertical-align: middle">
+        <th style="vertical-align:top;width:55px;">
                   inv_Qty
         </th>
 
@@ -158,7 +163,7 @@ label {
     <tbody>
 
       <?php
-
+       
       if(empty($work_orders[0]))
       {
         echo "<tr><td colspan='12'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
@@ -167,51 +172,78 @@ label {
       <tr>
         @php
         $total=0;
+        $i = 0;
         @endphp
         @foreach($work_orders as $final_data)
-      <td style="vertical-align: middle" align="center">{{$final_data->so_id}}</td>
-      <td style="vertical-align: middle" align="center">{{$final_data->id % 1000}}</td>
-      <td style="vertical-align: middle" align="center">{{$final_data->party_name}}</td>
-      <td style="vertical-align: middle" align="center">{{$final_data->Composition}}</td>
-      <td style="vertical-align: middle" align="center">{{$final_data->Size}}</td>
+      <td style="vertical-align: top" align="center">{{$final_data->so_id}}</td>
+      <td style="vertical-align: top" align="center">{{$final_data->id % 1000}}</td>
+      <td style="vertical-align: top;text-align:left" >{{$final_data->party_name}}</td>
+      <td style="vertical-align: top;text-align:left" >{{$final_data->Composition}}</td>
+      <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
       @if($final_data->Die_size != '')
-      <td style="vertical-align: middle" align="center">{{$final_data->Die_size}}</td>
+      <td style="vertical-align: top" align="center">{{$final_data->Die_size}}</td>
       @else
-        <td style="vertical-align: middle" align="center">{{$final_data->Size}}</td>
+        <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
       @endif
 
-      <td style="vertical-align: middle" align="center">{{$final_data->Quantity}}</td>
-      @if($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size == $final_data->Die_size && $final_data->inv_no =='0')
-      <td style="vertical-align: middle" align="center"><font color='Green'><b>{{$final_data->WT.'(kgs.)  Ready to Dispatch'}}</b></font></td>
-      @elseif($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size != $final_data->Die_size && $final_data->inv_no =='0')
-        <td style="vertical-align: middle" align="center"><font color='BLUE'><b>{{$final_data->WT}}(Kgs.) In Under Process</b></font></td>
-      @elseif($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size != $final_data->Die_size && $final_data->inv_no !='0')
-        <td style="vertical-align: middle" align="center"><font color='BLUE'><b>{{$final_data->final_qty.'(kgs.)  Dispatched'}}</b></font></td>
-      @elseif($final_data->WT == 0 && $final_data->wo_no != '')
-        <td style="vertical-align: middle" align="center"><font color='purple'><b>{{'It is Running in Draw Machine No.'.$final_data->Machine_no}}</b></font></td>
-      @else
-      <td style="vertical-align: middle" align="center"><font color='RED'><b>{{'Not In Process'}}</b></font></td>
-      @endif
+      <td style="vertical-align: top" align="center">{{$final_data->Quantity}}</td>
+
+         <!--Anjali Omkar : 19-05-2022 : SMI-138 : old if condition to display actual quantity value and status -->
+
+     
+
+      <!--Anjali Omkar : 19-05-2022 : SMI-138 : new if condition to display actual quantity value and status if net weight done -->  
+     
+      @if($final_data->planning_status == 'planned' || $final_data->planning_status == 'Planned') 
+         <td style="vertical-align: top;text-align:left" ><font color='orange'><b>{{'It is planned in Draw Machine No.'.$final_data->Machine_no}}</b></font></td>
+
+         @elseif($final_data->planning_status == 'started' || $final_data->planning_status == 'Started') 
+         <td style="vertical-align: top;text-align:left" ><font color='purple'><b>{{'It is Running in Draw Machine No.'.$final_data->Machine_no}}</b></font></td>
+         
+         @elseif($final_data->planning_status == 'finished') 
+         <td style="vertical-align: top;text-align:left" ><font color='brown'><b>{{$final_data->WT}} Kgs is ready in {{ $final_data->Die_size }} mm size</b></font></td>
+
+
+      @elseif($temparr[$i] > 0 && $final_data->inv_no =='0')
+      <td style="vertical-align: top;text-align:left"><font color='Green'><b>{{$temparr[$i].' kgs  Ready to Dispatch '}}</b></font></td>
+
+       @elseif($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size != $final_data->Die_size && $final_data->inv_no =='0')
+        <td style="vertical-align: top" align="center"><font color='BLUE'><b>{{$final_data->WT}} Kgs In Under Process</b></font></td>
+       
+       
+     
+        @elseif($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size != $final_data->Die_size && $final_data->inv_no !='0')
+        <td style="vertical-align: top;text-align:left" ><font color='BLUE'><b>{{$final_data->final_qty.' kgs  Dispatched'}}</b></font></td>
+        
+       
+       
+        
+         @else
+        <td style="vertical-align: top;text-align:left" ><font color='RED'><b>{{'Not In Process'}}</b></font></td>
+        @endif
+
       @if($final_data->WO_status == 'pending')
-      <td style="vertical-align: middle" align="center"><font color='BLUE'><b>{{$final_data->WO_status}}</b></font></td>
+      <td style="vertical-align: top" align="center"><font color='BLUE'><b>{{$final_data->WO_status}}</b></font></td>
       @else
-      <td style="vertical-align: middle" align="center"><font color='Green'><b>{{$final_data->WO_status}}</b></font></td>
+      <td style="vertical-align: top" align="center"><font color='Green'><b>{{$final_data->WO_status}}</b></font></td>
       @endif
+     
       @if($final_data->inv_no != 0)
-      <td style="vertical-align: middle" align="center"><font color='GREEN'><b>{{$final_data->inv_no}}</b></td>
+      <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->inv_no}}</b></td>
       @else
-      <td style="vertical-align: middle" align="center" colspan="3"><font color='RED'><b>Invoice is Not Generated</b></font></td>
+      <td style="vertical-align: top;text-align:left"  colspan="3"><font color='RED'><b>Invoice is Not Generated</b></font></td>
       @endif
       @if($final_data->date != '')
-      <td style="vertical-align: middle" align="center"><font color='GREEN'><b>{{date("d-m-Y", strtotime($final_data->date))}}</b></font></td>
+      <td style="vertical-align: top;text-align:left" ><font color='GREEN'><b>{{date("d-m-Y", strtotime($final_data->date))}}</b></font></td>
 
       @endif
       @if($final_data->final_qty != '')
-      <td style="vertical-align: middle" align="center"><font color='GREEN'><b>{{$final_data->final_qty}}</b></td>
+      <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->final_qty}}</b></td>
 
       @endif
       @php
       $total=$total + $final_data->Quantity;
+      $i++;
       @endphp
     </tr>
     @endforeach
