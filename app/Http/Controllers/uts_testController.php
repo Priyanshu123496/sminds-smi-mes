@@ -1160,11 +1160,15 @@ public function grosswt(request $request)// display gross weight record after wo
             }//end else
 
   }//utsmaster end
+
+   //Anjali Omkar : 23-05-2022 : SMI-139 : Add delete row/record to UTS Master record
   public function delete($id)//delete the record from master record(not in used)
   {
       mst_rcd_uts::destroy($id);
       return redirect('/MasterRecord');
   }
+
+  
   //update master record
   public function mrupdate(Request $request,$id) // for updating the record
     {

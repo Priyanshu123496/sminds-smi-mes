@@ -116,13 +116,24 @@ class Sundry_DebtorController extends Controller {
 
       public function delete($id)//delete record
       {
+        
         $party_name = DB::table('sundry_debtors')
                     ->where('id',$id)
                     ->get()->first();
-        $sales_party_name = DB::table('sales_orders')
-                          ->where('billingto',$party_name->party_name)
-                          ->where('SO_status','!=','deleted')
+        //Anjali Omkar : 20-05-2022 : SMI-139 :Changed wrong column name billingto to 'name' column name   
+
+        // $sales_party_name = DB::table('sales_orders')
+        //                   ->where('billingto',$party_name->party_name)
+        //                   ->where('SO_status','!=','deleted')
+        //                   ->get();
+
+         $sales_party_name = DB::table('sales_orders')
+                          ->where('name',$party_name->party_name)
+                          ->where('SO_status','pending')
                           ->get();
+
+         //echo "<script>alert('".count($sales_party_name)."')</script>";
+
           if(count($sales_party_name) > 0)
           {
             echo "<script>alert('Sales Order Exists Of this partyname. First Delete the sales order')</script>";
@@ -130,14 +141,16 @@ class Sundry_DebtorController extends Controller {
           else
           {
             // code...
-            DB::table('sundry_debtors')
+           /*  DB::table('sundry_debtors')
             ->where('id',$id)
             ->update([
                     'status'=>'delete'
-            ]);
-              ob_clean();
-              flush();
-              echo "<script>window.location.replace('sundry_debtor');location.reload(true);</script>";
+            ]); */
+
+            sundry_debtor::destroy($id); 
+            ob_clean();
+            flush();
+            echo "<script>location.reload();</script>";
           }
       }
 

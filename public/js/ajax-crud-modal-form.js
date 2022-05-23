@@ -35,7 +35,7 @@ $(document).on('submit', 'form#frm', function (event) {
 });
 function ajaxLoad(filename, content) {
     content = typeof content !== 'undefined' ? content : 'content';
-    $('.loading').hide();
+   // $('.loading').hide();
     $.ajax({
         type: "GET",
         url: filename,
@@ -55,14 +55,14 @@ function ajaxDelete(filename, token, content) {
         data: {_method: 'DELETE', _token: token},
         url: filename,
         success: function (data) {
-            $('#modalDelete').modal('hide');
-            //$("#" + content).html(data);
+            $('#modalDelete').modal('hide');            
+            $("#" + content).html(data);
             $('#modalForm').modal('hide');
-            ajaxLoad(data.redirect_url);
+            //ajaxLoad(data.redirect_url);
             location.reload(true);
         },
         error: function (xhr, status, error) {
-            alert(xhr.responseText);
+           // alert(xhr.responseText);
         }
     });
 }

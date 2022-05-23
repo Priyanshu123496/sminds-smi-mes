@@ -336,7 +336,7 @@ public function index_delete(Request $request,$id,$wo)
 
           $sales_orders = DB::table('sales_orders')->where('id',[$so])->get();
           //var_dump( $work_orders);
-          $woq=$sales_orders[0]->work_order_qauntity;
+          $woq = $sales_orders[0]->work_order_qauntity;
           $wop = $sales_orders[0]->work_order_pending_to_dispatch;
           $value1= round($woq-$quantity,3);
           $value2= round($wop + $quantity,3);
@@ -705,6 +705,8 @@ public function to_trans(Request $request)
 
     \Artisan::call('cache:clear');
 
+    error_reporting(0);
+
     $pending_mso = 0;
     
     $user_party = DB::table('users')
@@ -758,19 +760,37 @@ public function to_trans(Request $request)
       $size_list = DB::table('size_lists')
                     ->orderBy('id','asc')
                     ->get();
+
       $work_orders = DB::table('work_orders')
         ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
         ->leftjoin('draw', 'draw.wo_no', '=', 'work_orders.id')
         ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
-        ->select('work_orders.*','draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size','invoice_det.date','invoice_det.final_qty')
-        ->where('work_orders.WO_status',['pending'])
+        ->select('work_orders.*', 'work_orders.id as tempwoid' ,'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status','invoice_det.date','invoice_det.final_qty')
+        ->where('work_orders.WO_status','pending')
+        ->groupBy('work_orders.id')
         ->get();
+
+        //Anjali Omkar : 19-05-2022 : SMI-138 : fetch net weight of all work orders
+        foreach($work_orders as $key => $value)
+          {
+           // $temparr[] =   $value->tempwoid;
+            $netwetqry =  DB::table('bun_data')
+            ->select(DB::raw('wo_id , SUM(bun_data.net_wt) AS SUMNETWT'))
+            ->groupBy('wo_id')
+            ->where('wo_id' , $value->tempwoid)    
+            ->get(); 
+
+            $temparr[] =  $netwetqry[0]->SUMNETWT;
+
+          }     
+
+ //print_r($temparr);
 
 //print_r($work_orders);
 //$so_data= array_unique($so_data);
       if($request->isMethod('get'))
       //echo 'hello';
-    return view('work_orders.status',compact('size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
+    return view('work_orders.status',compact('temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
       else
       {
         if($request->submit == 'Clear Selection')
@@ -781,8 +801,9 @@ public function to_trans(Request $request)
           ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
           ->leftjoin('draw', 'draw.wo_no', '=', 'work_orders.id')
           ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
-          ->select('work_orders.*','draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size','invoice_det.date','invoice_det.final_qty')
-          ->where('work_orders.WO_status',['pending']);
+          ->select('work_orders.*', 'work_orders.id as tempwoid' ,'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status', 'invoice_det.date','invoice_det.final_qty')
+          ->where('work_orders.WO_status','pending');
+         
           if($compo != '')
           {
             $work_orders->where('work_orders.Composition',$compo);
@@ -796,8 +817,24 @@ public function to_trans(Request $request)
             $work_orders->where('work_orders.party_name',$party);
           }
 
+          $work_orders->groupBy('work_orders.id');
           $work_orders=$work_orders->get();
-            return view('work_orders.status',compact('size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
+
+           //Anjali Omkar : 19-05-2022 : SMI-138 : fetch net weight of all work orders
+
+          foreach($work_orders as $key => $value)
+          {
+           // $temparr[] =   $value->tempwoid;
+            $netwetqry =  DB::table('bun_data')
+            ->select(DB::raw('wo_id , SUM(bun_data.net_wt) AS SUMNETWT'))
+            ->groupBy('wo_id')
+            ->where('wo_id' , $value->tempwoid)    
+            ->get(); 
+
+            $temparr[] =  $netwetqry[0]->SUMNETWT;
+
+          }     
+            return view('work_orders.status',compact('temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
       }//end else
   }//end status function
 }//end controller
