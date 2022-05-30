@@ -452,6 +452,18 @@ public function bun_trans(Request $request)
                                       'wo_id' => $to_wo,
                                       'bundle_no' => $c
                             ]);
+
+                          $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$to_wo." AND bundle_no > 0 "));  
+                          $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                          
+                          if($NoOfBundles == 1)
+                          {
+                              DB::table('work_orders')
+                              ->where('id', $to_wo)
+                              ->update([
+                                'WO_process_status'=>'ready'
+                              ]);  
+                          }
                         }
                         //updating wo net_weight to yes
                         DB::table('work_orders')
@@ -460,6 +472,10 @@ public function bun_trans(Request $request)
                                   'net_weight' => 'yes'
 
                         ]);
+
+
+
+                        
 
                         //now checking whether the from wo has any wo remaining or not if yes then no change but if not then it change wo net wt to null
                         $uts_from = DB::table('bun_data')
@@ -512,6 +528,20 @@ public function bun_trans(Request $request)
                                     'wo_id' => $to_wo,
                                     'bundle_no' => $i
                           ]);
+                          
+                          $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$to_wo." AND bundle_no > 0 "));  
+                          $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                          
+                          if($NoOfBundles == 1)
+                          {
+                              DB::table('work_orders')
+                              ->where('id', $to_wo)
+                              ->update([
+                                'WO_process_status'=>'ready'
+                              ]);  
+                          }
+
+
                           $i++;
                         }
                         //set wo net_weight to yes
@@ -560,6 +590,20 @@ public function bun_trans(Request $request)
                           }
                         }
                       }
+                      
+                      //Anjali Omkar : 23-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
+                          
+                          $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$from_wo." AND bundle_no > 0 "));  
+                          $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                          
+                          if($NoOfBundles <= 0)
+                          {
+                              DB::table('work_orders')
+                              ->where('id', $from_wo)
+                              ->update([
+                                'WO_process_status'=>'Not In Process'
+                              ]);  
+                          }
 
                       echo "<script>window.location.replace('/work_order/bun_trans');</script>";
                     }
@@ -760,17 +804,21 @@ public function to_trans(Request $request)
       $size_list = DB::table('size_lists')
                     ->orderBy('id','asc')
                     ->get();
+    
 
-      $work_orders = DB::table('work_orders')
+        $work_orders = DB::table('work_orders')
         ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
-        ->leftjoin('draw', 'draw.wo_no', '=', 'work_orders.id')
         ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
-        ->select('work_orders.*', 'work_orders.id as tempwoid' ,'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status','invoice_det.date','invoice_det.final_qty')
+        ->select('work_orders.*', 'work_orders.id as tempwoid' ,'invoice_det.date','invoice_det.final_qty')
         ->where('work_orders.WO_status','pending')
-        ->groupBy('work_orders.id')
+       // ->groupBy('work_orders.id')
         ->get();
 
         //Anjali Omkar : 19-05-2022 : SMI-138 : fetch net weight of all work orders
+
+        $drawarr      = array();
+        $annealingarr = array();
+
         foreach($work_orders as $key => $value)
           {
            // $temparr[] =   $value->tempwoid;
@@ -778,63 +826,197 @@ public function to_trans(Request $request)
             ->select(DB::raw('wo_id , SUM(bun_data.net_wt) AS SUMNETWT'))
             ->groupBy('wo_id')
             ->where('wo_id' , $value->tempwoid)    
+            ->where('bundle_no' , '!=' , 0)  
             ->get(); 
 
-            $temparr[] =  $netwetqry[0]->SUMNETWT;
+            $Workorderid =  $value->tempwoid;
 
+            $temparr[] =  $netwetqry[0]->SUMNETWT;           
+
+            $MAXDRAWIDQRY = DB::select(DB::raw("SELECT (`draw_id`) as 'MAXDRAWID' FROM `draw` WHERE `wo_no`=".$Workorderid));  
+           
+            foreach($MAXDRAWIDQRY as $mkey=>$mvalue)
+            {
+              $MAXDRAWID    = $MAXDRAWIDQRY[$mkey]->MAXDRAWID;
+            
+           
+              $Fetch_drwadata = DB::table('draw')
+                                ->where('draw_id' , $MAXDRAWID)    
+                                ->get();
+  
+              //'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status'
+  
+              $drawarr[$Workorderid]['wo_no'][]            = $Fetch_drwadata[0]->wo_no;
+              $drawarr[$Workorderid]['WT'][]               = $Fetch_drwadata[0]->WT;
+              $drawarr[$Workorderid]['Machine_no'][]     = $Fetch_drwadata[0]->Machine_no;
+              $drawarr[$Workorderid]['Die_size'][]         = $Fetch_drwadata[0]->Die_size;
+              if($Fetch_drwadata[0]->planning_status == 'Started')
+              {
+                $drawarr[$Workorderid]['Started'][] = $Fetch_drwadata[0]->Machine_no;
+              }
+              if($Fetch_drwadata[0]->planning_status == 'planned')
+              {
+                $drawarr[$Workorderid]['planned'][] = $Fetch_drwadata[0]->Machine_no;
+              }
+              if($Fetch_drwadata[0]->planning_status == 'finished')
+              {
+                $drawarr[$Workorderid]['finished'][] = $Fetch_drwadata[0]->Machine_no;
+              }
+
+              $drawarr[$Workorderid]['planning_status'][]  = $Fetch_drwadata[0]->planning_status;
+            }
+              
+            
+           
+            //match 5 annealing columns with current work_order          
           }     
 
- //print_r($temparr);
-
-//print_r($work_orders);
-//$so_data= array_unique($so_data);
-      if($request->isMethod('get'))
-      //echo 'hello';
-    return view('work_orders.status',compact('temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
-      else
-      {
-        if($request->submit == 'Clear Selection')
-        {
-          echo "<script>window.location.replace('/work_order/status')</script>";
-        }
-        $work_orders = DB::table('work_orders')
-          ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
-          ->leftjoin('draw', 'draw.wo_no', '=', 'work_orders.id')
-          ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
-          ->select('work_orders.*', 'work_orders.id as tempwoid' ,'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status', 'invoice_det.date','invoice_det.final_qty')
-          ->where('work_orders.WO_status','pending');
-         
-          if($compo != '')
-          {
-            $work_orders->where('work_orders.Composition',$compo);
-          }
-          if($size != '')
-          {
-            $work_orders->where('work_orders.Size',$size);
-          }
-          if($party != '')
-          {
-            $work_orders->where('work_orders.party_name',$party);
-          }
-
-          $work_orders->groupBy('work_orders.id');
-          $work_orders=$work_orders->get();
-
-           //Anjali Omkar : 19-05-2022 : SMI-138 : fetch net weight of all work orders
+          $Fetch_annealingdata =  DB::select(DB::raw("SELECT an_id , status ,  SUBSTR(`M_O_No_1`, 1, (POSITION('-' IN `M_O_No_1`)-1)) as WO ,Size_1 As size, W_T_1 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_1`, 1, (POSITION('-' IN `M_O_No_1`)-1)) > 0 
+          UNION
+          SELECT an_id , status , SUBSTR(`M_O_No_2`, 1, (POSITION('-' IN `M_O_No_2`)-1)) AS WO , Size_2 As size, W_T_2 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_2`, 1, (POSITION('-' IN `M_O_No_2`)-1)) > 0
+          UNION 
+          SELECT an_id , status , SUBSTR(`M_O_No_3`, 1, (POSITION('-' IN `M_O_No_3`)-1)) AS WO , Size_3 As size, W_T_3 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_3`, 1, (POSITION('-' IN `M_O_No_3`)-1)) > 0
+          UNION 
+          SELECT an_id , status , SUBSTR(`M_O_No_4`, 1, (POSITION('-' IN `M_O_No_4`)-1)) AS WO , Size_4 As size, W_T_4 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_4`, 1, (POSITION('-' IN `M_O_No_4`)-1)) > 0
+          UNION
+          SELECT an_id , status , SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) AS WO , Size_4 As size, W_T_4 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) > 0
+          ORDER BY an_id;"));
 
           foreach($work_orders as $key => $value)
+             {
+              $Workorderid =  $value->tempwoid;
+                foreach($Fetch_annealingdata as $ankey => $anvalue)
+                {
+                       if($value->tempwoid == $anvalue->WO)
+                       {
+                        $annealingarr[$Workorderid]['WO']   = $anvalue->WO;
+                        $annealingarr[$Workorderid]['size'] = $anvalue->size;
+                        $annealingarr[$Workorderid]['WT']   = $anvalue->WT; 
+                        $annealingarr[$Workorderid]['status'] = $anvalue->status;
+                       }
+                       
+                }
+
+             }
+
+      if($request->isMethod('get'))
           {
-           // $temparr[] =   $value->tempwoid;
-            $netwetqry =  DB::table('bun_data')
-            ->select(DB::raw('wo_id , SUM(bun_data.net_wt) AS SUMNETWT'))
-            ->groupBy('wo_id')
-            ->where('wo_id' , $value->tempwoid)    
-            ->get(); 
+            return view('work_orders.status',compact('annealingarr', 'drawarr' ,'temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
+          }
+         
+      else
+         {
+          if($request->submit == 'Clear Selection')
+          {
+            echo "<script>window.location.replace('/work_order/status')</script>";
+          }
 
-            $temparr[] =  $netwetqry[0]->SUMNETWT;
+             $work_orders = DB::table('work_orders')
+            ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
+            ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
+            ->select('work_orders.*', 'work_orders.id as tempwoid' ,'invoice_det.date','invoice_det.final_qty')
+            ->where('work_orders.WO_status','pending');
+            if($compo != '')
+            {
+              $work_orders->where('work_orders.Composition',$compo);
+            }
+            if($size != '')
+            {
+              $work_orders->where('work_orders.Size',$size);
+            }
+            if($party != '')
+            {
+              $work_orders->where('work_orders.party_name',$party);
+            }
+            $work_orders=$work_orders->get();
+                       
 
-          }     
-            return view('work_orders.status',compact('temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
+            $drawarr      = array();
+            $annealingarr = array();
+
+            foreach($work_orders as $key => $value)
+            {
+              // $temparr[] =   $value->tempwoid;
+                $netwetqry =  DB::table('bun_data')
+                ->select(DB::raw('wo_id , SUM(bun_data.net_wt) AS SUMNETWT'))
+                ->groupBy('wo_id')
+                ->where('wo_id' , $value->tempwoid)    
+                ->where('bundle_no' , '!=' , 0)  
+                ->get(); 
+
+                $Workorderid =  $value->tempwoid;
+
+                $temparr[] =  $netwetqry[0]->SUMNETWT;           
+
+                $MAXDRAWIDQRY = DB::select(DB::raw("SELECT (`draw_id`) as 'MAXDRAWID' FROM `draw` WHERE `wo_no`=".$Workorderid));  
+              
+                foreach($MAXDRAWIDQRY as $mkey=>$mvalue)
+                {
+                  $MAXDRAWID    = $MAXDRAWIDQRY[$mkey]->MAXDRAWID;
+                
+              
+                  $Fetch_drwadata = DB::table('draw')
+                                    ->where('draw_id' , $MAXDRAWID)    
+                                    ->get();
+      
+                  //'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status'
+      
+                  $drawarr[$Workorderid]['wo_no'][]            = $Fetch_drwadata[0]->wo_no;
+                  $drawarr[$Workorderid]['WT'][]               = $Fetch_drwadata[0]->WT;
+                  $drawarr[$Workorderid]['Machine_no'][]     = $Fetch_drwadata[0]->Machine_no;
+                  $drawarr[$Workorderid]['Die_size'][]         = $Fetch_drwadata[0]->Die_size;
+                  if($Fetch_drwadata[0]->planning_status == 'Started')
+                  {
+                    $drawarr[$Workorderid]['Started'][] = $Fetch_drwadata[0]->Machine_no;
+                  }
+                  if($Fetch_drwadata[0]->planning_status == 'planned')
+                  {
+                    $drawarr[$Workorderid]['planned'][] = $Fetch_drwadata[0]->Machine_no;
+                  }
+                  if($Fetch_drwadata[0]->planning_status == 'finished')
+                  {
+                    $drawarr[$Workorderid]['finished'][] = $Fetch_drwadata[0]->Machine_no;
+                  }
+
+                  $drawarr[$Workorderid]['planning_status'][]  = $Fetch_drwadata[0]->planning_status;
+                }
+                  
+                
+              
+                //match 5 annealing columns with current work_order          
+              }     
+
+              $Fetch_annealingdata =  DB::select(DB::raw("SELECT an_id , status ,  SUBSTR(`M_O_No_1`, 1, (POSITION('-' IN `M_O_No_1`)-1)) as WO ,Size_1 As size, W_T_1 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_1`, 1, (POSITION('-' IN `M_O_No_1`)-1)) > 0 
+              UNION
+              SELECT an_id , status , SUBSTR(`M_O_No_2`, 1, (POSITION('-' IN `M_O_No_2`)-1)) AS WO , Size_2 As size, W_T_2 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_2`, 1, (POSITION('-' IN `M_O_No_2`)-1)) > 0
+              UNION 
+              SELECT an_id , status , SUBSTR(`M_O_No_3`, 1, (POSITION('-' IN `M_O_No_3`)-1)) AS WO , Size_3 As size, W_T_3 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_3`, 1, (POSITION('-' IN `M_O_No_3`)-1)) > 0
+              UNION 
+              SELECT an_id , status , SUBSTR(`M_O_No_4`, 1, (POSITION('-' IN `M_O_No_4`)-1)) AS WO , Size_4 As size, W_T_4 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_4`, 1, (POSITION('-' IN `M_O_No_4`)-1)) > 0
+              UNION
+              SELECT an_id , status , SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) AS WO , Size_4 As size, W_T_4 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) > 0
+              ORDER BY an_id;"));
+
+              foreach($work_orders as $key => $value)
+                {
+                  $Workorderid =  $value->tempwoid;
+                    foreach($Fetch_annealingdata as $ankey => $anvalue)
+                    {
+                          if($value->tempwoid == $anvalue->WO)
+                          {
+                            $annealingarr[$Workorderid]['WO']   = $anvalue->WO;
+                            $annealingarr[$Workorderid]['size'] = $anvalue->size;
+                            $annealingarr[$Workorderid]['WT']   = $anvalue->WT; 
+                            $annealingarr[$Workorderid]['status'] = $anvalue->status;
+                          }
+                          
+                    }
+
+                }
+
+                  
+                          
+            return view('work_orders.status',compact('annealingarr' , 'drawarr' ,  'temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
       }//end else
   }//end status function
 }//end controller

@@ -714,6 +714,21 @@ class MailController extends Controller
         return view('DispatchMail.Quotation',compact('size_list','sundry','compo','access_pages','sub_type'));
     else
      {
+            //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name . 
+            $CurrentYrRef = date('Y');
+            $NextYrRef    = date('Y' , strtotime('+1  year'));
+            $MonthNo      = date('n');
+            $PrevYrRef    = date('Y' , strtotime('-1  year'));
+            
+            if($MonthNo >= 4)
+              {
+                 $YrRef = substr($CurrentYrRef,2,2).substr($NextYrRef,2,2);
+              }
+            else
+              {
+                $YrRef = substr($PrevYrRef,2,2).substr($CurrentYrRef,2,2);
+              }  
+
              $main = $request->submit;
              //error_reporting(0);
              //on view click action fire
@@ -952,7 +967,7 @@ class MailController extends Controller
             					<td>Ahmedabad,Gujarat</td>
             				</tr>
             				<tr>
-            					<td>India-382213<br>Phone1 : 9727593917<br>Phone2 : 9727715795<br></td>
+            					<td>India-382213<br>Phone1 :(+91)9979447790 <br>Phone2 : (+91)8866902281<br></td>
             				</tr>
             			</table>
             			<table width='100%' style='font-size: 10pt; border:1 solid black;border-collapse:collapse;'>
@@ -1044,7 +1059,16 @@ class MailController extends Controller
               ob_clean();
              
               $public_path = public_path();
-              $filepath    = $public_path.'\Upload\Quote\Quote_'.$q_no.'.pdf';
+             
+              
+
+
+
+              $filepath    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.$q_no.'.pdf';
+
+              
+
+
               
               // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf', $m->merge());
               file_put_contents($filepath, $m->merge());
@@ -1071,7 +1095,8 @@ class MailController extends Controller
       <br>Best Regards
       <br>Pinky
       <br>CRM Team";
-        $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.($q_no - 1) .'.pdf';
+        //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name 
+        $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
         $data=array(
           'to_email'=>$email,
           'messages'=>$comment,
@@ -1140,6 +1165,22 @@ class MailController extends Controller
        return view('DispatchMail.Proforma',compact('size_list','sub_type','sundry','compo','access_pages','sub_type'));
        else
        {
+        $CurrentYrRef = date('Y');
+        $NextYrRef    = date('Y' , strtotime('+1  year'));
+        $MonthNo      = date('n');
+        $PrevYrRef    = date('Y' , strtotime('-1  year'));
+        
+        if($MonthNo >= 4)
+          {
+             $YrRef = substr($CurrentYrRef,2,2).substr($NextYrRef,2,2);
+          }
+        else
+          {
+            $YrRef = substr($PrevYrRef,2,2).substr($CurrentYrRef,2,2);
+          }  
+
+
+
             $main = $request->submit;
             $p_name = $request->company;
             $test = "modelcode";
@@ -1261,6 +1302,7 @@ class MailController extends Controller
                   B-114/115, Akshar Industrial Park,<br>
                   Vasna Charcharvadi, Sarkhej-Bavla Rd,<br>
                   opp. Zydus Cadila, Ahmedabad, Gujarat - 382213<br>
+                  Phone1 :(+91)9979447790 <br>Phone2 : (+91)8866902281<br>
                   GSTIN/UIN: 24ADZFS2704B1Z4<br>
                   E-Mail: info@supermetalind.com</td>";
 
@@ -1776,7 +1818,14 @@ class MailController extends Controller
                 ob_start();
                 ob_clean();
                 $public_path = public_path();
-                $filepath    = $public_path.'\Upload\proforma\proforma_'.$p_no.'.pdf';
+
+                
+  
+  
+  
+                $filepath    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$p_no.'.pdf';
+
+               // $filepath    = $public_path.'\Upload\proforma\proforma_'.$p_no.'.pdf';
 
                 file_put_contents($filepath , $m->merge());
 
@@ -1811,7 +1860,8 @@ class MailController extends Controller
               <br>Pinky
               <br>CRM Team";
               $public_path = public_path();
-              $file    = $public_path.'\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
+                $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
+             // $file    = $public_path.'\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
 
                // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
                 $data=array(

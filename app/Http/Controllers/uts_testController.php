@@ -116,45 +116,79 @@ class uts_testController extends Controller
                                }
                                if($wt != 0)
                                {
-                               if($flag == 0)
-                               {
-                                 foreach($uts_tests AS $nkey => $nvalue)
-                                 {
-                                   if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status != "yes")
-                                   {
-                                     DB::table('bun_data')
-                                     ->where('wo_id', $w_id)
-                                     ->where('id',$uts_tests[$nkey]->id)
-                                     ->update([
-                                              'net_wt' => $wt
-                                             ]);
-                                           $flag1=0;
-                                   }
-                                   else if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status == "yes")
-                                   {
-                                     echo "<script>alert('Net WT cannot be changed since invoice has been made');</script>";
-                                     $flag1=0;
-                                   }
+                                      if($flag == 0) // if no bundles are present for relevant wo record
+                                      {
+                                        foreach($uts_tests AS $nkey => $nvalue)
+                                        {
+                                          if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status != "yes")
+                                          {
+                                            DB::table('bun_data')
+                                            ->where('wo_id', $w_id)
+                                            ->where('id',$uts_tests[$nkey]->id)
+                                            ->update([
+                                                      'net_wt' => $wt
+                                                    ]);
+                                                  $flag1=0;
+                                          }
+                                          else if($uts_tests[$nkey]->wo_id == $w_id && $uts_tests[$nkey]->bundle_no == $bundle_no && $uts_tests[$nkey]->inv_status == "yes")
+                                          {
+                                            echo "<script>alert('Net WT cannot be changed since invoice has been made');</script>";
+                                            $flag1=0;
+                                          }
 
-                                 }
-                                 if($flag1==1)
-                                 {
-                                   DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status)
-                                                                 values(?,?,?,?)',[$w_id,$bundle_no,$wt,'no']);
-                                 }
+                                        }
+                                        if($flag1==1)
+                                        {
+                                          DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status)
+                                                                        values(?,?,?,?)',[$w_id,$bundle_no,$wt,'no']);
+                                           //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
+                                          
+                                           $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));  
+                                           $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                                           
+                                           if($NoOfBundles == 1)
+                                           {
+                                                DB::table('work_orders')
+                                                ->where('id', $w_id)
+                                                ->update([
+                                                  'WO_process_status'=>'ready'
+                                                ]);  
+                                           }
+                                             
+
+                                        }
+                                      }
+                                      else // if bundles are present for relevant wo record
+                                      {
+                                        DB::insert('insert into bun_data (wo_id,bundle_no,net_wt)
+                                                                      values(?,?,?)',[$w_id,$bundle_no,$wt]);
+                                        DB::table('work_orders')
+                                            ->where('id',$w_id)
+                                            ->update([
+                                                        'net_weight' => 'yes'
+                                                    ]);
+                                                    
+                                        //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
+                                          
+                                        $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));  
+                                        $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                                        
+                                        if($NoOfBundles == 1)
+                                        {
+                                             DB::table('work_orders')
+                                             ->where('id', $w_id)
+                                             ->update([
+                                               'WO_process_status'=>'ready'
+                                             ]);  
+                                        }
+
+
+
+
+
+                                     }
                                }
-                               else
-                               {
-                                 DB::insert('insert into bun_data (wo_id,bundle_no,net_wt)
-                                                               values(?,?,?)',[$w_id,$bundle_no,$wt]);
-                                 DB::table('work_orders')
-                                     ->where('id',$w_id)
-                                     ->update([
-                                                 'net_weight' => 'yes'
-                                             ]);
-                                 }
-                               }
-                               else
+                               else 
                                {
                                foreach($uts_tests AS $nkey => $nvalue)
                                {
@@ -174,7 +208,12 @@ class uts_testController extends Controller
                                    echo "<script>alert('Net WT cannot be changed since invoice has been made');</script>";
                                    $flag1=0;
                                  }
+                                 
                                }
+
+                               
+                               
+
                                $uts_tests=NULL;
                                if($flag1 != 0)
                                {
@@ -206,6 +245,20 @@ class uts_testController extends Controller
                                    }
                                  }
                                }
+                                //Anjali Omkar : 28-05-2022 : SMI-140 :if no bundles are present for relevant wo then change its status to draw
+                                $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));  
+                                $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                                if($NoOfBundles <= 0)
+                                {
+                                      DB::table('work_orders')
+                                      ->where('id', $w_id)
+                                      ->update([
+                                        'WO_process_status'=>'draw'
+                                      ]);  
+                                }
+
+
+
                                }
                                \Artisan::call('cache:clear');
                                    return redirect()->back()->with('status','Cache Cleared!');

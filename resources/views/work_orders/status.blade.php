@@ -109,7 +109,41 @@ label {
 
 <br>
 
-<?php //print_r($work_orders); exit; ?>
+<?php
+    // print_r($drawarr);
+     // foreach($drawarr as $key=>$value)
+       // {
+         //  echo $key;
+         /*  print_r($value['Machine_no'][0]);  echo '<br>';
+          echo count($value['Machine_no']);
+
+          print_r($value['planning_status'][0]);  echo '<br>';
+          echo count($value['planning_status']); */
+         
+        //}   
+
+     // print_r($work_orders); //exit;
+     // print_r($MAXDRAWIDQRY2);    echo '<br>';
+     /*echo count($drawarr); echo '<br>';
+
+      foreach($drawarr as $key=>$value)
+        {
+          echo $key;  echo '<br>';
+          echo $value[WT] ;
+        }  
+
+
+       //print_r($annealingarr);
+
+        /* foreach($annealingarr as $key=>$value)
+        {
+          echo $key;  echo '<br>';
+          echo $value[WO] ; echo '<br>';
+          echo $value[size] ; echo '<br>';
+          echo $value[WT] ; echo '<br>';         
+        }  */
+     
+?>
 
    <div class="tableFixHead" style='padding:0px;margin:0px;border:1px solid #ddd'>  
   <table  class='table table-bordered' id='demo' style="word-wrap:break-word;padding:0px;margin:0px;">
@@ -130,16 +164,16 @@ label {
       <th  style="vertical-align:top;width:50px;text-align:left">
                     Composition
                     </th>
-      <th style="vertical-align:top;width:45px;">
+      <th style="vertical-align:top;width:44px;">
                           Wo_size
                           </th>
-      <th style="vertical-align:top;width:45px;">
+      <th style="vertical-align:top;width:43px;">
          Die_Size
         </th>
-      <th style="vertical-align:top;width:45px;">
+      <th style="vertical-align:top;width:43px;">
           WO_QTY
                         </th>
-      <th style="vertical-align:top;width:70px;">Actual_QTY
+      <th style="vertical-align:top;width:75px;">Actual_QTY
       </th>
 
       <th style="vertical-align:top;width:55px;">
@@ -169,85 +203,186 @@ label {
         echo "<tr><td colspan='12'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
       }
        ?>
-      <tr>
-        @php
-        $total=0;
-        $i = 0;
-        @endphp
-        @foreach($work_orders as $final_data)
-      <td style="vertical-align: top" align="center">{{$final_data->so_id}}</td>
-      <td style="vertical-align: top" align="center">{{$final_data->id % 1000}}</td>
-      <td style="vertical-align: top;text-align:left" >{{$final_data->party_name}}</td>
-      <td style="vertical-align: top;text-align:left" >{{$final_data->Composition}}</td>
-      <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
-      @if($final_data->Die_size != '')
-      <td style="vertical-align: top" align="center">{{$final_data->Die_size}}</td>
-      @else
-        <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
-      @endif
-
-      <td style="vertical-align: top" align="center">{{$final_data->Quantity}}</td>
-
-         <!--Anjali Omkar : 19-05-2022 : SMI-138 : old if condition to display actual quantity value and status -->
-
      
+        <?php
+        $total= 0;
+        $i    = 0;
+        foreach($work_orders as $final_data)
+        {
+          ?>
+           <tr>
+          <td style="vertical-align: top" align="center">{{$final_data->so_id}}</td>
+          <td style="vertical-align: top" align="center">{{$final_data->id % 1000}}</td>
+          <td style="vertical-align: top;text-align:left" >{{$final_data->party_name}}</td>
+          <td style="vertical-align: top;text-align:left" >{{$final_data->Composition}}</td>
+          <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
+          @if($final_data->Die_size != '')
+          <td style="vertical-align: top" align="center">{{$final_data->Die_size}}</td>
+          @else
+            <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
+          @endif
 
-      <!--Anjali Omkar : 19-05-2022 : SMI-138 : new if condition to display actual quantity value and status if net weight done -->  
-     
-      @if($final_data->planning_status == 'planned' || $final_data->planning_status == 'Planned') 
-         <td style="vertical-align: top;text-align:left" ><font color='orange'><b>{{'It is planned in Draw Machine No.'.$final_data->Machine_no}}</b></font></td>
+          <td style="vertical-align: top" align="center">{{$final_data->Quantity}}</td>
 
-         @elseif($final_data->planning_status == 'started' || $final_data->planning_status == 'Started') 
-         <td style="vertical-align: top;text-align:left" ><font color='purple'><b>{{'It is Running in Draw Machine No.'.$final_data->Machine_no}}</b></font></td>
+          <?php
+           if($final_data->WO_process_status == 'ready'  && $temparr[$i] > 0  && $final_data->inv_no =='0')  
+                {
+                  ?>
+                  <td style="vertical-align: top;text-align:left"><font color='Green'><b>{{$temparr[$i].' kgs  Ready to Dispatch '}}</b></font></td>
+                  <?php
+                }    
+
+          elseif($final_data->WO_process_status == 'draw')
+                {
+                 
+                        ?>
+                        <td style="vertical-align: top;text-align:left" >
+                        <?php
+                         foreach($drawarr as $key=>$value)
+                         {//foreach starts
+                                  if(count($value[Started]) > 0  && $key == $final_data->tempwoid)
+                                  {?>
+                                        <P style="color:blue"><b>It is running in Draw Machine No 
+                                        <?php
+                                        for($counter = 0 ; $counter < count($value[Started]) ; $counter++)
+                                        {  
+                                            $temp = '';
+                                            if($counter > 0)
+                                            {
+                                              $temp.= ' , ';
+                                            }
+                                            echo  $temp.= $value[Started][$counter];
+                                        }
+                                        ?>
+                                        </b></P> 
+                                    <?php
+                                  }
+                                  
+
+                                  elseif(count($value[planned]) > 0  &&  count($value[Started]) <= 0  && $key == $final_data->tempwoid)
+                                  {?>
+                                        <p style="color:orange" ><b>It is planned in Draw Machine No 
+                                        <?php
+                                        for($counter = 0 ; $counter < count($value[planned]) ; $counter++)
+                                        {
+                                          $temp = '';
+                                          if($counter > 0)
+                                          {
+                                            $temp.= ' , ';
+                                          }
+                                          echo  $temp.= $value[planned][$counter];
+                                        }
+                                        ?>
+                                        </b></p> 
+                                    <?php
+                                  }
+
+                                  elseif(count($value[finished]) > 0  &&  count($value[planned]) <=0 && count($value[Started]) <= 0 && $key == $final_data->tempwoid)
+                                  {?>
+                                        <p style="color:brown" ><b>It is finished in Draw Machine No 
+                                        <?php
+                                        for($counter = 0 ; $counter < count($value[finished]) ; $counter++)
+                                        {
+                                          $temp = '';
+                                          if($counter > 0)
+                                          {
+                                            $temp.= ' , ';
+                                          }
+                                          echo  $temp.=  $value[finished][$counter];
+                                        }
+                                        ?>
+                                        </b></p> 
+                                    <?php
+                                  }
+                                  
+                        
+                        }//foreach ends
+                        ?>
+                        </td>
+                        <?php                         
+                           
+                     
+                }
+          else if($final_data->WO_process_status == 'annealing')     
+                {
+                  
+                   foreach($annealingarr as $key=>$value)
+                     {
+                        if($final_data->tempwoid == $value[WO] && $value[status] == 'started')
+                         {
+                           ?>
+                           <td style="vertical-align: top;text-align:left" ><font color='orange'><b>Annealing: {{$value[WT]}} Kgs running in size {{ $value[size] }} mm  </b></font></td> 
+                           <?php
+                         }
+                         if($final_data->tempwoid == $value[WO] && $value[status] == 'completed')
+                         {
+                           ?>
+                           <td style="vertical-align: top;text-align:left" ><font color='orange'><b>Annealing: {{$value[WT]}} Kgs finished in size {{ $value[size] }} mm  g</b></font></td> 
+                           <?php
+                         }   
+                     } 
+                }  
          
-         @elseif($final_data->planning_status == 'finished') 
-         <td style="vertical-align: top;text-align:left" ><font color='brown'><b>{{$final_data->WT}} Kgs is ready in {{ $final_data->Die_size }} mm size</b></font></td>
+            else   
+                {
+                  ?>
+                  <td style="vertical-align: top;text-align:left" ><font color='RED'><b>{{'Not In Process'}}</b></font></td>
+                  <?php
+                } 
 
 
-      @elseif($temparr[$i] > 0 && $final_data->inv_no =='0')
-      <td style="vertical-align: top;text-align:left"><font color='Green'><b>{{$temparr[$i].' kgs  Ready to Dispatch '}}</b></font></td>
+                
+                if($final_data->WO_status == 'pending')    
+                {
+                  ?>
+                  <td style="vertical-align: top" align="center"><font color='BLUE'><b>{{$final_data->WO_status}}</b></font></td>
+                  <?php
+                } 
+                else
+                {
+                  ?>
+                   <td style="vertical-align: top" align="center"><font color='Green'><b>{{$final_data->WO_status}}</b></font></td>
+                  <?php
+                }
 
-       @elseif($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size != $final_data->Die_size && $final_data->inv_no =='0')
-        <td style="vertical-align: top" align="center"><font color='BLUE'><b>{{$final_data->WT}} Kgs In Under Process</b></font></td>
-       
-       
+                if($final_data->inv_no != 0)
+                {
+                   ?>
+                   <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->inv_no}}</b></td>
+                   <?php
+                }
+                else
+                {
+                   ?>
+                    <td style="vertical-align: top;text-align:left"  colspan="3"><font color='RED'><b>Invoice is Not Generated</b></font></td>
+                   <?php
+
+                }
+                if($final_data->date != '')
+                {   
+                   ?>
+                   <td style="vertical-align: top;text-align:left"  colspan="3"><font color='RED'><b>Invoice is Not Generated</b></font></td>
+                   <?php
+
+                }
+                if($final_data->final_qty != '')
+                {
+                  ?>
+                   <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->final_qty}}</b></td>
+                  <?php
+
+                }
+
+                $total=$total + $final_data->Quantity;
+                $i++;
+                ?>
+                </tr>
+                <?php
+        }
+      
+        ?>
      
-        @elseif($final_data->WT != 0 && $final_data->wo_no != '' && $final_data->Size != $final_data->Die_size && $final_data->inv_no !='0')
-        <td style="vertical-align: top;text-align:left" ><font color='BLUE'><b>{{$final_data->final_qty.' kgs  Dispatched'}}</b></font></td>
-        
-       
-       
-        
-         @else
-        <td style="vertical-align: top;text-align:left" ><font color='RED'><b>{{'Not In Process'}}</b></font></td>
-        @endif
-
-      @if($final_data->WO_status == 'pending')
-      <td style="vertical-align: top" align="center"><font color='BLUE'><b>{{$final_data->WO_status}}</b></font></td>
-      @else
-      <td style="vertical-align: top" align="center"><font color='Green'><b>{{$final_data->WO_status}}</b></font></td>
-      @endif
-     
-      @if($final_data->inv_no != 0)
-      <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->inv_no}}</b></td>
-      @else
-      <td style="vertical-align: top;text-align:left"  colspan="3"><font color='RED'><b>Invoice is Not Generated</b></font></td>
-      @endif
-      @if($final_data->date != '')
-      <td style="vertical-align: top;text-align:left" ><font color='GREEN'><b>{{date("d-m-Y", strtotime($final_data->date))}}</b></font></td>
-
-      @endif
-      @if($final_data->final_qty != '')
-      <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->final_qty}}</b></td>
-
-      @endif
-      @php
-      $total=$total + $final_data->Quantity;
-      $i++;
-      @endphp
-    </tr>
-    @endforeach
-    <tr>
+      <tr>
       <td style="vertical-align: middle" align="center"><b>WO_TOTAL<b></td>
       <td style="vertical-align: middle" align="center"><b><b></td>
       <td style="vertical-align: middle" align="center"><b><b></td>

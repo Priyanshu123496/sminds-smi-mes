@@ -40,7 +40,9 @@ class AnnealingController extends Controller
     $flag = 0;
     //------------------------------- annealing data started ---------------------------------------------------------
     $annealing_data = DB::table('annealing')
-                             ->where('status','started')
+                             ->where('status','started') 	
+                             ->orderBy('an_id' , 'DESC')
+                             ->take(1)
                              ->get();
     if(count($annealing_data) > 0)
       {
@@ -437,6 +439,161 @@ public function overallprocess(request $request)
 } 
 
 //========================================================================================================
+public function melting_data_process(request $request)
+{
+     header("refresh: 60");
+    if($request->isMethod('get'))
+    {
+      $batch_last    = 0;
+      $total_casted_wt = 0;
+      $CASTING_STATUS_PREV = 0;
+      $Total_Kg_Casted = 0;
+      $prev_reset = 0 ;
+      $MELTING_ID = 0;
+      $MELTING_ID_last = 0;
+      $Batch_No = 0 ;  
+      $Grade = 0 ;
+      date_default_timezone_set('Asia/Calcutta'); 
+
+      $sql_melting   =  DB::table('melting_batch_wt')         // actual melting table data
+                        ->orderBy('melting_ba_wid' , 'DESC')
+                        ->take(1)
+                        ->get();
+
+      if(count($sql_melting ))
+         {   
+            $last_Total_Kg_Melted =  $sql_melting[0]->total_kg;               
+            $batch_last           =  $sql_melting[0]->batch_no;    
+            $last_compo           =  $sql_melting[0]->compo;    
+         }
+
+
+      $sql_casted_wt   = DB::table('melting')
+                      ->select(DB::raw('SUM(Total_Kg_Casted) as Total_Kg_Casted'))
+                      ->groupBy('Batch_No')
+                      ->where('Batch_No' , $batch_last)
+                      ->get(); 
+        
+
+      $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted;
+
+
+      $sql6 =  DB::table('alarm_set')   
+      ->orderBy('TIME_A' , 'DESC')
+      ->take(1)
+      ->get();    
+      
+      $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
+			$reset             = $sql6[0]->RESET_STATUS;
+			$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+
+     
+        $sum=0;
+
+      if($CASTING_STATUS != $CASTING_STATUS_PREV)
+	    {//1
+        if($CASTING_STATUS_PREV == 0 && $CASTING_STATUS == 1)
+        { //2
+              $sql2 = DB::table('coiler_data') 
+                    ->orderBy('TIME__C' , 'DESC')
+                    ->take(1)
+                    ->get();  
+
+              $rem_WEIGHT =  $sql2[0]->TOTAL_WEIGHT;  
+          
+              if($prev_reset == 0)
+                {
+                    $sum = $Total_Kg_Casted + $rem_WEIGHT;
+                    
+                    DB::table('melting')
+                      ->where('id', $MELTING_ID)
+                      ->update([
+                              'Total_Kg_Casted'=> $sum
+                              ]); 
+                }
+                elseif($prev_reset == 1 )
+                {
+                  
+                  $sum = $last_Total_Kg_Casted + $rem_WEIGHT;
+
+                  DB::table('melting')
+                  ->where('id', $MELTING_ID_last)
+                  ->update([
+                          'Total_Kg_Casted'=> $sum
+                          ]); 
+                
+                }
+
+        } //2 
+        else if($CASTING_STATUS_PREV == 1 || $CASTING_STATUS_PREV == 2 && $CASTING_STATUS == 0)
+		    { //2
+                  $sql2 = DB::table('coiler_data') 
+                  ->orderBy('TIME__C' , 'DESC')
+                  ->take(1)
+                  ->get();  
+
+                  $rem_WEIGHT = floatval($sql2[0]->TOTAL_WEIGHT);
+
+                  $sum = $Total_Kg_Casted + $rem_WEIGHT;
+
+                  DB::table('melting')
+                  ->where('id', $MELTING_ID)
+                  ->update([
+                          'Total_Kg_Casted'=> $sum
+                          ]); 
+        } //2
+
+      }//1  
+
+      $sql_casting_water_parameters =  DB::table('melting_water_data_5sec')
+                                        ->orderBy('TIME_WD' , 'DESC')
+                                        ->take(1)
+                                        ->get();   
+
+      //=====================display alarm vals melting water data 5sec table code starts here ====
+      $MeltwtrData5sec_alarmcode = DB::table('melting_water_data_5sec')
+                                  ->orderBy('TIME_WD' , 'DESC')
+                                  ->take(1)
+                                  ->get(); 
+
+      //====================display alarm vals melting water data 5sec table code ends here =======
+      
+      
+      
+      $sql_weight_of_casted_wire    =  DB::table('coiler_data_5sec')
+                                      ->orderBy('TIME__C' , 'DESC')
+                                      ->take(1)
+                                      ->get();     
+      $sql_alarm =     DB::table('coiler_data')
+                        ->orderBy('TIME__C' , 'DESC')
+                        ->take(1)
+                        ->get();  
+
+      $sql3 = DB::table('melting_temperature_data_5sec')
+                                ->orderBy('TIME_MTD' , 'DESC')
+                                ->take(1)
+                                ->get();   
+      $annealing_bit_data  =  DB::table('annealing_bit_data')
+                              ->take(1)
+                              ->get();   
+
+
+
+      
+      $pending_mso = 0;                           
+
+      return view('Annealing.melting_data_process', compact('sql6','last_compo','last_Total_Kg_Melted','annealing_bit_data','pending_mso' , 'last_Total_Kg_Melted' , 'batch_last' , 'last_compo' , 'Grade' ,'Batch_No' , 'CASTING_STATUS' , 'reset' , 'ANNEALING_PROFILE' ,'batch_last' , 'total_casted_wt' , 'CASTING_STATUS_PREV' , 'Total_Kg_Casted' , 'prev_reset' , 'MELTING_ID' , 'MELTING_ID_last' ,'sql_casting_water_parameters' ,'sql_weight_of_casted_wire','sql_alarm' ,'sql3' , 'MeltwtrData5sec_alarmcode'));
+    }
+    else
+    {
+      
+    } 
+} 
+
+//========================================================================================================
+
+
+
 //function Added by anjali omkar:31/12/2021: annealing graph:SMI-37 
 public function tgraph(request $request)
 {
@@ -1623,6 +1780,102 @@ public function EMappingdata(request $request)
             ->update([
                       'date'=>$date,'Heat_on_Time'=>$start_time,'status'=>'started'
             ]);
+
+          //Anjali Omkar : 23-05-2022 : SMI-140 :  In annealing when one work order is started then update status to 'finished'  for rest of work orders  
+          DB::table('annealing')
+          ->where('An_no', '!=' , $tapai_no)
+          ->update([
+            'status'=>'completed'
+          ]);
+
+          //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code starts here
+              
+            $a_data=DB::table('annealing')
+                ->where('An_no',$tapai_no)
+                ->where('status','started')
+                ->get();
+
+          	$tapai_no = $a_data[0]->An_no;
+    			
+    				$wo1 = $a_data[0]->M_O_No_1;
+            //print_r($wo1);
+            if($wo1 != "")
+            {
+              $wo1_arr = explode ("--", $wo1);
+              $wo1_final = $wo1_arr[0];
+              if($wo1_final > 0)
+              {
+                DB::table('work_orders')
+                ->where('id', $wo1_final)
+                ->update([
+                  'WO_process_status'=>'annealing'
+                ]);
+              }
+            }
+    				
+    				$wo2 = $a_data[0]->M_O_No_2;
+            if($wo2 != "")
+            {
+              $wo2_arr = explode ("--", $wo2);
+              $wo2_final = $wo2_arr[0];
+              if($wo2_final > 0)
+              {
+                DB::table('work_orders')
+                ->where('id', $wo2_final)
+                ->update([
+                  'WO_process_status'=>'annealing'
+                ]);
+              }
+            }
+    			
+    				$wo3 = $a_data[0]->M_O_No_3;
+            if($wo3 != "")
+            {
+              $wo3_arr = explode ("--", $wo3);
+              $wo3_final = $wo3_arr[0];
+              if($wo3_final > 0)
+              {
+                DB::table('work_orders')
+                ->where('id', $wo3_final)
+                ->update([
+                  'WO_process_status'=>'annealing'
+                ]);
+              }
+            }
+    			
+    				$wo4 = $a_data[0]->M_O_No_4;
+            if($wo4 != "")
+            {
+              $wo4_arr = explode ("--", $wo4);
+              $wo4_final = $wo4_arr[0];
+              if($wo4_final > 0)
+              {
+                    DB::table('work_orders')
+                    ->where('id', $wo4_final)
+                    ->update([
+                      'WO_process_status'=>'annealing'
+                    ]);   
+              }
+            }
+    				
+    				$wo5 = $a_data[0]->M_O_No_5;
+            if($wo5 != "")
+            {
+              $wo5_arr = explode ("--", $wo5);
+              $wo5_final = $wo5_arr[0];
+              if($wo5_final > 0)
+              {
+                    DB::table('work_orders')
+                    ->where('id', $wo5_final)
+                    ->update([
+                      'WO_process_status'=>'annealing'
+                    ]);
+              }
+            }			
+
+          //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code ends here
+         
+
           	exec("C:\python34\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8");
            return \App::make('redirect')->back();
 
