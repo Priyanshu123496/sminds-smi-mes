@@ -26,6 +26,9 @@
             color: red;
             font-weight: bold;
         }
+        th{
+          vertical-align:top;
+        }
     </style>
 @endsection
 @section('content')
@@ -42,11 +45,12 @@
     <center>
   		<br><br>
 
+      <?php  //date("h:i");?>
 
   			<table border='1' height='10%' width='90%'>
           <thead>
   			<tr>
-        <th>An no<br>(तपाई न)</th>
+        <th >An no<br>(तपाई न)</th>
 				<th>Date<br>(तारीख)</th>
 			  <th>Heat on Time<br>(तपाई शुरू टाइम )</th>
 				<th>Heat off Time<br>(तपाई ख़तम टाइम )</th>
@@ -67,6 +71,7 @@
 				<th>WT 5<br>(वजन 5)</th>
 				<th>Total<br>(टोटल वजन)</th>
         <th>Status<br>(तपाई शुरू)</th>
+        <th></th>
   			</tr>
 </thead>
 <tbody>
@@ -144,12 +149,28 @@
                 echo "<td>".$annealing_data[$key]->W_T_5."</td>";
                 echo "<td>".$annealing_data[$key]->Total."</td>";
                 echo "<td>".$annealing_data[$key]->status."</td>";
+                echo "<td>";
+                if($annealing_data[$key]->status == 'created')
+                {
+                  ?>
+                  <button type='submit' name='start[]' id="submit" value="<?php echo $annealing_data[$key]->an_id;?>" >START</button>
+                  <?php
+                }
+                if($annealing_data[$key]->status == 'started')
+                {
+                  ?>
+                   <button type='submit' name='stop[]' id="submit" value="<?php echo $annealing_data[$key]->an_id;?>" >STOP</button>
+                  <!-- <input type='submit' name='submit' id="submit" value='STOP' > -->
+                  <input type='hidden' name='anidhidden[]' id='anidhidden' value="<?php echo $annealing_data[$key]->an_id;?>" />
+                  <?php
+                }
+                echo "</td>";
                 echo "</font>";
                 echo "</tr>";
                 //if($annealing_data[$key]->status == "mis-comp" || $annealing_data[$key]->status == "mis-hardness" || $annealing_data[$key]->status == "mis-profile")
                 //{
 
-
+                
                 //}
              }//endforeach
            }//end if flag

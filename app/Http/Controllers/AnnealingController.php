@@ -1325,6 +1325,8 @@ public function EMappingdata(request $request)
 
           error_reporting(0);
           $flag=0;
+
+          
           $annealing_data_created = DB::table('annealing')
             ->where('status','!=','started')
             ->where('status','!=','completed')
@@ -1383,287 +1385,467 @@ public function EMappingdata(request $request)
           else
           {
             //form Data
-            //dd($request);
-            $tapai_no = $request->tapai_no;
-            date_default_timezone_set('Asia/Kolkata');
-            $date = date("Y-m-d");
-            $start_time = date("h:i");
+           // dd($request);
+            error_reporting(0);
+           
+            if($request->submit == 'submit')  
+              {      
+                 $tapai_no = $request->tapai_no;
+                 date_default_timezone_set('Asia/Kolkata');
+                 $date = date("Y-m-d");
+                 $start_time = date("h:i");
+     
+                 $wo[1] = $request->wo1;
+                 $wo[2] = $request->wo2;
+                 $wo[3] = $request->wo3;
+                 $wo[4] = $request->wo4;
+                 $wo[5] = $request->wo5;
+                 $size[1] = $request->size1;
+                 if($size[1] >13){
+                   $size_c[1] = round($size[1]/39.37,2);
+                 }
+                 else {
+                   $size_c[1] =$size[1];
+                 }
+                 $size[2] = $request->size2;
+                 if($size[2] >13){
+                   $size_c[2] = round($size[2]/39.37,2);
+                 }
+                 else {
+                   $size_c[2] =$size[2];
+                 }
+                 $size[3] = $request->size3;
+                 if($size[3] >13){
+                   $size_c[3] = round($size[3]/39.37,2);
+                 }
+                 else {
+                   $size_c[3] =$size[3];
+                 }
+                 $size[4] = $request->size4;
+                 if($size[4] >13){
+                   $size_c[4] = round($size[4]/39.37,2);
+                 }
+                 else {
+                   $size_c[4] =$size[4];
+                 }
+                 $size[5] = $request->size5;
+                 if($size[5] >13){
+                   $size_c[5] = round($size[5]/39.37,2);
+                 }
+                 else {
+                   $size_c[5] =$size[5];
+                 }
+                 $wt[1] = $request->txt1;
+                 $wt[2] = $request->txt2;
+                 $wt[3] = $request->txt3;
+                 $wt[4]= $request->txt4;
+                 $wt[5] = $request->txt5;
+                 $total = $request->total;
+                 //print_r($An_no);
+                 //alert mail qty <600 mail
+                 if($total < 600)
+                 {
+                   //echo "quantity is less";
+                   $final_mail = "Quantity is less then 600 in annealing no = $tapai_no";
+                   $admin_email = "sfapps.smi@gmail.com";
+                   $subject = "Melting reading alerts";
+                   $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                   mail($admin_email, $subject, $final_mail, $headers);
+                 }
+                 $db_status = "";
+                 for($i = 1; $i<=5 ;$i++)
+                 {
+                   // $wo1 processing
+                   if($wo[$i] != "")
+                   {
+                     $comp_arr = explode("--", $wo[$i]);
+                     $wo_id[$i] = $comp_arr[0];
+                     $comp[$i] = $comp_arr[1];
+     
+                     if($wo_id == 0)
+                     {
+                         $hardness[$i] = 'R';
+                     }
+                     else
+                     {
+                       $wo_row = DB::table('work_orders')
+                                             ->where('id',$wo_id[$i])
+                                             ->first();
+                       $wo_size = $wo_row->Size;
+                       if($wo_size >13){
+                         $wo_size = round($wo_size/39.37,2);
+                       }
+                       $wo_semifinal =  $wo_row->semi_final;
+                       if($wo_semifinal >13){
+                         $wo_semifinal = round($wo_semifinal/39.37,2);
+                       }
+                       print_r("size selection");
+                       print_r($wo_id[$i]);
+                       print_r("size");
+                       print_r($size_c[$i]);
+                       print_r("wo_size");
+                       print_r($wo_size);
+                       print_r("semifinal");
+                       print_r($wo_semifinal);
+     
+                       if($size_c[$i] > $wo_semifinal)
+                       {
+                         $hardness[$i] = 'R'; //raw
+                       }
+                       else if($size_c[$i] == $wo_semifinal)
+                       {
+                         if($wo_size == $wo_semifinal)
+                         {
+                           $hardness[$i] = 'D'; //dead soft
+                         }
+                         else {
+                           $hardness[$i] = 'S'; // semi final
+                         }
+                       }
+                       else {
+                       //error
+                       $db_status = "mis-size";
+                       $final_mail = "There is an annealing size mismatch in = $tapai_no";
+                       $subject = "Annealing size error alert";
+                       $admin_email = "sfapps.smi@gmail.com";
+                       $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                       mail($admin_email, $subject, $final_mail, $headers);
+                       }
+                     }
+                     $p_value[$i] = DB::table('annealing_profile_map')
+                                           ->where('composition',$comp[$i])
+                                           ->where('min_size','<',$size_c[$i])
+                                           ->where('max_size','>=',$size_c[$i])
+                                           ->where('hardness',$hardness[$i])
+                                           ->value('profile_id');
+                     //temp value array will be used later when profile with min temperature will be selected
+                     /*$temp_value[$i] = DB::table('annealing_profile')
+                                           ->where('p_value',$p_value[$i])
+                                           ->value('Sv1');*/
+                 }
+                 else {
+                     $size[$i] = "";
+                     $wt[$i] = "";
+                     $p_value[$i] = "";
+                     $temp_value[$i] = "";
+                     $comp[$i] = "";
+                     $hardness[$i] = "";
+                 }
+               }
+               $count_comp_compare = 1;
+               $count_hp_compare = 1;
+               for($i=1;$i<=5;$i++)
+               {
+                 if($wo[$i] != "")
+                 {
+                   if(substr($comp[$i],0,4) == "CuZn")
+                   {
+                     $comp_compare[$count_comp_compare] = "CuZn";
+                     $count_comp_compare++;
+                   }
+                   else {
+                     $comp_compare[$count_comp_compare]  = "Other";
+                     $count_comp_compare++;
+                   }
+                   if($hardness[$i] != 'R')
+                   {
+                     $hardness_compare[$count_hp_compare] = $hardness[$i];
+                     $profile_compare[$count_hp_compare] = $p_value[$i];
+                     $count_hp_compare++;
+                   }
+                 }
+               }
+               if(count(array_unique($comp_compare)) != 1)
+               {
+                 $db_status = "mis-comp";
+                 $final_mail = "There is an annealing composition mismatch in = $tapai_no";
+                 $subject = "Annealing mismatch alert";
+                 $admin_email = "sfapps.smi@gmail.com";
+                 $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                 mail($admin_email, $subject, $final_mail, $headers);
+                 //break;
+               }
+               if(!empty($hardness_compare) && count(array_unique($hardness_compare)) != 1)
+               {
+                 $db_status = "mis-hardness";
+                 $final_mail = "There is an annealing hardness mismatch in = $tapai_no";
+                 $admin_email = "sfapps.smi@gmail.com";
+                 $subject = "Annealing mismatch alert";
+                 $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                 mail($admin_email, $subject, $final_mail, $headers);
+                 //break;
+               }
+               if(!empty($profile_compare) && count(array_unique($profile_compare)) != 1)
+               {
+                 $db_status = "mis-profile";
+                 $final_mail = "There is an annealing profile mismatch in = $tapai_no";
+                 $admin_email = "sfapps.smi@gmail.com";
+                 $subject = "Annealing mismatch alert";
+                 $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                 mail($admin_email, $subject, $final_mail, $headers);
+                 //break;
+               }
+     
+     
+               //$profile_index = array_search(min($temp_value), $temp_value);
+               print_r($hardness);
+               print_r($wo_id);
+               print_r($p_value);
+               print_r($comp_compare);
+               print_r($hardness_compare);
+               print_r($profile_compare);
+               $ann_row = DB::table('annealing')
+                             ->where('An_no',$tapai_no)
+                             ->where('status','!=','started')
+                             ->first();
+                 if(empty($profile_compare))
+                 {
+                   $final_profile_value = $p_value[1];
+                 }
+                 else {
+                   $final_profile_value = $profile_compare[1];
+                 }
+                 print_r($final_profile_value);
+                 if ( is_null($ann_row) )
+                 {
+                   if($db_status == "")
+                   {
+                   DB::insert('insert into annealing (An_no,date,
+                                                      M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
+                                                      M_O_No_3, Size_3, W_T_3,M_O_No_4,Size_4,W_T_4,
+                                                      M_O_No_5, Size_5, W_T_5, Total,status,profile_id)
+                              values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                    [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
+                                                      $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
+                                                      $wt[4],$wo[5],$size[5],$wt[5],$total,'created',$final_profile_value]);
+                   }
+                   else {
+                     DB::insert('insert into annealing (An_no,date,
+                                                        M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
+                                                        M_O_No_3, Size_3, W_T_3,M_O_No_4,Size_4,W_T_4,
+                                                        M_O_No_5, Size_5, W_T_5, Total,status,profile_id)
+                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                      [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
+                                                        $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
+                                                        $wt[4],$wo[5],$size[5],$wt[5],$total,$db_status,$final_profile_value]);
+                   }
+                 }
+                 else {
+                   $a_id = $ann_row->an_id;
+                   if($db_status == "")
+                   {
+                     DB::table('annealing')
+                     ->where('An_no',$tapai_no)
+                     ->where('an_id',$a_id)
+                     ->update([
+                               'An_no'=>$tapai_no,
+                               'date'=>$date, 'M_O_No_1'=> $wo[1],
+                                'Size_1'=>$size[1], 'W_T_1' => $wt[1] , 'M_O_No_2'=>$wo[2],
+                                'Size_2'=>$size[2], 'W_T_2' => $wt[2], 'M_O_No_3' => $wo[3],
+                                'Size_3'=> $size[3], 'W_T_3' => $wt[3], 'M_O_No_4' => $wo[4],
+                                'Size_4' => $size[4], 'W_T_4' =>$wt[4], 'M_O_No_5' => $wo[5],
+                                'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
+                                'status'=> "created",'profile_id'=> $final_profile_value
+                     ]);
+                   }
+                   else
+                   {
+                     DB::table('annealing')
+                     ->where('An_no',$tapai_no)
+                     ->where('an_id',$a_id)
+                     ->update([
+                               'An_no'=>$tapai_no,
+                               'date'=>$date, 'M_O_No_1'=> $wo[1],
+                                'Size_1'=>$size[1], 'W_T_1' => $wt[1] , 'M_O_No_2'=>$wo[2],
+                                'Size_2'=>$size[2], 'W_T_2' => $wt[2], 'M_O_No_3' => $wo[3],
+                                'Size_3'=> $size[3], 'W_T_3' => $wt[3], 'M_O_No_4' => $wo[4],
+                                'Size_4' => $size[4], 'W_T_4' =>$wt[4], 'M_O_No_5' => $wo[5],
+                                'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
+                                'status'=> $db_status,'profile_id'=> $final_profile_value
+                     ]);
+                   }
+                 }
+                return \App::make('redirect')->back();
 
-          /*	$start_time = $request->start_time;
-          	$start_reading = $request->start_reading;
-          	$stop_time = $request->stop_time;
-          	$stop_reading = $request->stop_reading;*/
-          	$wo[1] = $request->wo1;
-          	$wo[2] = $request->wo2;
-          	$wo[3] = $request->wo3;
-          	$wo[4] = $request->wo4;
-          	$wo[5] = $request->wo5;
-          	$size[1] = $request->size1;
-            if($size[1] >13){
-              $size_c[1] = round($size[1]/39.37,2);
-            }
-            else {
-              $size_c[1] =$size[1];
-            }
-          	$size[2] = $request->size2;
-            if($size[2] >13){
-              $size_c[2] = round($size[2]/39.37,2);
-            }
-            else {
-              $size_c[2] =$size[2];
-            }
-          	$size[3] = $request->size3;
-            if($size[3] >13){
-              $size_c[3] = round($size[3]/39.37,2);
-            }
-            else {
-              $size_c[3] =$size[3];
-            }
-          	$size[4] = $request->size4;
-            if($size[4] >13){
-              $size_c[4] = round($size[4]/39.37,2);
-            }
-            else {
-              $size_c[4] =$size[4];
-            }
-          	$size[5] = $request->size5;
-            if($size[5] >13){
-              $size_c[5] = round($size[5]/39.37,2);
-            }
-            else {
-              $size_c[5] =$size[5];
-            }
-          	$wt[1] = $request->txt1;
-          	$wt[2] = $request->txt2;
-          	$wt[3] = $request->txt3;
-          	$wt[4]= $request->txt4;
-          	$wt[5] = $request->txt5;
-          	$total = $request->total;
-          	//print_r($An_no);
-          	//alert mail qty <600 mail
-          	if($total < 600)
-          	{
-          		//echo "quantity is less";
-          		$final_mail = "Quantity is less then 600 in annealing no = $tapai_no";
-          		$admin_email = "sfapps.smi@gmail.com";
-          		$subject = "Melting reading alerts";
-          		$headers = "From: crmteam.smi@gmail.com" . "\r\n";
-          		mail($admin_email, $subject, $final_mail, $headers);
-          	}
-            $db_status = "";
-            for($i = 1; $i<=5 ;$i++)
-            {
-              // $wo1 processing
-              if($wo[$i] != "")
-              {
-                $comp_arr = explode("--", $wo[$i]);
-                $wo_id[$i] = $comp_arr[0];
-                $comp[$i] = $comp_arr[1];
 
-                if($wo_id == 0)
-                {
-                    $hardness[$i] = 'R';
-                }
-                else
-                {
-                  $wo_row = DB::table('work_orders')
-                                        ->where('id',$wo_id[$i])
-                                        ->first();
-                  $wo_size = $wo_row->Size;
-                  if($wo_size >13){
-                    $wo_size = round($wo_size/39.37,2);
-                  }
-                  $wo_semifinal =  $wo_row->semi_final;
-                  if($wo_semifinal >13){
-                    $wo_semifinal = round($wo_semifinal/39.37,2);
-                  }
-                  print_r("size selection");
-                  print_r($wo_id[$i]);
-                  print_r("size");
-                  print_r($size_c[$i]);
-                  print_r("wo_size");
-                  print_r($wo_size);
-                  print_r("semifinal");
-                  print_r($wo_semifinal);
-
-                  if($size_c[$i] > $wo_semifinal)
-                  {
-                    $hardness[$i] = 'R'; //raw
-                  }
-                  else if($size_c[$i] == $wo_semifinal)
-                  {
-                    if($wo_size == $wo_semifinal)
-                    {
-                      $hardness[$i] = 'D'; //dead soft
-                    }
-                    else {
-                      $hardness[$i] = 'S'; // semi final
-                    }
-                  }
-                  else {
-                  //error
-                  $db_status = "mis-size";
-                  $final_mail = "There is an annealing size mismatch in = $tapai_no";
-                  $subject = "Annealing size error alert";
-                  $admin_email = "sfapps.smi@gmail.com";
-                  $headers = "From: crmteam.smi@gmail.com" . "\r\n";
-                  mail($admin_email, $subject, $final_mail, $headers);
-                  }
-                }
-                $p_value[$i] = DB::table('annealing_profile_map')
-                                      ->where('composition',$comp[$i])
-                                      ->where('min_size','<',$size_c[$i])
-                                      ->where('max_size','>=',$size_c[$i])
-                                      ->where('hardness',$hardness[$i])
+               
+            }
+            else
+            {//2
+               
+              foreach($request->start AS $key => $value)
+              {//1
+                  
+                $tapai_no = $value;
+                date_default_timezone_set('Asia/Kolkata');
+                $date = date("Y-m-d");
+      
+                //Anjali Omkar:SMI-132: Change Start time to 24 hour format
+                
+                $start_time =  date("H:i");  //date("h:i");
+                $p_value = DB::table('annealing')
+                                      ->where('An_no',$tapai_no)
+                                      ->where('status','created')
                                       ->value('profile_id');
-                //temp value array will be used later when profile with min temperature will be selected
-                /*$temp_value[$i] = DB::table('annealing_profile')
-                                      ->where('p_value',$p_value[$i])
-                                      ->value('Sv1');*/
-            }
-            else {
-                $size[$i] = "";
-                $wt[$i] = "";
-                $p_value[$i] = "";
-                $temp_value[$i] = "";
-                $comp[$i] = "";
-                $hardness[$i] = "";
-            }
-          }
-          $count_comp_compare = 1;
-          $count_hp_compare = 1;
-          for($i=1;$i<=5;$i++)
-          {
-            if($wo[$i] != "")
-            {
-              if(substr($comp[$i],0,4) == "CuZn")
-              {
-                $comp_compare[$count_comp_compare] = "CuZn";
-                $count_comp_compare++;
-              }
-              else {
-                $comp_compare[$count_comp_compare]  = "Other";
-                $count_comp_compare++;
-              }
-              if($hardness[$i] != 'R')
-              {
-                $hardness_compare[$count_hp_compare] = $hardness[$i];
-                $profile_compare[$count_hp_compare] = $p_value[$i];
-                $count_hp_compare++;
-              }
-            }
-          }
-          if(count(array_unique($comp_compare)) != 1)
-          {
-            $db_status = "mis-comp";
-            $final_mail = "There is an annealing composition mismatch in = $tapai_no";
-            $subject = "Annealing mismatch alert";
-            $admin_email = "sfapps.smi@gmail.com";
-            $headers = "From: crmteam.smi@gmail.com" . "\r\n";
-            mail($admin_email, $subject, $final_mail, $headers);
-            //break;
-          }
-          if(!empty($hardness_compare) && count(array_unique($hardness_compare)) != 1)
-          {
-            $db_status = "mis-hardness";
-            $final_mail = "There is an annealing hardness mismatch in = $tapai_no";
-            $admin_email = "sfapps.smi@gmail.com";
-            $subject = "Annealing mismatch alert";
-            $headers = "From: crmteam.smi@gmail.com" . "\r\n";
-            mail($admin_email, $subject, $final_mail, $headers);
-            //break;
-          }
-          if(!empty($profile_compare) && count(array_unique($profile_compare)) != 1)
-          {
-            $db_status = "mis-profile";
-            $final_mail = "There is an annealing profile mismatch in = $tapai_no";
-            $admin_email = "sfapps.smi@gmail.com";
-            $subject = "Annealing mismatch alert";
-            $headers = "From: crmteam.smi@gmail.com" . "\r\n";
-            mail($admin_email, $subject, $final_mail, $headers);
-            //break;
-          }
-
-
-          //$profile_index = array_search(min($temp_value), $temp_value);
-          print_r($hardness);
-          print_r($wo_id);
-          print_r($p_value);
-          print_r($comp_compare);
-          print_r($hardness_compare);
-          print_r($profile_compare);
-          $ann_row = DB::table('annealing')
-                        ->where('An_no',$tapai_no)
-                        ->where('status','!=','started')
-                        ->first();
-            if(empty($profile_compare))
-            {
-              $final_profile_value = $p_value[1];
-            }
-            else {
-              $final_profile_value = $profile_compare[1];
-            }
-            print_r($final_profile_value);
-            if ( is_null($ann_row) )
-            {
-              if($db_status == "")
-              {
-              DB::insert('insert into annealing (An_no,date,
-                                                 M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
-                                                 M_O_No_3, Size_3, W_T_3,M_O_No_4,Size_4,W_T_4,
-                                                 M_O_No_5, Size_5, W_T_5, Total,status,profile_id)
-                         values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                                               [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
-                                                 $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
-                                                 $wt[4],$wo[5],$size[5],$wt[5],$total,'created',$final_profile_value]);
-              }
-              else {
-                DB::insert('insert into annealing (An_no,date,
-                                                   M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
-                                                   M_O_No_3, Size_3, W_T_3,M_O_No_4,Size_4,W_T_4,
-                                                   M_O_No_5, Size_5, W_T_5, Total,status,profile_id)
-                           values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                                                 [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
-                                                   $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
-                                                   $wt[4],$wo[5],$size[5],$wt[5],$total,$db_status,$final_profile_value]);
-              }
-            }
-            else {
-              $a_id = $ann_row->an_id;
-              if($db_status == "")
-              {
+                //print_r($p_value);
+      
+                $an_profile = DB::table('annealing_profile')
+                                      ->where('p_value',$p_value)
+                                      ->first();
+      
+                $s_profile = 9; //the value to write to default register
+                $sv1   =$an_profile->Sv1;
+                $ramp1 =$an_profile->Ramp1;
+                $out1  =$an_profile->Out1;
+                $sv2   =$an_profile->Sv2;
+                $soak2 =$an_profile->Soak2;
+                $out2  =$an_profile->Out2;
+                $sv3   =$an_profile->Sv3;
+                $ramp3 =$an_profile->Ramp3;
+                $out3  =$an_profile->Out3;
+                $sv4   =$an_profile->Sv4;
+                $soak4 =$an_profile->Soak4;
+                $out4  =$an_profile->Out4;
+                $sv5   =$an_profile->Sv5;
+                $ramp5 =$an_profile->Ramp5;
+                $out5  =$an_profile->Out5;
+                $sv6   =$an_profile->Sv6;
+                $soak6 =$an_profile->Soak6;
+                $out6  =$an_profile->Out6;
+                $sv7   =$an_profile->Sv7;
+                $ramp7 =$an_profile->Ramp7;
+                $out7  =$an_profile->Out7;
+                $sv8   =$an_profile->Sv7;
+                $soak8 =$an_profile->Soak8;
+                $out8  =$an_profile->Out8;
+      
                 DB::table('annealing')
-                ->where('An_no',$tapai_no)
-                ->where('an_id',$a_id)
-                ->update([
-                          'An_no'=>$tapai_no,
-                          'date'=>$date, 'M_O_No_1'=> $wo[1],
-                           'Size_1'=>$size[1], 'W_T_1' => $wt[1] , 'M_O_No_2'=>$wo[2],
-                           'Size_2'=>$size[2], 'W_T_2' => $wt[2], 'M_O_No_3' => $wo[3],
-                           'Size_3'=> $size[3], 'W_T_3' => $wt[3], 'M_O_No_4' => $wo[4],
-                           'Size_4' => $size[4], 'W_T_4' =>$wt[4], 'M_O_No_5' => $wo[5],
-                           'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
-                           'status'=> "created",'profile_id'=> $final_profile_value
-                ]);
-              }
-              else
-              {
+                  ->where('An_no',$tapai_no)
+                  ->where('status','created')
+                  ->update([
+                            'date'=>$date,'Heat_on_Time'=>$start_time,'status'=>'started'
+                  ]);
+      
+                //Anjali Omkar : 23-05-2022 : SMI-140 :  In annealing when one work order is started then update status to 'finished'  for rest of work orders  
+                $stop_time =  date("H:i:s"); 
                 DB::table('annealing')
-                ->where('An_no',$tapai_no)
-                ->where('an_id',$a_id)
+                ->where('An_no', '!=' , $tapai_no)
+                ->where('status','started')
                 ->update([
-                          'An_no'=>$tapai_no,
-                          'date'=>$date, 'M_O_No_1'=> $wo[1],
-                           'Size_1'=>$size[1], 'W_T_1' => $wt[1] , 'M_O_No_2'=>$wo[2],
-                           'Size_2'=>$size[2], 'W_T_2' => $wt[2], 'M_O_No_3' => $wo[3],
-                           'Size_3'=> $size[3], 'W_T_3' => $wt[3], 'M_O_No_4' => $wo[4],
-                           'Size_4' => $size[4], 'W_T_4' =>$wt[4], 'M_O_No_5' => $wo[5],
-                           'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
-                           'status'=> $db_status,'profile_id'=> $final_profile_value
+                  'status'=>'completed', 'Heat_off_Time'=>$stop_time,
                 ]);
-              }
-            }
+      
+
+               
+                //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code starts here
+                    
+                  $a_data=DB::table('annealing')
+                      ->where('An_no',$tapai_no)
+                      ->where('status','started')
+                      ->get();
+      
+                  $tapai_no = $a_data[0]->An_no;
+                
+                  $wo1 = $a_data[0]->M_O_No_1;
+                  //print_r($wo1);
+                  if($wo1 != "")
+                  {
+                    $wo1_arr = explode ("--", $wo1);
+                    $wo1_final = $wo1_arr[0];
+                    if($wo1_final > 0)
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $wo1_final)
+                      ->update([
+                        'WO_process_status'=>'annealing'
+                      ]);
+                    }
+                  }
+                  
+                  $wo2 = $a_data[0]->M_O_No_2;
+                  if($wo2 != "")
+                  {
+                    $wo2_arr = explode ("--", $wo2);
+                    $wo2_final = $wo2_arr[0];
+                    if($wo2_final > 0)
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $wo2_final)
+                      ->update([
+                        'WO_process_status'=>'annealing'
+                      ]);
+                    }
+                  }
+                
+                  $wo3 = $a_data[0]->M_O_No_3;
+                  if($wo3 != "")
+                  {
+                    $wo3_arr = explode ("--", $wo3);
+                    $wo3_final = $wo3_arr[0];
+                    if($wo3_final > 0)
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $wo3_final)
+                      ->update([
+                        'WO_process_status'=>'annealing'
+                      ]);
+                    }
+                  }
+                
+                  $wo4 = $a_data[0]->M_O_No_4;
+                  if($wo4 != "")
+                  {
+                    $wo4_arr = explode ("--", $wo4);
+                    $wo4_final = $wo4_arr[0];
+                    if($wo4_final > 0)
+                    {
+                          DB::table('work_orders')
+                          ->where('id', $wo4_final)
+                          ->update([
+                            'WO_process_status'=>'annealing'
+                          ]);   
+                    }
+                  }
+                  
+                  $wo5 = $a_data[0]->M_O_No_5;
+                  if($wo5 != "")
+                  {
+                    $wo5_arr = explode ("--", $wo5);
+                    $wo5_final = $wo5_arr[0];
+                    if($wo5_final > 0)
+                    {
+                          DB::table('work_orders')
+                          ->where('id', $wo5_final)
+                          ->update([
+                            'WO_process_status'=>'annealing'
+                          ]);
+                    }
+                  }		
+                  
+                  
+                  exec("C:\python34\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8");
            return \App::make('redirect')->back();
+      
+              }//1
+              
+              date_default_timezone_set('Asia/Kolkata');
+              $stop_time =  date("H:i:s"); 
+              foreach($request->stop AS $key => $value)
+              {//2
+                     DB::table('annealing')
+                     ->where('an_id',$value)
+                     ->update([
+                        'Heat_off_Time'=>$stop_time,'status'=>'completed'
+                       ]);
+              }//2
+              
+
+
+              return \App::make('redirect')->back();
+
+
+            }//2
+           
 
       } //end else*/
   } //ending annealing function
@@ -1784,6 +1966,7 @@ public function EMappingdata(request $request)
           //Anjali Omkar : 23-05-2022 : SMI-140 :  In annealing when one work order is started then update status to 'finished'  for rest of work orders  
           DB::table('annealing')
           ->where('An_no', '!=' , $tapai_no)
+          ->where('status','started')
           ->update([
             'status'=>'completed'
           ]);
