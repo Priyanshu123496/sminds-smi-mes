@@ -1,34 +1,5 @@
-@guest
-@else
-@extends('layouts.header')
-@section('css')
-  <!-- For Entering Annealing Records -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-    </style>
-@endsection
-@section('content')
+@extends('shopfloor.shopfloorhome')
+@section('section')
 <form method="post" action="{{action('AnnealingController@start')}}" class="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -43,7 +14,7 @@
   		<br><br>
 
 
-  			<table border='1' height='10%' width='90%'>
+  			<table class="table table-bordered" style='width:100%;height:10%;border:1px solid #ddd' >
           <thead>
   			<tr>
         <th>An no<br>(तपाई न)</th>
@@ -173,9 +144,9 @@
       </div>
       <div id="txtHint" style="color:#0000FF"></div>
   </form>
-@endguest
-@stop
+ 
 </div>
+@endsection
 <!-- after entering annealing number display the data -->
 <script>
 

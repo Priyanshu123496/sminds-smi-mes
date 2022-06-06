@@ -1,37 +1,5 @@
-@guest
-@else
-@extends('layouts.header')
-@section('css')
-  <!-- For Entering Annealing Records -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-        th{
-          vertical-align:top;
-        }
-    </style>
-@endsection
-@section('content')
+@extends ('shopfloor.shopfloorhome')
+@section('section')
 <form method="post" action="{{action('AnnealingController@index')}}" class="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -43,11 +11,11 @@
 
     </div>
     <center>
-  		<br><br>
+  		
 
       <?php  //date("h:i");?>
 
-  			<table border='1' height='10%' width='90%'>
+  			<table class='table-bordered table-condensed' height='10%' width='90%'>
           <thead>
   			<tr>
         <th >An no<br>(तपाई न)</th>
@@ -153,13 +121,13 @@
                 if($annealing_data[$key]->status == 'created')
                 {
                   ?>
-                  <button type='submit' name='start[]' id="submit" value="<?php echo $annealing_data[$key]->an_id;?>" >START</button>
+                  <button type='submit' name='start[]' id="submit" class='btn-success btn-xs' value="<?php echo $annealing_data[$key]->an_id;?>" >START</button>
                   <?php
                 }
                 if($annealing_data[$key]->status == 'started')
                 {
                   ?>
-                   <button type='submit' name='stop[]' id="submit" value="<?php echo $annealing_data[$key]->an_id;?>" >STOP</button>
+                   <button type='submit' name='stop[]' id="submit"  class='btn-danger btn-xs'  value="<?php echo $annealing_data[$key]->an_id;?>" >STOP</button>
                   <!-- <input type='submit' name='submit' id="submit" value='STOP' > -->
                   <input type='hidden' name='anidhidden[]' id='anidhidden' value="<?php echo $annealing_data[$key]->an_id;?>" />
                   <?php
@@ -167,11 +135,7 @@
                 echo "</td>";
                 echo "</font>";
                 echo "</tr>";
-                //if($annealing_data[$key]->status == "mis-comp" || $annealing_data[$key]->status == "mis-hardness" || $annealing_data[$key]->status == "mis-profile")
-                //{
-
                 
-                //}
              }//endforeach
            }//end if flag
            else
@@ -186,7 +150,7 @@
   			</tr>
       </tbody>
     </table>
-
+    <br>
     <div style="color:#0000FF">
       <center>
         तपाई न.<br>(An no)<br>
@@ -209,7 +173,7 @@
       <br><br>
       <div id="txtHint" style="color:#0000FF"></div>
   </form>
-@endguest
+
 @stop
 </div>
 <!-- after entering annealing number display the data -->

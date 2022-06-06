@@ -1651,7 +1651,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
               if($flag == 0)
               {
-                echo "<div class='table-responsive'><table border='1' style='height:40%; width: 40%; font-size:30;'>";
+                echo "<div ><table class='table-condensed table-bordered table-responsive' style='height:40%; width: 40%; font-size:30;'>";
                 echo "<tr>";
                   echo "<td>Coil_No</td>";
                   echo "<td>Net WT</td>";

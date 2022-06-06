@@ -65,6 +65,36 @@
  $ANNEALING_SV            = $sql3[0]->ANNEALING_SV;
  $ANNEALING_PV            = $sql3[0]->ANNEALING_PV;
  $ANNEALING_OBIT          = $sql3[0]->ANNEALING_OBIT;
+
+
+  //Anjali Omkar : 06-06-2022 : SMI -142 : Display binary form of annealing obit column
+
+  $temp_ANNEALING_OBIT    =  decbin($ANNEALING_OBIT);           // convert obit decimal value to binary
+  
+  $finalbinarynumber      = (string)$temp_ANNEALING_OBIT;       // typecast to string
+ 
+  $temp_ANNEALING_OBIT2   = str_split($temp_ANNEALING_OBIT);    // find no.of no of bits in binary number 
+ 
+  $zerostring = '';
+
+  $noofzeros_to_append    = 8 - sizeof($temp_ANNEALING_OBIT2);  // find no of zeros to append to binary number
+  
+  for($m=0 ; $m < $noofzeros_to_append ; $m++)
+     {
+        $zerostring.= "0";
+     }
+
+  $finalbinarynumber2    = $zerostring.$finalbinarynumber;    //append calculated zeros
+
+  $binarynumber_arr      = str_split($finalbinarynumber2);
+
+
+
+  /* for($n=0 ; $n < sizeof($binarynumber_arr) ; $n++)
+   {
+     echo $binarynumber_arr[$n]; echo "<br>";
+   } */
+
  $time_stamp              = $sql3[0]->TIME_MTD;
  $WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;    
 
@@ -160,7 +190,7 @@ else
               else {
                 echo "<tr>";
               }
-                echo "<td>".$annealing_data[$key]->an_id."</td>";
+                echo "<td>".$annealing_data[$key]->An_no."</td>";
                 echo "<td>".$annealing_data[$key]->date."</td>";
                 echo "<td>".$annealing_data[$key]->Heat_on_Time."</td>";
                 echo "<td>".$annealing_data[$key]->Heat_off_Time."</td>";
@@ -273,43 +303,90 @@ else
 
 <div class="flex-container">
 <div class="flex-item-left" >
+<!-- 
 <table id='example2' class='table-condensed table-bordered table-hover table-responsive' >
 								<tr>
 									<td style="width:15%">out1_led_bit0</td>
-                                    <td style="width:10%">{{ $annealing_bit_data[0]->out1_led }} </td>
+                                    <td style="width:10%">//{{ $annealing_bit_data[0]->out1_led }} </td>
 									<td style="width:75%;vertical-align:top">OUT1 lamp - Lights when OUT1 is activated</td>
                                 </tr> 
                                 <tr>   
 									<td>out2_led_bit1</td>
-                                    <td>{{ $annealing_bit_data[0]->out2_led }} </td>
+                                    <td>//{{ $annealing_bit_data[0]->out2_led }} </td>
 									<td  style="vertical-align:top">OUT2 lamp - Lights when OUT2 is activated</td>
                                 </tr>
                                 <tr>       
 									<td>al1_led_bit3</td>
-                                    <td>{{ $annealing_bit_data[0]->al1_led }} </td>
+                                    <td>//{{ $annealing_bit_data[0]->al1_led }} </td>
 									<td style="vertical-align:top">Alarm 1 lamp - Lights when Alarm 1 is activated</td>
                                 </tr>  
                                 <tr>  
 									<td>al2_led_bit4</td>
-                                    <td>{{ $annealing_bit_data[0]->al2_led }} </td>
+                                    <td>//{{ $annealing_bit_data[0]->al2_led }} </td>
 									<td style="vertical-align:top">Alarm 2 lamp - Lights when Alarm 2 is activated</td>
                                 </tr>  
                                 <tr>    
                                     <td>pro_led_bit6</td>
-                                    <td>{{ $annealing_bit_data[0]->pro_led }} </td>
+                                    <td>//{{ $annealing_bit_data[0]->pro_led }} </td>
 									<td style="vertical-align:top">Program running lamp - Flashes when program is running</td>
                                 </tr>
                                 <tr>    
                                     <td>uuu1_bit12</td>
-                                    <td>{{ $annealing_bit_data[0]->uuu1 }} </td>
+                                    <td>//{{ $annealing_bit_data[0]->uuu1 }} </td>
 									<td style="vertical-align:top">PV exceeds Upper Set Point Limit</td>
                                 </tr> 
                                 <tr>    
                                     <td>nnn1_bit13</td>
-                                    <td>{{ $annealing_bit_data[0]->nnn1 }} </td>
+                                    <td>//{{ $annealing_bit_data[0]->nnn1 }} </td>
 									<td style="vertical-align:top"> PV under Lower Set Point Limit</td>
 								</tr>
-</table>    
+</table> 
+    -->
+
+    <table id='example2' class='table-condensed table-bordered table-hover table-responsive' >
+								<tr>
+									<td style="width:15%">out1_led_bit0</td>
+                                    <td style="width:10%">{{ $binarynumber_arr[1]}} </td>
+                                    <td style="width:10%">{{ $binarynumber_arr[7]}} </td>
+									<td style="width:75%;vertical-align:top">OUT1 lamp - Lights when OUT1 is activated</td>
+                                </tr> 
+                                <tr>   
+									<td>out2_led_bit1</td>
+                                    <td>{{ $binarynumber_arr[2]}}  </td>
+                                    <td>{{ $binarynumber_arr[6]}}  </td>
+									<td  style="vertical-align:top">OUT2 lamp - Lights when OUT2 is activated</td>
+                                </tr>
+                                <tr>       
+									<td>al1_led_bit3</td>
+                                    <td>{{ $binarynumber_arr[3]}}  </td>
+                                    <td>{{ $binarynumber_arr[5]}}  </td>
+									<td style="vertical-align:top">Alarm 1 lamp - Lights when Alarm 1 is activated</td>
+                                </tr>  
+                                <tr>  
+									<td>al2_led_bit4</td>
+                                    <td>{{ $binarynumber_arr[4]}}  </td>
+                                    <td>{{ $binarynumber_arr[4]}}  </td>
+									<td style="vertical-align:top">Alarm 2 lamp - Lights when Alarm 2 is activated</td>
+                                </tr>  
+                                <tr>    
+                                    <td>pro_led_bit6</td>
+                                    <td>{{ $binarynumber_arr[5]}}  </td>
+                                    <td>{{ $binarynumber_arr[3]}}  </td>
+									<td style="vertical-align:top">Program running lamp - Flashes when program is running</td>
+                                </tr>
+                                <tr>    
+                                    <td>uuu1_bit12</td>
+                                    <td>{{ $binarynumber_arr[6]}}  </td>
+                                    <td>{{ $binarynumber_arr[2]}}  </td>
+									<td style="vertical-align:top">PV exceeds Upper Set Point Limit</td>
+                                </tr> 
+                                <tr>    
+                                    <td>nnn1_bit13</td>
+                                    <td>{{ $binarynumber_arr[7]}}  </td>
+                                    <td>{{ $binarynumber_arr[1]}}  </td>
+									<td style="vertical-align:top"> PV under Lower Set Point Limit</td>
+								</tr>
+</table>     
 </div>  
 <div class="flex-item-right" >
 <canvas id="myChart" ></canvas>

@@ -1,40 +1,6 @@
-@guest
+@extends('shopfloor.shopfloorhome')
+@section('section')
 
-@else
-@extends('layouts.header')
-@section('css')
-<!-- melting entry -->
-    <style>
-    body
-    {
-      background-color: CDE0E0;
-      font-size: 14px;
-    }
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-    </style>
-@endsection
-@section('content')
 <form id="form" method="post" action="{{action('meltingController@m_index')}}" onsubmit="return submit_check()" class="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -206,18 +172,14 @@
     </center>
     <center>
       <div>
-        <table>
-          <tr>
-            <td></td>
-            <td></td>
-            <td><input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'></td>
-            <td></td>
-            <td></td>
-          </tr>
-        </table>
+        
+           <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
+
+      </div>     
+           
   		</center>
   	</form>
-@endguest
+    @endsection
 </div>
 <script>
 

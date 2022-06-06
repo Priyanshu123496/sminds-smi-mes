@@ -1,0 +1,245 @@
+[33mcommit ea134ebf42c0ac1452f98c7264e5ff8cf73b5ef6[m[33m ([m[1;36mHEAD -> [m[1;32msmi-142[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Merge: f527e40 e8c97af
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed Jun 1 11:43:49 2022 +0530
+
+    Merge pull request #14 from smi-erp/smi-141
+    
+    SMI-141
+
+[33mcommit e8c97affa5f41209cbee0a1bf8606f07ca03dd2a[m[33m ([m[1;31morigin/smi-141[m[33m, [m[1;32msmi-141[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Wed Jun 1 11:38:21 2022 +0530
+
+    SMI-141
+
+[33mcommit f527e409fe5d330a11dc88c76dc8b76ea54cf997[m
+Merge: 951694c ab5534f
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Mon May 30 14:20:58 2022 +0530
+
+    Merge pull request #13 from smi-erp/smi-140
+    
+    SMI-140
+
+[33mcommit ab5534f16bab1d77b1b2368e975be22bc05af1ab[m[33m ([m[1;31morigin/smi-140[m[33m, [m[1;32msmi-140[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Mon May 30 11:03:12 2022 +0530
+
+    smi-140
+
+[33mcommit 87fa609df3f39ad6eb7135b9bc372d1f9ad78a77[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Sat May 28 18:41:35 2022 +0530
+
+    SMI-140
+
+[33mcommit 951694ca7f8703f15b499b175351e168e4073504[m
+Merge: aa96b4b 78eaf18
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Mon May 23 10:43:37 2022 +0530
+
+    Merge pull request #12 from smi-erp/smi-139
+    
+    smi-139
+
+[33mcommit 78eaf18eb23389b49c6ca939edbabbb9637c7d63[m[33m ([m[1;31morigin/smi-139[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Mon May 23 10:31:59 2022 +0530
+
+    smi-139
+
+[33mcommit aa96b4b3224623a7e8f858767a2c3e8893c53749[m
+Merge: f25b5e6 1251d1b
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed May 18 11:09:34 2022 +0530
+
+    Merge pull request #11 from smi-erp/smi-138
+    
+    smi-138
+
+[33mcommit 1251d1b3d58bae5823f665c61d174539a8319a13[m[33m ([m[1;31morigin/smi-138[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Tue May 17 19:25:09 2022 +0530
+
+    smi 138-2
+
+[33mcommit 5b293b28446529904a8efb17595ab28a3884cecf[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Tue May 17 18:19:18 2022 +0530
+
+    smi-138
+
+[33mcommit f25b5e684f27bc6b9a881e8e8b31298f4188c62e[m
+Merge: 8c80c5d 65320c0
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed May 11 18:26:55 2022 +0530
+
+    Merge pull request #10 from smi-erp/smi-137
+    
+    smi-137
+
+[33mcommit 65320c0475d21a2d993f5ce8929c5a0703e1d3e7[m[33m ([m[1;31morigin/smi-137[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Wed May 11 17:51:52 2022 +0530
+
+    smi-137
+
+[33mcommit 8c80c5d92b70fe6932aa15152e32ada0a0a05576[m
+Merge: e3ce943 8eac609
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Tue May 10 17:05:05 2022 +0530
+
+    Merge pull request #8 from smi-erp/smi-135
+    
+    smi-135
+
+[33mcommit e3ce9439c19779014f5eba99a85539b49386ebd3[m
+Merge: 46b6fff d622215
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Tue May 10 15:52:27 2022 +0530
+
+    Merge pull request #9 from smi-erp/smi-136
+    
+    smi-136
+
+[33mcommit d622215a7cd965c4dc2ce87b8622f8f715212bba[m[33m ([m[1;31morigin/smi-136[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Tue May 10 15:27:51 2022 +0530
+
+    smi-136
+
+[33mcommit 8eac60943f6b71231a230aabf90ac5972676b298[m[33m ([m[1;31morigin/smi-135[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Mon May 9 17:02:26 2022 +0530
+
+    smi-135
+
+[33mcommit 46b6fff30e6e0bba0ef905727341a63a9590215b[m
+Merge: 845bbc6 58406aa
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Thu May 5 18:03:35 2022 +0530
+
+    Merge pull request #7 from smi-erp/smi-134
+    
+    smi-134
+
+[33mcommit 58406aa6f1fe7d4e9f7a50e08e70508c39a47d35[m[33m ([m[1;31morigin/smi-134[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Thu May 5 17:59:30 2022 +0530
+
+    smi-134
+
+[33mcommit 845bbc63f7c4504719f45ab62bc2713aad1f9abd[m
+Merge: d844bb7 eff3fd8
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed May 4 12:06:12 2022 +0530
+
+    Merge pull request #6 from smi-erp/smi-130-3
+    
+    smi-130-3
+
+[33mcommit eff3fd814c3e82f96ac8fed65f17298a25bc9b2b[m[33m ([m[1;31morigin/smi-130-3[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Wed May 4 11:37:01 2022 +0530
+
+    smi-130-3
+
+[33mcommit d844bb7412ea946717cfae58d413da5ac4b542ba[m
+Merge: 491ae3f a22b69a
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed May 4 11:22:05 2022 +0530
+
+    Merge pull request #5 from smi-erp/smi-133
+    
+    smi-133
+
+[33mcommit a22b69a5c84f4475d7ffc573a49ea64c20b6e1ff[m[33m ([m[1;31morigin/smi-133[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Tue May 3 19:04:45 2022 +0530
+
+    smi-133
+
+[33mcommit 491ae3ffb6aa83ac47cac834f71ea185d7a7fc2c[m
+Merge: 19cd4de 75d8e0c
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Mon May 2 17:23:30 2022 +0530
+
+    Merge pull request #4 from smi-erp/smi-130-2
+    
+    smi-130-2
+
+[33mcommit 75d8e0ce82993c0a4908c4e86e6932435c0a9e1c[m[33m ([m[1;31morigin/smi-130-2[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Mon May 2 17:10:45 2022 +0530
+
+    smi-130-2
+
+[33mcommit 19cd4de1c13dcc0990679116966024bc18dcd682[m
+Merge: 56d1cb8 c09f162
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Mon May 2 15:13:23 2022 +0530
+
+    Merge pull request #3 from smi-erp/smi-130
+    
+    smi-130
+
+[33mcommit c09f16234baa5ccf56f21bbcaa16d7be1c23b98c[m[33m ([m[1;31morigin/smi-130[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Sat Apr 30 19:33:30 2022 +0530
+
+    smi-130
+
+[33mcommit 56d1cb8ccd4a5f00d151d7589f8133c4fc6342a1[m
+Merge: 930943d 43cf107
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed Apr 27 15:11:06 2022 +0530
+
+    Merge pull request #2 from smi-erp/smi-132
+    
+    smi-132 - Verified - Priyanshu Goradia
+
+[33mcommit 43cf1076863c966701365bcb65b58c48ac4f0a75[m[33m ([m[1;31morigin/smi-132[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Wed Apr 27 14:53:01 2022 +0530
+
+    smi-132
+
+[33mcommit 930943d4b9a3bc24e7a36043e835803edc79edfd[m
+Merge: ec86bd7 3db67e6
+Author: smi-erp <100471219+smi-erp@users.noreply.github.com>
+Date:   Wed Apr 27 11:46:52 2022 +0530
+
+    Merge pull request #1 from smi-erp/smi-129
+    
+    ss-129
+
+[33mcommit 3db67e6e66af6363dd70467d0fb927f092113e53[m[33m ([m[1;31morigin/smi-129[m[33m)[m
+Author: devteam-sminds <devteam.sminds@gmail.com>
+Date:   Tue Apr 26 18:42:04 2022 +0530
+
+    ss-129
+
+[33mcommit ec86bd7a076ee43960cf243fa134194c26618183[m
+Author: SMINDS2021 <sminds.global@gmail.com>
+Date:   Fri Apr 22 11:39:05 2022 +0530
+
+    first commit
+
+[33mcommit eca9d2db371e8969e719713bce69ccca7ae8e393[m
+Author: SMINDS2021 <sminds.global@gmail.com>
+Date:   Thu Nov 11 00:48:11 2021 +0530
+
+    First commit
+
+[33mcommit 2f607eaff71a28e01110890a920bf8cdbd5800d5[m
+Author: SMINDS2021 <sminds.global@gmail.com>
+Date:   Thu Nov 11 00:46:00 2021 +0530
+
+    First commit
+
+[33mcommit f788978e8d878366fcdee3b1b9b392be88d4a47b[m
+Author: unknown <backupsmind@gmail.com>
+Date:   Sat Aug 15 04:24:53 2020 +0530
+
+    version 1.0

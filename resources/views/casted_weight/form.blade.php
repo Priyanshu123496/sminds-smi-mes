@@ -1,5 +1,5 @@
-@extends('layouts.header')
-@section('content')
+@include ('shopfloor.shopfloorhome')
+
 <style>
 body{
 	background-color: BC8F8F;
@@ -26,14 +26,14 @@ getcoilnumber(document.getElementById('melting_id').value);
 
 </script>
 
-
-
 <div class="table responsive">
-<div style="float:left;width:200px; height:100%;backgrund:pink">
+<div style="float:left;width:200px; height:100%;backgrund:pink;border:0">
 	<form method="post" action="{{action('uts_testController@casted_create')}}" name="myForm" id="myForm" >
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
-	<table style="width:90%; height:80%; font-size:80%;">
-		<tr>
+	
+	<table style="width:90%; height:80%; font-size:80%;border:0">
+	
+	<tr>
 	<td><p style="width:200px; font-size:30;">Casting No धलाई </p></td>
 	<td><select name="melting_id" id="melting_id" style="width:150px; font-size:24; height:100px;" onclick="showUser(this);" onchange="showUser(this);getcoilnumber(this.value);" required >
     <?php 
@@ -44,17 +44,19 @@ getcoilnumber(document.getElementById('melting_id').value);
     
 
 
-    </select></td>
+    </select><br><br></td>
 	</tr>
-		<tr>
+	
+	<tr>
 	<td><p style="width:200px; font-size:30;">Dc No. <br>डाइ कुलर</p></td>
 	<td><select name="dc_id" style="width:150px; font-size:24; height:100px;" required >
 	<option value="">Select DC</option>
 		@foreach($dc_data_list as $die_cooler)
 		<option value="{{ $die_cooler->dc_no}}">{{ $die_cooler->dc_no }}</option>
 		@endforeach
-	</select></td>
+	</select><br><br></td>
 	</tr>
+
 	<tr>
 	<td><p style="width:200px; font-size:30;">Coil No <br> कॉइल नं.</p></td>
 	<td><input type="number" step="1" name="coil_id"  id="coil_id"  min='1' style="width:150px; height:100px; font-size:24;" autocomplete="off"  ></td>
@@ -92,11 +94,11 @@ getcoilnumber(document.getElementById('melting_id').value);
 </div>
 
 
-<div id="txtHint" style="height:300px;float:left; width:250px; margin-left:170px"></div>
+<div id="txtHint" style="height:300px;float:left; width:250px; margin-left:170px;border:none"></div>
 
 </div>
 </body>
-@endsection
+
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>

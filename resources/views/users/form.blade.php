@@ -74,7 +74,7 @@
             <input id="password-confirm" type="password" class="form-control password_confirm" name="password_confirmation" placeholder="Confirm password" value="{{$user->password}}" 'onfocus'='this.select();' required onfocusout="validationform(this);">
         </div>
     </div>
-    <div class="form-group row">
+    <div class="form-group row"> <!-- Anjali Omkar :02-06-2022 :Add user type analyst to datalist -->
         {!! Form::label("type","User Type*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
             {!! Form::select("type",[''=>'Select User Type',
