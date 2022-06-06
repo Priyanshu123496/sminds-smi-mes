@@ -2478,7 +2478,7 @@ table th[class*="col-"] {
   .table-responsive > .table-bordered > tfoot > tr:last-child > td {
     border-bottom: 0;
   }
-}
+
 fieldset {
   min-width: 0;
   padding: 0;
@@ -9017,7 +9017,7 @@ canvas.round {
 	  
 .userflex-container > div {
 		margin:5px;
-    margin-top:0px
+    margin-top:0px;
 		text-align: center;
 	  }
 

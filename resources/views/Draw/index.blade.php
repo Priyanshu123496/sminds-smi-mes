@@ -1,33 +1,7 @@
-@guest
+@include ('shopfloor.shopfloorhome')
 
-@else
-@extends('layouts.header')
-@section('css')
-  <!-- For Draw Entry -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-
+ <style>
+       
 @media (min-width: 400px) {
 
 input[type="number"],
@@ -40,18 +14,9 @@ input[type="submit"],
 
 
 }
-    </style>
-@endsection
+  </style>
 @section('content')
-<link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
-<style>
-
-
-</style>
-
-<form method="post" action="{{action('DrawController@index')}}" class="form">
+<form method="post" action="{{action('DrawController@index')}}" class="form" style="min-height:1200px">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container">
@@ -98,11 +63,15 @@ input[type="submit"],
         		</table>
 
         	</div>
+
+                        </center>
         	<br><br>
         	<div id="txtHint" style="color:#0000FF"></div>
-  		  	</form>
-@endguest
+  		  
+
 </div>
+</form>
+
 
 <script>
 // Anjali Omkar 20-04-2022 : Added following function to check non zero value for weight on click of stop_time

@@ -54,7 +54,7 @@ body{
 	<td>
 	<select name="d_id" id='d_id' style="width:150px; font-size:24; height:100px;" required >
 	
-	<option value="2" >2</option>
+	<option value="2">2</option>
 	<option value="4">4</option>
 	<option value="5">5</option>
 	

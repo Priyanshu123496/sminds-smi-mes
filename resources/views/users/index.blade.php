@@ -96,8 +96,11 @@ error_reporting(0);
                   <option value='Reviewer' >{{Reviewer}}</option>
                   <option value='user' >{{user}}</option>
                   <option value='customer' >{{customer}}</option>
+                  <option value='ShopFloor' >{{ShopFloor}}</option>
+                  <option value='Analyst' >{{Analyst}}</option>
                 </datalist>
             </td>
+           
 
             <td>
             </td>
@@ -125,7 +128,7 @@ error_reporting(0);
                 <td style="vertical-align: middle">{{ $sundry_debtor_data[$user->company_name - 1]->party_name }}</td>
                 <td style="vertical-align: middle">{{ $user->email }}</td>
                 <td style="vertical-align: middle">{{ $user->type }}</td>
-                <td style="vertical-align: middle;" align="center">
+                <td style="vertical-align: middle;text-align:center;">
                     <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                        data-href="{{url('user/update/'.$user->id)}}">
                        <i class="fa fa-pencil"></i></a>

@@ -98,7 +98,7 @@ class AnnealingController extends Controller
     //===============================graph code starts here=======================================================
      //Anjali Omkar:SMI-132: Fetch an_id column  from db.annealing table instead of An_no
     $AllAnnealingNosArray = DB::table('annealing')
-                     ->select('an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
                      ->where('an_id', '>' , '0' )     
                      ->whereIn('an_id', function ($query) {
                       $query->select('ANNEALING_ID')->from('melting_temperature_data');
@@ -112,7 +112,9 @@ class AnnealingController extends Controller
     $numsarr =array();
     $Timearr = array();
 
-    $tempAnNo =   $AllAnnealingNosArray[0]->an_id;
+    $tempAnNo  =   $AllAnnealingNosArray[0]->An_no;
+    $tempan_id =   $AllAnnealingNosArray[0]->an_id;
+
 
     if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
     {
@@ -149,11 +151,11 @@ class AnnealingController extends Controller
 
     $AnnealingPVQry =  DB::table('melting_temperature_data')
                         ->select('ANNEALING_PV' )
-                        ->where('ANNEALING_ID' , $tempAnNo)
+                        ->where('ANNEALING_ID' , $tempan_id)
                         ->get();  
 
     $AnnealingPVQry2    = DB::table('melting_temperature_data')
-                          ->where('ANNEALING_ID' , $tempAnNo)
+                          ->where('ANNEALING_ID' , $tempan_id)
                           ->get();  
 
     $tempcnt        = count($AnnealingPVQry2);
@@ -1673,7 +1675,8 @@ public function EMappingdata(request $request)
             else
             {//2
                
-              foreach($request->start AS $key => $value)
+              //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for start button from grid
+              foreach($request->start AS $key => $value) 
               {//1
                   
                 $tapai_no = $value;
@@ -1684,7 +1687,7 @@ public function EMappingdata(request $request)
                 
                 $start_time =  date("H:i");  //date("h:i");
                 $p_value = DB::table('annealing')
-                                      ->where('An_no',$tapai_no)
+                                      ->where('an_id',$tapai_no)
                                       ->where('status','created')
                                       ->value('profile_id');
                 //print_r($p_value);
@@ -1720,7 +1723,7 @@ public function EMappingdata(request $request)
                 $out8  =$an_profile->Out8;
       
                 DB::table('annealing')
-                  ->where('An_no',$tapai_no)
+                  ->where('an_id',$tapai_no)
                   ->where('status','created')
                   ->update([
                             'date'=>$date,'Heat_on_Time'=>$start_time,'status'=>'started'
@@ -1729,7 +1732,7 @@ public function EMappingdata(request $request)
                 //Anjali Omkar : 23-05-2022 : SMI-140 :  In annealing when one work order is started then update status to 'finished'  for rest of work orders  
                 $stop_time =  date("H:i:s"); 
                 DB::table('annealing')
-                ->where('An_no', '!=' , $tapai_no)
+                ->where('an_id', '!=' , $tapai_no)
                 ->where('status','started')
                 ->update([
                   'status'=>'completed', 'Heat_off_Time'=>$stop_time,
@@ -1740,11 +1743,11 @@ public function EMappingdata(request $request)
                 //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code starts here
                     
                   $a_data=DB::table('annealing')
-                      ->where('An_no',$tapai_no)
+                      ->where('an_id',$tapai_no)
                       ->where('status','started')
                       ->get();
       
-                  $tapai_no = $a_data[0]->An_no;
+                  //$tapai_no = $a_data[0]->An_no;
                 
                   $wo1 = $a_data[0]->M_O_No_1;
                   //print_r($wo1);
@@ -1828,6 +1831,7 @@ public function EMappingdata(request $request)
       
               }//1
               
+              //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for stop button from grid
               date_default_timezone_set('Asia/Kolkata');
               $stop_time =  date("H:i:s"); 
               foreach($request->stop AS $key => $value)
@@ -2524,7 +2528,7 @@ public function data_start(request $request)
       <center>
       <table>
         <tr>
-          <td><center><input type="submit" name="submit" value="start" style="font-size:24; height:50px; width:150px;"></center></td>
+          <td><center><br><input type="submit" name="submit" value="start" class='btn btn-success' style="font-size:24; height:50px; width:150px;"></center></td>
         </tr>
       </table>
       </center>

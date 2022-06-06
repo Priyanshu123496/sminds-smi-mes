@@ -1,5 +1,5 @@
-@extends('layouts.header')
-@section('content')
+@extends('shopfloor.shopfloorhome')
+@section('section')
 <!-- linking batch name with work order -->
 <form method="post" action="{{url('/wo_galai')}}" class="form" name="form" enctype="multipart/form-data">
 
@@ -12,8 +12,8 @@
 <br>
 <fieldset>
 <center>
-  <div class="row table-responsive">
-<table class="table table-bordered"  id="myTable" name='myTable'>
+  <div class="row table-responsive" style='width:100%;'>
+  <table class="table table-bordered" style='width:100%;border:1px solid #ddd' id="myTable" name='myTable'>
   <thead>
     <tr>
 							<th style='width:20%'>WO</th>
@@ -28,7 +28,7 @@
 						 @endphp
 						 <tr>
 							 <td>
-								 <input list='w_id<?php echo $index;?>' name='w_id<?php echo $index;?>' id='work_id<?php echo $index;?>' class='w_id' class="form-contrl" onchange="validwo(this)" style="width:100%;" required>
+								 <input list='w_id<?php echo $index;?>' name='w_id<?php echo $index;?>' id='work_id<?php echo $index;?>' class='w_id form-control input-sm' onchange="validwo(this)" style="width:100%;" required>
 								 <datalist name="w_id<?php echo $index;?>"  id="w_id<?php echo $index;?>" style="width:100%;">
 						 		 @foreach($work_orders as $work_order)
 								 <option value="{{ $work_order->id }}">{{ $work_order->id % 1000 }}</option>
@@ -36,7 +36,7 @@
 							 </datalist>
 						 </td>
 							 <td>
-			 					<input list="compo<?php echo $index;?>" name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo" onchange="getautobatch(this)" style="width:100%;" required>
+			 					<input list="compo<?php echo $index;?>" name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo form-control input-sm" onchange="getautobatch(this)" style="width:100%;" required>
 			 					<datalist name='compo<?php echo $index;?>' id='compo<?php echo$index;?>'>
 			 					@foreach($work_order_composition as $work_order)
 			 					<option value='{{$work_order->Composition}}'>{{$work_order->Composition}}</option>
@@ -45,7 +45,7 @@
 								<input type='hidden' name='post_w_id<?php echo$index;?>' id='post_w_id<?php echo$index;?>' class='post_w_id'>
 			 				</td>
 							<td>
-								<input list="sample_no<?php echo$index;?>" name="sample_no<?php echo$index;?>" id="sample<?php echo$index;?>" class='batchno' style="width:100%;" onfocusout='validbatch(this)' autocomplete="off" required>
+								<input list="sample_no<?php echo$index;?>" name="sample_no<?php echo$index;?>" id="sample<?php echo$index;?>" class='batchno form-control input-sm' style="width:100%;" onfocusout='validbatch(this)' autocomplete="off" required>
 								<datalist id="sample_no<?php echo$index;?>" name="sample_no<?php echo$index;?>" class='batchno'>
 
 								</datalist>
@@ -60,11 +60,12 @@
 						<!-- // code added by anjali omkar:24/01/2021: jira task 46 starts here  -->
 						<input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
 						<!-- // code added by anjali omkar:24/01/2021: jira task 46 ends here  -->
-						<br>
+					
+
 						<div class="form-group">
 						  <label class="col-md-4 control-label"></label>
-						  <div class="col-md-4">
-							<button type="submit" class="btn btn-warning" name="submit" value="view" onclick='return validatewo_galai();'>submit</button>
+						  <div class="col-md-4">	<br><br>
+							<button type="submit" class="btn btn-primary" name="submit" value="view" onclick='return validatewo_galai();'>submit</button>
 						  </div>
 						</div>
 	            </div>
@@ -141,20 +142,20 @@
      }
      else
      {
-      	var markup = "<tr class='success'><td><input onfocus='this.select();' list='w_id"+index+"' name='w_id"+index+"' id='work_id"+index+"' style='width:100%' class='w_id' onchange='validwo(this);' autofocus required><datalist id='w_id"+index+"' name='w_id"+index+"'>";
+      	var markup = "<tr class='success'><td><input onfocus='this.select();' list='w_id"+index+"' name='w_id"+index+"' id='work_id"+index+"' style='width:100%' class='w_id form-control input-sm' onchange='validwo(this);' autofocus required><datalist id='w_id"+index+"' name='w_id"+index+"'>";
         
 		  for(i = 0; i < wo_array.length; i++)
          {
 		  var wo = wo_array[i].id;
           markup += "<option value="+wo+">"+ wo_array[i].id % 1000 +"</option>";
          }
-         markup += "</select></td><input type='hidden' name='post_w_id"+index+"' id='post_w_id"+index+"' class='post_w_id'><td><input onfocus='this.select();' list='compo"+index+"' name='compo"+index+"' id='composition"+index+"' style='width:100%' class='compo' onchange='getautobatch(this)' autofocus required><datalist id='compo"+index+"' name='compo"+index+"'>";
+         markup += "</select></td><input type='hidden' name='post_w_id"+index+"' id='post_w_id"+index+"' class='post_w_id'><td><input onfocus='this.select();' list='compo"+index+"' name='compo"+index+"' id='composition"+index+"' style='width:100%' class='compo form-control input-sm' onchange='getautobatch(this)' autofocus required><datalist id='compo"+index+"' name='compo"+index+"'>";
           for(i = 0; i < item_array.length; i++)
          {
           markup += "<option>"+ item_array[i].Composition +"</option>";
          }
-         markup += "</select></td><td><input  list='sample_no"+index+"' onfocus='this.select();' class='batchno' name='sample_no"+index+"' id='sample"+index+"' style='width:100%;'  required/><datalist name='sample_no"+index+"' id='sample_no"+index+"'></datalist></td>";
-				 markup += "<td><input type='hidden' class='post_row_count' id='post_row_count["+index+"]' name='post_row_count["+index+"]' value=''><input type='button'class='form-control btn btn-danger btn-xs' id='btndel'  onClick='deleteRow(this)' value='X'></input></td></tr>";
+         markup += "</select></td><td><input  list='sample_no"+index+"' onfocus='this.select();' class='batchno form-control input-sm' name='sample_no"+index+"' id='sample"+index+"' style='width:100%;'  required/><datalist name='sample_no"+index+"' id='sample_no"+index+"'></datalist></td>";
+				 markup += "<td><input type='hidden' class='post_row_count' id='post_row_count["+index+"]' name='post_row_count["+index+"]' value=''><input type='button' class='btn-danger btn-xs' id='btndel'  onClick='deleteRow(this)' value='X'></input></td></tr>";
          //document.getElementById('partydis').innerHTML = partydis;
          $("#myTable tbody").append(markup);
          index++;

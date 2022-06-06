@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('shopfloor.shopfloorhome')
 @section('section')
 
 <style>
@@ -74,7 +74,7 @@
      <div class='row' >
             <div class='col-sm-6 col-md-3' ><label>Weight Before Calibration <font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
-                  <input type='text' class='form-control input-sm'  name='weight_beforecalibration' id='weight_beforecalibration' readonly  style='width:100%' onclick="weight(this , document.getElementById('deviceid').value);"/> 
+                  <input type='text' class='form-control input-sm'   name='weight_beforecalibration' id='weight_beforecalibration' readonly  style='width:100%' onclick="weight(this , document.getElementById('deviceid').value);"/> 
             </div>
      </div>
 

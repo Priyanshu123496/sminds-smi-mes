@@ -207,8 +207,8 @@ public function submit(Request $request)
   ->take(1)
   ->pluck('inv_no')
   ;
-              $paid_status=$request->paid;
-              $ent_inv_no=$request->inv_no;
+              $paid_status =$request->paid;
+              $ent_inv_no  =$request->inv_no;
   						$max_ent_inv_no=$inv[0]+5;
   						 //echo $ent_inv_no;
 

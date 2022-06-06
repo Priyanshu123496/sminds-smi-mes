@@ -1,39 +1,4 @@
-@guest
-
-@else
-@extends('layouts.header')
-@section('css')
-  <!-- For Draw Entry -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-    </style>
-@endsection
-@section('content')
-<!-- Code addded by Anjali Omkar:22/12/2021 :Draw Planning task:jira task:SMI ERP SMI-36 : starts here -->
-<link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
+@include ('shopfloor.shopfloorhome')
 <style>
 .footer {
    position: fixed;
@@ -45,28 +10,19 @@
    text-align: center;
 }
 
-
 </style>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-
-
 <form method="post" action="{{action('DrawController@planning')}}" class="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container" >
 <div class="float-left" align='center' >
     <font size='5px'><b>Draw Data</b></font>
- </div>
-  <hr/>
+      </div>
+        <hr/>
+      </div>
 
 
-    </div>
-
-
-    </div>
-
-
+</div>
     <center>
 
 
@@ -168,9 +124,10 @@
         	<div id="txtHint" style="clear:both"></div>
 
 
-              </form>
-@endguest
+          </form>
+
 </div>
+
 
 
 <div id="DivIdToPrint" class="details" style="display:none">
@@ -419,6 +376,7 @@
 
 </div>
 
+
 <script>
 //===================================================================================
 
@@ -504,6 +462,7 @@ function confirmdel(id , drawid)
 //============================================================================================================================
 
 function consolidate(){
+       alert('in');
        var originalrows = parseInt(document.getElementById('originalrows').value) ;
        var originalrows = originalrows + 1 ;
        var index = document.getElementById("wotable").rows.length; // find number of rows in table
@@ -512,7 +471,7 @@ function consolidate(){
 
          if(index > originalrows)
           {
-
+              alert('in condition index > originalrows');
             for(var i= originalrows ; i< index ; i++)
             {//for loop
               var x = document.getElementById("wotable").rows[i].cells  ;
@@ -609,17 +568,20 @@ function consolidate(){
                                                  return false;
 
                                     }
-              else
+             /*  else
               {
                invaliddata = 0;
                return true;
-              }
+              } */
 
 
              } //for loop ends here
 
+             alert(invaliddata);
+
              if(invaliddata == 0)
               {
+                alert('invaliddata == 0');
                 var xhttp = new XMLHttpRequest();
                                       var url = '/Draw/planning';
                                       xhttp.open('POST', url);

@@ -1,47 +1,5 @@
-@guest
-
-@else
-@extends('layouts.header')
-@section('css')
-<!-- galai mela page -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-
-        input[type='number']
-        {
-          -moz-appearance:textfield;
-        }
-
-        input[type='number']::-webkit-outer-spin-button,
-        input[type='number']::-webkit-inner-spin-button
-        {
-          -webkit-appearance: none;
-        }
-
-    </style>
-@endsection
-@section('content')
+@extends('shopfloor.shopfloorhome')
+@section('section')
 
 <form method="post" action="{{url('/melting/weight')}}" name="myform">
 
@@ -61,7 +19,7 @@
 <hr/>
 
 
-  <table align="center" width="350" height="100">
+  <table align="center" style="width:350px" height="100" cellpadding='5'>
 
   	<th><font><b>क्रूसिबल :</th>
 
@@ -146,32 +104,32 @@
   	2)&nbsp;<input type="number" step='0.001' name="txtc2" id="txtc2" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
 <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
       <td>2)&nbsp;<input type="number" step='0.001' name="txtz2" id="txtz2" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()"></td>
-  	<td>2)&nbsp;<input type="number" step='0.001' name="txtp2" id="txtp2" class="qty3" style="display:none;width:60%" onchange="pcoptextfun()"></td></td>
+  	<td>2)&nbsp;<input type="number" step='0.001' name="txtp2" id="txtp2" class="qty3" style="display:none;width:60%" onchange="pcoptextfun()"></td>
 
   	<td><input type="number" step='0.001' name="compor" id="compor"  style ="width:60%"></td>
     </tr>
     <tr>
       <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
-      <td>
+      <td style='padding-top:5px'>
   	3)&nbsp;<input type="number" step='0.001' name="txtc3" id="txtc3" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
 <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
-      <td>3)&nbsp;<input type="number" step='0.001' name="txtz3" id="txtz3" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()" ></td>
-  	 <td></td>
+      <td style='padding-top:5px'>3)&nbsp;<input type="number" step='0.001' name="txtz3" id="txtz3" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()" ></td>
+  	 <td style='padding-top:5px'></td>
   	<td><font><b>
   (5)स्क्रैप kg</td>
     </tr>
     <tr>
-      <td>
+      <td style='padding-top:5px'>
         <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
   	4)&nbsp;<input type="number" step='0.001' name="txtc4" id="txtc4" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
 <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
-      <td>4)&nbsp;<input type="number" step='0.001' name="txtz4" id="txtz4" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()"></td>
+      <td style='padding-top:5px'>4)&nbsp;<input type="number" step='0.001' name="txtz4" id="txtz4" class="qty2" style ="width:60%" onclick="weight(this)"; onfocusout="zinctexfun()"></td>
   	<td></td>
-  	 <td><input type="number" step='0.001' name="scrap" id="scrap"  style ="width:60%" value=0></td>
+  	 <td style='padding-top:5px'><input type="number" step='0.001' name="scrap" id="scrap"  style ="width:60%" value=0></td>
     </tr>
     <tr>
       <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
-      <td>
+      <td style='padding-top:5px'>
   	5)&nbsp;<input type="number" step='0.001' name="txtc5" id="txtc5" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
       <td></td>
 
@@ -179,7 +137,7 @@
     </tr>
     <tr>
       <!--  // Date:14-10-2020 Shradhanjali sahu :: added onclick="weight(this)"; to get weight atomatically -->
-      <td>
+      <td style='padding-top:5px'>
   	6)&nbsp;<input type="number" step='0.001' name="txtc6" id="txtc6" class="qty1"style ="width:60%" onclick="weight(this)"; onfocusout="coptextfun()"></td>
       <td></td>
   	</td>
@@ -229,11 +187,11 @@
   </table>
 
 </div>
-  	</form>
+</form>
 
 
-@endguest
 </div>
+@endsection    
 <script>
 
 	function admSelectCheck(nameSelect)

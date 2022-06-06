@@ -14,46 +14,46 @@
                             <TALLYMESSAGE xmlns:UDF="TallyUDF">
                              <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-7-2223" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-7-2223" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
                               <ADDRESS.LIST TYPE="String">
-                               <ADDRESS>PLOT NO B-39,GIDC PHASE -I</ADDRESS>
-                               <ADDRESS>JAMNAGAR</ADDRESS>
-                               <ADDRESS>Gujarat-361004</ADDRESS>
+                               <ADDRESS>AA</ADDRESS>
+                               <ADDRESS>MUMBAI</ADDRESS>
+                               <ADDRESS>Maharashtra-4543543</ADDRESS>
                                <ADDRESS>India</ADDRESS>
                               </ADDRESS.LIST>
                               <BASICBUYERADDRESS.LIST TYPE="String">
-                               <BASICBUYERADDRESS>PLOT NO B-39,GIDC PHASE -I</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>JAMNAGAR</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>Gujarat-361004</BASICBUYERADDRESS>
+                               <BASICBUYERADDRESS>AA</BASICBUYERADDRESS>
+                               <BASICBUYERADDRESS>MUMBAI</BASICBUYERADDRESS>
+                               <BASICBUYERADDRESS>Maharashtra-4543543</BASICBUYERADDRESS>
                                <BASICBUYERADDRESS>India</BASICBUYERADDRESS>
                               </BASICBUYERADDRESS.LIST>
                               <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                               </OLDAUDITENTRYIDS.LIST>
-                              <DATE>20220404</DATE>
+                              <DATE>20220517</DATE>
                               <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-7-2223</GUID>
-                              <STATENAME>Gujarat</STATENAME>
+                              <STATENAME>Maharashtra</STATENAME>
                               <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
-                              <PARTYGSTIN>24AFNPS7518B1ZD</PARTYGSTIN>
+                              <PARTYGSTIN>22AAABB1111Z1A1</PARTYGSTIN>
                               <CLASSNAME>Default Voucher Class</CLASSNAME>
-                              <PARTYNAME>VIKRANT INDUSTRIES</PARTYNAME>
+                              <PARTYNAME>TATA MOTORS</PARTYNAME>
                               <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
                               <REFERENCE>SMI/7/22-23</REFERENCE>
                               <VOUCHERNUMBER>SMI/7/22-23</VOUCHERNUMBER>
-                              <PARTYLEDGERNAME>VIKRANT INDUSTRIES</PARTYLEDGERNAME>
-                              <BASICBASEPARTYNAME>VIKRANT INDUSTRIES</BASICBASEPARTYNAME>
+                              <PARTYLEDGERNAME>TATA MOTORS</PARTYLEDGERNAME>
+                              <BASICBASEPARTYNAME>TATA MOTORS</BASICBASEPARTYNAME>
                               <CSTFORMISSUETYPE/>
                               <CSTFORMRECVTYPE/>
                               <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
-                              <PLACEOFSUPPLY>Gujarat</PLACEOFSUPPLY>
-                              <CONSIGNEEGSTIN>24AFNPS7518B1ZD</CONSIGNEEGSTIN>
-                              <BASICSHIPPEDBY>JAMNAGAR TRANSPORT SERVICES  JAMNAGAR</BASICSHIPPEDBY>
-                              <BASICBUYERNAME>VIKRANT INDUSTRIES</BASICBUYERNAME>
-                              <BASICFINALDESTINATION>DARED</BASICFINALDESTINATION>
-                              <BASICSHIPVESSELNO>GJ01TG2068</BASICSHIPVESSELNO>
-                              <BASICDATETIMEOFINVOICE>04-Apr-2022 at12:04</BASICDATETIMEOFINVOICE>
-                              <BASICDATETIMEOFREMOVAL>04-Apr-2022 at12:04</BASICDATETIMEOFREMOVAL>
+                              <PLACEOFSUPPLY>Maharashtra</PLACEOFSUPPLY>
+                              <CONSIGNEEGSTIN>22AAABB1111Z1A1</CONSIGNEEGSTIN>
+                              <BASICSHIPPEDBY>V_TRANS</BASICSHIPPEDBY>
+                              <BASICBUYERNAME>TATA MOTORS</BASICBUYERNAME>
+                              <BASICFINALDESTINATION>dd</BASICFINALDESTINATION>
+                              <BASICSHIPVESSELNO>GJ07218</BASICSHIPVESSELNO>
+                              <BASICDATETIMEOFINVOICE>17-May-2022 at07:43</BASICDATETIMEOFINVOICE>
+                              <BASICDATETIMEOFREMOVAL>17-May-2022 at07:43</BASICDATETIMEOFREMOVAL>
                               <VCHGSTCLASS/>
-                              <CONSIGNEEPINNUMBER>361004</CONSIGNEEPINNUMBER>
-                              <CONSIGNEESTATENAME>Gujarat</CONSIGNEESTATENAME>
+                              <CONSIGNEEPINNUMBER>4543543</CONSIGNEEPINNUMBER>
+                              <CONSIGNEESTATENAME>Maharashtra</CONSIGNEESTATENAME>
                               <ENTEREDBY>super</ENTEREDBY>
                               <DIFFACTUALQTY>No</DIFFACTUALQTY>
                               <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
@@ -61,7 +61,7 @@
                               <AUDITED>No</AUDITED>
                               <FORJOBCOSTING>No</FORJOBCOSTING>
                               <ISOPTIONAL>No</ISOPTIONAL>
-                              <EFFECTIVEDATE>20220404</EFFECTIVEDATE>
+                              <EFFECTIVEDATE>20220517</EFFECTIVEDATE>
                               <USEFOREXCISE>No</USEFOREXCISE>
                               <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
                               <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
@@ -126,24 +126,24 @@
                                 <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
                                </CONSIGNORADDRESS.LIST>
                                <CONSIGNEEADDRESS.LIST TYPE="String">
-                                <CONSIGNEEADDRESS>PLOT NO B-39,GIDC PHASE -I,JAMNAGAR,Gujarat-361004,India</CONSIGNEEADDRESS>
+                                <CONSIGNEEADDRESS>AA,MUMBAI,Maharashtra-4543543,India</CONSIGNEEADDRESS>
                                </CONSIGNEEADDRESS.LIST>
                                <DOCUMENTTYPE> Tax Invoice </DOCUMENTTYPE>
-                               <CONSIGNEEGSTIN>24AFNPS7518B1ZD</CONSIGNEEGSTIN>
-                               <CONSIGNEESTATENAME>Gujarat</CONSIGNEESTATENAME>
-                               <CONSIGNEEPINCODE>4</CONSIGNEEPINCODE>
+                               <CONSIGNEEGSTIN>22AAABB1111Z1A1</CONSIGNEEGSTIN>
+                               <CONSIGNEESTATENAME>Maharashtra</CONSIGNEESTATENAME>
+                               <CONSIGNEEPINCODE>3</CONSIGNEEPINCODE>
                                <SUBTYPE>Supply</SUBTYPE>
                                <CONSIGNORNAME>Super Metal Industries</CONSIGNORNAME>
                                <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
                                <CONSIGNORGSTIN>24ADZFS2704B1Z4</CONSIGNORGSTIN>
                                <CONSIGNORSTATENAME>Gujarat</CONSIGNORSTATENAME>
-                               <CONSIGNEENAME>VIKRANT INDUSTRIES</CONSIGNEENAME>
+                               <CONSIGNEENAME>TATA MOTORS</CONSIGNEENAME>
                                <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
-                               <SHIPPEDTOSTATE>Gujarat</SHIPPEDTOSTATE>
+                               <SHIPPEDTOSTATE>Maharashtra</SHIPPEDTOSTATE>
                                <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
                                <TRANSPORTDETAILS.LIST>
                                 <TRANSPORTMODE>Road</TRANSPORTMODE>
-                                <VEHICLENUMBER>GJ01TG2068</VEHICLENUMBER>
+                                <VEHICLENUMBER>GJ07218</VEHICLENUMBER>
                                 <VEHICLETYPE>Regular</VEHICLETYPE>
                                 <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
                                </TRANSPORTDETAILS.LIST>
@@ -152,7 +152,7 @@
                                <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                 <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                </OLDAUDITENTRYIDS.LIST>
-                               <LEDGERNAME>VIKRANT INDUSTRIES</LEDGERNAME>
+                               <LEDGERNAME>TATA MOTORS</LEDGERNAME>
                                <GSTCLASS/>
                                <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                <LEDGERFROMITEM>No</LEDGERFROMITEM>
@@ -161,37 +161,51 @@
                                <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
                                <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                               <AMOUNT>-407832.00</AMOUNT>
+                               <AMOUNT>-1888.00</AMOUNT>
                                <BILLALLOCATIONS.LIST>
                                 <NAME>SMI/7/22-23</NAME>
                                 <BILLTYPE>New Ref</BILLTYPE>
                                 <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
-                                <AMOUNT>-407832.00</AMOUNT>
+                                <AMOUNT>-1888.00</AMOUNT>
                               </BILLALLOCATIONS.LIST>
                               </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                   <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                  </OLDAUDITENTRYIDS.LIST>
-                                 <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
-                                 <LEDGERNAME>SGST</LEDGERNAME>
-                                 <METHODTYPE>GST</METHODTYPE>
+                                 <LEDGERNAME>S Freight Outward</LEDGERNAME>
                                  <GSTCLASS/>
+                                 <GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY>
                                  <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                  <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                                 <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                                 <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
                                  <ISPARTYLEDGER>No</ISPARTYLEDGER>
                                  <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                 <ROUNDLIMIT> 1</ROUNDLIMIT>
-                                 <AMOUNT>31,106.00</AMOUNT>
-                                 <VATEXPAMOUNT>31,106.00</VATEXPAMOUNT>
-                                 </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
+                                 <AMOUNT>100.00</AMOUNT>
+                                 <VATEXPAMOUNT>100.00</VATEXPAMOUNT>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                   <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                  </OLDAUDITENTRYIDS.LIST>
                                  <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
-                                 <LEDGERNAME>CGST</LEDGERNAME>
+                                 <LEDGERNAME>IGST</LEDGERNAME>
                                  <METHODTYPE>GST</METHODTYPE>
                                  <GSTCLASS/>
                                  <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
@@ -202,14 +216,14 @@
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                  <ROUNDLIMIT> 1</ROUNDLIMIT>
-                                 <AMOUNT>31,106.00</AMOUNT>
-                                 <VATEXPAMOUNT>31,106.00</VATEXPAMOUNT>
+                                 <AMOUNT>288.00</AMOUNT>
+                                 <VATEXPAMOUNT>288.00</VATEXPAMOUNT>
                                  </LEDGERENTRIES.LIST><ALLINVENTORYENTRIES.LIST>
                                       <BASICUSERDESCRIPTION.LIST TYPE="String">
-                                       <BASICUSERDESCRIPTION>CuZn37 133 TH</BASICUSERDESCRIPTION>
+                                       <BASICUSERDESCRIPTION>CuZn40 0.3 MM</BASICUSERDESCRIPTION>
                                       </BASICUSERDESCRIPTION.LIST>
                                       <STOCKITEMNAME>Brass Wire</STOCKITEMNAME>
-                                      <BASICNUMPACKAGES>5</BASICNUMPACKAGES>
+                                      <BASICNUMPACKAGES>1</BASICNUMPACKAGES>
                                       <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                       <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                       <ISAUTONEGATE>No</ISAUTONEGATE>
@@ -218,10 +232,10 @@
                                       <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
                                       <ISPRIMARYITEM>No</ISPRIMARYITEM>
                                       <ISSCRAP>No</ISSCRAP>
-                                      <RATE>670.00/kgs</RATE>
-                                      <AMOUNT>207868.00</AMOUNT>
-                                      <ACTUALQTY> 310.25 kgs</ACTUALQTY>
-                                      <BILLEDQTY> 310.25 kgs</BILLEDQTY>
+                                      <RATE>30.00/kgs</RATE>
+                                      <AMOUNT>1500.00</AMOUNT>
+                                      <ACTUALQTY> 50 kgs</ACTUALQTY>
+                                      <BILLEDQTY> 50 kgs</BILLEDQTY>
                                       <BATCHALLOCATIONS.LIST>
                                        <GODOWNNAME>Main Location</GODOWNNAME>
                                        <BATCHNAME>Primary Batch</BATCHNAME>
@@ -229,9 +243,9 @@
                                        <ORDERNO/>
                                        <TRACKINGNUMBER/>
                                        <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
-                                       <AMOUNT>207868.00</AMOUNT>
-                                       <ACTUALQTY> 310.25 kgs</ACTUALQTY>
-                                       <BILLEDQTY> 310.25 kgs</BILLEDQTY>
+                                       <AMOUNT>1500.00</AMOUNT>
+                                       <ACTUALQTY> 50 kgs</ACTUALQTY>
+                                       <BILLEDQTY> 50 kgs</BILLEDQTY>
                                      </BATCHALLOCATIONS.LIST>
                                       <ACCOUNTINGALLOCATIONS.LIST>
                                        <OLDAUDITENTRYIDS.LIST TYPE="Number">
@@ -246,51 +260,7 @@
                                        <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                        <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                        <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                       <AMOUNT>207868.00</AMOUNT>
-                                       </ACCOUNTINGALLOCATIONS.LIST>
-                                      </ALLINVENTORYENTRIES.LIST><ALLINVENTORYENTRIES.LIST>
-                                      <BASICUSERDESCRIPTION.LIST TYPE="String">
-                                       <BASICUSERDESCRIPTION>CuZn37 118 TH</BASICUSERDESCRIPTION>
-                                      </BASICUSERDESCRIPTION.LIST>
-                                      <STOCKITEMNAME>Brass Wire</STOCKITEMNAME>
-                                      <BASICNUMPACKAGES>4</BASICNUMPACKAGES>
-                                      <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-                                      <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                      <ISAUTONEGATE>No</ISAUTONEGATE>
-                                      <ISCUSTOMSCLEARANCE>No</ISCUSTOMSCLEARANCE>
-                                      <ISTRACKCOMPONENT>No</ISTRACKCOMPONENT>
-                                      <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
-                                      <ISPRIMARYITEM>No</ISPRIMARYITEM>
-                                      <ISSCRAP>No</ISSCRAP>
-                                      <RATE>670.00/kgs</RATE>
-                                      <AMOUNT>137752.00</AMOUNT>
-                                      <ACTUALQTY> 205.6 kgs</ACTUALQTY>
-                                      <BILLEDQTY> 205.6 kgs</BILLEDQTY>
-                                      <BATCHALLOCATIONS.LIST>
-                                       <GODOWNNAME>Main Location</GODOWNNAME>
-                                       <BATCHNAME>Primary Batch</BATCHNAME>
-                                       <INDENTNO/>
-                                       <ORDERNO/>
-                                       <TRACKINGNUMBER/>
-                                       <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
-                                       <AMOUNT>137752.00</AMOUNT>
-                                       <ACTUALQTY> 205.6 kgs</ACTUALQTY>
-                                       <BILLEDQTY> 205.6 kgs</BILLEDQTY>
-                                     </BATCHALLOCATIONS.LIST>
-                                      <ACCOUNTINGALLOCATIONS.LIST>
-                                       <OLDAUDITENTRYIDS.LIST TYPE="Number">
-                                        <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
-                                       </OLDAUDITENTRYIDS.LIST>
-                                       <LEDGERNAME>Gst Sales</LEDGERNAME>
-                                       <GSTCLASS/>
-                                       <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-                                       <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                                       <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
-                                       <ISPARTYLEDGER>No</ISPARTYLEDGER>
-                                       <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                       <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
-                                       <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                       <AMOUNT>137752.00</AMOUNT>
+                                       <AMOUNT>1500.00</AMOUNT>
                                        </ACCOUNTINGALLOCATIONS.LIST>
                                       </ALLINVENTORYENTRIES.LIST>
 

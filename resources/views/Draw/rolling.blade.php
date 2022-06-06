@@ -1,17 +1,16 @@
-@extends('layouts.header')
-<link rel="stylesheet" href="/css/styles.css" />
+@include('shopfloor.shopfloorhome')
 <style>
   table > thead > tr > th
       {
          font-size:12px;
+         
       }
  </style>
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
-<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
-@section('content')
+
 <?php //echo $DisplayWorkOrders ;?>
-<form method="post" action="{{action('DrawController@rolling')}}" class="form">
+<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
+
+<form method="post" action="{{action('DrawController@rolling')}}" class="form" novalidate>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container" >
         <div class="float-left" align='center' >
@@ -73,26 +72,26 @@
  <br><br>
 
  <center>
- <div class="row table-responsive" style='max-height:280px;clear:both;width:98%;margin:1%;overflow:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
+ <div class="row table-responsive" style='max-height:280px;clear:both;overflow:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
       <table class="table table-bordered"  id="myTable" name='myTable' style='border:1px solid #ddd'>
       <thead>
                 <!-- //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens -->
-                                <th>(वर्क आर्डर न.) <br> WO No</th>
-                               <th>(डाई साइज) <br> Die Size</th>
+                                <th style='vertical-align:top;'>(वर्क आर्डर न.) <br> WO No</th>
+                               <th style='vertical-align:top;'>(डाई साइज) <br> Die Size</th>
 
-                               <th>रोलिंग 1 मोटाई  <br> Rolling 1 Thickness  </th>
-                               <th>रोलिंग 1 चौड़ाई <br> Rolling 1 Width</th>
+                               <th>रोलिंग 1 मोटाई  <br> Rolling 1 <br>Thickness  </th>
+                               <th>रोलिंग 1 चौड़ाई <br> Rolling 1  <br>Width</th>
 
-                               <th>रोलिंग 2 मोटाई <br> Rolling 2 Thickness </th>
-                               <th>रोलिंग 2 चौड़ाई <br> Rolling 2 Width</th>
+                               <th>रोलिंग 2 मोटाई <br> Rolling 2  <br> Thickness </th>
+                               <th>रोलिंग 2 चौड़ाई <br> Rolling 2 <br> Width</th>
 
-                               <th>रोलिंग 3 मोटाई <br> Rolling 3 Thickness </th>
-                               <th>रोलिंग 3 चौड़ाई <br> Rolling 3 Width</th>
+                               <th>रोलिंग 3 मोटाई <br> Rolling 3 <br> Thickness </th>
+                               <th>रोलिंग 3 चौड़ाई <br> Rolling 3 <br> Width</th>
 
-                               <th>रोलिंग 4 मोटाई   <br> Rolling 4 Thickness </th>
-                               <th>रोलिंग 4 चौड़ाई <br> Rolling 4 Width</th>
+                               <th>रोलिंग 4 मोटाई   <br> Rolling 4 <br> Thickness </th>
+                               <th>रोलिंग 4 चौड़ाई <br> Rolling 4  <br> Width</th>
 
-                               <th>(वजन) <br> Weight</th>
+                               <th style='vertical-align:top;'>(वजन) <br> Weight</th>
                                <th></th>
 
                             </thead>
@@ -170,6 +169,7 @@
  </div>
  </center>
 </form>
+
 
 <script>
 $(document).ready(function(){

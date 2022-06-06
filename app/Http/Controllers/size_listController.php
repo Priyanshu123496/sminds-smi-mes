@@ -268,7 +268,7 @@ class size_listController extends Controller {
 
       public function delete($id)//delete the record from size_list
       {
-         size_list::destroy($id);
+         size_list::destroy($id); 
         //  return redirect('/size_list');
       }
 

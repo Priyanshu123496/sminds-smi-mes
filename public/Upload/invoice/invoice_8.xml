@@ -14,46 +14,46 @@
                             <TALLYMESSAGE xmlns:UDF="TallyUDF">
                              <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-8-2223" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-8-2223" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
                               <ADDRESS.LIST TYPE="String">
-                               <ADDRESS>U-ROW, PLOT 3965, PHASE-III, DARED</ADDRESS>
-                               <ADDRESS>JAMNAGAR</ADDRESS>
-                               <ADDRESS>Gujarat-361004</ADDRESS>
+                               <ADDRESS>FF</ADDRESS>
+                               <ADDRESS>PORVORIM</ADDRESS>
+                               <ADDRESS>Goa-556234</ADDRESS>
                                <ADDRESS>India</ADDRESS>
                               </ADDRESS.LIST>
                               <BASICBUYERADDRESS.LIST TYPE="String">
-                               <BASICBUYERADDRESS>U-ROW, PLOT 3965, PHASE-III, DARED</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>JAMNAGAR</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>Gujarat-361004</BASICBUYERADDRESS>
+                               <BASICBUYERADDRESS>FF</BASICBUYERADDRESS>
+                               <BASICBUYERADDRESS>PORVORIM</BASICBUYERADDRESS>
+                               <BASICBUYERADDRESS>Goa-556234</BASICBUYERADDRESS>
                                <BASICBUYERADDRESS>India</BASICBUYERADDRESS>
                               </BASICBUYERADDRESS.LIST>
                               <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                               </OLDAUDITENTRYIDS.LIST>
-                              <DATE>20220404</DATE>
+                              <DATE>20220517</DATE>
                               <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-8-2223</GUID>
-                              <STATENAME>Gujarat</STATENAME>
+                              <STATENAME>Goa</STATENAME>
                               <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
-                              <PARTYGSTIN>24AKFPK4678R1ZE</PARTYGSTIN>
+                              <PARTYGSTIN>11AAAAA1111Z1A1</PARTYGSTIN>
                               <CLASSNAME>Default Voucher Class</CLASSNAME>
-                              <PARTYNAME>BALAJI FASTNERS</PARTYNAME>
+                              <PARTYNAME>ACCURATE ENTERPRISE</PARTYNAME>
                               <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
                               <REFERENCE>SMI/8/22-23</REFERENCE>
                               <VOUCHERNUMBER>SMI/8/22-23</VOUCHERNUMBER>
-                              <PARTYLEDGERNAME>BALAJI FASTNERS</PARTYLEDGERNAME>
-                              <BASICBASEPARTYNAME>BALAJI FASTNERS</BASICBASEPARTYNAME>
+                              <PARTYLEDGERNAME>ACCURATE ENTERPRISE</PARTYLEDGERNAME>
+                              <BASICBASEPARTYNAME>ACCURATE ENTERPRISE</BASICBASEPARTYNAME>
                               <CSTFORMISSUETYPE/>
                               <CSTFORMRECVTYPE/>
                               <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
-                              <PLACEOFSUPPLY>Gujarat</PLACEOFSUPPLY>
-                              <CONSIGNEEGSTIN>24AKFPK4678R1ZE</CONSIGNEEGSTIN>
-                              <BASICSHIPPEDBY>JAMNAGAR TRANSPORT SERVICES  JAMNAGAR</BASICSHIPPEDBY>
-                              <BASICBUYERNAME>BALAJI FASTNERS</BASICBUYERNAME>
-                              <BASICFINALDESTINATION>DARED</BASICFINALDESTINATION>
-                              <BASICSHIPVESSELNO>GJ01TG2068</BASICSHIPVESSELNO>
-                              <BASICDATETIMEOFINVOICE>04-Apr-2022 at12:05</BASICDATETIMEOFINVOICE>
-                              <BASICDATETIMEOFREMOVAL>04-Apr-2022 at12:05</BASICDATETIMEOFREMOVAL>
+                              <PLACEOFSUPPLY>Goa</PLACEOFSUPPLY>
+                              <CONSIGNEEGSTIN>11AAAAA1111Z1A1</CONSIGNEEGSTIN>
+                              <BASICSHIPPEDBY>V_TRANS</BASICSHIPPEDBY>
+                              <BASICBUYERNAME>ACCURATE ENTERPRISE</BASICBUYERNAME>
+                              <BASICFINALDESTINATION>dd</BASICFINALDESTINATION>
+                              <BASICSHIPVESSELNO>GJ07218</BASICSHIPVESSELNO>
+                              <BASICDATETIMEOFINVOICE>17-May-2022 at07:51</BASICDATETIMEOFINVOICE>
+                              <BASICDATETIMEOFREMOVAL>17-May-2022 at07:51</BASICDATETIMEOFREMOVAL>
                               <VCHGSTCLASS/>
-                              <CONSIGNEEPINNUMBER>361004</CONSIGNEEPINNUMBER>
-                              <CONSIGNEESTATENAME>Gujarat</CONSIGNEESTATENAME>
+                              <CONSIGNEEPINNUMBER>556234</CONSIGNEEPINNUMBER>
+                              <CONSIGNEESTATENAME>Goa</CONSIGNEESTATENAME>
                               <ENTEREDBY>super</ENTEREDBY>
                               <DIFFACTUALQTY>No</DIFFACTUALQTY>
                               <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
@@ -61,7 +61,7 @@
                               <AUDITED>No</AUDITED>
                               <FORJOBCOSTING>No</FORJOBCOSTING>
                               <ISOPTIONAL>No</ISOPTIONAL>
-                              <EFFECTIVEDATE>20220404</EFFECTIVEDATE>
+                              <EFFECTIVEDATE>20220517</EFFECTIVEDATE>
                               <USEFOREXCISE>No</USEFOREXCISE>
                               <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
                               <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
@@ -126,24 +126,24 @@
                                 <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
                                </CONSIGNORADDRESS.LIST>
                                <CONSIGNEEADDRESS.LIST TYPE="String">
-                                <CONSIGNEEADDRESS>U-ROW, PLOT 3965, PHASE-III, DARED,JAMNAGAR,Gujarat-361004,India</CONSIGNEEADDRESS>
+                                <CONSIGNEEADDRESS>FF,PORVORIM,Goa-556234,India</CONSIGNEEADDRESS>
                                </CONSIGNEEADDRESS.LIST>
                                <DOCUMENTTYPE> Tax Invoice </DOCUMENTTYPE>
-                               <CONSIGNEEGSTIN>24AKFPK4678R1ZE</CONSIGNEEGSTIN>
-                               <CONSIGNEESTATENAME>Gujarat</CONSIGNEESTATENAME>
+                               <CONSIGNEEGSTIN>11AAAAA1111Z1A1</CONSIGNEEGSTIN>
+                               <CONSIGNEESTATENAME>Goa</CONSIGNEESTATENAME>
                                <CONSIGNEEPINCODE>4</CONSIGNEEPINCODE>
                                <SUBTYPE>Supply</SUBTYPE>
                                <CONSIGNORNAME>Super Metal Industries</CONSIGNORNAME>
                                <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
                                <CONSIGNORGSTIN>24ADZFS2704B1Z4</CONSIGNORGSTIN>
                                <CONSIGNORSTATENAME>Gujarat</CONSIGNORSTATENAME>
-                               <CONSIGNEENAME>BALAJI FASTNERS</CONSIGNEENAME>
+                               <CONSIGNEENAME>ACCURATE ENTERPRISE</CONSIGNEENAME>
                                <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
-                               <SHIPPEDTOSTATE>Gujarat</SHIPPEDTOSTATE>
+                               <SHIPPEDTOSTATE>Goa</SHIPPEDTOSTATE>
                                <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
                                <TRANSPORTDETAILS.LIST>
                                 <TRANSPORTMODE>Road</TRANSPORTMODE>
-                                <VEHICLENUMBER>GJ01TG2068</VEHICLENUMBER>
+                                <VEHICLENUMBER>GJ07218</VEHICLENUMBER>
                                 <VEHICLETYPE>Regular</VEHICLETYPE>
                                 <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
                                </TRANSPORTDETAILS.LIST>
@@ -152,7 +152,7 @@
                                <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                 <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                </OLDAUDITENTRYIDS.LIST>
-                               <LEDGERNAME>BALAJI FASTNERS</LEDGERNAME>
+                               <LEDGERNAME>ACCURATE ENTERPRISE</LEDGERNAME>
                                <GSTCLASS/>
                                <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                <LEDGERFROMITEM>No</LEDGERFROMITEM>
@@ -161,37 +161,51 @@
                                <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
                                <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                               <AMOUNT>-87664.00</AMOUNT>
+                               <AMOUNT>-2478.00</AMOUNT>
                                <BILLALLOCATIONS.LIST>
                                 <NAME>SMI/8/22-23</NAME>
                                 <BILLTYPE>New Ref</BILLTYPE>
                                 <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
-                                <AMOUNT>-87664.00</AMOUNT>
+                                <AMOUNT>-2478.00</AMOUNT>
                               </BILLALLOCATIONS.LIST>
                               </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                   <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                  </OLDAUDITENTRYIDS.LIST>
-                                 <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
-                                 <LEDGERNAME>SGST</LEDGERNAME>
-                                 <METHODTYPE>GST</METHODTYPE>
+                                 <LEDGERNAME>S Freight Outward</LEDGERNAME>
                                  <GSTCLASS/>
+                                 <GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY>
                                  <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                  <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                                 <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                                 <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
                                  <ISPARTYLEDGER>No</ISPARTYLEDGER>
                                  <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                 <ROUNDLIMIT> 1</ROUNDLIMIT>
-                                 <AMOUNT>6,686.00</AMOUNT>
-                                 <VATEXPAMOUNT>6,686.00</VATEXPAMOUNT>
-                                 </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
+                                 <AMOUNT>100.00</AMOUNT>
+                                 <VATEXPAMOUNT>100.00</VATEXPAMOUNT>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                 <RATEDETAILS.LIST>
+                                  <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                 </RATEDETAILS.LIST>
+                                </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                   <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                  </OLDAUDITENTRYIDS.LIST>
                                  <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
-                                 <LEDGERNAME>CGST</LEDGERNAME>
+                                 <LEDGERNAME>IGST</LEDGERNAME>
                                  <METHODTYPE>GST</METHODTYPE>
                                  <GSTCLASS/>
                                  <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
@@ -202,14 +216,14 @@
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                  <ROUNDLIMIT> 1</ROUNDLIMIT>
-                                 <AMOUNT>6,686.00</AMOUNT>
-                                 <VATEXPAMOUNT>6,686.00</VATEXPAMOUNT>
+                                 <AMOUNT>378.00</AMOUNT>
+                                 <VATEXPAMOUNT>378.00</VATEXPAMOUNT>
                                  </LEDGERENTRIES.LIST><ALLINVENTORYENTRIES.LIST>
                                       <BASICUSERDESCRIPTION.LIST TYPE="String">
-                                       <BASICUSERDESCRIPTION>CuZn37 129 TH</BASICUSERDESCRIPTION>
+                                       <BASICUSERDESCRIPTION>CuZn40 0.2 MM</BASICUSERDESCRIPTION>
                                       </BASICUSERDESCRIPTION.LIST>
                                       <STOCKITEMNAME>Brass Wire</STOCKITEMNAME>
-                                      <BASICNUMPACKAGES>2</BASICNUMPACKAGES>
+                                      <BASICNUMPACKAGES>1</BASICNUMPACKAGES>
                                       <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                       <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                       <ISAUTONEGATE>No</ISAUTONEGATE>
@@ -218,10 +232,10 @@
                                       <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
                                       <ISPRIMARYITEM>No</ISPRIMARYITEM>
                                       <ISSCRAP>No</ISSCRAP>
-                                      <RATE>615.00/kgs</RATE>
-                                      <AMOUNT>74292.00</AMOUNT>
-                                      <ACTUALQTY> 120.8 kgs</ACTUALQTY>
-                                      <BILLEDQTY> 120.8 kgs</BILLEDQTY>
+                                      <RATE>20.00/kgs</RATE>
+                                      <AMOUNT>2000.00</AMOUNT>
+                                      <ACTUALQTY> 100 kgs</ACTUALQTY>
+                                      <BILLEDQTY> 100 kgs</BILLEDQTY>
                                       <BATCHALLOCATIONS.LIST>
                                        <GODOWNNAME>Main Location</GODOWNNAME>
                                        <BATCHNAME>Primary Batch</BATCHNAME>
@@ -229,9 +243,9 @@
                                        <ORDERNO/>
                                        <TRACKINGNUMBER/>
                                        <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
-                                       <AMOUNT>74292.00</AMOUNT>
-                                       <ACTUALQTY> 120.8 kgs</ACTUALQTY>
-                                       <BILLEDQTY> 120.8 kgs</BILLEDQTY>
+                                       <AMOUNT>2000.00</AMOUNT>
+                                       <ACTUALQTY> 100 kgs</ACTUALQTY>
+                                       <BILLEDQTY> 100 kgs</BILLEDQTY>
                                      </BATCHALLOCATIONS.LIST>
                                       <ACCOUNTINGALLOCATIONS.LIST>
                                        <OLDAUDITENTRYIDS.LIST TYPE="Number">
@@ -246,7 +260,7 @@
                                        <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                        <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                        <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                       <AMOUNT>74292.00</AMOUNT>
+                                       <AMOUNT>2000.00</AMOUNT>
                                        </ACCOUNTINGALLOCATIONS.LIST>
                                       </ALLINVENTORYENTRIES.LIST>
 

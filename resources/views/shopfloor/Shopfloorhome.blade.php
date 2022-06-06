@@ -1,3 +1,5 @@
+@extends('layouts.plane')
+@section('body')
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,13 +9,19 @@
 <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
 <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
 
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js" integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossorigin="anonymous"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.2/js/bootstrap.min.js" integrity="sha384-alpBpkh1PFOepccYVYDB4do5UnbKysX5WZXm3XxPqe5iKTfUKjNkCk9SaVuEZflJ" crossorigin="anonymous"></script>
+
+<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
 
-<link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
 
+<link rel="stylesheet"  href="{{asset('css/styles.css')}}"  />
+<link href="{{asset('css/bootstrap.min.css')}}"  rel="stylesheet"/>
+
+</head>
 <style>
   a.btn{
     font-size:14px;
@@ -22,19 +30,89 @@
   .modal{
     z-index:2002;
   }
-</style>   
-<title>Dashboard</title>
-<hr>
+</style>  
 
-</head>
-<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+<a class="navbar-brand" href="{{ url ('/sales_order/main') }}"><img src="{{ asset('images/finallogo.png') }}" alt="SMINDS"  style='padding-left:0px;margin-left:0px;width:90px;'></a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
 
-<h1>Shopfloor Dashboard</h1>
-<hr>
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item active">
+        <a class="nav-link"  href="{{ url ('/wo_galai') }}">वर्क आर्डर - गलाय<span class="sr-only">(current)</span></a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url ('/Annealing') }}">तपाई</a>
+      </li>
 
-</body>
-</html>
+      <li class="nav-item">
+        <a class="nav-link"  href="{{ url ('/Draw') }}">ड्रॉ एन्ट्री</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link"  href="{{ url ('/Draw/planning') }}"> ड्रॉ प्लानिंग</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link"  href="{{ url ('/Draw/Rolling') }}">रोलिंग रेकॉर्ड </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url ('/casted_weight') }}">भट्टी वजन </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन </a>
+      </li>
+      
+      <li class="nav-item">
+        <a class="nav-link"   href="{{ url ('/melting/weight') }}">गलाइ मेला </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link"   href="{{ url ('/weight_calibration') }}">वजनकाटा कॅलिब्रेशन </a>
+      </li>
+
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          {{ Auth::user()->name }}
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+
+           <li class="nav-item"><a class="nav-link"  href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
+           <b> {{ __('Logout') }} </b></a></li>
+           <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+             @csrf
+            </form>
 
 
 
+          </ul>
+      </li>
+      
+      
+    </ul>
+    
+  </div>
+</nav>
+
+<div  class="container">
+
+@yield('section')
+
+ 
+</div>
+</div>
+@stop
+@section('js')
+<script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
+<script text="javascript">
+setInterval(function(){
+$(".blinker").fadeOut(500).fadeIn(500)
+}, 1000);
+</script>
+
+@endsection
 

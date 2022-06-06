@@ -215,8 +215,8 @@ label {
                 <div class="form-group" >
               					  <label class="col-md-4 control-label"></label>
               					  <div class="col-md-12">
-              						<button type="submit" class="btn btn-warning" name="submit" value="view" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button>
-              						<button type="submit" class="btn btn-warning" name="submit" value="send" style='font-size:16px'>Send<span class="glyphicon glyphicon-send"></span></button>
+              						<button type="submit" class="btn btn-warning" name="submit" value="view" onclick="return validateProforma();" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button>
+              						<button type="submit" class="btn btn-warning" name="submit" value="send" onclick="return validateProforma();" style='font-size:16px'>Send<span class="glyphicon glyphicon-send"></span></button>
               					  </div>
               	</div>
                 </center>
@@ -295,17 +295,17 @@ label {
                         if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
                                 { 
                                                 //markup += "<option>"+ size_array[i].shape +"</option>";  
-                                              if(size_array[i].size_mm  !='')
+                                              if(size_array[i].size_mm  !='' && size_array[i].size_mm  > 0)
                                               { 
                                               markup += "<option>"+ size_array[i].size_mm +"</option>";
                                               }
                                               
-                                              if(size_array[i].size_th  !='')
+                                              if(size_array[i].size_th  !='' && size_array[i].size_th > 0)
                                               { 
                                               markup += "<option>"+ size_array[i].size_th +"</option>";
                                               }
                                               
-                                              if(size_array[i].SWG  !='')
+                                              if(size_array[i].SWG  !='' && size_array[i].SWG > 0)
                                               { 
                                               markup += "<option>"+ size_array[i].SWG +"</option>";
                                               }
@@ -314,15 +314,15 @@ label {
                                 }
                        if(size_array[i].shape == 'Shape')
                               {
-                                  if(size_array[i].size_mm  !='' && size_array[i].size_mmw !='')
+                                  if(size_array[i].size_mm  !=''  && size_array[i].size_mm  !='' > 0  && size_array[i].size_mmw !='' && size_array[i].size_mmw > 0)
                                   { 
                                     markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
                                   }
-                                  if(size_array[i].size_th  !='' && size_array[i].size_thw !='')
+                                  if(size_array[i].size_th  !='' && size_array[i].size_th > 0 && size_array[i].size_thw !='' && size_array[i].size_thw > 0)
                                   { 
                                   markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
                                   } 
-                                  if(size_array[i].SWG  !='' && size_array[i].size_SWGw !='')
+                                  if(size_array[i].SWG  !='' &&  size_array[i].SWG > 0  && size_array[i].size_SWGw !='' &&  size_array[i].size_SWGw > 0)
                                   { 
                                   markup += "<option>"+ size_array[i].SWG +  " X "  + size_array[i].SWGw + "</option>";
                                   }
@@ -337,39 +337,184 @@ label {
                     }
 
                   }
-              </script>
-              <script>
-              function validsize(size)
-              {
-                var y = size.parentNode.parentNode.rowIndex;
-                var x = document.getElementById("myTable").rows[y].cells;
-                var row = $(size).closest('tr');
+</script>
+<script>
+  //Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width   
+function validsize(size)
+{
+  //alert('in function validsize');
+  var y = size.parentNode.parentNode.rowIndex;
+  var x = document.getElementById("myTable").rows[y].cells;
+  var row = $(size).closest('tr');
+  var size_flag = 0;
 
-                var size_flag = 0;
-                //alert('hello');
-                    //code commented by anjali omkar :26/02/2022 : related to jira task SMI 106 
-                    
-                   /* for(var size_for=0; size_for < size_array.length;size_for++)
+        let text      = row.find('.size').val();
+        let finaltext = text.replace(" ", "");   //   console.log(finaltext);
+       
+        let position1 = finaltext.search("X");
+        let position2 = finaltext.search("\\*");
+        
+        //console.log(position1);  console.log(position2);
+        
+        const myArray = [];
+
+        var selected_thickness = '';
+        var selected_width     = '';
+
+           if(position1 > 0)
+            {
+              myArray.push(finaltext.split("X"));
+            }
+           else if(position2 > 0)
+            {
+              myArray.push(finaltext.split("\\*"));
+            }
+           else
+            {
+              console.log('round');
+            }  
+
+           
+
+  if(position1 > 0 || position2 > 0)  // if shape is shape
+        {
+         
+            selected_thickness = myArray[0][0].replace(" ", ""); 
+            selected_width     = myArray[0][1].replace(" ", ""); 
+
+        // alert('in position1 > 0 || position2 > 0');
+          for(var size_for=0; size_for < size_array.length;size_for++)
+          {
+            
+           
+              if((size_array[size_for].size_mm == selected_thickness) && (size_array[size_for].size_mmw == selected_width))
                   {
-                    if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
-                    {
-                       size_flag = 1;
-                      break;
-                    }
-                    else
-                    {
-                       size_flag = 0;
-                    }
+                   
+                        //alert('data matching');
+                        size_flag = 1;
+                        break;
+                       
                   }
-                  if(size_flag == 0 && row.find('.size').val() != '')
+               else if((size_array[size_for].size_th == selected_thickness) && (size_array[size_for].size_thw == selected_width))
                   {
-                    alert('please Enter Valid size');
-                    row.find('.size').val('');
-                    row.find('.size').focus();
+                   
+                        //alert('data matching');
+                        size_flag = 1;
+                        break;
+                       
+                  }
+                else
+               {
+                 size_flag = 0;
+               } 
+          }
+              
+        } 
+    else{   // if shape is round
+          for(var size_for=0; size_for < size_array.length;size_for++)
+            {      
 
-                  } */
-              }
-              //function added by Anjali Omkar :
+                      if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
+                      {
+                        size_flag = 1;
+                        break;
+                      }
+                      else
+                      {
+                        size_flag = 0;
+                      }
+                
+                
+            }
+        }    
+   
+    if(size_flag == 0 && row.find('.size').val() != '')
+    {
+      alert('please Enter Valid size');
+      row.find('.size').val('');
+      //row.find('.size').focus();
+    }
+}
+
+
+
+//=========================================================================================================================================
+//Anjali Omkar : 02-06-2022 : SMI-142 : add validation function to view and send button
+
+function validateProforma() 
+ {
+  var nooftableRows = document.getElementById("myTable").rows.length;
+
+var company = document.getElementById('company1').value;
+        if(company == '')
+        {
+          alert('Please Select Company Name');
+          $('#company1').focus();
+          return false;
+        }
+        else
+        {
+          if((nooftableRows <=1))
+          {
+            alert('Please add at least one row to quotation table');
+            return false;
+          }
+          else
+          {
+            $flag = 0;
+            for(var i= 1 ; i< nooftableRows  ; i++)
+                  {
+                            var x   = document.getElementById("myTable").rows[i].cells  ;
+                            var row = $(x).closest('tr');
+                            //1                            
+                            if(row.find('.modelcode').val() == '')
+                            {
+                              alert('Please Select Composition');
+                              $(row.find('.modelcode')).focus();
+                              flag = flag + 1;
+                              return false;
+                            }
+                            else if(row.find('.size').val() == '')
+                            {
+                              alert('Please Enter Size');
+                              $(row.find('.size')).focus();
+                              flag = flag + 1;
+                              return false;
+                            }
+                            else if(row.find('.qty').val() == '')
+                            {
+                              alert('Please Enter Quantity');
+                              $(row.find('.qty')).focus();
+                              flag = flag + 1;
+                              return false;
+                            }
+                            else if(row.find('.rate').val() == '')
+                            {
+                              alert('Please Enter Rate');
+                              $(row.find('.rate')).focus();
+                              flag = flag + 1;
+                              return false;
+                            }
+                           //1
+                  }
+
+                  if(flag == 0)
+                  {
+                    return true;
+                  }
+                  else
+                  {
+                    return false;
+                  }
+          
+          }
+          
+        }
+ }
+
+ //====================================================================================================================================
+
+ //function added by Anjali Omkar :
  function deleteRow(x)
 {
         var index = document.getElementById("myTable").rows.length;

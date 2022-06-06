@@ -30,8 +30,6 @@ public function getRollingdata(request $request)
 
   $q = intval($request->q);
 
-  
-
   $wocheckdata  =DB::table('rolling')
                  ->where('rolling_id' , $q)
                  ->where('status' , 'Started')
@@ -386,6 +384,15 @@ $WOsForMachine7 = DB::table('draw')
                                             'WT' => $concat_WT ,
                                             'planning_status' => 'planned'
                                           ]);
+
+                                           //Anjali Omkar : 23-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
+                                          DB::table('work_orders')
+                                          ->where('id', $NewWo)
+                                          ->update([
+                                            'WO_process_status'=>'draw'
+                                          ]);
+
+
                                       }
                                     else
                                       {
@@ -501,22 +508,22 @@ $WOsForMachine7 = DB::table('draw')
       //if ($flag == 1)
 
       {
-      echo "<div  class='table-responsive' style='overflow:auto;'>";
+      echo "<div  class='table-responsive' style='overflow:auto;width:98%'>";
 
       echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;' id='wotable'>";
       echo "<thead>";
       echo "<tr>";
-                   echo "<th style='width:70px'>WO <br> (वर्क आर्डर न.) </th>";
+                   echo "<th style='width:50px'>WO <br> (वर्क आर्डर न.) </th>";
 
-                    echo "<th style='width:70px'>Composition <br> (कम्पोझीशन)</th>";
-                    echo "<th style='width:70px'>WO Size <br> (वर्क आर्डर साइज) </th>";
-                    echo "<th style='width:70px'>Inlet Wire Size <br> (स्टार्ट साइज)</th>";
-                    echo "<th style='width:70px'>Die Size <br> (डाई साइज)</th>";
-                    echo "<th style='width:70px'>Quantity <br> (वजन)</th>";
+                    echo "<th style='width:50px'>Composition <br> (कम्पोझीशन)</th>";
+                    echo "<th style='width:50px'>WO Size <br> (वर्क आर्डर साइज) </th>";
+                    echo "<th style='width:50px'>Inlet Wire Size <br> (स्टार्ट साइज)</th>";
+                    echo "<th style='width:50px'>Die Size <br> (डाई साइज)</th>";
+                    echo "<th style='width:50px'>Quantity <br> (वजन)</th>";
 
-                    echo "<th style='width:70px'>Status <br> (स्टेटस)</th>";
+                    echo "<th style='width:50px'>Status <br> (स्टेटस)</th>";
 
-                    echo "<th style='width:70px'><a class='btn btn-success' title='Add' style='font-size:14px;' onclick='insertRow();'>
+                    echo "<th style='width:50px'><a class='btn btn-success' title='Add' style='font-size:14px;' onclick='insertRow();'>
                                     + </a></th>";
       echo "</tr>";
       echo "</thead>";
@@ -897,7 +904,19 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                             DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time,	planning_status)
                                                         values(?,?,?,?,?,?,?,?)',[$machine,$batch,$tempwoid,$Start_Size,$Die_Size,$WT,$Start, 'Started']);
                         }
-                              return \App::make('redirect')->back();
+                             
+                         //Anjali Omkar : 23-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
+                        if($tempwoid > 0)
+                        {
+                              DB::table('work_orders')
+                              ->where('id', $tempwoid)
+                              ->update([
+                                'WO_process_status'=>'draw'
+                              ]);
+                        }
+                         
+                        
+                        return \App::make('redirect')->back();
                       }
 
                 		}
@@ -929,6 +948,25 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                               'End_Time' => $stop ,
                               'planning_status' => 'finished'
                    ]);
+
+                   //Anjali Omkar : 23-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column
+                   $FetchWorkOrderID = DB::table('draw') //fetch work order id
+                   ->select('wo_no')
+                   ->where('draw_id',$posteddrawID)
+                   ->get();
+
+                  $tempwoid  =  $FetchWorkOrderID[0]->wo_no;                    
+                  
+                  if($tempwoid > 0)
+                   {
+                         DB::table('work_orders')
+                         ->where('id', $tempwoid)
+                         ->update([
+                           'WO_process_status'=>'draw'
+                         ]);
+                   }
+
+
                   exec("C:\python34\python C:\Users\admin\PycharmProjects\reset_draw_counters\move_draw_to_registers.py $machine");
               		return \App::make('redirect')->back();
             }//end stop
@@ -942,7 +980,9 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
 //dispay data format function
 public function data(request $request)
 {
-      $q = intval($request->q);
+       error_reporting(0);
+
+       $q = intval($request->q);
       $dflag=0;  $density  = 0;
 
      /* $WOsForMachine = DB::table('draw')
@@ -964,9 +1004,9 @@ $originalrows = count($WOsForMachine);
 if(count($WOsForMachine) > 0) //{ $flag = 1; }
 
 {
-echo "<div  class='table-responsive' style='overflow:auto;'>";
+echo "<div class='table-responsive' style='overflow:scroll;'>";
 
-echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;' id='wotable' border='1'>";
+echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;overflow:scroll' id='wotable' border='1'>";
 echo "<thead>";
 echo "<tr>";
              echo "<th style='width:70px'>(वर्क आर्डर न.)<br>WO</th>";
@@ -1010,7 +1050,8 @@ foreach($WOsForMachine AS $key => $value)
                   }
 echo "</tbody>";
 
-echo "</table><br><br>";
+echo "</table></div>
+<br><br>";
 
 
 $dflag= 0;
@@ -1106,7 +1147,7 @@ $dflag= 0;
                               echo "<td style='padding-right:9px'><center><input class='form-control' type='number' id='machine_no' name='machine_no' value='".$q."' readonly  ></center></td>";
 
                               echo "<td style='padding-right:9px'><center>
-                                    <select class='form-control' name='wo_id' id='wo_id' required  onchange='showdrawcompo(this);showsdrawinletwiresize(this);showdrawdiesize(this);' >";
+                                    <select class='form-control' name='wo_id' id='wo_id' required style='width:100px' onchange='showdrawcompo(this);showsdrawinletwiresize(this);showdrawdiesize(this);' >";
                                     echo "<option value=''>Select</option>";
 
                                     foreach ($cw_array as $key1 => $value)
@@ -1117,12 +1158,8 @@ $dflag= 0;
                                     echo "</select>";
                                     echo "</center>
                                    </td>";
-                                  echo "<td style='padding-right:9px'>";
-                                  /* <select class='form-control' name='batch_no' id='batch_no' required  >";
-                                  for($i = 0; $i < count($composition_list);$i++){
-                                  echo "<option value=".$composition_list[$i].">".$composition_list[$i]."</option>";
-                                  }
-                                  echo "</select> */
+                                  echo "<td style='padding-right:9px'><center>";
+                                  
 
                                   echo "<input class='form-control' type='text' id='batch_no' name='batch_no' required readonly='true' >";
 
@@ -1177,7 +1214,7 @@ $dflag= 0;
         			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' name='Die_Size' id='Die_Size' step='any' value='".$array[$key]->Die_size."' readonly='true'  required></center></td>";
         			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='any' name='WT' id='WT' value='".$weight_of_wire."' ></center></td>";
         		//Anjali omkar :20-4-22:Onclick of stop button added validation to restrict zero and blank entry in weight control	
-					echo "<td style='padding-right:9px'><center><input class='form-control' type='submit' name='Stop' id='Stop' class='Stop'  onclick='return checkdrawweight();' value='Stop/ख़तम'  ></button></center></td>";
+					echo "<td style='padding-right:9px'><center><input class='btn btn-danger' type='submit' name='Stop' id='Stop' class='Stop'  onclick='return checkdrawweight();' value='Stop/ख़तम'  ></button></center></td>";
         			echo "</tr>";
         		}//end foreach
         	}//end if
@@ -1186,7 +1223,7 @@ $dflag= 0;
         		echo "<tr>";
         		echo "<td style='padding-right:9px'><center><input class='form-control' type='number' name='Die_Size' id='Die_Size' step='0.01' required readonly='true' ></center></td>";
         		echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='0.01' name='WT' id='WT' ></center></td>";
-        		echo "<td style='padding-right:9px'><center><input type='submit' name='Start' id='Start' class='Start' value='Start/शुरू' ></button></center></td>"; //onclick='return CheckWOstatus();'
+        		echo "<td style='padding-right:9px'><center><input type='submit' name='Start' id='Start' class='Start btn btn-success' value='Start/शुरू' ></button></center></td>"; //onclick='return CheckWOstatus();'
         		echo "</tr>";
         	}//end else
         	echo "</table></div>";

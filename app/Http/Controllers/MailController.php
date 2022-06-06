@@ -722,11 +722,11 @@ class MailController extends Controller
             
             if($MonthNo >= 4)
               {
-                 $YrRef = substr($CurrentYrRef,2,2).substr($NextYrRef,2,2);
+                 $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
               }
             else
               {
-                $YrRef = substr($PrevYrRef,2,2).substr($CurrentYrRef,2,2);
+                $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
               }  
 
              $main = $request->submit;
@@ -1095,8 +1095,12 @@ class MailController extends Controller
       <br>Best Regards
       <br>Pinky
       <br>CRM Team";
+        $public_path = public_path();
+        $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
         //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name 
-        $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
+        //Anjali Omkar : 26-05-2020 : SMI-142 : Add relative path to quotation code
+        $file    = $public_path.'\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
+       // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
         $data=array(
           'to_email'=>$email,
           'messages'=>$comment,
@@ -1172,11 +1176,11 @@ class MailController extends Controller
         
         if($MonthNo >= 4)
           {
-             $YrRef = substr($CurrentYrRef,2,2).substr($NextYrRef,2,2);
+             $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
           }
         else
           {
-            $YrRef = substr($PrevYrRef,2,2).substr($CurrentYrRef,2,2);
+            $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
           }  
 
 
