@@ -157,9 +157,10 @@
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
             <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Mela </a></li>
-            <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
+            <!-- //Anjali omkar : 02-05-22 : SMI-130 : Route for weight calibration Screen -->
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
-            
+            <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       --> 
+            <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
 
 
           </ul>

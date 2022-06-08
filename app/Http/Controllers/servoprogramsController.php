@@ -16,6 +16,60 @@ use Auth;
 
 class servoprogramsController extends Controller
 {
+    //Anjali Omkar : 07-06-2022 : SMI-143 : Design servo_load page under shopfloor menu
+
+    public function servo_load(request $request)
+    {
+      $pending_mso  = 0; 
+      if ($request->isMethod('get'))
+          {
+            $New_switch1 = 1;
+          	$New_switch2 = 3;
+            return view('servo_programs.servo_load',compact('pending_mso', 'New_switch1' ,'New_switch2'));
+          }
+      else{
+           // dd($request);
+            $rod_size        = $request->newsizecmb;
+            $composition_val = $request->newcompositioncmb;
+
+            $sw1_param       = $request->newswitch1text;
+            $sw2_param       = $request->newswitch2text;
+
+            $min_temp = 37;
+            $max_temp = 47;
+            $sw1 = 0;
+            $sw2 = 0;
+            //echo $compo;
+            $compo_substr= substr($composition_val,0,4);
+                       
+         
+            DB::table('servo_latest_loaded')
+                          ->where('switch1',$sw1_param)
+                          ->where('switch2',$sw2_param)
+                          ->update([
+                                     'composition' => $composition_val , 
+                                     'size' => $rod_size , 'min_temp' =>$min_temp , 
+                                     'max_temp'=> $max_temp
+                                    ]);
+
+            exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
+
+            
+                                    if($ret == 2000 || $ret == 3000)
+                                    {
+                                      $msg = " मशीन  1 बंद है ";
+                                      echo "<script type='text/javascript'>alert('$msg');</script>";
+                                    }
+                                    else{
+                                      $msg = "सेट हो गया -1";
+                                      echo "<script type='text/javascript'>alert('$msg');</script>";
+                                    }
+
+            return \App::make('redirect')->back();
+          }      
+    }
+
+    //===================================================================================================
     public function servo_programs(request $request)
     {
        // error_reporting(0);  
