@@ -197,7 +197,12 @@ Route::group(['middleware' => ['auth']], function ()
           //Anjali omkar 20-04-22 :SMI-128 : Route for servo programs screen
           Route::group(['prefix' =>'servo_programs'], function () {
 		              Route::match(['get', 'post'],'/', 'servoprogramsController@servo_programs');
+                   //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen      
+                  Route::match(['get', 'post'],'servo_load', 'servoprogramsController@servo_load');
+                  //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load report screen 
+                  Route::match(['get', 'post'],'servo_load_report', 'servoprogramsController@servo_load_report');
           });
+
 
           //Anjali omkar 24-04-22:SMI-129 : Route for Melting energy meter Screen
           Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
@@ -206,7 +211,13 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index');
 
           //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen
-          Route::match(['get', 'post'], 'weight_calibration', 'WeightCalibrationController@index');
+          Route::group(['prefix' =>'weight_calibration'], function () {
+            Route::match(['get', 'post'],'/', 'WeightCalibrationController@index');
+            
+            //Anjali omkar : 08-06-22 :SMI-144 : Route for weight_calibration report screen 
+            Route::match(['get', 'post'],'weight_calibration_report', 'WeightCalibrationController@weight_calibration_report');
+          });
+          //  Route::match(['get', 'post'], 'weight_calibration', 'WeightCalibrationController@index');
 
 
 

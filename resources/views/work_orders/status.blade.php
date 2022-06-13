@@ -98,6 +98,22 @@ label {
 
         </div>
 
+
+  <!-- Anjali Omkar : 13-06-2022 : SMI-144 : Add status cmb  -->
+  <div>
+  <label style='font-weight: normal;font-size: 13px;'>Status :&nbsp;</label>   
+  <select name="status" id="status"  class="form-control input-sn">
+  <option value=''>Select</option>
+
+  <option value='ready' <?php if($status == 'ready') { ?> selected ="selected" <?php } ?> >Ready</option>
+  <option value='draw_planned' <?php if($status == 'draw_planned') { ?> selected ="selected" <?php } ?> >Draw-Planned</option>
+  <option value='draw_started' <?php if($status == 'draw_started') { ?> selected ="selected" <?php } ?>>Draw-Started</option>
+  <option value='draw_finished' <?php if($status == 'draw_finished') { ?> selected ="selected" <?php } ?>>Draw-Finished</option>
+  <option value='annealing' <?php if($status == 'annealing') { ?> selected ="selected" <?php } ?>>Annealing</option>
+  <option value='invoice_gen' <?php if($status == 'invoice_gen') { ?> selected ="selected" <?php } ?>>Invoice- Generated</option>
+  </select>  
+  </div>     
+
         <div><button type="submit" id="login-button" class="btn btn-primary" style="margin-top:0px">Submit</button></div>
 
 <div><input type="submit" id="submit" name='submit' class="btn btn-primary" style="margin-top:0px" value='Clear Selection'></div>
@@ -110,6 +126,8 @@ label {
 <br>
 
 <?php
+      //  print_r($temparr);
+       //echo $status ;
     // print_r($drawarr);
      // foreach($drawarr as $key=>$value)
        // {
@@ -142,6 +160,13 @@ label {
           echo $value[size] ; echo '<br>';
           echo $value[WT] ; echo '<br>';         
         }  */
+
+        /* foreach($work_orders as $key => $value)
+        {
+         echo $value->tempwoid  ; echo '<br>';
+        } */
+        
+        
      
 ?>
 
@@ -183,7 +208,7 @@ label {
                       Inv_no
         </th>
         <th style="vertical-align:top;width:90px;">
-              Date
+              Inv_Date
         </th>
         <th style="vertical-align:top;width:55px;">
                   inv_Qty
@@ -225,7 +250,7 @@ label {
           <td style="vertical-align: top" align="center">{{$final_data->Quantity}}</td>
 
           <?php
-           if($final_data->WO_process_status == 'ready'  && $temparr[$i] > 0  && $final_data->inv_no =='0')  
+           if($final_data->WO_process_status == 'ready'  && $temparr[$i] > 0  )  
                 {
                   ?>
                   <td style="vertical-align: top;text-align:left"><font color='Green'><b>{{$temparr[$i].' kgs  Ready to Dispatch '}}</b></font></td>
@@ -240,7 +265,7 @@ label {
                         <?php
                          foreach($drawarr as $key=>$value)
                          {//foreach starts
-                                  if(count($value[Started]) > 0  && $key == $final_data->tempwoid)
+                                  if((count($value[Started]) > 0  && $key == $final_data->tempwoid ) || ($status == 'draw_started' && $key == $final_data->tempwoid))
                                   {?>
                                         <P style="color:blue"><b>It is running in Draw Machine No 
                                         <?php
@@ -259,7 +284,7 @@ label {
                                   }
                                   
 
-                                  elseif(count($value[planned]) > 0  &&  count($value[Started]) <= 0  && $key == $final_data->tempwoid)
+                                  elseif((count($value[planned]) > 0  &&  count($value[Started]) <= 0  && $key == $final_data->tempwoid) || ($status == 'draw_planned' && $key == $final_data->tempwoid))
                                   {?>
                                         <p style="color:orange" ><b>It is planned in Draw Machine No 
                                         <?php
@@ -277,7 +302,7 @@ label {
                                     <?php
                                   }
 
-                                  elseif(count($value[finished]) > 0  &&  count($value[planned]) <=0 && count($value[Started]) <= 0 && $key == $final_data->tempwoid)
+                                  elseif((count($value[finished]) > 0  &&  count($value[planned]) <=0 && count($value[Started]) <= 0 && $key == $final_data->tempwoid) || ($status == 'draw_finished' && $key == $final_data->tempwoid))
                                   {?>
                                         <p style="color:brown" ><b>It is finished in Draw Machine No 
                                         <?php
@@ -322,6 +347,7 @@ label {
                          }   
                      } 
                 }  
+
          
             else   
                 {
@@ -345,11 +371,14 @@ label {
                   <?php
                 }
 
-                if($final_data->inv_no != 0)
+                if($final_data->inv_no > 0) 
                 {
+                
                    ?>
                    <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->inv_no}}</b></td>
-                   <?php
+                   <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{ date('d-m-Y',strtotime($final_data->invdate))}}</b></td>
+                   <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->final_qty}}</b></td>
+                  <?php
                 }
                 else
                 {
@@ -358,21 +387,21 @@ label {
                    <?php
 
                 }
-                if($final_data->date != '')
+                /* if($final_data->date != '')
                 {   
                    ?>
                    <td style="vertical-align: top;text-align:left"  colspan="3"><font color='RED'><b>Invoice is Not Generated</b></font></td>
                    <?php
 
-                }
-                if($final_data->final_qty != '')
+                } */
+                /* if($final_data->final_qty != '')
                 {
                   ?>
                    <td style="vertical-align: top" align="center"><font color='GREEN'><b>{{$final_data->final_qty}}</b></td>
                   <?php
 
                 }
-
+               */
                 $total=$total + $final_data->Quantity;
                 $i++;
                 ?>

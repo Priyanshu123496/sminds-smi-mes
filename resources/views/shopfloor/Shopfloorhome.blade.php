@@ -30,10 +30,14 @@
   .modal{
     z-index:2002;
   }
+  .nav-link{
+    font-size:13px;
+    padding:0px;
+  }
 </style>  
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-<a class="navbar-brand" href="{{ url ('/sales_order/main') }}"><img src="{{ asset('images/finallogo.png') }}" alt="SMINDS"  style='padding-left:0px;margin-left:0px;width:90px;'></a>
+<nav class="navbar navbar-expand-lg navbar-light bg-light" style='padding:0px;'>
+<a class="navbar-brand" href="{{ url ('/sales_order/main') }}" style="padding:0px"><img src="{{ asset('images/finallogo.png') }}" alt="SMINDS"  style='padding:0px;margin-left:0px;width:90px;'></a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
   </button>
@@ -41,38 +45,42 @@
   <div class="collapse navbar-collapse" id="navbarSupportedContent">
     <ul class="navbar-nav mr-auto">
       <li class="nav-item active">
-        <a class="nav-link"  href="{{ url ('/wo_galai') }}">वर्क आर्डर - गलाय<span class="sr-only">(current)</span></a>
+        <a class="nav-link"  href="{{ url ('/wo_galai') }}">वर्क आर्डर - गलाय (Wo V/S Galai)<span class="sr-only">(current)</span></a>
       </li>
       <li class="nav-item">
-        <a class="nav-link" href="{{ url ('/Annealing') }}">तपाई</a>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link"  href="{{ url ('/Draw') }}">ड्रॉ एन्ट्री</a>
+        <a class="nav-link" href="{{ url ('/Annealing') }}">तपाई (Annealing)</a>
       </li>
 
       <li class="nav-item">
-        <a class="nav-link"  href="{{ url ('/Draw/planning') }}"> ड्रॉ प्लानिंग</a>
+        <a class="nav-link"  href="{{ url ('/Draw') }}">ड्रॉ एन्ट्री  (Draw Entry)</a>
       </li>
 
       <li class="nav-item">
-        <a class="nav-link"  href="{{ url ('/Draw/Rolling') }}">रोलिंग रेकॉर्ड </a>
+        <a class="nav-link"  href="{{ url ('/Draw/planning') }}"> ड्रॉ प्लानिंग (Draw Planning)</a>
       </li>
 
       <li class="nav-item">
-        <a class="nav-link" href="{{ url ('/casted_weight') }}">भट्टी वजन </a>
+        <a class="nav-link"  href="{{ url ('/Draw/Rolling') }}">रोलिंग रेकॉर्ड (Rolling Record)</a>
       </li>
 
       <li class="nav-item">
-        <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन </a>
+        <a class="nav-link" href="{{ url ('/casted_weight') }}">भट्टी वजन (Casted Weight)</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting Wt)</a>
       </li>
       
       <li class="nav-item">
-        <a class="nav-link"   href="{{ url ('/melting/weight') }}">गलाइ मेला </a>
+        <a class="nav-link"   href="{{ url ('/melting/weight') }}">गलाइ मेला (Galai Mela)</a>
       </li>
 
       <li class="nav-item">
-        <a class="nav-link"   href="{{ url ('/weight_calibration') }}">वजनकाटा कॅलिब्रेशन </a>
+        <a class="nav-link"   href="{{ url ('/weight_calibration') }}">वजनकाटा कॅलिब्रेशन (Weight Calibrate)</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link"   href="{{ url ('/servo_programs/servo_load') }}">सर्वो लोड  (Servo Load)</a>
       </li>
 
       <li class="nav-item dropdown">

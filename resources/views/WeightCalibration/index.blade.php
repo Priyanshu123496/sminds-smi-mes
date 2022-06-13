@@ -74,14 +74,21 @@
      <div class='row' >
             <div class='col-sm-6 col-md-3' ><label>Weight Before Calibration <font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
-                  <input type='text' class='form-control input-sm'   name='weight_beforecalibration' id='weight_beforecalibration' readonly  style='width:100%' onclick="weight(this , document.getElementById('deviceid').value);"/> 
+                  <input type='text' class='form-control input-sm' value ='2'  name='weight_beforecalibration' id='weight_beforecalibration' readonly  style='width:100%' onclick="weight(this , document.getElementById('deviceid').value);"/> 
+            </div>
+     </div>
+
+     <div class='row' >
+            <div class='col-sm-6 col-md-3' ><label>Tare <font style='color:red'>*</font></label></div>
+            <div class='col-sm-6 col-md-9'>
+                  <input type='text' class='form-control input-sm' value ='3'   name='tare' id='tare' readonly  style='width:100%' /> 
             </div>
      </div>
 
      <div class='row' >
             <div class='col-sm-6 col-md-3' ><label>Weight After Calibration <font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
-                  <input type='text' class='form-control input-sm'  name='weight_aftercalibration' id='weight_aftercalibration' readonly  style='width:100%'  onclick="weight(this , document.getElementById('deviceid').value);"/> 
+                  <input type='text' class='form-control input-sm' value ='4'  name='weight_aftercalibration' id='weight_aftercalibration' readonly  style='width:100%'  onclick="weight(this , document.getElementById('deviceid').value);"/> 
             </div>
      </div>
 
@@ -192,6 +199,7 @@ function validate_wtcalibration()
  var vdeviceid                 = document.getElementById('deviceid').value;
  var vweight_on_weighingscale  = document.getElementById('weight_on_weighingscale').value;
  var vweight_beforecalibration = document.getElementById('weight_beforecalibration').value;
+ var vtare                     = document.getElementById('tare').value;
  var vweight_aftercalibration  = document.getElementById('weight_aftercalibration').value;
   if(vdeviceid == '')
     {
@@ -211,6 +219,12 @@ function validate_wtcalibration()
         document.getElementById('weight_beforecalibration').focus();
         return false;
     }   
+  else if(vtare == '')
+    {
+        alert('Please enter tare .');
+        document.getElementById('tare').focus();
+        return false;
+    }  
   else if(vweight_aftercalibration == '')  
     {
         alert('Please select weight after calibration.');

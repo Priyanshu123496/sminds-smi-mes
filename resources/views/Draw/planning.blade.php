@@ -462,7 +462,7 @@ function confirmdel(id , drawid)
 //============================================================================================================================
 
 function consolidate(){
-       alert('in');
+       //alert('in');
        var originalrows = parseInt(document.getElementById('originalrows').value) ;
        var originalrows = originalrows + 1 ;
        var index = document.getElementById("wotable").rows.length; // find number of rows in table
@@ -471,7 +471,7 @@ function consolidate(){
 
          if(index > originalrows)
           {
-              alert('in condition index > originalrows');
+             // alert('in condition index > originalrows');
             for(var i= originalrows ; i< index ; i++)
             {//for loop
               var x = document.getElementById("wotable").rows[i].cells  ;

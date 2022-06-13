@@ -39,7 +39,7 @@
   
 
   <div class="form-group row">   
-  {!! Form::label("sizetypelabel","Size Type",["class"=>"col-form-label col-md-3"]) !!}
+  {!! Form::label("sizetypelabel","Size Units",["class"=>"col-form-label col-md-3"]) !!}
  
   <div class="col-md-9">      
   {!! Form::select("sizetype",[''=>'Select Size Type',

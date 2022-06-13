@@ -135,7 +135,9 @@
             <li><a class="dropdown-item"   href="{{ url ('/work_order/status') }}">Wo Status</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Spectro/list') }}">Spectro Details</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/sales_order/status') }}">Client Order History</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/menergy') }}">Melting Energy</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/menergy') }}">Melting Energy</a></li> 
+            <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load_report') }}">Servo Load List</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
           </ul>
         </li>
         @endif
@@ -159,7 +161,8 @@
             <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Mela </a></li>
             <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
-            
+              <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       --> 
+              <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
 
 
           </ul>
@@ -201,6 +204,7 @@
              <!-- <li><a class="dropdown-item"   href="{{ url ('/Annealing/annealing_data_process') }}"> Annealing Production Data </a></li> -->
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : Added sub menu for new screen Servo Programs -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
+           
               <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
             </ul>
         </li>
@@ -233,30 +237,6 @@
             <li class="nav-item"><a  class="nav-link"  href="{{ url ('/sales_order/main') }}"><font color='red'><b>New order</b></Font></a></li>
             @endif
 
-
-
-       <!--  <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Dropdown link
-          </a>
-          <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-            <li><a class="dropdown-item" href="#">Action</a></li>
-            <li><a class="dropdown-item" href="#">Another action</a></li>
-            <li><a class="dropdown-item" href="#">Something else here</a></li>
-          </ul>
-        </li>
-
-
-
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Features</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">Pricing</a>
-        </li> -->
 
       </ul>
     </div>

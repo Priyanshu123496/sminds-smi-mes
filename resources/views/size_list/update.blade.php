@@ -8,10 +8,10 @@
 
 <?php 
  //$size_lists;
- //error_reporting(0);
-
+ error_reporting(0);
+ //print_r($size_lists); echo '<br>';
  
- $temp        = $size_lists->sizetype;
+  $temp        = $size_lists->sizetype;
  $SIZEMM      = $size_lists->size_mm; 
  $SIZEMMW     = $size_lists->size_mmw;  
  $SIZETH      = $size_lists->size_th;  
@@ -56,7 +56,7 @@
 
 <div class="modal-body">
 
-            <font color='red'><b>* Mandatory Fields</b></font>
+            <font color='red'><b>* Mandatory Fields <?php  echo "$temp ".$temp ;?> </b></font>
             <div class="form-group row">
                         {!! Form::label("shape","shape",["class"=>"col-form-label col-md-3"]) !!}
                             <div class="col-md-9">
@@ -86,7 +86,7 @@
             
             <div class="form-group row">  
            
-            <label class='col-form-label col-md-3'>Size Type</label>
+            <label class='col-form-label col-md-3'>Size Units</label>
                 <div class="col-md-9">      
                     <select name="sizetype" id="sizetype" oninput="hideshowcontrols(this);" class="form-control">
                         <option value="TH" <?php if( $temp == "TH") {  ?> selected = "selected" <?php } ?> >TH</option>    

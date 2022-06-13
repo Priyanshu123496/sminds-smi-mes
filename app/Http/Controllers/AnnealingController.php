@@ -248,9 +248,11 @@ public function overallprocess(request $request)
      
         $sum=0;
 
-      if($CASTING_STATUS != $CASTING_STATUS_PREV)
-	    {//1
-        if($CASTING_STATUS_PREV == 0 && $CASTING_STATUS == 1)
+     // if($CASTING_STATUS != $CASTING_STATUS_PREV)
+	   // {//1
+       // if($CASTING_STATUS_PREV == 0 && $CASTING_STATUS == 1)
+        
+       if($CASTING_STATUS == 1)
         { //2
               $sql2 = DB::table('coiler_data') 
                     ->orderBy('TIME__C' , 'DESC')
@@ -283,7 +285,7 @@ public function overallprocess(request $request)
                 }
 
         } //2 
-        else if($CASTING_STATUS_PREV == 1 || $CASTING_STATUS_PREV == 2 && $CASTING_STATUS == 0)
+        else if($CASTING_STATUS == 0)
 		    { //2
                   $sql2 = DB::table('coiler_data') 
                   ->orderBy('TIME__C' , 'DESC')
@@ -301,7 +303,7 @@ public function overallprocess(request $request)
                           ]); 
         } //2
 
-      }//1  
+     // }//1  
 
       $sql_casting_water_parameters =  DB::table('melting_water_data_5sec')
                                         ->orderBy('TIME_WD' , 'DESC')
@@ -393,8 +395,8 @@ public function overallprocess(request $request)
 
           if($last_mail_sent_timestamp != '')
            {
-            $from_time = strtotime($last_mail_sent_timestamp);
-            $to_time   = strtotime(now()); 
+            $from_time      = strtotime($last_mail_sent_timestamp);
+            $to_time        = strtotime(now()); 
             $timedifference = round(abs($to_time - $from_time) / 60 , 2); // time in minutes
            }
           // $temp = now();
