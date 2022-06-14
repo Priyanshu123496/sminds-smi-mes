@@ -12,8 +12,43 @@ use Mail;
 use Auth;
 
  //Anjali omkar 2-05-22:SMI-130 :  weight calibration Screen Controller file
+ 
 class WeightCalibrationController extends Controller
 {
+  //Anjali omkar 2-05-22 : SMI-144 : Create screen weight_calibration_report
+  public function weight_calibration_report(request $request)
+  {
+    $pending_mso = 0;
+
+    if($request->isMethod('get'))
+         {
+          $fromdate = '';
+          $todate   = '';
+          $wt_calibrate_qry = DB::select(DB::raw("SELECT * FROM  weight_calibrate ORDER BY id DESC")); 
+         
+          return view('WeightCalibration.weight_calibration_report' , compact('pending_mso','fromdate', 'todate','wt_calibrate_qry'));
+         }
+    else {
+          $fromdate    = $request->from;
+          $todate      = $request->to;
+
+          $qry_txt  = "SELECT * FROM  weight_calibrate WHERE 1";
+
+          if($fromdate != '' && $todate != '')
+          {
+          $qry_txt.=  " AND date(`timestamp`) BETWEEN '".$fromdate."' AND '".$todate."' ";
+          }
+
+          $qry_txt.= " ORDER BY id DESC";
+          
+          $wt_calibrate_qry =  DB::select(DB::raw($qry_txt));
+
+          return view('WeightCalibration.weight_calibration_report' , compact('pending_mso','fromdate', 'todate','wt_calibrate_qry'));
+          //return \App::make('redirect')->back();
+         }     
+  }
+
+
   public function index(request $request)
     { 
          $pending_mso = 0;
@@ -30,9 +65,11 @@ class WeightCalibrationController extends Controller
            $weight_beforecalibration = $request->weight_beforecalibration;
            $weight_aftercalibration  = $request->weight_aftercalibration;
 
-           DB::insert('insert into weight_calibrate(deviceid , weight_on_weighingscale ,  weight_beforecalibration , 	weight_aftercalibration)
-           values(?,?,?,?)',
-           [$deviceid , $weight_on_weighingscale  , $weight_beforecalibration , $weight_aftercalibration ]);
+           $tare                     = $request->tare;
+
+           DB::insert('insert into weight_calibrate(deviceid , weight_on_weighingscale ,  weight_beforecalibration , 	weight_aftercalibration , tare )
+           values(?,?,?,?,?)',
+           [$deviceid , $weight_on_weighingscale  , $weight_beforecalibration , $weight_aftercalibration , $tare ]);
 
            return \App::make('redirect')->back();
          }

@@ -798,9 +798,7 @@ public function to_trans(Request $request)
             ->get();
     $compo_data = DB::table('compositions')
                 ->get();
-      $compo=$request->compo;
-      $size=$request->size;
-      $party=$request->party_name;
+     
       $size_list = DB::table('size_lists')
                     ->orderBy('id','asc')
                     ->get();
@@ -809,7 +807,7 @@ public function to_trans(Request $request)
         $work_orders = DB::table('work_orders')
         ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
         ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
-        ->select('work_orders.*', 'work_orders.id as tempwoid' ,'invoice_det.date','invoice_det.final_qty')
+        ->select('work_orders.*', 'work_orders.id as tempwoid' ,'invoice_det.date AS invdate','invoice_det.final_qty')
         ->where('work_orders.WO_status','pending')
        // ->groupBy('work_orders.id')
         ->get();
@@ -899,13 +897,22 @@ public function to_trans(Request $request)
 
              }
 
+             $status = '';
+
       if($request->isMethod('get'))
           {
-            return view('work_orders.status',compact('annealingarr', 'drawarr' ,'temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
+            return view('work_orders.status',compact('status' , 'annealingarr', 'drawarr' ,'temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
           }
          
       else
          {
+           // dd($request);
+
+           $compo=$request->compo;
+           $size=$request->size;
+           $party=$request->party_name;
+           $status = $request->status;
+
           if($request->submit == 'Clear Selection')
           {
             echo "<script>window.location.replace('/work_order/status')</script>";
@@ -914,7 +921,8 @@ public function to_trans(Request $request)
              $work_orders = DB::table('work_orders')
             ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
             ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
-            ->select('work_orders.*', 'work_orders.id as tempwoid' ,'invoice_det.date','invoice_det.final_qty')
+            ->leftjoin('draw' , 'work_orders.id' , '=' , 'draw.wo_no')          
+            ->select('work_orders.*', 'work_orders.id as tempwoid' ,'invoice_det.date AS invdate','invoice_det.final_qty')
             ->where('work_orders.WO_status','pending');
             if($compo != '')
             {
@@ -928,27 +936,86 @@ public function to_trans(Request $request)
             {
               $work_orders->where('work_orders.party_name',$party);
             }
+
+           // Anjali Omkar : 13-06-2022 : SMI-144 : Add status cmb  code
+            if($status !='')
+            {
+                if($status == 'draw_planned')
+                {
+                  $work_orders->where('work_orders.WO_process_status','draw');
+                  $work_orders->where('draw.planning_status','planned'); 
+                }
+                else if($status == 'draw_started')
+                {
+                  $work_orders->where('work_orders.WO_process_status','draw');
+                  $work_orders->where('draw.planning_status','Started');
+                }
+                else if($status == 'draw_finished')
+                {
+                  $work_orders->where('work_orders.WO_process_status','draw');
+                  $work_orders->where('draw.planning_status','finished');
+                }  
+                else if($status == 'annealing')
+                {
+                  $work_orders->where('work_orders.WO_process_status','annealing');
+                }
+                else if($status == 'ready')
+                {
+                  $work_orders->where('work_orders.WO_process_status','ready');
+                }
+                else if($status == 'invoice_gen')
+                {
+                  $work_orders->where('work_orders.inv_no', '!=' , '0');
+                }
+              
+            }
+         
             $work_orders=$work_orders->get();
                        
 
             $drawarr      = array();
             $annealingarr = array();
+            $temparr      = array();
 
             foreach($work_orders as $key => $value)
             {
               // $temparr[] =   $value->tempwoid;
                 $netwetqry =  DB::table('bun_data')
                 ->select(DB::raw('wo_id , SUM(bun_data.net_wt) AS SUMNETWT'))
-                ->groupBy('wo_id')
                 ->where('wo_id' , $value->tempwoid)    
                 ->where('bundle_no' , '!=' , 0)  
                 ->get(); 
 
                 $Workorderid =  $value->tempwoid;
 
-                $temparr[] =  $netwetqry[0]->SUMNETWT;           
+                
 
-                $MAXDRAWIDQRY = DB::select(DB::raw("SELECT (`draw_id`) as 'MAXDRAWID' FROM `draw` WHERE `wo_no`=".$Workorderid));  
+                $temparr[] =  $netwetqry[0]->SUMNETWT;   
+                
+                $tempstatus = '';
+                
+                if($status == 'draw_planned')
+                {
+                   $tempstatus = 'planned' ;
+                }
+                if($status == 'draw_started')
+                {
+                  $tempstatus = 'Started';
+                }
+                if($status == 'draw_finished')
+                {
+                  $tempstatus = 'finished';
+                }  
+                 
+                if($tempstatus == '') //<!-- Anjali Omkar : 13-06-2022 : SMI-144 : If status is selected then define as per status else select maximun id of relevant woid 
+                {
+                  $MAXDRAWIDQRY = DB::select(DB::raw("SELECT (`draw_id`) as 'MAXDRAWID' FROM `draw` WHERE `wo_no`=".$Workorderid));  
+                }
+                else
+                {
+                  $MAXDRAWIDQRY = DB::select(DB::raw("SELECT (`draw_id`) as 'MAXDRAWID' FROM `draw` WHERE `wo_no`=".$Workorderid." AND draw.planning_status = '".$tempstatus."'" ));  
+                }
+                
               
                 foreach($MAXDRAWIDQRY as $mkey=>$mvalue)
                 {
@@ -1016,7 +1083,7 @@ public function to_trans(Request $request)
 
                   
                           
-            return view('work_orders.status',compact('annealingarr' , 'drawarr' ,  'temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
+            return view('work_orders.status',compact('status' , 'annealingarr' , 'drawarr' ,  'temparr','size_list','sub_type','sundry','so_data','compo','size','party','compo_data','work_orders','access_pages','pending_mso'));
       }//end else
   }//end status function
 }//end controller

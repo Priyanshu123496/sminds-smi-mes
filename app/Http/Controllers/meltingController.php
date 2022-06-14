@@ -727,22 +727,7 @@ class meltingController extends Controller
                                   //echo $compo;
                                   $compo_substr = substr($newcompo,0,4);
 
-                                  /*if($compo_substr == 'CuZn')
-                                  {
-                                    $sw1_param =1;
-                                    $sw2_param = 3;
-                                  }
-                                  else if($compo_substr == 'CuSn')
-                                  {
-                                    $sw1_param =1;
-                                    $sw2_param = 2;
-                                  }
-                                  else
-                                  {
-                                    $sw1_param =1;
-                                    $sw2_param = 1;
-                                  }*/
-
+                                  
                                   DB::table('servo_latest_loaded')
                                   ->where('switch1',$sw1_param)
                                   ->where('switch2',$sw2_param)
@@ -793,15 +778,7 @@ class meltingController extends Controller
                                     $msg = "सेट हो गया -1";
                                     echo "<script type='text/javascript'>alert('$msg');</script>";
                                   }
-
-
-
-
-
-
-
-
-                                                                         return \App::make('redirect')->back(); // $M_C_Start_time
+                                   return \App::make('redirect')->back(); // $M_C_Start_time
                        } //end  if($crucible_no != "")
 
                 } // start button clicked code ends

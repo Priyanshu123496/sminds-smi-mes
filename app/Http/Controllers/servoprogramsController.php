@@ -16,60 +16,121 @@ use Auth;
 
 class servoprogramsController extends Controller
 {
-    //Anjali Omkar : 07-06-2022 : SMI-143 : Design servo_load page under shopfloor menu
+  //Anjali omkar : 08-06-22 :SMI-144 : function servo load report 
+  public function servo_load_report(request $request)
+  {
+    $pending_mso  = 0; 
+    if($request->isMethod('get'))
+      {
+        $fromdate    = '';
+        $todate      = '';
+        $New_switch1 = '';
+        $New_switch2 = '';
 
-    public function servo_load(request $request)
-    {
-      $pending_mso  = 0; 
-      if ($request->isMethod('get'))
-          {
-            $New_switch1 = 1;
-          	$New_switch2 = 3;
-            return view('servo_programs.servo_load',compact('pending_mso', 'New_switch1' ,'New_switch2'));
-          }
-      else{
-           // dd($request);
-            $rod_size        = $request->newsizecmb;
-            $composition_val = $request->newcompositioncmb;
+        $current_date = date('Y-m-d');
 
-            $sw1_param       = $request->newswitch1text;
-            $sw2_param       = $request->newswitch2text;
+       $servo_qry =  DB::select(DB::raw("SELECT * FROM  servo_latest_running  WHERE date(`created_at`) = '".$current_date."'"));
+                   
+                    
 
-            $min_temp = 37;
-            $max_temp = 47;
-            $sw1 = 0;
-            $sw2 = 0;
-            //echo $compo;
-            $compo_substr= substr($composition_val,0,4);
-                       
+        return view('servo_programs.servo_load_report', compact('servo_qry' , 'pending_mso', 'fromdate' , 'todate' , 'New_switch1' , 'New_switch2'));
+      }
+    else
+      {
+        $fromdate    = $request->from;
+        $todate      = $request->to;
+        $New_switch1 = $request->newswitch1text;
+        $New_switch2 = $request->newswitch2text;
+
+        $qry_txt = "SELECT * FROM  servo_latest_running WHERE 1 ";
          
-            DB::table('servo_latest_loaded')
-                          ->where('switch1',$sw1_param)
-                          ->where('switch2',$sw2_param)
-                          ->update([
-                                     'composition' => $composition_val , 
-                                     'size' => $rod_size , 'min_temp' =>$min_temp , 
-                                     'max_temp'=> $max_temp
-                                    ]);
+        if($fromdate != '' && $todate != '')
+        {
+        $qry_txt.=  " AND date(`created_at`) BETWEEN '".$fromdate."' AND '".$todate."' ";
+        }
 
-            exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
+        if($New_switch1 != '')
+        {
+           
 
-            
-                                    if($ret == 2000 || $ret == 3000)
-                                    {
-                                      $msg = " मशीन  1 बंद है ";
-                                      echo "<script type='text/javascript'>alert('$msg');</script>";
-                                    }
-                                    else{
-                                      $msg = "सेट हो गया -1";
-                                      echo "<script type='text/javascript'>alert('$msg');</script>";
-                                    }
+            $qry_txt.= " AND switch1 = ".$New_switch1;
+           
+        }
 
-            return \App::make('redirect')->back();
-          }      
-    }
+        if($New_switch2 != '')
+        {
+          
 
-    //===================================================================================================
+            $qry_txt.= "  AND switch2 = ".$New_switch2;
+           
+        }
+
+      
+          $servo_qry =  DB::select(DB::raw($qry_txt));
+      
+
+          return view('servo_programs.servo_load_report', compact('servo_qry' , 'pending_mso', 'fromdate' , 'todate' , 'New_switch1' , 'New_switch2'));
+       // return \App::make('redirect')->back();
+      }  
+  }
+
+  //=============================================================================================================
+
+  public function servo_load(request $request) //Anjali omkar : 08-06-22 :SMI-143 : function servo load screen 
+  {
+    $pending_mso  = 0; 
+    if ($request->isMethod('get'))
+        {
+          $New_switch1 = 1;
+          $New_switch2 = 3;
+          return view('servo_programs.servo_load',compact('pending_mso', 'New_switch1' ,'New_switch2'));
+        }
+    else{
+         // dd($request);
+          $rod_size        = $request->newsizecmb;
+          $composition_val = $request->newcompositioncmb;
+
+          $sw1_param       = $request->newswitch1text;
+          $sw2_param       = $request->newswitch2text;
+
+          $min_temp = 37;
+          $max_temp = 47;
+          $sw1 = 0;
+          $sw2 = 0;
+          //echo $compo;
+          $compo_substr= substr($composition_val,0,4);
+
+
+          DB::table('servo_latest_loaded')
+                        ->where('switch1',$sw1_param)
+                        ->where('switch2',$sw2_param)
+                        ->update([
+                                   'composition' => $composition_val , 
+                                   'size' => $rod_size , 'min_temp' =>$min_temp , 
+                                   'max_temp'=> $max_temp
+                                  ]);
+
+          //Anjali omkar : 08-06-22 :SMI-144 :insert latest updated row in servo_latest_running table
+          DB::insert('insert into servo_latest_running(switch1 , switch2 , composition , size , min_temp , max_temp)values(?,?,?,?,?,?)',       
+          [$sw1_param , $sw2_param , $composition_val , $rod_size , $min_temp , $max_temp ]);
+
+          exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
+
+
+                                  if($ret == 2000 || $ret == 3000)
+                                  {
+                                    $msg = " मशीन  1 बंद है ";
+                                    echo "<script type='text/javascript'>alert('$msg');</script>";
+                                  }
+                                  else{
+                                    $msg = "सेट हो गया -1";
+                                    echo "<script type='text/javascript'>alert('$msg');</script>";
+                                  }
+
+          return \App::make('redirect')->back();
+        }      
+  }
+
     public function servo_programs(request $request)
     {
        // error_reporting(0);  

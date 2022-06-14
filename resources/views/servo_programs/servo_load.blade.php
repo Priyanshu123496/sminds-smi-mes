@@ -1,17 +1,11 @@
 <!--Anjali Omkar :07-06-2022 : SMI-143 : Design servo_load page under shopfloor menu -->
-
 @include('shopfloor.shopfloorhome')
 
 <style>
-
-
 .col-sm-6  , .col-md-3 , label
 {
     margin-top:3%
 }
-
-
-
 @media (min-width: 768px)
  {
   form {
@@ -20,14 +14,21 @@
          width:400px;
          min-height:2000px;
         
-
          }
          #mytable {
          width:300px;
          }
-
-
-
+         #Switch2_Label_Div
+         {
+             text-align:right;
+         }
+}
+@media (max-width: 767px)
+ {
+    #Switch2_Label_Div
+         {
+             text-align:left;
+         }
 }
 </style>
 
@@ -57,7 +58,7 @@
                     </select> 
             </div>
 </div>
-  
+
 
 <div class='row' >
             <div class='col-sm-6 col-md-3'  style="text-align:left"><label>Size<font style='color:red'>*</font></label></div>
@@ -76,7 +77,7 @@
             <div class='col-sm-6 col-md-3' style="text-align:left">
             <input type="number" id="newswitch1text" name="newswitch1text"  value="<?php echo $New_switch1;?>"  class='form-control input-sm'   min="1" max="3" />
             </div>
-            <div class='col-sm-6 col-md-3'  style="text-align:right"><label>Switch 2<font style='color:red'>*</font></label></div>
+            <div class='col-sm-6 col-md-3' id="Switch2_Label_Div" ><label >Switch 2<font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-3' style="text-align:left">
             <input type="number" id="newswitch2text" name="newswitch2text"  value="<?php echo $New_switch2;?>"  class='form-control input-sm'   min="1" max="3" />
             </div>
@@ -89,7 +90,7 @@
             <input type='submit' name='submit1' id='submit1' value='Save' class='btn btn-primary' onclick='return validate_servoload();' />
             </div>
      </div>
- 
+
 
 
 </center>
@@ -105,7 +106,6 @@ function validate_servoload()
  var temp_newsizecmb        = document.getElementById('newsizecmb').value;  newswitch2text
  var temp_newswitch1text    = document.getElementById('newswitch1text').value;
  var temp_newswitch2text    = document.getElementById('newswitch2text').value;
-
     if(temp_newcompositioncmb == '')
     {
         alert('Please select composition');
@@ -134,7 +134,5 @@ function validate_servoload()
     {
         return true;
     }
-
 }
-
-</script>    
+</script>     
