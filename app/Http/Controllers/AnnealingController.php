@@ -1687,7 +1687,7 @@ public function EMappingdata(request $request)
       
                 //Anjali Omkar:SMI-132: Change Start time to 24 hour format
                 
-                $start_time =  date("H:i");  //date("h:i");
+                $start_time =  date("H:i:s");  //date("h:i");
                 $p_value = DB::table('annealing')
                                       ->where('an_id',$tapai_no)
                                       ->where('status','created')
