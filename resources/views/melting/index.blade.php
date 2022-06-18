@@ -1,9 +1,4 @@
-@guest
-
-@else
-@extends('layouts.header')
-@section('css')
-<!-- melting entry -->
+@include('shopfloor.shopfloorhome')  <!--Anjali Omkar : 18-06-2022 : SMI-148 : add meubar to casting page  -->
 
     <style>
     body
@@ -38,17 +33,13 @@
               text-align:center;
             }
     </style>
-@endsection
-@section('content')
-<link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
+
 
 <form method="post" action="{{action('meltingController@index')}}"  class="form form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-  <div class="table-responsive">
-   <br>
+  <div class="table-responsive" style='overflow:auto'>
+  
    <!--Anjali Omkar : 20-04-2022 : SMI-125 : added new controls composition , size , switch1 , switch2   -->
   &nbsp;&nbsp;  <font size='5px'><b>Casting-ढलाई</b></font>&nbsp;&nbsp;
   
@@ -272,5 +263,5 @@ if ($DisplayStartbutton == 1){
       </div>
   		</center>
   	</form>
-@endguest
+
 </div>

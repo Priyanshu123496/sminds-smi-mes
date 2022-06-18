@@ -68,6 +68,10 @@
       </li>
 
       <li class="nav-item">
+        <a class="nav-link" href="{{ url ('/melting') }}">ढलाई  (Casting)</a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
+      </li>
+
+      <li class="nav-item">
         <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting Wt)</a>
       </li>
       

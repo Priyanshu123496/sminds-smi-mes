@@ -1397,7 +1397,7 @@ public function EMappingdata(request $request)
                  $tapai_no = $request->tapai_no;
                  date_default_timezone_set('Asia/Kolkata');
                  $date = date("Y-m-d");
-                 $start_time = date("h:i");
+                 $start_time = date("h:i:s"); // Anjali Omkar : SMI-150 : Annealing entry start time and end time must be in same format.
      
                  $wo[1] = $request->wo1;
                  $wo[2] = $request->wo2;
@@ -1925,7 +1925,7 @@ public function EMappingdata(request $request)
 
           //Anjali Omkar:SMI-132: Change Start time to 24 hour format
           
-          $start_time =  date("H:i");  //date("h:i");
+          $start_time =  date("H:i:s");  //date("h:i"); Anjali Omkar : SMI-150 : Annealing entry start time and end time must be in same format.
           $p_value = DB::table('annealing')
                                 ->where('An_no',$tapai_no)
                                 ->where('status','created')
