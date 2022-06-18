@@ -155,6 +155,7 @@
             <li><a class="dropdown-item"  href="{{ url ('/Draw/planning') }}"> Draw Planning</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Draw/Rolling') }}"> Rolling Record</a></li>
             <li><a class="dropdown-item" href="{{ url ('/casted_weight') }}">Casted Weight </a>
+            <li><a class="dropdown-item" href="{{ url ('/melting') }}">Casting </a>
       </li>
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
             <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>

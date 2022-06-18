@@ -68,6 +68,10 @@
       </li>
 
       <li class="nav-item">
+        <a class="nav-link" href="{{ url ('/melting') }}">ढलाई  (Casting)</a>
+      </li>
+
+      <li class="nav-item">
         <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting Wt)</a>
       </li>
       

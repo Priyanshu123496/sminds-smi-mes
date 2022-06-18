@@ -1,9 +1,4 @@
-@guest
-
-@else
-@extends('layouts.header')
-@section('css')
-<!-- melting entry -->
+@include('shopfloor.shopfloorhome')
 
     <style>
     body
@@ -38,17 +33,13 @@
               text-align:center;
             }
     </style>
-@endsection
-@section('content')
-<link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
+
 
 <form method="post" action="{{action('meltingController@index')}}"  class="form form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-  <div class="table-responsive">
-   <br>
+  <div class="table-responsive" style='overflow:auto'>
+  
    <!--Anjali Omkar : 20-04-2022 : SMI-125 : added new controls composition , size , switch1 , switch2   -->
   &nbsp;&nbsp;  <font size='5px'><b>Casting-ढलाई</b></font>&nbsp;&nbsp;
   
@@ -104,11 +95,11 @@ if ($DisplayStartbutton == 1){
 
   			<table style="width:90%;height:20%; font-size:20;">
   			<tr>
-          <td><center> ढलाई न.<br>(Casting No.)</center></td>
+                <td><center> ढलाई न.<br>(Casting No.)</center></td>
   				<td><center> मशीन न.<br>(Machine No.)</center></td>
   				<td><center> गलाइ न.<br>(Galai No.)</center></td>
-          <td><center> गलाइ रेश्यो<br>(Composition)</center></td>
-          <td><center>टोटल वजन<br>(Total CASTED QTY)</center></td>
+                <td><center> गलाइ रेश्यो<br>(Composition)</center></td>
+                <td><center>टोटल वजन<br>(Total CASTED QTY)</center></td>
   			</tr>
 
   			<tr>
@@ -272,5 +263,5 @@ if ($DisplayStartbutton == 1){
       </div>
   		</center>
   	</form>
-@endguest
+
 </div>
