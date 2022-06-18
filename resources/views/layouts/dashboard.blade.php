@@ -155,7 +155,7 @@
             <li><a class="dropdown-item"  href="{{ url ('/Draw/planning') }}"> Draw Planning</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Draw/Rolling') }}"> Rolling Record</a></li>
             <li><a class="dropdown-item" href="{{ url ('/casted_weight') }}">Casted Weight </a>
-            <li><a class="dropdown-item" href="{{ url ('/melting') }}">Casting </a>
+            <li><a class="dropdown-item" href="{{ url ('/melting') }}">Casting </a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
       </li>
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
             <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>

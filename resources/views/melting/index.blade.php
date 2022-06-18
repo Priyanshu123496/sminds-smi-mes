@@ -1,4 +1,4 @@
-@include('shopfloor.shopfloorhome')
+@include('shopfloor.shopfloorhome')  <!--Anjali Omkar : 18-06-2022 : SMI-148 : add meubar to casting page  -->
 
     <style>
     body
@@ -95,11 +95,11 @@ if ($DisplayStartbutton == 1){
 
   			<table style="width:90%;height:20%; font-size:20;">
   			<tr>
-                <td><center> ढलाई न.<br>(Casting No.)</center></td>
+          <td><center> ढलाई न.<br>(Casting No.)</center></td>
   				<td><center> मशीन न.<br>(Machine No.)</center></td>
   				<td><center> गलाइ न.<br>(Galai No.)</center></td>
-                <td><center> गलाइ रेश्यो<br>(Composition)</center></td>
-                <td><center>टोटल वजन<br>(Total CASTED QTY)</center></td>
+          <td><center> गलाइ रेश्यो<br>(Composition)</center></td>
+          <td><center>टोटल वजन<br>(Total CASTED QTY)</center></td>
   			</tr>
 
   			<tr>
