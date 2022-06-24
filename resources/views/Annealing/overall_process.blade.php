@@ -108,11 +108,11 @@ for($i = 1;$i<9;$i++)
 
     if($CASTING_STATUS == 1 || $CASTING_STATUS == 2)
 	{
-		$status = "Casting of batch no:".$Batch_No."(". $Grade.") is ON";
+		$status = "Casting of batch no:".$Batch_No." is started";
 	}
 	else
 	{
-		$status = "Melting of batch no:".$Batch_No."(". $Grade.") is ON";
+		$status = "Casting of batch no:".$Batch_No." is over";
 	}
 
 	if($ANNEALING_PROFILE== "0")
@@ -168,7 +168,7 @@ for($i = 1;$i<9;$i++)
 <div  class='table-responsive' style='width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;padding:0px'>
     <table id='example2' class='table table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
 								<tr>
-									<td><?php echo $status;?><br>Last Batch_No <?php echo $batch_last; ?>(<?php echo $last_compo; ?>) had <br>Total_Kg_Melted <?php echo $last_Total_Kg_Melted; ?> & Total_Kg_Casted <?php echo round($total_casted_wt,2); ?>  </td>
+									<td><?php echo $status;?><br>Melting Batch_No <?php echo $batch_last; ?>(<?php echo $last_compo; ?>) had <br>Total_Kg_Melted <?php echo $last_Total_Kg_Melted; ?> & Total_Kg_Casted <?php echo round($total_casted_wt,2); ?>  </td>
 									<td colspan="3">Timestamps :<b>
 									<?php echo $time_stamp;?></b></td>
 									<td colspan="2">ANNEALING PROFILE - <?php echo $set;?></td>

@@ -324,6 +324,9 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('data', 'InwardController@partydata')->middleware('Permission')->middleware('Permission');
         Route::get('invoicedata', 'InwardController@invoicedata')->middleware('Permission')->middleware('Permission');
         Route::match(['get', 'post'], 'entry','InwardController@inwardEntry')->middleware('Permission');
+        Route::match(['get','post'],'main_purchase_orders_list' , 'InwardController@main_purchase_orders_list')->middleware('Permission');
+        Route::match(['get','post'],'main_purchase_orders_create' , 'InwardController@main_purchase_orders_create')->middleware('Permission');
+        Route::match(['get','post'],'main_purchase_orders_update' , 'InwardController@main_purchase_orders_update')->middleware('Permission');
       });
       Route::group(['prefix' =>'party_package'], function () {
       Route::match(['get', 'post','delete'],'/', 'party_packageController@index')->middleware('Permission');

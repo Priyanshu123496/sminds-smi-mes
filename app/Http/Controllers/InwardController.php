@@ -18,6 +18,117 @@ use Auth;
 class InwardController extends Controller
 {
    //Code(function) added by Anjali Omkar: 29/01/2022 :jira task:SMI - 72
+
+    public function main_purchase_orders_list(Request $request)
+    {
+      if ($request->isMethod('get'))
+        {
+          $pending_mso = 0;
+          $main_purchase_orders = DB::table('main_purchase_orders')->get();
+          $fromdate = $todate = '';
+
+          return view('inward.main_purchase_orders_list' , compact('pending_mso' , 'main_purchase_orders','fromdate', 'todate'));
+        }      
+        else
+        {
+            // dd($request);
+
+             $main = $request->submit;
+
+             $fromdate = $request->fromdate ;
+             $todate   = $request->todate;
+
+             if($main == 'Delete')
+               {
+                    foreach($request->chklistdel AS $key => $value)
+                    {
+                      //echo $value;
+                      DB::table('main_purchase_orders')
+                      ->where('id', $value)
+                      ->update([
+                                'status' => 'deleted'
+                              ]);
+
+                    }
+               }
+            if($main == 'Display')
+               {
+
+               }   
+        }  
+    }
+
+    //=========================================================================================
+    public function main_purchase_orders_create(Request $request)
+    {
+      $pending_mso = 0;
+      $p_name = DB::table('sundry_debtors')
+      ->orderBy('party_name')
+      ->get();
+
+        if ($request->isMethod('get'))
+        {
+          $concat_item = "";
+            
+
+          return view('inward.main_purchase_orders_create' , compact('pending_mso','p_name' ,'concat_item'));
+        }      
+        else
+        {
+           //dd($request);
+            $main      = $request->submit;
+            $row_count = $request->post_row_count;            
+
+            $party_name = $request->billing;
+            $date       = $request->date;
+
+            $row_count = $row_count-1;   
+           
+
+            if($main == 'Save')
+              {
+                $concat_item = "";
+                $concat_qty  = "";
+                $concat_rate = "";
+                $concat_description="";
+
+                for ($i = 1; $i <= $row_count; $i++)
+                {
+    
+                      if(($i < $row_count && $row_count > 1) )
+                      {
+                      
+                        $concat_item.= $request->item[$i].'|';
+                        $concat_qty.= $request->qty[$i].'|';
+                        $concat_rate.= $request->rate[$i].'|';
+                        $concat_description.= $request->description[$i].'|';
+                      }
+                      else
+                      {
+                        $concat_item.= $request->item[$i];
+                        $concat_qty.= $request->qty[$i];
+                        $concat_rate.= $request->rate[$i];
+                        $concat_description.= $request->description[$i];
+                      } 
+                }   
+
+                DB::insert('insert into main_purchase_orders (party_name,date, item,item_qty,item_rate,item_description,status)
+                values(?,?,?,?,?,?,?)',
+                [$party_name, $date, $concat_item , $concat_qty , $concat_rate , $concat_description , 'pending']);
+               
+                return view('inward.main_purchase_orders_create' , compact('pending_mso','p_name' ,'concat_item'));
+               // return \App::make('redirect')->back();
+              }
+            if($main == 'Reviewed')  
+              {
+
+              }
+
+        }  
+
+    }
+
+    //=========================================================================================
     public function invoicedata(Request $request)
     {
       $q = intval($request->q);

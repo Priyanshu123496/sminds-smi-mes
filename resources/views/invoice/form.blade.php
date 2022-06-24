@@ -29,14 +29,19 @@
 @endsection
 @section('section')
 <?php
-//echo $invno;
+
 echo "<form method='post' class='form' name='form'>";
 ?>
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
+
+<!-- Anjali Omkar : 22-06-2022 : SMI-153 : Delete invoice functionality hidden input for invoice number -->
+<input type="hidden" name="inv_no_hidden" id="inv_no_hidden" value="<?php echo $invno; ?>" />
+
 <center><h1 style="font-size: 2.5rem">List Of Invoices</h1></center><br>
 <div class="userflex-container">
 <div><input type="submit" name="submit" value="Back" id="login-button" class="btn btn-primary" style="color: white"></div>	
-<div><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Update">
+<div><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Update"></div>	
+<div><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Delete" onclick="return confirm('Are you sure ?');">
 </div>	
 </div>
 

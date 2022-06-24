@@ -84,13 +84,9 @@
 
 
 
-<div class="userflex-container">
-           
+<div class="userflex-container">         
 
-        
-
-        <div>   
-                           
+        <div>                              
         <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display' onclick="return validateEnergyValue();" style='margin-top:0px'>
         </div>
         

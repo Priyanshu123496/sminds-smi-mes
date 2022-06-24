@@ -1519,8 +1519,12 @@ class ewaybillController extends Controller
                                      $size2 = $store_size[$i];
                                      $wo2 = $swkey;
 
-
-                                         $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
+                                     //Anjali Omkar : 22-06-2022 : SMI-152 : Take count of no.of blundles for relevant invoice no.  
+                                      //   $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
+                                     
+                                      $bundle_no = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
+                                     
+                                      //   $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
                                          //print_r($bundle_no[0]->count
                                          $bun  = $bun + $bundle_no[0]->count;
                                     }
