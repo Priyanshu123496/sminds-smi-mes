@@ -177,6 +177,8 @@
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             <li><a class="dropdown-item" href="{{ url ('/die/history') }}">Die History</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/Inward/main_purchase_orders_list') }}"> Inward List</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/Inward/main_purchase_orders_create') }}"> Main Purchase Order</a></li>
             <li><a class="dropdown-item" href="{{ url ('/Inward') }}"> Inward </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/entry') }}">Inward Material Entry </a></li>
             <li><a class="dropdown-item" href="{{ url ('/page') }}"> Page</a></li>

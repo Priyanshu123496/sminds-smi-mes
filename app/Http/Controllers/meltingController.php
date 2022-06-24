@@ -426,12 +426,20 @@ class meltingController extends Controller
         $coiler = DB::table('coiler_data')
                   ->orderBy('coiler_id','desc')
                   ->first();
+
+       /*  $casted_wt_latest = DB::table('casted_weight')
+                  ->where('melting_no', $melting_id)
+                  ->where('coil_no', $coil_id)
+                  ->get(); */
+
+                          
+
         // 15-03-2020 Priyanshu : commenting the alert part
       /*  $Batch_No = $melting_batch->batch_no;
         echo "<script>alert('batch no ' + $Batch_No);
               </script>"; */
           $flag=0;
-                  //error_reporting(0);
+                  error_reporting(0);
                   date_default_timezone_set('Asia/Calcutta');
                   //fetching data
                   $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; // added by Anjali : undefined variable errors afer commenting error_reporting(0)
@@ -471,6 +479,28 @@ class meltingController extends Controller
 
               			      $Gas_Reading_On_M_C_STOP_time = $melting->Gas_Reading_On_M_C_STOP_time;
               			      $Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
+                          
+                          //Anjali Omkar :22-06-2022 : SMI-145 : change variable name to Total_Kg_Casted_Sensor
+                          $Total_Kg_Casted_Sensor = $coiler->TOTAL_WEIGHT;
+
+                           //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column 
+                          $casting_status = "started";
+                          $casting_row = DB::table('melting')
+                                    ->where('status',$casting_status)
+                                    ->get();
+
+                          $casting_id = $casting_row[0]->id;   
+
+                                              
+                          //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
+                          $casted_wt_Manual_latest = DB::table('casted_weight')
+                                                      ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual')) 
+                                                      ->groupBy('melting_no')
+                                                      ->where('melting_no', $casting_id)                                  
+                                                      ->get(); 
+
+                          $Total_Kg_Casted_Manual  = $casted_wt_Manual_latest[0]->coil_wt ;  
+
               			      $D_C_die_Size_1 = $melting->die_Size_1;
               			      $D_C_die_Size_2 = $melting->die_Size_2;
               		      	$D_C_die_Size_3 = $melting->die_Size_3;
@@ -561,7 +591,11 @@ class meltingController extends Controller
                          $M_C_Stop_time = '00:00:00 00:00:00';
                          $Gas_Reading_On_M_C_STOP_time = 0;
                          //$Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
+
                          $Total_Kg_Melted = 0;
+                         $Total_Kg_Casted_Sensor = 0;
+                          //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
+                         $Total_Kg_Casted_Manual = 0;
               			     $D_C_die_Size_1 = $melting->die_Size_1;
               			     $D_C_die_Size_2 = $melting->die_Size_2;
               			     $D_C_die_Size_3 = $melting->die_Size_3;
@@ -606,15 +640,15 @@ class meltingController extends Controller
              // 15-03-2020 Priyanshu : returning the data on page load
              if ($request->isMethod('get'))
              {//3
-               return view('melting.index',compact('casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
+                 return view('melting.index',compact('Total_Kg_Casted_Sensor', 'Total_Kg_Casted_Manual' ,'casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
                 'D_C_die_Size_1','D_C_die_Size_2','D_C_die_Size_3','D_C_die_Size_4','D_C_No_1','D_C_No_2','D_C_No_3','D_C_No_4',
                 'New_Die_added_1','New_Die_added_2','New_Die_added_3','New_Die_added_4','D_C_die_Size_5','D_C_die_Size_6','D_C_die_Size_7',
                 'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type', 'DisplayStartbutton','newcompo', 'newsize' ,  'New_switch1' ,'New_switch2' )); //Anjali Omkar :20-04-22 : SMI-125 :added new controls code onclick of start
              }//3
-          // 15-03-2020 Priyanshu : on click of submit
+            // 15-03-2020 Priyanshu : on click of submit
             else
              {   //4 start post request else
-              $main=$request->submit;
+                $main=$request->submit;
                 if($main == 'Start')
                 { // start button clicked code starts
                       $gas_read_start = $machine_gas_start=0;
@@ -634,7 +668,15 @@ class meltingController extends Controller
                       //$machine_stop = $request->machine_stop;
                       $machine_gas_stop = "0";
 
-                      $total_qty = $request->total_qty;
+                     // $total_qty = $request->total_qty;    Commented by anjali omkar - fetch latest total casted weight value by sensor
+                     $coiler = DB::table('coiler_data')
+                     ->orderBy('coiler_id','desc')
+                     ->first();
+
+                     $total_qty        = $coiler->TOTAL_WEIGHT;
+                     $total_qty_Manual = $request->total_qty_manual;
+                     
+
                       $rod1 = $request->rod1;
                       $rod2 = $request->rod2;
                       $rod3 = $request->rod3;
@@ -744,29 +786,27 @@ class meltingController extends Controller
                                    $ServoID  = $FetchServoID[0]->index_s ;
 
 
-
-
-
                                      //insert record into melting table
 									 //Anjali Omkar : 20-04-22 : SMI-125 : Submitted fetched servo_latest_loaded.id in melting table
                                      DB::insert('insert into melting (Crucible_No,Batch_No,
                                                                                Melting_Start_time,Gas_reading_Melting_Start_time,
                                                                                Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
-                                                                               M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,Total_Kg_Melted,
+                                                                               M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,
                                                                                die_Size_1,D_C_No_1,New_Die_added_1,die_Size_2,D_C_No_2,
                                                                                New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
                                                                                D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
                                                                                die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
                                                                                  die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program)
-                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                                            [$crucible_no,$galai_no,$start_time,$gas_read_start,
                                                                            $Grade,$machine_start,$machine_gas_start,$machine_stop,
-                                                                           $machine_gas_stop,$total_qty,$rod1,$dia1,$new1,
+                                                                           $machine_gas_stop, $rod1,$dia1,$new1,
                                                                            $rod2,$dia2,$new2,$rod3,$dia3,$new3,
                                                                            $rod4,$dia4,$new4,$rod5,$dia5,$new5,
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
                                                                             $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID]);
-
+                
+                 exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);                                                            
 					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
 								 exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
                                   if($ret == 2000 || $ret == 3000)
@@ -794,7 +834,16 @@ class meltingController extends Controller
                         $machine_gas_start = "0";
                         //$machine_stop = $request->machine_stop;
                         $machine_gas_stop = "0";
+
                         $total_qty = $request->total_qty;
+
+                        // $total_qty = $request->total_qty;    Commented by anjali omkar - fetch latest total casted weight value by sensor
+                          $coiler    = DB::table('coiler_data')
+                                       ->orderBy('coiler_id','desc')
+                                       ->first();
+
+                          $total_qty = $coiler->TOTAL_WEIGHT;
+
                         $rod1 = $request->rod1;
                         $rod2 = $request->rod2;
                         $rod3 = $request->rod3;
@@ -877,7 +926,7 @@ class meltingController extends Controller
                                   'Gas_reading_Melting_Start_time'=>$gas_read_start,'Grade'=>$compo,
                                   'Gas_Reading_On_M_C_Start_time'=>$machine_gas_start,
                                   'Gas_Reading_On_M_C_STOP_time'=>$machine_gas_stop,
-                                  'Total_Kg_Melted'=>$total_qty,'die_Size_1'=>$rod1,
+                                  'die_Size_1'=>$rod1,
                                   'D_C_No_1'=>$dia1,'New_Die_added_1'=>$new1,'die_Size_2'=>$rod2,
                                   'D_C_No_2'=>$dia2,'New_Die_added_2'=>$new2,'die_Size_3'=>$rod3,
                                   'D_C_No_3'=>$dia3,'New_Die_added_3'=>$new3,'die_Size_4'=>$rod4,
@@ -901,19 +950,30 @@ class meltingController extends Controller
                         $latest_casted = DB::table('coiler_data')
                                           ->orderBy('coiler_id','DESC')
                                           ->first();
-                        $total_kg_casted =  $latest_casted->TOTAL_WEIGHT;
+                        $total_kg_casted_sensor =  $latest_casted->TOTAL_WEIGHT;
                         $casting_status = "started";
                         $casting_row = DB::table('melting')
                                     ->where('status',$casting_status)
                                     ->get();
 
-                        $casting_id = $casting_row[0]->id;
+                        $casting_id = $casting_row[0]->id;   
+
+                                              
+                        //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
+                        $casted_wt_Manual_latest = DB::table('casted_weight')
+                                                  ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual')) 
+                                                  ->groupBy('melting_no')
+                                                  ->where('melting_no', $casting_id)                                  
+                                                  ->get(); 
+
+                        $total_kg_casted_manual  = $casted_wt_Manual_latest[0]->coil_wt ; 
 
 
                         DB::table('melting')
                           ->where('id',$casting_id)
                           ->update([
-                                  'Total_Kg_Casted' => $total_kg_casted,
+                                  'Total_Kg_Casted' => $total_kg_casted, 
+                                  'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                                   'status' => "completed" , 'M_C_Stop_time' => now()]);
                         // 22-03-2020 Nagashree : coiler counters reset python
                         exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);

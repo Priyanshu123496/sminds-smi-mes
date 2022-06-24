@@ -155,7 +155,7 @@ label {
         <td style="vertical-align: middle" align="center">{!! Form::label("booking",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
         <td style="vertical-align: middle" align="center">{!! Form::label("Composition",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
         <td style="vertical-align: middle" align="center"><input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value="{{ $work_order->id }}" style='width:50%; height:20px;'></td>
-        <input type='hidden' name='paid' id='paid'  value="{{ $work_order->paid }}" style='width:50%; height:20px;'>
+        <input type='hidden' name='paid[]' id='paid[]'  value="{{ $work_order->paid }}" style='width:50%; height:20px;'>
     </tr>
         @endforeach
         </tbody>

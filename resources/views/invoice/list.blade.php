@@ -224,9 +224,11 @@ if($eflag == 0)
       <?php  $calcfinalquantity = $calcfinalquantity + $final_data->final_qty; ?>
 
     @endforeach
-
-        <tr><td colspan='5'><b>Total</b></td>
-            <td align="right">{{ $calcfinalquantity }}</td>
+    
+       <!--Anjali Omkar : 24-06-2022 : SMI-151 : Invoice list in reports - display the total weight qty of the displayed rows - total was already present. resolved css issue  -->
+        <tr><td style='font-weight:bold;'>Total</td>
+             <td colspan='4' ></td>
+            <td style='text-align:right'>{{ $calcfinalquantity }}</td>
             <td colspan='12'></td>
         </tr>
 <?php

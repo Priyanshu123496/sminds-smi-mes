@@ -28,7 +28,7 @@
                               <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                               </OLDAUDITENTRYIDS.LIST>
-                              <DATE>20220613</DATE>
+                              <DATE>20220623</DATE>
                               <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-1-2223</GUID>
                               <STATENAME>Goa</STATENAME>
                               <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
@@ -49,8 +49,8 @@
                               <BASICBUYERNAME>SOHAM ENT</BASICBUYERNAME>
                               <BASICFINALDESTINATION>dd</BASICFINALDESTINATION>
                               <BASICSHIPVESSELNO>GJ07218</BASICSHIPVESSELNO>
-                              <BASICDATETIMEOFINVOICE>13-Jun-2022 at08:41</BASICDATETIMEOFINVOICE>
-                              <BASICDATETIMEOFREMOVAL>13-Jun-2022 at08:41</BASICDATETIMEOFREMOVAL>
+                              <BASICDATETIMEOFINVOICE>23-Jun-2022 at14:44</BASICDATETIMEOFINVOICE>
+                              <BASICDATETIMEOFREMOVAL>23-Jun-2022 at14:44</BASICDATETIMEOFREMOVAL>
                               <VCHGSTCLASS/>
                               <CONSIGNEEPINNUMBER>456123</CONSIGNEEPINNUMBER>
                               <CONSIGNEESTATENAME>Goa</CONSIGNEESTATENAME>
@@ -61,7 +61,7 @@
                               <AUDITED>No</AUDITED>
                               <FORJOBCOSTING>No</FORJOBCOSTING>
                               <ISOPTIONAL>No</ISOPTIONAL>
-                              <EFFECTIVEDATE>20220613</EFFECTIVEDATE>
+                              <EFFECTIVEDATE>20220623</EFFECTIVEDATE>
                               <USEFOREXCISE>No</USEFOREXCISE>
                               <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
                               <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
@@ -161,46 +161,14 @@
                                <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
                                <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                               <AMOUNT>-2478.00</AMOUNT>
+                               <AMOUNT>-2360.00</AMOUNT>
                                <BILLALLOCATIONS.LIST>
                                 <NAME>SMI/1/22-23</NAME>
                                 <BILLTYPE>New Ref</BILLTYPE>
                                 <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
-                                <AMOUNT>-2478.00</AMOUNT>
+                                <AMOUNT>-2360.00</AMOUNT>
                               </BILLALLOCATIONS.LIST>
                               </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
-                                 <OLDAUDITENTRYIDS.LIST TYPE="Number">
-                                  <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
-                                 </OLDAUDITENTRYIDS.LIST>
-                                 <LEDGERNAME>S Freight Outward</LEDGERNAME>
-                                 <GSTCLASS/>
-                                 <GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY>
-                                 <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-                                 <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                                 <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
-                                 <ISPARTYLEDGER>No</ISPARTYLEDGER>
-                                 <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
-                                 <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
-                                 <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                 <AMOUNT>100.00</AMOUNT>
-                                 <VATEXPAMOUNT>100.00</VATEXPAMOUNT>
-                                 <RATEDETAILS.LIST>
-                                  <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
-                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
-                                 </RATEDETAILS.LIST>
-                                 <RATEDETAILS.LIST>
-                                  <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
-                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
-                                 </RATEDETAILS.LIST>
-                                 <RATEDETAILS.LIST>
-                                  <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
-                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
-                                 </RATEDETAILS.LIST>
-                                 <RATEDETAILS.LIST>
-                                  <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
-                                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
-                                 </RATEDETAILS.LIST>
-                                </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                   <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                  </OLDAUDITENTRYIDS.LIST>
@@ -216,14 +184,14 @@
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                  <ROUNDLIMIT> 1</ROUNDLIMIT>
-                                 <AMOUNT>378.00</AMOUNT>
-                                 <VATEXPAMOUNT>378.00</VATEXPAMOUNT>
+                                 <AMOUNT>360.00</AMOUNT>
+                                 <VATEXPAMOUNT>360.00</VATEXPAMOUNT>
                                  </LEDGERENTRIES.LIST><ALLINVENTORYENTRIES.LIST>
                                       <BASICUSERDESCRIPTION.LIST TYPE="String">
                                        <BASICUSERDESCRIPTION>CuZn40 0.3 MM</BASICUSERDESCRIPTION>
                                       </BASICUSERDESCRIPTION.LIST>
                                       <STOCKITEMNAME>Brass Wire</STOCKITEMNAME>
-                                      <BASICNUMPACKAGES>2</BASICNUMPACKAGES>
+                                      <BASICNUMPACKAGES>1</BASICNUMPACKAGES>
                                       <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
                                       <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                       <ISAUTONEGATE>No</ISAUTONEGATE>

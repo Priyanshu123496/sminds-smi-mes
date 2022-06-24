@@ -93,19 +93,20 @@ if ($DisplayStartbutton == 1){
   		<br><br>
 
 
-  			<table style="width:90%;height:20%; font-size:20;">
+  			<table style="width:90%;height:20%; font-size:20;text-align:left"  cellpadding='0'>
   			<tr>
-          <td><center> ढलाई न.<br>(Casting No.)</center></td>
-  				<td><center> मशीन न.<br>(Machine No.)</center></td>
-  				<td><center> गलाइ न.<br>(Galai No.)</center></td>
-          <td><center> गलाइ रेश्यो<br>(Composition)</center></td>
-          <td><center>टोटल वजन<br>(Total CASTED QTY)</center></td>
+                <td style="text-align:left;"> ढलाई न.<br>(Casting No.)</td>
+  				<td style="text-align:left"> मशीन न.<br>(Machine No.)</td>
+  				<td style="text-align:left">गलाइ न.<br>(Galai No.)</td>
+                <td style="text-align:left"> गलाइ रेश्यो<br>(Composition)</td>
+                <td style="text-align:left">टोटल वजन (सेन्सर)<br>(Total Casted Qty (Sensor))</td>
+				<td style="text-align:left">टोटल वजन (मॅन्युअल)<br>(Total Casted Qty (Manual))</td>
   			</tr>
 
   			<tr>
-          <td><center><input type="number" name="casting_no" class="form-control" value="<?php echo $casting_no; ?>" id="casting_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required ></center></td>
-  				<td><center><input type="number" name="crucible_no" class="form-control" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required value = 1 readonly></center></td>
-  				<td><center><input type="number" name="galai_no" class="form-control" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></center></td>
+                <td style="text-align:left"><input type="number" name="casting_no" class="form-control" value="<?php echo $casting_no; ?>" id="casting_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required ></td>
+  				<td style="text-align:left"><input type="number" name="crucible_no" class="form-control" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required value = 1 readonly></td>
+  				<td style="text-align:left"><input type="number" name="galai_no" class="form-control" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></td>
 
   				<?php
   					if($Grade == "CuZn40")
@@ -157,10 +158,10 @@ if ($DisplayStartbutton == 1){
   						$com = "Si1";
   					}
   				?>
-          <td><center><input type="number" class="form-control" name="compo" value="<?php echo $com;?>" id="compo" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></center></td>
+          <td style="text-align:left"><input type="number" class="form-control" name="compo" value="<?php echo $com;?>" id="compo" autocomplete="off" style="width:110px; height:50px; font-size:20;" required readOnly></td>
 
-		  <td><center><input type="number" class="form-control" step="any" name="total_qty" value="<?php echo $Total_Kg_Melted;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readonly ></td>
-         
+		  <td style="text-align:left"><input type="number" class="form-control" step="any" name="total_qty" value="<?php echo $Total_Kg_Casted_Sensor;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off" readonly ></td>
+          <td style="text-align:left"><input type="number" class="form-control" step="any" name="total_qty_manual"  id="total_qty_manual" value="<?php echo $Total_Kg_Casted_Manual;?>" style="width:110px; height:50px; font-size:20;" autocomplete="off" readonly ></td>
   			  <?php
 				//commented by anjali omkar:28/3/2022:jira smi 116
   			/* 	if($Total_Kg_Melted == 0)

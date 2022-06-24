@@ -205,11 +205,19 @@ public function overallprocess(request $request)
                         ->take(1)
                         ->get();
 
+      $sql_batchno  =   DB::table('melting')         // actual melting table data
+                        ->orderBy('Batch_No' , 'DESC')
+                        ->take(1)
+                        ->get();  
+      $Batch_No =  $sql_batchno[0]->Batch_No ; 
+      $Grade    =  $sql_batchno[0]->id;     
+
       if(count($sql_melting ))
          {   
             $last_Total_Kg_Melted =  $sql_melting[0]->total_kg;               
             $batch_last           =  $sql_melting[0]->batch_no;    
-            $last_compo           =  $sql_melting[0]->compo;    
+            $last_compo           =  $sql_melting[0]->compo;   
+             
          }
 
 
@@ -232,8 +240,15 @@ public function overallprocess(request $request)
                       ->where('Batch_No' , $batch_last)
                       ->get(); 
         
-
-      $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted;
+       
+                      if(count($sql_casted_wt) > 0)
+                      {
+                        $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted;
+                      }
+                      else
+                      {
+                        $total_casted_wt = 0;
+                      }
 
 
       $sql6 =  DB::table('alarm_set')   
@@ -464,6 +479,13 @@ public function melting_data_process(request $request)
                         ->take(1)
                         ->get();
 
+      $sql_batchno   =   DB::table('melting')         
+                        ->orderBy('Batch_No' , 'DESC')
+                        ->take(1)
+                        ->get();  
+      $Batch_No =  $sql_batchno[0]->Batch_No ; 
+
+
       if(count($sql_melting ))
          {   
             $last_Total_Kg_Melted =  $sql_melting[0]->total_kg;               
@@ -472,6 +494,15 @@ public function melting_data_process(request $request)
          }
 
 
+      /* $sql_casted_wt   = DB::table('melting')
+                      ->select(DB::raw('SUM(Total_Kg_Casted) as Total_Kg_Casted'))
+                      ->groupBy('Batch_No')
+                      ->where('Batch_No' , $batch_last)
+                      ->get(); 
+        
+
+      $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted; */
+
       $sql_casted_wt   = DB::table('melting')
                       ->select(DB::raw('SUM(Total_Kg_Casted) as Total_Kg_Casted'))
                       ->groupBy('Batch_No')
@@ -479,7 +510,14 @@ public function melting_data_process(request $request)
                       ->get(); 
         
 
-      $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted;
+                      if(count($sql_casted_wt) > 0)
+                      {
+                        $total_casted_wt =  $sql_casted_wt[0]->Total_Kg_Casted;
+                      }
+                      else
+                      {
+                        $total_casted_wt = 0;
+                      }
 
 
       $sql6 =  DB::table('alarm_set')   
@@ -494,9 +532,8 @@ public function melting_data_process(request $request)
      
         $sum=0;
 
-      if($CASTING_STATUS != $CASTING_STATUS_PREV)
-	    {//1
-        if($CASTING_STATUS_PREV == 0 && $CASTING_STATUS == 1)
+    
+       if($CASTING_STATUS == 1)
         { //2
               $sql2 = DB::table('coiler_data') 
                     ->orderBy('TIME__C' , 'DESC')
@@ -529,7 +566,7 @@ public function melting_data_process(request $request)
                 }
 
         } //2 
-        else if($CASTING_STATUS_PREV == 1 || $CASTING_STATUS_PREV == 2 && $CASTING_STATUS == 0)
+        else if($CASTING_STATUS == 0)
 		    { //2
                   $sql2 = DB::table('coiler_data') 
                   ->orderBy('TIME__C' , 'DESC')
@@ -547,7 +584,7 @@ public function melting_data_process(request $request)
                           ]); 
         } //2
 
-      }//1  
+     
 
       $sql_casting_water_parameters =  DB::table('melting_water_data_5sec')
                                         ->orderBy('TIME_WD' , 'DESC')

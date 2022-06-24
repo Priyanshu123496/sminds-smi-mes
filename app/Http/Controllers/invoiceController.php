@@ -155,12 +155,39 @@ class invoiceController extends Controller
 
         else
         {
+            //dd($request);
+            $main=$request->submit; 
+            //Anjali Omkar : 22-06-2022 : SMI-153 : Delete invoice functionality
+            if($main == 'Delete')
+             {//1
+                    $inv_no_tobe_deleted = $request->inv_no_hidden;
 
-            $main=$request->submit;
+                    DB::table('bun_data')
+                      ->where('inv_no' , $inv_no_tobe_deleted)
+                      ->update([ 'inv_status'=>'no',
+                                  'inv_no' => '0' ]);
+
+                    DB::table('work_orders')
+                                  ->where('inv_no', $inv_no_tobe_deleted)
+                                  ->update([
+                                          'wo_dispatched' => '0',
+                                          'invoice_status'=>'no',
+                                          'inv_no' => '0'
+                                          ]);   
+
+                    DB::table('inv_data_report')->where('inv_no','=', $inv_no_tobe_deleted)->delete();  
+                    
+                    DB::table('invoice_det')->where('inv_no','=', $inv_no_tobe_deleted)->delete();  
+                    
+                    return Redirect::to('/invoice/list');
+                    
+             }//1
+
+
             if($main == 'Back')
-            {
+            {//2
               return Redirect::to('/invoice/list');
-            }
+            }//2
             if($request->ebn == null)
             {
                 $ebno = 0;
@@ -208,11 +235,15 @@ public function submit(Request $request)
   ->pluck('inv_no')
   ;
               $paid_status =$request->paid;
+
+           
+             
               $ent_inv_no  =$request->inv_no;
   						$max_ent_inv_no=$inv[0]+5;
   						 //echo $ent_inv_no;
 
-               //echo $inv;
+               //echo $inv;            
+                
 
                //condition for invoice number is right or not
   						 if($ent_inv_no > $inv[0] && $ent_inv_no < $inv[0]+5)
@@ -224,17 +255,36 @@ public function submit(Request $request)
   										$inv=$request->inv_no;
                       //echo $inv;
   										$sdel = $request->chklistdel;
+                     
                       $a=count($sdel);
   										session_start(); // DO CALL ON TOP OF BOTH PAGES
   										$_SESSION['chklistdel'] = $sdel;//array of work order number
   									  $_SESSION['invoice'] = $inv;
-                       $_SESSION['f_paid'] = $paid_status;
+                     //  $_SESSION['f_paid'] = $paid_status;
+                     
   										foreach($sdel AS $key => $value)
   										{
   											$work=$value;
+
+                        $fetchsoid = DB::table('work_orders')
+                                    ->where('id', $work)    
+                                    ->get();
+                        $tempsoid  =  $fetchsoid[0]->so_id;
+                        
+                        $fetchpaidstatus = DB::table('sales_orders')
+                                            ->where('id', $tempsoid)    
+                                            ->get();
+                        $paid_status = $fetchpaidstatus[0]->paid;
+
+                        $_SESSION['f_paid'] = $paid_status;
+                        
                         $work_orders = DB::table('work_orders')//getting batch number
                                       ->where('id', '=', $work)
                                       ->pluck('batch_no');
+
+                                 
+
+                         //$tempsoid = $work_orders[0]->so_id;             
 //print_r($work_orders);
 //if melting batch not linked to workorder alert msg
                         foreach ($work_orders as $key => $batchvalue)
@@ -2224,10 +2274,13 @@ else {
                                      $size2 = $store_size[$i];
                                      $wo2 = $swkey;
 
-
-                                         $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
-                                         //print_r($bundle_no[0]->count
-                                         $bun  = $bun + $bundle_no[0]->count;
+                                      //Anjali Omkar : 22-06-2022 : SMI-152 : Take count of no.of blundles for relevant invoice no.  
+                                      //   $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
+                                     
+                                      $bundle_no = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
+                                     
+                                      //print_r($bundle_no[0]->count
+                                      $bun  = $bun + $bundle_no[0]->count;
                           }
                                     //$bundle[] = $bundle_no[0]->count;
                                     $i++;

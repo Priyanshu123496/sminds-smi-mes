@@ -917,6 +917,7 @@ public function to_trans(Request $request)
           {
             echo "<script>window.location.replace('/work_order/status')</script>";
           }
+            
 
              $work_orders = DB::table('work_orders')
             ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
@@ -962,6 +963,7 @@ public function to_trans(Request $request)
                 else if($status == 'ready')
                 {
                   $work_orders->where('work_orders.WO_process_status','ready');
+                  $work_orders->groupBy('work_orders.id');
                 }
                 else if($status == 'invoice_gen')
                 {

@@ -141,7 +141,7 @@
               $f_paid = $_SESSION['f_paid'];
               echo $f_paid;
               if($f_paid == "Paid" ||  $f_paid == "Paid_Inclusive")  
-              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' required min='1'>";
+              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' required min='0'>";
               else
               echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' value='0'>";
 @endphp
