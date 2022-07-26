@@ -32,6 +32,14 @@
 }
 </style>
 
+<?php  //print_r($servo_latest_running); echo '<br>';
+
+$latest_compo   =  $servo_latest_running[0]->composition; 
+$latest_size    =  $servo_latest_running[0]->size; 
+$latest_switch1 =   $servo_latest_running[0]->switch1;  
+$latest_switch2 =   $servo_latest_running[0]->switch2;
+
+?>
 
 
 <div class='container-fluid'>
@@ -44,17 +52,17 @@
             <div class='col-sm-6 col-md-3' style="text-align:left"><label >Composition<font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
             <select name="newcompositioncmb" id="newcompositioncmb"  class="form-control input-sm selectpicker" style='width:100%' >
-                    <option value='CuZn40'>60/40</option>
-                    <option value='CuZn37'>63/37</option>
-                    <option value='CuZn35'>65/35</option>
-                    <option value='CuZn30'>70/30</option>
-                    <option value='CuZn25'>75/25</option>
-                    <option value='CuZn20'>80/20</option>
-                    <option value='CuZn10'>90/10</option>
-                    <option value='Copper'>कॉपर </option>
-                    <option value='CuSn2'>PB2</option>
-                    <option value='CuSn5'>PB5</option>
-                    <option value='CuSn7'>PB7</option>
+                    <option <?php if($latest_compo == 'CuZn40') { ?> selected  <?php } ?> value='CuZn40'>60/40</option>
+                    <option <?php if($latest_compo == 'CuZn37') { ?> selected  <?php } ?> value='CuZn37'>63/37</option>
+                    <option <?php if($latest_compo == 'CuZn35') { ?> selected  <?php } ?> value='CuZn35'>65/35</option>
+                    <option <?php if($latest_compo == 'CuZn30') { ?> selected  <?php } ?> value='CuZn30'>70/30</option>
+                    <option <?php if($latest_compo == 'CuZn25') { ?> selected  <?php } ?> value='CuZn25'>75/25</option>
+                    <option <?php if($latest_compo == 'CuZn20') { ?> selected  <?php } ?> value='CuZn20'>80/20</option>
+                    <option <?php if($latest_compo == 'CuZn10') { ?> selected  <?php } ?> value='CuZn10'>90/10</option>
+                    <option <?php if($latest_compo == 'Copper') { ?> selected  <?php } ?> value='Copper'>कॉपर </option>
+                    <option <?php if($latest_compo == 'CuSn2') { ?> selected  <?php } ?> value='CuSn2'>PB2</option>
+                    <option <?php if($latest_compo == 'CuSn5') { ?> selected  <?php } ?> value='CuSn5'>PB5</option>
+                    <option <?php if($latest_compo == 'CuSn7') { ?> selected  <?php } ?> value='CuSn7'>PB7</option>
                     </select> 
             </div>
 </div>
@@ -64,9 +72,9 @@
             <div class='col-sm-6 col-md-3'  style="text-align:left"><label>Size<font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
             <select name="newsizecmb" id="newsizecmb" class="form-control input-sm selectpicker" style='width:100%' >
-                    <option> 8 </option>
-                    <option> 10 </option>
-                    <option> 12 </option>
+                    <option <?php if($latest_size == 8 ) { ?> selected  <?php } ?> > 8 </option>
+                    <option <?php if($latest_size == 10 ) { ?> selected  <?php } ?> > 10 </option>
+                    <option <?php if($latest_size == 12 ) { ?> selected  <?php } ?> > 12 </option>
             </select>
             </div>
 </div>
@@ -75,11 +83,11 @@
 <div class='row' >
             <div class='col-sm-6 col-md-3'  style="text-align:left"><label>Switch 1<font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-3' style="text-align:left">
-            <input type="number" id="newswitch1text" name="newswitch1text"  value="<?php echo $New_switch1;?>"  class='form-control input-sm'   min="1" max="3" />
+            <input type="number" id="newswitch1text" name="newswitch1text"  value="<?php echo $latest_switch1;?>"  class='form-control input-sm'   min="1" max="3" />
             </div>
             <div class='col-sm-6 col-md-3' id="Switch2_Label_Div" ><label >Switch 2<font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-3' style="text-align:left">
-            <input type="number" id="newswitch2text" name="newswitch2text"  value="<?php echo $New_switch2;?>"  class='form-control input-sm'   min="1" max="3" />
+            <input type="number" id="newswitch2text" name="newswitch2text"  value="<?php echo $latest_switch2;?>"  class='form-control input-sm'   min="1" max="3" />
             </div>
 </div>
 

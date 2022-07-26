@@ -324,9 +324,25 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('data', 'InwardController@partydata')->middleware('Permission')->middleware('Permission');
         Route::get('invoicedata', 'InwardController@invoicedata')->middleware('Permission')->middleware('Permission');
         Route::match(['get', 'post'], 'entry','InwardController@inwardEntry')->middleware('Permission');
+        Route::match(['get', 'post'], 'inward_net_wt','InwardController@inward_net_wt')->middleware('Permission'); //inward_net_wt
         Route::match(['get','post'],'main_purchase_orders_list' , 'InwardController@main_purchase_orders_list')->middleware('Permission');
         Route::match(['get','post'],'main_purchase_orders_create' , 'InwardController@main_purchase_orders_create')->middleware('Permission');
-        Route::match(['get','post'],'main_purchase_orders_update' , 'InwardController@main_purchase_orders_update')->middleware('Permission');
+        Route::match(['get','post'],'main_purchase_orders_update/{id}' , 'InwardController@main_purchase_orders_update')->middleware('Permission');
+        Route::match(['get','post'],'purchase_orders_list' , 'InwardController@purchase_orders_list')->middleware('Permission');
+        Route::match(['get','post'],'purchase_orders_create' , 'InwardController@purchase_orders_create')->middleware('Permission');
+        Route::match(['get','post'],'purchase_orders_update/{id}' , 'InwardController@purchase_orders_update')->middleware('Permission');
+        Route::match(['get','post'],'GetPartyPurchaseOrders', 'InwardController@get_PartyPurchaseOrders');
+        Route::match(['get','post'],'GetInwardGrossweight', 'InwardController@get_InwardGrossWeight');
+        Route::match(['get','post'],'getInwardSerialNo', 'InwardController@get_InwardSerialNo'); 
+        Route::get('NetWtdata', 'InwardController@netwtdata')->middleware('Permission')->middleware('Permission');
+        
+        Route::match(['get','post'],'getInwardNetWtSerialNo', 'InwardController@get_InwardNetwtSerialNo'); 
+        Route::match(['get','post'],'getctualGrossWt', 'InwardController@getctualGrossWt'); 
+        Route::get('get_InwardSerialNoWt', 'InwardController@get_InwardSerialNoWt')->middleware('Permission')->middleware('Permission');
+        Route::match(['get','post'],'inwardlist', 'InwardController@inwardlist')->middleware('Permission');
+        Route::match(['get','post'],'inwardupdate/{id}' , 'InwardController@inwardupdate')->middleware('Permission');
+
+      
       });
       Route::group(['prefix' =>'party_package'], function () {
       Route::match(['get', 'post','delete'],'/', 'party_packageController@index')->middleware('Permission');

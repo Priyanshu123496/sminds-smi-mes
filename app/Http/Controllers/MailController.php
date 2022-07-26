@@ -2071,8 +2071,32 @@ class MailController extends Controller
       //open pdf
 
       $public_path = public_path();
-      $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
-      $content     = file_get_contents($filename);
+      $CurrentYrRef = date('Y');
+      $NextYrRef    = date('Y' , strtotime('+1  year'));
+      $MonthNo      = date('n');
+      $PrevYrRef    = date('Y' , strtotime('-1  year'));
+      
+      if($MonthNo >= 4)
+        {
+           $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
+        }
+      else
+        {
+          $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
+        }  
+
+        $filename    = $public_path.'\public\Upload\Quote\Quote_'.$YrRef.'_'.$id.'.pdf';
+
+     // $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
+      if(file_exists($filename))
+      {
+        $content     = file_get_contents($filename);
+      }
+      else
+        {
+          $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
+          $content     = file_get_contents($filename);
+        }
       
       
       //$content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$id.'.pdf');
@@ -2083,9 +2107,35 @@ class MailController extends Controller
   //generate pdf for Quotation
   public function proforma_pdf(Request $request,$id)
   {
+        $CurrentYrRef = date('Y');
+        $NextYrRef    = date('Y' , strtotime('+1  year'));
+        $MonthNo      = date('n');
+        $PrevYrRef    = date('Y' , strtotime('-1  year'));
+        
+        if($MonthNo >= 4)
+          {
+             $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
+          }
+        else
+          {
+            $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
+          }  
+
     $public_path = public_path();
-    $filename    = $public_path.'\Upload\proforma\proforma_'.$id.'.pdf';
-    $content     = file_get_contents($filename);
+    $filename        = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$id.'.pdf';
+   // $filename    = $public_path.'\Upload\proforma\proforma_'.$id.'.pdf';
+
+     if(file_exists($filename))
+      {
+        $content     = file_get_contents($filename);
+      }
+      else
+        {
+
+         $filename    = $public_path.'\Upload\proforma\proforma_'.$id.'.pdf';
+         $content     = file_get_contents($filename);
+       }
+
 
     //  $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$id.'.pdf');
       //open pdf
