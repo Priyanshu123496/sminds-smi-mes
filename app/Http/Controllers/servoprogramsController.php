@@ -22,18 +22,17 @@ class servoprogramsController extends Controller
     $pending_mso  = 0; 
     if($request->isMethod('get'))
       {
-        $fromdate    = '';
-        $todate      = '';
-        $New_switch1 = '';
-        $New_switch2 = '';
+            $fromdate    = '';
+            $todate      = '';
+            $New_switch1 = '';
+            $New_switch2 = '';
 
-        $current_date = date('Y-m-d');
+            $current_date = date('Y-m-d');
 
-       $servo_qry =  DB::select(DB::raw("SELECT * FROM  servo_latest_running  WHERE date(`created_at`) = '".$current_date."'"));
-                   
-                    
+            $servo_qry =  DB::select(DB::raw("SELECT * FROM  servo_latest_running  WHERE date(`created_at`) = '".$current_date."' ORDER BY id DESC"));                                      
 
-        return view('servo_programs.servo_load_report', compact('servo_qry' , 'pending_mso', 'fromdate' , 'todate' , 'New_switch1' , 'New_switch2'));
+            return view('servo_programs.servo_load_report', compact('servo_qry' , 'pending_mso', 'fromdate' , 'todate' , 'New_switch1' , 'New_switch2'));
+     
       }
     else
       {
@@ -64,7 +63,8 @@ class servoprogramsController extends Controller
             $qry_txt.= "  AND switch2 = ".$New_switch2;
            
         }
-
+       
+          $qry_txt.= " ORDER BY id DESC";
       
           $servo_qry =  DB::select(DB::raw($qry_txt));
       
@@ -79,11 +79,17 @@ class servoprogramsController extends Controller
   public function servo_load(request $request) //Anjali omkar : 08-06-22 :SMI-143 : function servo load screen 
   {
     $pending_mso  = 0; 
+
+    
+
     if ($request->isMethod('get'))
         {
-          $New_switch1 = 1;
-          $New_switch2 = 3;
-          return view('servo_programs.servo_load',compact('pending_mso', 'New_switch1' ,'New_switch2'));
+         
+         $servo_latest_running = DB::table('servo_latest_running')
+                                ->orderBy('id' , 'DESC')
+                                ->take(1)
+                                ->get(); 
+         return view('servo_programs.servo_load',compact('pending_mso', 'servo_latest_running'));
         }
     else{
          // dd($request);
@@ -115,8 +121,7 @@ class servoprogramsController extends Controller
           [$sw1_param , $sw2_param , $composition_val , $rod_size , $min_temp , $max_temp ]);
 
           exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
-
-
+         
                                   if($ret == 2000 || $ret == 3000)
                                   {
                                     $msg = " मशीन  1 बंद है ";
@@ -127,7 +132,14 @@ class servoprogramsController extends Controller
                                     echo "<script type='text/javascript'>alert('$msg');</script>";
                                   }
 
-          return \App::make('redirect')->back();
+                                  $servo_latest_running = DB::table('servo_latest_running')
+                                    ->orderBy('id' , 'DESC')
+                                    ->take(1)
+                                    ->get();                                   
+
+          return view('servo_programs.servo_load',compact('pending_mso', 'servo_latest_running'));                        
+
+        
         }      
   }
 

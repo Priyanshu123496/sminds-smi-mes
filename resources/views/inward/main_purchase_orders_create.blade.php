@@ -9,23 +9,26 @@
 
 
 
-<center><font size='5%'><b>New Purchase Order  &nbsp;&nbsp;</b></font></center><br>
+<center><font size='5%'><b>New Main Purchase Order  &nbsp;&nbsp;</b></font></center><br>
 
            
 <center>
                         <div class="form-group ">
                             <label>Party :</label>
-                            <input onfocus="this.select();" class="form-control input-sm" list="billing" class="billing" name="billing" id="billing1"   onfocusout='validateparty(this)' autofocus>
-                            <datalist id="billing" name="billing">
-                            <?php
-                                    foreach ($p_name as $key => $value)
-                                    {
-                                        $party = htmlspecialchars($p_name[$key]->party_name);
-                                        echo "<option value='".$party."' > $party </option>";
-                                    }
-                                    ?>
-                           
-                            </datalist>
+                            <input onfocus="this.select();" autocomplete="off" list="billing" class="form-control input-sm billing" name="billing" id="billing1"   onfocusout="validateparty(this);" onchange="discount(this);">
+                    <datalist id="billing" name="billing" onchange="discount(this);">
+                    <?php
+                        foreach ($p_name as $key => $value)
+                        {
+                          //if($p_name[$key]->status != 'delete')
+                          {
+                            //echo "<option data-value='{$p_name[$key]->id}' >".$p_name[$key]->party_name."</option>";
+                            $htmlbp_name = htmlspecialchars($p_name[$key]->party_name);
+                            echo "<option value='{$p_name[$key]->id}' >$htmlbp_name</option>";
+                          }
+                        }
+                        ?>
+                    </datalist>
                         </div>
 
  
@@ -37,7 +40,7 @@
                             
                         </div>
 
-<?php echo $concat_item ; ?>
+<?php //echo $concat_item ; ?>
 <table class="table table-responsive table-bordered" id="myTable" style='margin-top:3%'>
 <thead>
         <tr>
@@ -45,7 +48,7 @@
                <th>Quantity</th>
                <th>Rate</th>
                <th>Description</th>
-               <th><input type="button"class="form-control btn btn-success btn-xs" id="btnAdd"  onClick="insertRow()" value="+"></input></td>
+               <th><input type="button"class="btn btn-success btn-xs" id="btnAdd"  onClick="insertRow()" value="+"></input></td>
         </tr>
 </thead>
 
@@ -54,11 +57,12 @@
 
 </table>
 <br></br>         
-<a href="#"><input type='button' id='submit' name='submit' value='Back'  class='btn btn-primary' style='font-size:14px' ></a>
+<a href="#"><input type='button' id='submit' name='submit' value='Back'  class='btn btn-primary' style='font-size:14px' onclick="location.href ='/Inward/main_purchase_orders_list'" ></a>
 <input type='submit' id='submit'  name='submit' value='Save' onclick="return consolidate();"  class='btn btn-success' style='font-size:14px' >  
-<input type='submit' id='submit'  name='submit' value='Reviewed' onclick="return consolidate();"  class='btn btn-success' style='font-size:14px' >
+
   
 <input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
+<input type="hidden" class='post_billing' name='post_billing' id='post_billing'>
 </center>
 
 <script>
@@ -169,7 +173,133 @@ function consolidate()
                 return true;          
 
               }  
-}    
+}  
+//===========================================================================================================
+
+function DuplicateRow(x)
+    {
+        var row = $(x).closest('tr');  
+        var index = document.getElementById("myTable").rows.length; // find number of rows in table     
+        var from_list_flag = 0;    
+
+        flag_sub = 0;
+       var index = document.getElementById("myTable").rows.length;
+       var vpartyname = document.getElementById('billing1').value;
+       var vdate      = document.getElementById('date').value;
+
+       var partyarray =<?php echo $p_name;?>;
+       var itemsarray = <?php echo $item_data;?>;
+             
+      // var x   = document.getElementById("myTable").rows[index - 1].cells;
+      // var row = $(x).closest('tr');
+       $(".post_row_count").val(index);
+      
+       var party_flag = 0;
+     
+       var invalid = 0;
+
+       for (var i = 0; i < partyarray.length; i++)
+       {
+         if(partyarray[i].party_name.trim() == vpartyname.trim())
+         {
+            party_flag = 1;
+           break;
+         }
+         else
+         {
+          party_flag = 0;
+         }
+       }
+
+       if(vpartyname == '' ||  party_flag == 0)
+         {
+             invalid = 1;
+             alert('Please select valid Partyname');
+             document.getElementById('billing1').focus();
+             return false;
+
+         }
+       if(vdate =='')
+         { 
+            invalid = 1;
+             alert('Please select date');
+             document.getElementById('date').focus();
+             return false;
+         }  
+
+         if(index > 1) //  if no of rows are greater than 1
+            {
+                //item qty rate description
+                    for(var i= 1 ; i< index ; i++)
+                    {
+                            var x = document.getElementById("myTable").rows[i].cells  ;
+                            var srow = $(x).closest('tr');
+
+                            var vitem_value = srow.find('.item').val();
+                            var vqty_value  = srow.find('.qty').val();
+                            var vrate_value = srow.find('.rate').val();
+                            var vdesc       = srow.find('.description').val();
+                            
+
+                            if(vitem_value == '')
+                            {
+                                invalid = 1;
+                                alert('Please select item');
+                                row.find('.item').focus();
+                                return false;
+                            }
+                           if(vqty_value == '' || vqty_value <= 0) 
+                            {
+                                invalid = 1;
+                                alert('Please enter quantity');
+                                row.find('.qty').focus();
+                                return false;
+                            }
+                            if(vrate_value == '' || vrate_value <=0)
+                            {
+                                invalid = 1;
+                                alert('Please enter rate');
+                                row.find('.rate').focus();
+                                return false;
+                            }  
+                            if(vdesc == '')
+                            {
+                                invalid = 1;
+                                alert('Please enter description');
+                                row.find('.description').focus();
+                                return false;
+                            }  
+                    
+                    
+
+                    }
+            }
+
+            if(invalid == 0)
+            {
+                insertRow();
+                
+                var selected_item_value = row.find('.item').val();
+                var selected_qty_value  = row.find('.qty').val();
+                var selected_rate_value = row.find('.rate').val();
+                var selected_desc       = row.find('.description').val();
+
+                var nooftableRows = document.getElementById("myTable").rows.length; 
+                
+                z  = document.getElementById("myTable").rows[nooftableRows-1].cells;  //row number starts from 0 
+                
+                      
+                var newrow  = $(z).closest('tr'); 
+
+                newrow.find('.item').val(selected_item_value);
+                newrow.find('.qty').val(selected_qty_value);
+                newrow.find('.rate').val(selected_rate_value);
+                newrow.find('.description').val(selected_desc);
+
+            }
+
+    }    
+//===========================================================================================================  
 function insertRow()
     {
        flag_sub = 0;
@@ -178,6 +308,8 @@ function insertRow()
        var vdate      = document.getElementById('date').value;
 
        var partyarray=<?php echo $p_name;?>;
+
+       var itemsarray = <?php echo $item_data;?>;
              
        var x   = document.getElementById("myTable").rows[index - 1].cells;
        var row = $(x).closest('tr');
@@ -267,17 +399,84 @@ function insertRow()
 
          if(invalid == 0)
          {
-            var markup = "<tr class='success'><td><select name='item["+index+"]'  id='item"+index+"' class='form-control input-sm item' ><option value=''>Select</option><option value='Copper'>Copper</option><option value='Zinc'>Zinc</option><option value='Brass'>Brass</option><option value='Brass wire'>Brass wire</option><option value='Tin'>Tin</option></select></td>";
+            var markup = "<tr class='success'><td><select name='item["+index+"]'  id='item"+index+"' class='form-control input-sm item' >"
+            markup +="<option value=''>Select</option>"
+            for(i = 0; i < itemsarray.length; i++)
+             {               
+               var composition_c =  itemsarray[i].composition;
+               markup += "<option value='"+ itemsarray[i].composition+"'>"+ itemsarray[i].composition +"</option>";
+             }
+            markup +="</select></td>"
+           // <option value='Copper'>Copper</option><option value='Zinc'>Zinc</option><option value='Brass'>Brass</option><option value='Brass wire'>Brass wire</option><option value='Tin'>Tin</option></select></td>";
             markup +="<td><input type='text' class='form-control input-sm qty' name='qty["+index+"]' id='qty"+index+"' /></td>";
             markup +="<td><input type='text' class='form-control input-sm rate'  name='rate["+index+"]' id='rate"+index+"' /></td>";
             markup +="<td><input type='text' class='form-control input-sm description'  name='description["+index+"]' id='description"+index+"' /></td>";
-            
+            markup += "<td><button type='button' class='btn btn-info' id='btndel' title='Delete' onClick='deleteRow(this)' style='padding:2px;font-size:22px;color:#fff' ><i class='fa fa-trash-o'></i></button>&nbsp;&nbsp;<button type='button' class='btn btn-warning' onClick='DuplicateRow(this)'  style='padding-left:2px;padding-right:2px;font-size:19px;color:#fff' title='Duplicate row' ><i class='fa fa-copy'></i></button></td>";
             markup +="</tr>";
             $("#myTable tbody").append(markup);
            
          }
      
     }
+
+function discount(part_dis)
+{
+        var y = document.getElementById("myTable").rows.length;
+        var partyarray = <?php echo $p_name;?>;
+       
+        for(var j=0; j < partyarray.length; j++)
+        {
+            if(partyarray[j].id == part_dis.value)
+            {
+
+            $('.billing').val(partyarray[j].party_name);
+            $('.billing1').val(partyarray[j].party_name);
+            $('.post_billing').val(partyarray[j].id);
+
+                
+            }
+        }
+   
+}   
+
+ //================================================================================================================
+ 
+ function deleteRow(x)
+{
+        var index          = document.getElementById("myTable").rows.length;
+        var current_row_no = x.parentNode.parentNode.rowIndex;
+        var row            = $(x).closest('tr');       
+        //var j=0,i;
+        for(var i = current_row_no;i < index; i++)
+        {
+          //alert(i);
+          var j=i+1;
+          var row_no = document.getElementById("myTable").rows[i].cells;
+          var current_tr = $(row_no).closest('tr');
+            if(j < index)
+            {
+                //transfering the next row data into current row
+                var nxt_row_no = document.getElementById("myTable").rows[j].cells;
+                var nxt_tr     = $(nxt_row_no).closest('tr');
+
+                current_tr.find('.item').val(nxt_tr.find('.item').val());
+                current_tr.find('.qty').val(nxt_tr.find('.qty').val());
+                current_tr.find('.rate').val(nxt_tr.find('.rate').val());
+                current_tr.find('.description').val(nxt_tr.find('.description').val());
+                
+            }
+        }
+        //deleting last row
+
+        var last_row_no = document.getElementById("myTable").rows[index - 1].cells;
+        var last_tr = $(last_row_no).closest('tr');
+        last_tr.remove();      
+
+}
+ 
+
+
+ //================================================================================================================
 
 function validateparty(x)
 {

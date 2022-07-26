@@ -2,20 +2,26 @@
 @extends ('layouts.dashboard')
 @section('section')
 
-<form method="post" action="{{action('InwardController@main_purchase_orders_list')}}"  class="form">
+<form method="post" action="{{action('InwardController@main_purchase_orders_list')}}"  class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
 <center><font size='5%'><b>Main Purchase Order List &nbsp;&nbsp;</b></font></center><br>
+
+
 
 <div class="userflex-container">
       <div>
       <a onclick="printDiv();"
          class="btn btn-primary" >Print</a>
       </div>
+
+      <div> 
+      <a href="{{url('Inward/main_purchase_orders_create')}}"  class="btn btn-primary">New Main Purchase Order</a>
+      </div> 
       
       <div>
-      <a href='#' class="btn btn-primary" >Clear Selection</a>
+      <a href="{{url('Inward/main_purchase_orders_list')}}" class="btn btn-primary" >Clear Selection</a>
       </div>
 
       <div>
@@ -31,50 +37,66 @@
       </div>
 
       <div>
+      <label for="searchstatus">Status:&nbsp;</label>
+        <select onfocus="this.select();" class="form-control input-sm" id="searchstatus" name="searchstatus"  style="font-weight:normal;line-height:16px;width:80px"  >
+                
+                
+               <option value='pending'  <?php if($status == 'pending') { ?>selected <?php } ?>>pending</option>
+               <option value='reviewed' <?php if($status == 'reviewed') { ?>selected <?php } ?>>reviewed</option>
+               <!-- <option value='exported' <?php //if($status == 'exported') { ?>selected <?php //} ?>>exported</option> -->
+               <option value='all' <?php if($status == 'all') { ?>selected <?php } ?>>all</option>
+         </select>
+       </div> 
+
+      <div>
       <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display'>
       </div>
       
       <div>
-      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Delete' onclick="return confirm('Are you sure ?');">
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Delete' onclick="return validate_del();">
       </div>
 
-
+      <input type='hidden' name='post_partyid' id='post_partyid' > 
       
      
   </div>
-</div>
 
-<?php //print_r($main_purchase_orders);?>
+
+<?php //echo count($main_purchase_orders);
+ //print_r($sundry_list);
+?>
 
 
 <div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0.5%;padding:0px;'>
-    <table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word;border:1px solid #ccc' id='sotable'>
+    <table  class='table table-bordered table-condensed' style='padding:0px;margin-left:0px;word-wrap:break-word;border:1px solid #ccc' id='sotable'>
        <thead>
       <tr>
            
              <th style='vertical-align:top' >
-                <div style='width:45px;text-align:left;vertical-align:top'> मेन प.आ.न.</div>
+                <div style='text-align:left;vertical-align:top'>मेन प.आ.न.</div>
               </th>
 
              <th style='vertical-align:top' >
                 <div style="vertical-align:top">तारीख़</div>
             </th>
             
-             <th style='vertical-align:top'  >
-            <div style='width: 175px;vertical-align:top'>पार्टी नाम</div>
+             <th style='vertical-align:top;width: 300px;'  >
+            <div style='vertical-align:top'>पार्टी नाम</div>
             </th>
               
-             <th style='vertical-align:top' >
-            <div style='width: 50px;vertical-align:top'>आयटम</div>
+             <th style='vertical-align:top;width: 50px;' >
+            <div style='vertical-align:top'>आयटम</div>
             </th>  
+
+            <th style='vertical-align:top'  class='numericvalcol'>
+            <div style='width:50px;vertical-align:top' > क्वांटिटी </div>
+            </th>
            
              <th style='vertical-align:top'  class='numericvalcol'>
             <div style='width:50px;vertical-align:top' >  रेट</div>
             </th>
 
-            <th style='vertical-align:top'  class='numericvalcol'>
-            <div style='width:50px;vertical-align:top' > क्वांटिटी </div>
-            </th>
+            
 
              <th style='vertical-align:top'  style='vertical-align:top'><div style='width:40px;text-align:center'>डिलीट</div></th>
 
@@ -82,15 +104,37 @@
         </thead>
 
         <tbody>
-                  <?php foreach($main_purchase_orders as $mp_order)  {?>
+
+                  <tr>
+                  <td></td><td></td>
+                  <td>
+                  <input onfocus="this.select();" class="form-control input-sm billing" onchange="change_partyname(this)" list="searchname" name="searchname" id="party_name1" value='<?php echo $fetched_pname; ?>'    placeholder="search" style='width:100%; font-weight:normal'>
+                     <datalist id="searchname" name="searchname" > 
+                     <?php
+
+                           foreach ($sundry_list as $key => $value)
+                              {                  
+                              echo "<option value='".$sundry_list[$key]->id."' >".$sundry_list[$key]->party_name."</option>";
+                              }
+                           
+
+              ?>
+              </datalist>
+                  </td>
+                  <td></td><td></td><td></td><td></td>
+                  </tr>
+
+                  <?php 
+                  if(count($main_purchase_orders) > 0){
+                  foreach($main_purchase_orders as $mp_order)  {?>
                   <tr>
                       
                        @php
                         if($mp_order->status != 'reviewed')
                         {
                         @endphp  
-                        <th style="vertical-align:top ;" ><div style='width:60px; word-wrap: break-word'><a class="btn btn-primary" title="Edit" href="{{url('Inward/main_purchase_orders_update/'.$mp_order->id)}}">
-                              {{ $mp_order->id  }} </div></a>&nbsp;&nbsp;&nbsp;&nbsp;</th>
+                        <th style="vertical-align:top ;" ><div style='width:60px; word-wrap: break-word'><a class="btn btn-primary" title="Edit" href="{{url('Inward/main_purchase_orders_update/'.$mp_order->mpoid)}}">
+                              {{ $mp_order->mpoid  }} </div></a>&nbsp;&nbsp;&nbsp;&nbsp;</th>
 
                               @php
                         }
@@ -98,32 +142,152 @@
                            else
                            {
                         @endphp
-                              <th style="vertical-align:top ;"><div style='width: 40px; word-wrap: break-word;'>{!! Form::label("id",$mp_order->id,["class"=>"form-control btn-sm",'id'=>'focus','readonly', "style"=>"font-size:14px"]) !!}</div></th>
+                              <th style="vertical-align:top ;"><div style='width: 40px; word-wrap: break-word;'>{!! Form::label("id",$mp_order->mpoid,["class"=>"form-control btn-sm",'id'=>'focus','readonly', "style"=>"font-size:14px"]) !!}</div></th>
                            @php
                            }
                   @endphp
                        
                        
                       
-                       <th>{{ $mp_order->date }} </th>
-                       <th>{{ $mp_order->party_name }} </th>
-                       <th>{{ $mp_order->item}}</th>
-                       <th>{{ $mp_order->item_qty }}</th>
-                       <th>{{ $mp_order->item_rate }} </th>
-                       <th>
+                       <td>{{ date('d-m-Y',strtotime($mp_order->date))  }} </td>
+                       <td>{{ $mp_order->party_name }} </td>
+                       <td>{{ $mp_order->item}}</td>
+                       <td class='numericvalcol'>{{ $mp_order->item_qty }}</td>
+                       <td class='numericvalcol'>{{ $mp_order->item_rate }} </td>
+                       <td>
                        <?php if($mp_order->status == 'pending') { ?>
                         <input type='checkbox' name='chklistdel[]' id='chklistdel' class="chklistdel"  value= "{{$mp_order->id }} "    >
                         <?php } ?>
-                       </th>
+                       </td>
 
                   </tr>
+                  <?php } }
+                  else {
+                  ?>
+                    <tr><td colspan='7' style='color:red;text-align:center'>No records found! </td></tr>
                   <?php } ?>
        </tbody>   
 
-</table>       
+</table> 
 
+<!-- Print  -->
+<div id="DivIdToPrint" class="details" style="display:none">
+    <table border='1' id='test'  style='width:100%'>
+      <thead class="bg-dark" style="color: white">
+      <tr>
+          <th style="vertical-align: middle">मेन प.आ.न.</th>
+          <th style="vertical-align: middle">तारीख़</th>
+          <th style="vertical-align: middle">पार्टी नाम</th>
+          <th style="vertical-align: middle">आयटम</th>
+          <th style="vertical-align: middle">टोटल आर्डर(Kg) क्वांटिटी</th>
+          <th style="vertical-align: middle">रेट</th>
+          
+     </tr>
+    </thead> 
+    <tbody>
+             <?php foreach($main_purchase_orders as $mp_order)  { ?>
+              <tr>
+                  <td>{{ $mp_order->mpoid  }}</td>
+                  <td>{{ date('d-m-Y',strtotime($mp_order->date))  }} </td>
+                  <td>{{ $mp_order->party_name }} </td>
+                  <td>{{ $mp_order->item}}</td>
+                  <td style='text-align:right;padding-right:5px'>{{ $mp_order->item_qty }}</td>
+                  <td style='text-align:right;padding-right:5px'>{{ $mp_order->item_rate }} </td>
+              </tr>
+             
+             <?php } ?>
+   </tbody>  
+    </table>
+</div>       
 
+<!-- Print ends here -->
+<script>
+
+function validate_del()
+{
+        var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("chklistdel");
+        //alert(checkboxs.length);
+
+        var noofcheckboxes = checkboxs.length;
+
+       // alert(noofcheckboxes);
+
+        if(noofcheckboxes > 0)
+        {
+
+            
+            let text = "Are you sure you want to delete ?";
+            if (confirm(text) == true) 
+            {     
+                        for(var i=0,l=checkboxs.length;i<l;i++)
+                           {
+                                             if(checkboxs[i].checked)
+                                             {
+                                                chkcountern1++; 
+                                                
+                                             }
+                           }
+                        if(chkcountern1 <=0)
+                        {
+                                    alert("Please check at least one checkbox at to delete a m.purchase order"); 
+                                    return false;
+                        }
+            } 
+            else
+            {
+               return false;
+            }
+         }
+         else
+         {
+            alert('No records found to delete');
+            return false;
+         }   
+}   
+function change_partyname(x)
+{
+   //alert(x.value);  
+  var partyarray = <?php echo $sundry_list;?>;
+
+  console.log(partyarray);
+       
+        for(var j=0; j < partyarray.length; j++)
+        {
+        // alert(partyarray[j].id);
+            if(partyarray[j].id ==x.value)
+            {
+            // alert(partyarray[j].id);
+            $('#party_name1').val(partyarray[j].party_name);
+            $('.billing1').val(partyarray[j].party_name);
+            $('#post_partyid').val(partyarray[j].id);
+
+                
+            }
+        }
+
+}
+</script>   
 
 </form>
 
+
 @endsection
+<script>
+function printDiv()
+{
+
+  var divToPrint=document.getElementById('DivIdToPrint');
+
+  var newWin=window.open('','Print-Window');
+
+  newWin.document.open();
+
+  newWin.document.write('<html><body onload="window.print()">'+divToPrint.innerHTML+'</body></html>');
+
+  newWin.document.close();
+
+  setTimeout(function(){newWin.close();},10);
+
+}   
+</script>

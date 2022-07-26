@@ -1,72 +1,50 @@
-@extends('layouts.header')
-@section('content')
-
-<link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
-<script src="/js/bootstrap.bundle.min.js"></script>
-
+@extends('layouts.dashboard')
+@section('section')
 <style>
-.btn {
-   border: none;
-   outline: none;
-   padding: 5px 8px;
-   margin-top:0;
-   cursor: pointer;
-   font-size: 14px;
+    label , .col-form-label {
+         font-size:14px;
+         text-align:left;
+    }
+   
+.footer {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  
+  width: 100%;
+  
+  text-align: center;
 }
-	.col-form-label{
-			font-size:14px;
-			text-align:left;
-		}
-	#inwardcontainer{
-		width:45%;	
-	}	
-	.form-group{
-		margin-top:1%;
-	}
-	@media (max-width: 500px) {
-		
-		#inwardcontainer{
-			width:100%
-		}	
-}
-</style>
 
-<?php //echo $invoicedata;?>
+@media (max-width: 400px) { 
+  .footer {
+     position: static;
+     left: 0;
+     bottom: 0;
+     
+     width: 100%;
+     
+     text-align: center;
+  } 
+  }
 
-<!-- page for inward party entry -->
+</style>    
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <div id=”container”><br>
-<center><h2>Inward Party Entry</h2></center><br>
+<center><h2>Purchase Invoice Entry</h2></center><br>
 <center>	  
-<div id='inwardcontainer' class='container-fluid' >
-	<form method="post" action="{{action('InwardController@partycreate')}}" class="form" >
+<form method="post" action="{{action('InwardController@partycreate')}}" class="form" > 
+<div id='inwardcontainer' class='container-fluid'  style='width:500px'>
+	
 
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
-    
-	
- 
-
-  <div class="form-group row">
-    <label for="InvNo" class="col-sm-3 col-form-label">Inv No</label>
-    <div class="col-sm-9">
-	<input type='list'  list="inv_no" class='form-control' name="inv_no"  id='inv_no1'  oninput='getinvoicedetails(this);'>
-    <datalist id="inv_no" name="inv_no">
-				<?php
-				foreach ($invoicedata as $key => $value)
-				{
-					echo "<option value='".$invoicedata[$key]->inv_no."' >".$invoicedata[$key]->inv_no."</option>";
-				}
-				?>
-			</datalist>
-    </div>
-  </div>
 
   <div class="form-group row">
     <label for="staticEmail" class="col-sm-3 col-form-label" >Party Name</label>
     <div class="col-sm-9"  >
-	<input list="p_name" name="p_name" id='p_name1' class='form-control' value="{{ $pname }}">
+      <input type='hidden'  name='' id='' value=''/>
+	  <input list="p_name" name="p_name" id='p_name1' class='form-control' value="{{ $pname }}" onchange="validate_party(this);" required  autocomplete='off'>
 		<datalist id="p_name" name="p_name">
 				<?php
 				foreach ($sundry_data as $key => $value)
@@ -76,192 +54,1092 @@
 				?>
 			</datalist>
     </div>
+  </div> 
+    
+
+  <div class="form-group row">
+    <label for="InvNo" class="col-sm-3 col-form-label">Inv No</label>
+    <div class="col-sm-9">
+	  <input type='text'  class='form-control' name="inv_no"  id='inv_no1' required autocomplete='off'  > 
+    
+    </div>
   </div>
 
   <div class="form-group row">
     <label for="Date" class="col-sm-3 col-form-label">Date</label>
     <div class="col-sm-9">
-	<input type="date" class='form-control' name="Date"   id="Date" autocomplete="off">
+	<input type="date" class='form-control' name="Date"   id="Date" autocomplete="off" required >
     </div>
+  </div> 
+
+  <input name="post_party_id" id="post_party_id" type='hidden'>
+  <input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
+  <input type="hidden" name="codeg" id="codeg"/>
+
+  </div>
+	
+
+  <div class="container-fluid table-responsive" style="max-height:35em;padding: 0;border: 1px solid #ddd;overflow-x:auto;overflow-y:auto;clear:both;max-height:280px;" align="center" >
+      <table class="table table-bordered"  id="myTable" name='myTable' style="padding:0;border: 1px solid #ddd;" cellpadding="0">
+        <thead>
+                <tr>
+                      <th>Purc.Order</th>
+                      <th>Hsn Code</th>
+                      <th>Item Rate</th>                     
+                      <th>Net Weight</th>
+                      <th>Gross Weight</th>
+                      <th>No Of Pieces</th>
+                      <th>Description</th>
+                      <th>Subtotal</th>
+                      <th><input type="button" class="btn btn-success btn-xs" id="btnAdd"  onClick="insertRow();" value="+"/></th>
+                </tr>
+        </thead>
+        <tbody></tbody>
+  </table>
+
   </div>
 
-  <div class="form-group row">
-    <label for="Date" class="col-sm-3 col-form-label">Item</label>
-    <div class="col-sm-9">
-	<select name="item"  id="item" class='form-control' >
-	        <option value="">Select</option>	
-			<option value="Copper">Copper</option>
-			<option value="Zinc">Zinc</option>
-			<option value="Brass">Brass</option>
-			<option value="Brass wire">Brass wire</option>
-			<option value="Tin">Tin</option>
-	</select>
-    </div>
-  </div>
+  <br>
+  <div class="form-group" style='font-size:14px;float:right;'>
+      <b><font >Final Total:</font> </b><input type="text" step='any' class='form-control input-sm' class="finaltotal" name="finaltotal" id="finaltotal"  style="width:130px;display:inline" value='0' onfocusout="calc_final_total();" />
+  </div> 
 
-  <div class="form-group row">
-    <label for="Date" class="col-sm-3 col-form-label">Item Type</label>
-    <div class="col-sm-9">
-	<select name="itemt" id="itemt"  class='form-control'>
-	         <option value="">Select</option>	
-			<option value="Bora">Bora</option>
-			<option value="Peti">Peti</option>
-			<option value="Loose">Loose</option>
+  
 
+  <br><br>
+  <center>
+      <div class="footer" style='text-align:center'>
+      
+          <div  class="userflex-container" style="margin-left:15%" > 
 
-			</select>
-    </div>
-  </div>
+              <div style='font-size:14px;' >
+              <b><font >CGST:</font> </b><input type="text" step='any' class='form-control input-sm' class="CGST" name="CGST" id="CGST"  style="width:130px;display:inline" value='0' onfocusout="verify_CGST();" />
+              </div>
 
-  <div class="form-group row">
-    <label for="Date" class="col-sm-3 col-form-label">weight Type</label>
-    <div class="col-sm-9">
-			<select name="wtt" id="wtt" class='form-control' >
-		    <option value="">Select</option>		
-			<option value="Net">Net</option>
-			<option value="Gross">Gross</option>
-			</select>
-    </div>
-  </div>
+              <div style='font-size:14px;'>
+              <b><font >SGST:</font> </b><input type="text" step='any' class='form-control input-sm' class="SGST" name="SGST" id="SGST"  style="width:130px;display:inline" value='0' onfocusout="verify_SGST();" />
+              </div>
 
-  <div class="form-group row">
-    <label for="Date" class="col-sm-3 col-form-label">Party Net Weight</label>
-    <div class="col-sm-9">
-	<input type="number" step='0.001'  name="pnt"  id="pnt" class='form-control'  autocomplete="off">
-    </div>
-  </div>
+              <div style='font-size:14px;'>
+              <b><font >IGST:</font> </b><input type="text" step='any' class='form-control input-sm' class="IGST" name="IGST" id="IGST"  style="width:130px;display:inline" value='0' onfocusout="verify_IGST();"  />
+              </div>      
 
-  <div class="form-group row">
-   
-    <div class="col-sm-12" stye='display:inline'>
-	<input type="submit" id="submit" name="submit" class="btn btn-primary" value="Save" onclick="return validateinward();">
-	&nbsp;&nbsp;
-	<!-- <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Update"  onclick="return validateinward();"> -->
-    </div>
-  </div>
+              <div  style='font-size:14px;'>
+              <b><font >Grand Total:</font> </b><input type="text" step='any' class='form-control input-sm' class="finaltotal" name="grandtotal" id="grandtotal"  style="width:130px;display:inline" value='0' onfocusout="verify_grandtotal();" />
+              </div>
+                  
+              <div>
+              <a href="{{ url ('/Inward/inwardlist') }}"><input type='button' id='submit' name='submit' value='Back'  class='btn btn-primary' style='font-size:16px'></a>
+                                            
+              <input type="submit" id="submit" name="submit" class="btn btn-primary" value="Save" onclick="return validateinward();">
+              </div>                        
+                                     
+          </div>        
+     
+      </div>  
+      </center>    
+ 
 
-	</form>
+  </form>
 
-</div>
 </center>
 
 </div>
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
+
+<script>
+   var  invalid = 0;
+///============================================================================================== 
+function validateinward()
+ {
+  //alert('n');
+  var pname        = document.getElementById('p_name1').value;
+  var inv_no       = document.getElementById('inv_no1').value;
+  var Date         = document.getElementById('Date').value;
+  var vfinaltotal  = document.getElementById('finaltotal').value;
+  var vCGST        = document.getElementById('CGST').value;
+  var vSGST        = document.getElementById('SGST').value;
+  var vIGST        = document.getElementById('IGST').value;
+  var vgrandtotal  = document.getElementById('grandtotal').value;
+  var codeg        =  document.getElementById("codeg").value; 
+  //alert(vfinaltotal);
+
+
+  var index = document.getElementById("myTable").rows.length;
+  document.getElementById("post_row_count").value = index;
+
+  var x =  document.getElementById('p_name1');
+
+  var sundry_data_array = <?php echo $sundry_data ;?>;
+
+  console.log(sundry_data_array);
+
+  var counter = 0;
+
+  for(var j=0; j < sundry_data_array.length; j++)
+  {
+
+      if(sundry_data_array[j].party_name == x.value.trim())
+      {
+        $('#post_party_id').val(sundry_data_array[j].id);
+        counter++;
+      }  
+  }
+
+  if(counter == 0)
+  {
+    alert('Please select valid Party name.');     
+    document.getElementById('post_party_id').value = '';
+    document.getElementById('p_name1').value = '';    
+    document.getElementById('p_name1').focus();
+    return false;
+  }
+  else
+  {
+    var xparty_id =  document.getElementById('post_party_id').value ;
+  }    
+
+  if(p_name1 == '')
+  {
+    alert('Please enter Party name');
+    document.getElementById('p_name1').focus();
+    return false;
+  }
+  else if(inv_no =='')
+  {
+    alert('Please enter inoice number');
+    document.getElementById('inv_no1').focus();
+    return false;
+  }
+  else if(Date =='')
+  {
+    alert('Please enter date');
+    document.getElementById('Date').focus();
+    return false;
+  }
+  else if(index <=1)
+  {
+    alert('Please enter at least one child record');
+    return false;
+  }
+  else if(index > 1)
+  {
+    //man else starts here
+    for(var i= 1 ; i< index ; i++)
+                            {//2
+                            var x = document.getElementById("myTable").rows[i].cells  ;
+                            var row = $(x).closest('tr');
+
+                            var vpocmb    = row.find('.pocmb').val(); 
+                            var vhsn_code = row.find('.hsn_code').val();
+                            var vrate     = row.find('.rate').val(); 
+                            var vnetwt    = parseFloat(row.find('.netwt').val());
+                            var vgrosswt  = parseFloat(row.find('.grosswt').val());
+                            var vpcs      = row.find('.pcs').val(); 
+                            var vsubtotal = row.find('.subtotal').val();
+
+                            var calcsubtotal  = vrate * vnetwt;
+                            //if()
+
+                            if(vpocmb == '')
+                              {
+                                alert('Please select purchase order'); 
+                                return false;
+                              }
+                              else if(vhsn_code == '' || vhsn_code<= 0)  
+                              {
+                                alert('Please enter hsn code');
+                               
+                                invalid = 1;
+                                return false;
+                              }    
+                            else if(vrate == '' || vrate<= 0)  
+                              {
+                                alert('Please enter rate');     
+                                return false;
+                              }
+                           else if(vnetwt == '' || vnetwt <=0)  
+                              {
+                                alert('Please enter net weight');   
+                                return false;
+                              }
+                              else if(vgrosswt == '' || vgrosswt <= 0)  
+                              {
+                                alert('Please enter gross weight');   
+                                return false;
+                              }
+                              else if(vgrosswt > 0 && vnetwt > 0 && vgrosswt < vnetwt) 
+                              {
+                                alert("Gross weight must be same or greater than Net weight");
+                                return false;
+                              }
+                              else if(vpcs == '' || vpcs <= 0)  
+                              {
+                                alert('Please enter no of pcs');
+                                return false;
+                              } 
+                              else if(vsubtotal == '' || vsubtotal <= 0)  
+                              {
+                                alert('Please enter subtotal');      
+                                return false;
+                              }  
+                              
+                              
+                              
+                            }//2       
+    //man else ends here
+  }
+  
+  if(vfinaltotal == '' || vfinaltotal<= 0 )
+  {
+    alert('Please enter valid total');
+    document.getElementById('finaltotal').focus();
+    return false;
+  }
+  
+  if(vfinaltotal !='' && vfinaltotal >  0)
+  {    
+          var user_finaltotal = parseFloat(document.getElementById("finaltotal").value);
+          var y = document.getElementById("myTable").rows.length;
+          var sum = 0; 
+          for(var i = 1; i < y; i++)
+          {
+                var elementid = "subtotal" + i;
+                sum += parseFloat(document.getElementById(elementid).value);
+          }
+          
+          if((Math.abs(sum - user_finaltotal) > 1 ) && (user_finaltotal > 0))
+          {
+            let text = "The entered finaltotal "+ user_finaltotal  +" is not matching the actual sum of subtotals which is " + sum + " . Are you sure you want to continue ?";
+            
+            if (confirm(text) == true) { 
+                document.getElementById('p_name1').focus();        
+                return true;
+              }
+            else
+              {
+                document.getElementById("finaltotal").value = 0;   
+                return false;  
+              }  
+          }    
+  }
+  if((vCGST == '' ||  vCGST <=0 ) &&  codeg == 24 )
+   {
+     alert('Please enter CGST amount');
+     return false;
+   }
+   if((vSGST == '' ||  vSGST <=0 ) &&  codeg == 24 )
+   {
+     alert('Please enter SGST amount');
+     return false;
+   }
+   if((vIGST == '' ||  vIGST <=0 ) &&  codeg != 24 )
+   {
+     alert('Please enter IGST amount');
+     return false;
+   }
+   if(vgrandtotal == '' || vgrandtotal <=0)
+   {
+    alert('Please enter grand total amount');
+    return false;
+   }
+   
+ 
+ } 
+//===============================================================================================
+function calc_subtotal(index)
+ {
+  //alert(index);
+  var elementid1 = 'rate' + index;
+  var elementid2 = 'netwt' + index;
+  var subtotalid = 'subtotalhidden' + index;
+
+  document.getElementById(subtotalid).value = document.getElementById(elementid1).value  *  document.getElementById(elementid2).value;
+} 
+//===============================================================================================================
+function verify_subtotal(index)
+{
+  //alert('from function');
+  var elementid1 = 'rate' + index;
+  var elementid2 = 'netwt' + index;
+  var subtotalid = 'subtotal' + index;
+
+  var userentered_subtotal = document.getElementById(subtotalid).value ;
+
+  var temp = document.getElementById(elementid1).value  *  document.getElementById(elementid2).value;
+
+  if((document.getElementById(subtotalid).value !='') &&  (Math.abs(temp - document.getElementById(subtotalid ).value) > 1 ))
+     {
+      let text = "Subtotal entered "+userentered_subtotal+" is not matching the as per rate and net weight entered "+temp+". Are you sure ? ";
+     
+     if (confirm(text) == true) { 
+         document.getElementById('p_name1').focus();        
+         invalid = 0;
+       }
+     else
+       {
+        document.getElementById('p_name1').focus(); 
+        document.getElementById(subtotalid).value = 0;
+        invalid = 0  ;
+       }  
+            
+    }   
+}
+
+//===============================================================================================================
+function calc_final_total()
+{
+  var temp_user_finaltotal =document.getElementById("finaltotal").value;
+
+ // alert(temp_user_finaltotal);
+
+  if(temp_user_finaltotal == '')
+  {
+    alert('Please enter final total');
+    return;
+  }
+
+  var user_finaltotal = parseFloat(document.getElementById("finaltotal").value);
+
+
+  var y = document.getElementById("myTable").rows.length;
+
+  var sum = 0; 
+
+  for(var i = 1; i < y; i++)
+   {
+        var elementid = "subtotal" + i;
+        sum += parseFloat(document.getElementById(elementid).value);
+   }
+   
+  if((Math.abs(sum -user_finaltotal) > 1 ) && user_finaltotal > 0)
+   {
+    let text = "The entered finaltotal "+ user_finaltotal  +"is not matching the actual sum of subtotals which is " + sum + " . Are you sure you want to continue ?";
+    
+    if (confirm(text) == true) { 
+         document.getElementById('p_name1').focus();        
+         return true;
+       }
+     else
+       {
+        document.getElementById("finaltotal").value = 0;   
+        return true;  
+       }  
+  
+   } 
+     
+}
+//=============================================================================================  
+function fetch_PO_item_rate(sel , index)
+{
+ var select_innerhtml = (sel.options[sel.selectedIndex].text);
+
+ const myArray = select_innerhtml.split(" - ");
+
+ var rate = myArray[4];
+
+ var elementid = 'rate' + index;
+ var hiddenelementid =  'ratehidden' + index;
+
+ document.getElementById(elementid).value = myArray[4];
+ document.getElementById(hiddenelementid).value = myArray[4];
+
+}
+//===============================================================================================================
+function verify_rate(index)
+{
+  var elementid = 'rate' + index;
+  var hiddenelementid =  'ratehidden' + index;
+
+  var newrate = document.getElementById(elementid).value;
+  var oldrate = document.getElementById(hiddenelementid).value;
+
+  if(newrate != '' && newrate > 0)
+  {
+    var newrate = parseFloat(document.getElementById(elementid).value);
+    var oldrate = parseFloat(document.getElementById(hiddenelementid).value);
+
+    if(newrate != oldrate)
+      {
+        let text = "The entered rate " + newrate  + " is not matching the purchase order rate " + oldrate + " Are you sure you want to continue ?"; 
+          if (confirm(text) == true)
+            { 
+                document.getElementById('p_name1').focus();        
+                return true;
+            }
+          else
+            {
+              document.getElementById(elementid).value = 0;
+              document.getElementById("finaltotal").value = 0;   
+              return true;  
+            }  
+     
+      }
+  }
+  else
+  {
+    alert("Please enter valid rate");
+    return false;
+  }
+  
+}
+//============================================================================================== 
+
+function insertRow()
+{ 
+  
+  var x =  document.getElementById('p_name1');
+
+  var sundry_data_array = <?php echo $sundry_data ;?>;
+
+  console.log(sundry_data_array);
+
+  var counter = 0;
+
+  for(var j=0; j < sundry_data_array.length; j++)
+  {
+
+      if(sundry_data_array[j].party_name == x.value.trim())
+      {
+        $('#post_party_id').val(sundry_data_array[j].id);
+        counter++;
+      }  
+  }
+
+  if(counter == 0)
+   {
+     alert('Please select valid Party name.');     
+     document.getElementById('post_party_id').value = '';
+     document.getElementById('p_name1').value = '';    
+     document.getElementById('p_name1').focus();
+     return false;
+   }
+  else
+   {
+     var xparty_id =  document.getElementById('post_party_id').value ;
+   }  
+
+
+  var pname   = document.getElementById('p_name1').value;
+  var inv_no  = document.getElementById('inv_no1').value;
+  var Date    = document.getElementById('Date').value;
+
+  if(p_name1 == '')
+  {
+    alert('Please enter Party name');
+    document.getElementById('p_name1').focus();
+    return false;
+  }
+  else if(inv_no =='')
+  {
+    alert('Please enter inoice number');
+    document.getElementById('inv_no1').focus();
+    return false;
+  }
+  else if(Date =='')
+  {
+    alert('Please enter date');
+    document.getElementById('Date').focus();
+    return false;
+  }
+  else
+  {
+    //========================================================================================
+    var fetched_responsetext = '';
+    var xparty_id =  document.getElementById('post_party_id').value ;
+    var index = document.getElementById("myTable").rows.length;
+   
+
+          if (window.XMLHttpRequest) {
+              // code for IE7+, Firefox, Chrome, Opera, Safari
+              xmlhttp=new XMLHttpRequest();
+              } else { // code for IE6, IE5
+              xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+              }
+              xmlhttp.onreadystatechange=function() {
+              if (this.readyState==4 && this.status==200) {
+              // console.log(this.responseText);
+                
+              if(this.responseText != '0')
+                    {
+                      //alert('in');
+                      //alert(this.responseText);
+                      var temp       = this.responseText;
+                      var tempobject = JSON.parse(temp);
+                      //alert(index);
+                      if(index > 1)
+                        {//1
+                          for(var i= 1 ; i< index ; i++)
+                            {//2
+                            var x = document.getElementById("myTable").rows[i].cells  ;
+                            var row = $(x).closest('tr');
+
+                            var vpocmb    = row.find('.pocmb').val(); 
+                            var vhsn_code = row.find('.hsn_code').val();
+                            var vrate     = row.find('.rate').val(); 
+                            var vnetwt    = parseFloat(row.find('.netwt').val());
+                            var vgrosswt  = parseFloat(row.find('.grosswt').val());
+                            var vpcs      = row.find('.pcs').val(); 
+                            var vsubtotal = row.find('.subtotal').val();
+
+                            var calcsubtotal  = parseFloat(vrate) * parseFloat(vnetwt);
+                            //if()
+
+                            if(vpocmb == '')
+                              {
+                                alert('Please select purchase order');
+                                row.find('.pocmb').focus();
+                                invalid = 1;
+                                return false;
+                              }
+                            else if(vhsn_code == '' || vhsn_code<= 0)  
+                              {
+                                alert('Please enter hsn code');                               
+                                invalid = 1;
+                                return false;
+                              }  
+                            else if(vrate == '' || vrate<= 0)  
+                              {
+                                alert('Please enter rate');
+                             
+                                invalid = 1;
+                                return false;
+                              }
+                           else if(vnetwt == '' || vnetwt <=0)  
+                              {
+                                alert('Please enter net weight');
+                               
+                                invalid = 1;
+                                return false;
+                              }
+                              else if(vgrosswt == '' || vgrosswt <= 0)  
+                              {
+                                alert('Please enter gross weight');                              
+                                invalid = 1;
+                                return false;
+                              }
+                              else if(vgrosswt > 0 && vnetwt > 0 && (vgrosswt < vnetwt)) 
+                              {
+                                alert("Gross weight must be same or greater than Net weight");
+                                invalid = 1;
+                                return false;
+                              }
+                              else if(vpcs == '' || vpcs <= 0)  
+                              {
+                                alert('Please enter no of pcs');
+                               
+                                invalid = 1;
+                                return false;
+                              } 
+                              else if(vsubtotal == '' || vsubtotal <= 0)  
+                              {
+                                alert('Please enter subtotal');
+                               
+                                invalid = 1;
+                                return false;
+                              } 
+                              else
+                              {
+                                 invalid = 0;
+                              } 
+                              
+                              
+                            }//2  
+                        }//1 
+                       // alert(invalid);
+                       //============================================================================ 
+                      if(invalid == 0) //  if no of rows are greater than 1
+                          {
+                            var indexval = index;
+
+                            var markup = "<tr class='success'><td><select name='pocmb["+index+"]'  id='pocmb"+index+"' class='form-control input-sm pocmb' onchange='fetch_PO_item_rate(this , "+indexval+");' >"
+                              markup +="<option value=''>Select</option>"
+                             /*  for(i = 0; i < itemsarray.length; i++)
+                              {               
+                                var composition_c =  itemsarray[i].composition;
+                                markup += "<option value='"+ itemsarray[i].composition+"'>"+ itemsarray[i].composition +"</option>";
+                              } */
+                              for(var i = 0 ; i < tempobject.length ; i++)
+                                 {
+                                      var vdate      = convertDate(tempobject[i].date);
+                                     // alert(vdate);
+                                      var vinnerHTML = tempobject[i].id + ' - ' + vdate + ' - ' +  tempobject[i].item + ' - ' +  tempobject[i].item_qty + ' - ' + tempobject[i].item_rate;
+                                      var vvalue     = tempobject[i].id;
+                                      markup += "<option value='"+ vvalue+"'>"+ vinnerHTML +"</option>";
+                                } 
+                              markup +="</select><input type='hidden' id='ratehidden"+index+"' name='ratehidden["+index+"]' value=''/></td>";
+                              markup +="<td><input type='text' class='form-control input-sm hsn_code' name='hsn_code["+index+"]' id='hsn_code"+index+"'/></td>";
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm rate'  name='rate["+index+"]' id='rate"+index+"'  min='0'  onfocusout='verify_rate("+indexval+")' /></td>";
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm netwt' name='netwt["+index+"]' id='netwt"+index+"'  min='0' /></td>";
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm grosswt' name='grosswt["+index+"]' id='grosswt"+index+"' /></td>";
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm pcs'  name='pcs["+index+"]' id='pcs"+index+"' /></td>";
+                                                          
+                              markup +="<td><input type='text' class='form-control input-sm description'  name='description["+index+"]' id='description"+index+"' /></td>";
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm subtotal' name='subtotal["+index+"]' id='subtotal"+index+"' onfocusout='verify_subtotal("+indexval+");' />"; //onfocusout='verify_subtotal("+indexval+");'
+                              markup +="<input type='hidden' class='form-control input-sm subtotalhidden' name='subtotalhidden["+index+"]' id='subtotalhidden"+index+"' value ='0' /></td>";
+                              
+                              markup += "<td><button type='button' class='btn btn-info' id='btndel' title='Delete' onClick='deleteRow(this)' style='padding:2px;font-size:22px;color:#fff' ><i class='fa fa-trash-o'></i></button></td>";
+                              markup +="</tr>";
+                              $("#myTable tbody").append(markup);
+                          }  
+                        
+                    }
+                     
+                
+              }
+              }
+              xmlhttp.open("GET","/Inward/GetPartyPurchaseOrders?q="+xparty_id,true);
+              xmlhttp.send();
+
+    //========================================================================================
+  }
+}
+//============================================================================================
+
+function deleteRow(x)
+{
+        var index          = document.getElementById("myTable").rows.length;
+        var current_row_no = x.parentNode.parentNode.rowIndex;
+        var row            = $(x).closest('tr');       
+        //var j=0,i;
+        for(var i = current_row_no;i < index; i++)
+        {
+          //alert(i);
+          var j=i+1;
+          var row_no = document.getElementById("myTable").rows[i].cells;
+          var current_tr = $(row_no).closest('tr');
+            if(j < index)
+            {
+                //transfering the next row data into current row
+                var nxt_row_no = document.getElementById("myTable").rows[j].cells;
+                var nxt_tr     = $(nxt_row_no).closest('tr');
+
+                current_tr.find('.pocmb').val(nxt_tr.find('.pocmb').val()); 
+                current_tr.find('.pocmbhidden').val(nxt_tr.find('.pocmbhidden').val());
+                current_tr.find('.rate').val(nxt_tr.find('.rate').val());
+                current_tr.find('.netwt').val(nxt_tr.find('.netwt').val());
+                current_tr.find('.grosswt').val(nxt_tr.find('.grosswt').val());
+                current_tr.find('.pcs').val(nxt_tr.find('.pcs').val()); 
+               
+                current_tr.find('.description').val(nxt_tr.find('.description').val());
+                current_tr.find('.subtotal').val(nxt_tr.find('.subtotal').val());
+                
+            }
+        }
+        //deleting last row
+
+        var last_row_no = document.getElementById("myTable").rows[index - 1].cells;
+        var last_tr = $(last_row_no).closest('tr');
+        last_tr.remove();      
+
+}
+
+//=============================================================================================
+ 
+function convertDate(inputFormat) {
+  function pad(s) { return (s < 10) ? '0' + s : s; }
+  var d = new Date(inputFormat)
+  return [pad(d.getDate()), pad(d.getMonth()+1), d.getFullYear()].join('/')
+}
+
+//=============================================================================================
+
+
+
+//=============================================================================================
+function verify_CGST()
+{
+  var tempCGST                =  parseFloat(document.getElementById("CGST").value);
+  var user_entered_finaltotal =  parseFloat(document.getElementById("finaltotal").value);
+
+  if(user_entered_finaltotal =='' || user_entered_finaltotal <=0)
+    {
+      alert("Please enter final total");
+      return;
+    }
+  else if(tempCGST =='' || tempCGST <=0) 
+   {
+    alert("Please enter valid CGST amount");
+    return;
+   }
+  else
+  {
+    var codeg   =  document.getElementById("codeg").value; //substr($sundry_data_array[j],0,2);
+        
+        //alert(codeg);     
+
+        if(codeg == 24)
+        {
+          var rate_g = "9%";
+          var tax1 = (9 * user_entered_finaltotal) / 100;
+          var tax1 = Math.round(tax1);
+          //alert(tax1);
+          if((Math.abs(tax1 - tempCGST ) > 1) && (tempCGST !='' && tempCGST > 0)) 
+          {
+            let text = " CGST amount entered "+tempCGST+" is not matching with calculated CGST amount "+tax1 +" (9% user entered final total) , do you want to continue ?";
+              if(confirm(text) == true) {                       
+                return true;
+                }
+              else
+                {
+                  document.getElementById("CGST").value = '';            
+                  return false;           
+                }  
+          }
+         
+        }
+  } 
+
+
+}
+//=======================================================================================================
+
+function verify_SGST()
+{
+  var tempSGST1                =  document.getElementById("SGST").value;
+  var user_entered_finaltotal1 =  document.getElementById("finaltotal").value;
+
+  if(user_entered_finaltotal1 =='' || user_entered_finaltotal1 <=0)
+    {
+      alert("Please enter final total");
+      return;
+    }
+  else if(tempSGST1 =='' || tempSGST1 <=0) 
+   {
+    alert("Please enter valid SGST amount");
+    return;
+   }
+
+  else
+  {
+    var codeg   =  document.getElementById("codeg").value; //substr($sundry_data_array[j],0,2);
+    var tempSGST                =  parseFloat(document.getElementById("SGST").value);
+    var user_entered_finaltotal =  parseFloat(document.getElementById("finaltotal").value);
+        
+       // alert(codeg);     
+
+        if(codeg == 24)
+        {
+              var rate_g = "9%";
+              var tax1 = (9 * user_entered_finaltotal) / 100;
+              var tax1 = Math.round(tax1);
+             // alert(tax1);
+              if((Math.abs(tax1 - tempSGST ) > 1) && (tempSGST !='' && tempSGST > 0)) 
+              {
+                  let text = " SGST amount entered "+tempSGST+" is not matching with calculated SGST amount "+tax1 +" (9% user entered final total) , do you want to continue ?";
+                 
+                  if(confirm(text) == true) {                       
+                    return true;
+                    }
+                  else
+                    {
+                      document.getElementById("SGST").value = '';            
+                      return;           
+                    }  
+              }
+         
+        }
+  } 
+
+
+}
+//==================================================================================================
+function verify_IGST()
+{
+
+  var tempIGST                =  document.getElementById("IGST").value;
+  var user_entered_finaltotal =  document.getElementById("finaltotal").value;
+
+  if(user_entered_finaltotal =='' || user_entered_finaltotal <=0)
+    {
+      alert("Please enter final total");
+      return;
+    }
+  else if(tempIGST =='' || tempIGST <= 0) 
+   {
+    alert("Please enter valid IGST amount");
+    return;
+   }
+  else
+  {
+    var codeg   =  document.getElementById("codeg").value; //substr($sundry_data_array[j],0,2);
+        
+       // alert(codeg);     
+
+        if(codeg != 24)
+        {
+              var rate_g = "18%";
+              var tax1 = (18 * user_entered_finaltotal) / 100;
+              var tax1 = Math.round(tax1);
+           
+              if((Math.abs(tax1 - tempIGST ) > 1) && (tempIGST !='' && tempIGST > 0)) 
+              {
+                  let text = " IGST amount entered "+tempIGST+" is not matching with calculated IGST amount "+tax1 +" (18% user entered final total) , do you want to continue ?";
+                 
+                  if(confirm(text) == true) {                       
+                    return true;
+                    }
+                  else
+                    {
+                      document.getElementById("IGST").value = '';            
+                      return false;           
+                    }  
+              }
+         
+        }
+  } 
+
+
+}
+
+//=======================================================================================================
+
+function verify_grandtotal()
+{
+ var vfinaltotal = document.getElementById("finaltotal").value; 
+ var vgrandtotal = document.getElementById("grandtotal").value;
+ var codeg       =  document.getElementById("codeg").value; 
+ var tempIGST    =  document.getElementById("IGST").value;
+ var tempSGST    =  document.getElementById("SGST").value;
+ var tempCGST    =  document.getElementById("CGST").value;
+
+ if(codeg == 24  && (tempSGST == '' || tempSGST<=0 || tempCGST == '' ||  tempCGST <=0))
+ {
+   alert("Please enter both CGST and SGST amounts");
+   return false;
+ }
+ else if(codeg != 24  && (tempIGST == '' || tempIGST<=0))
+ {
+  alert("Please enter both IGST amount");
+   return false;
+ }
+ else if(vgrandtotal == '' || vgrandtotal <=0)
+ {
+  alert("Please enter grandtotal amount");
+   return false;
+ }
+ else
+ {
+    var vcalculated_grandtotal = 0;
+    
+    if(codeg == 24)
+    {
+      vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempSGST) + parseFloat(tempCGST);
+    }
+    if(codeg != 24)
+    {
+      vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempIGST) ;
+    }
+
+    if((Math.abs(vgrandtotal - vcalculated_grandtotal) > 1 ))
+    {
+      let text = "Grand total entered "+vgrandtotal+" is not matching with calculated grandtotal amount "+vcalculated_grandtotal +" (sum of finaltotal and gst amounts) , do you want to continue ?";
+                 
+                  if(confirm(text) == true) {                       
+                    return true;
+                    }
+                  else
+                    {
+                      document.getElementById("grandtotal").value = '';            
+                      return false;           
+                    }  
+    }
+ }
+
+}
+
+
+//=======================================================================================================
+
+
+function validate_party(x)
+{
+  var index = document.getElementById("myTable").rows.length;
+  var sundry_data_array = <?php echo $sundry_data ;?>;
+  console.log(sundry_data_array);
+  var counter = 0;
+  for(var j=0; j < sundry_data_array.length; j++)
+  {
+
+      if(sundry_data_array[j].party_name == x.value.trim())
+      {
+        $('#post_party_id').val(sundry_data_array[j].id);
+
+        var str = sundry_data_array[j].GST;
+
+       // alert(str);
+
+        var codeg   =  str.substring(0, 2); //substr($sundry_data_array[j],0,2);
+        
+       // alert(codeg);
+        document.getElementById("codeg").value = codeg;      
+
+        if(codeg == 24)
+                    {
+                      document.getElementById("SGST").readOnly = false;
+                      document.getElementById("CGST").readOnly = false;
+                      document.getElementById("IGST").readOnly = true; 
+                      document.getElementById("IGST").value = 0;                     
+                    }
+        else
+        {
+                      document.getElementById("SGST").readOnly = true;
+                      document.getElementById("CGST").readOnly = true;
+                      document.getElementById("IGST").readOnly = false; 
+                      document.getElementById("SGST").value = 0;   
+                      document.getElementById("CGST").value = 0;                     
+        }      
+        
+        counter++;
+      }  
+  }
+  if(index > 1)
+  {
+     let text = "Are you sure this will reset all purchase order dropdowns and rates";
+        if (confirm(text) == true) {
+            fetch_POnumber(document.getElementById("p_name1"));
+            document.getElementById("SGST").value = 0;
+            document.getElementById("CGST").value = 0;
+            document.getElementById("IGST").value = 0;
+            document.getElementById("finaltotal").value = 0;
+            return true;
+          }
+        else
+          {
+            return false;           
+          }  
+  }
+  else
+  {
+      if(counter == 0)
+      {
+        alert('Please select valid Party name.');     
+        document.getElementById('post_party_id').value = '';
+        document.getElementById('p_name1').value = '';    
+        return false;
+      }
+      else
+      {
+        var xparty_id =  document.getElementById('post_party_id').value ;
+      }
+  }
+  
+}
+
+//======================================================================================================
+
+function fetch_POnumber(x)
+{
+  var nooftablerows = document.getElementById("myTable").rows.length;
+  var sundry_data_array = <?php echo $sundry_data ;?>;
+  console.log(sundry_data_array);
+  var counter = 0;
+  for(var j=0; j < sundry_data_array.length; j++)
+  {
+
+      if(sundry_data_array[j].party_name == x.value.trim())
+      {
+        $('#post_party_id').val(sundry_data_array[j].id);
+        counter++;
+      }  
+  }
+
+  if(counter == 0)
+   {
+     alert('Please select valid Party name.');     
+     document.getElementById('post_party_id').value = '';
+     document.getElementById('p_name1').value = '';    
+     return false;
+   }
+  else
+   {
+     var xparty_id =  document.getElementById('post_party_id').value ;
+
+    if (window.XMLHttpRequest) {
+        // code for IE7+, Firefox, Chrome, Opera, Safari
+        xmlhttp=new XMLHttpRequest();
+        } else { // code for IE6, IE5
+        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+        }
+        xmlhttp.onreadystatechange=function() {
+        if (this.readyState==4 && this.status==200) {
+         // console.log(this.responseText);
+          
+         if(this.responseText != '0')
+              {
+                  var temp       = this.responseText;
+                  var tempobject = JSON.parse(temp);               
+
+                  var tempcounter = 0;
+
+                  const collection = document.getElementsByClassName("pocmb");
+
+                  const ratecollection = document.getElementsByClassName("rate");
+
+                  alert(ratecollection.length);
+
+                  /* for(var r=1 ; r <= nooftablerows ; r++)
+                  {
+                    var elementid= 'rate' + r;
+                    document.getElementById(elementid).value = '0';
+                  } */
+
+                  var noofdrpdowns = collection.length;
+
+                  //alert(noofdrpdowns);
+
+                  for(i = 0; i < noofdrpdowns ; i++)
+                     {
+                          var x = collection[i];
+                          //alert(i);
+                          while(x.length != 0) // remove old 
+                            {
+                              x.remove(x.length-1);
+                            }
+
+                            var tempoption       = document.createElement('option');
+                            tempoption.innerHTML = 'Select';
+                            tempoption.value     = '';
+                            x.appendChild(tempoption);
+
+                             for(var m = 0 ; m < tempobject.length ; m++)
+                              {
+                                      var vdate  = convertDate(tempobject[m].date);
+                                      var option = document.createElement('option');
+                                      option.innerHTML = tempobject[m].id + ' - ' + vdate + ' - ' +  tempobject[m].item + ' - ' +  tempobject[m].item_qty + ' - ' + tempobject[m].item_rate;
+                                      option.value = tempobject[m].id;                  
+                                      x.appendChild(option);
+                              }  
+
+                     }
+
+                        for(var r=1 ; r <= nooftablerows ; r++)
+                        {
+                          var elementid= 'rate' + r; 
+                          var hiddeneleid = 'ratehidden' + r;
+                          document.getElementById(elementid).value = '0';
+                          document.getElementById(hiddeneleid).value = '0';
+                        } 
+                 
+              }
+        else {
+                alert('No purchase orders records found for this party !');
+             }          
+          
+        }
+        }
+        xmlhttp.open("GET","Inward/GetPartyPurchaseOrders?q="+xparty_id,true);
+        xmlhttp.send();
+   }
+
+
+}
+//======================================================================================
+</script>
+
 @endsection
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
-<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
-
-<script>
-//Code(function) added by Anjali Omkar: 29/01/2022 :jira task:SMI - 72
-function getinvoicedetails(str) {
-        //	alert(str.value);
-        document.getElementById('Date').value      = '';
-		document.getElementById('item').value      = '';
-		document.getElementById('itemt').value     = '';
-        document.getElementById('wtt').value       = '';
-		document.getElementById('pnt').value       = ''; 
-		document.getElementById('p_name1').value   = '';
-
-	if (str.value=="" && str.value=="no") {
-		document.getElementById('Date').value      = '';
-		document.getElementById('item').value      = '';
-		document.getElementById('itemt').value     = '';
-        document.getElementById('wtt').value       = '';
-		document.getElementById('pnt').value       = ''; 
-		document.getElementById('p_name1').value   = '';
-		return;
-	}
-
-
-  if (window.XMLHttpRequest) {
-    // code for IE7+, Firefox, Chrome, Opera, Safari
-    xmlhttp=new XMLHttpRequest();
-  } else { // code for IE6, IE5
-    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-  }
-  xmlhttp.onreadystatechange=function() {
-    if (this.readyState==4 && this.status==200) {
-		
-		var data = $.parseJSON(this.responseText);
-        //alert(data[0].item);
-		document.getElementById('Date').value      = data[0].date;
-		document.getElementById('item').value      = data[0].item;
-		document.getElementById('itemt').value     = data[0].item_type;
-        document.getElementById('wtt').value       = data[0].wt_type;
-		document.getElementById('pnt').value       = data[0].party_wt; 
-		document.getElementById('p_name1').value   = data[0].party_name;
-
-      //document.getElementById("txtHint").innerHTML=this.responseText;
-    }
-  }
-  xmlhttp.open("GET","/Inward/invoicedata?q=" + str.value,true);
-  xmlhttp.send();
-}	
-//===============================================================================//
-
-//Code(function) added by Anjali Omkar:29/01/2022 :jira task:SMI - 72
-function validateinward()
-{
-//alert('hi');
-
-var p_name1 = document.getElementById('p_name1').value;
-var inv_no  = document.getElementById('inv_no1').value;
-var Date    = document.getElementById('Date').value;
-var item    = document.getElementById('item').value;
-var itemt   = document.getElementById('itemt').value;
-var wtt     = document.getElementById('wtt').value;
-var pnt     = document.getElementById('pnt').value;
-
-
-if(inv_no =='')
- {
-   alert('Please enter inoice number');
-   document.getElementById('inv_no1').focus();
-   return false;
- }
- else if(p_name1 == '')
- {
-   alert('Please enter Party name');
-   document.getElementById('p_name1').focus();
-   return false;
- }
- else if(Date =='')
- {
-   alert('Please enter date');
-   document.getElementById('Date').focus();
-   return false;
- }
- else if(item == '')
- {
-  alert('Please enter item');
-  document.getElementById('item').focus();
-   return false;
- }
- else if(itemt == '')
- {
-   alert('Please enter item type');
-   document.getElementById('itemt').focus();
-   return false; 
- }
- else if(wtt == '')
- {
-   alert('Please enter weight type');
-   document.getElementById('wtt').focus();
-   return false; 
- }
- else if(pnt == '' ||  pnt <= 0)
- {
-   alert('Please enter party net weight');
-   document.getElementById('pnt').focus();
-   return false; 
- }
- else
- {
-	 return true;
- }
-
-}
-//==========================================================================
-</script>

@@ -113,6 +113,24 @@
           </ul>
         </li>
         @endif
+        
+        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin'  || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+           Purchase
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+          <li><a class="dropdown-item" href="{{ url ('/Inward/main_purchase_orders_list') }}"> Main Purchase Order List</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/Inward/purchase_orders_list') }}"> Purchase Order List</a></li>
+   
+            <li><a class="dropdown-item" href="{{ url ('/Inward') }}"> Purchase Invoice Entry</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Inward/entry') }}">Purchase Material Entry (Gross Wt.)</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Inward/inward_net_wt') }}">Purchase Material Entry (Net Wt.)</a></li>
+
+          </ul>
+        </li>  
+        @endif
+         
 
         @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
@@ -138,6 +156,7 @@
             <li><a class="dropdown-item"   href="{{ url ('/menergy') }}">Melting Energy</a></li> 
             <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load_report') }}">Servo Load List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
           </ul>
         </li>
         @endif
@@ -177,10 +196,7 @@
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             <li><a class="dropdown-item" href="{{ url ('/die/history') }}">Die History</a></li>
-            <li><a class="dropdown-item" href="{{ url ('/Inward/main_purchase_orders_list') }}"> Inward List</a></li>
-            <li><a class="dropdown-item" href="{{ url ('/Inward/main_purchase_orders_create') }}"> Main Purchase Order</a></li>
-            <li><a class="dropdown-item" href="{{ url ('/Inward') }}"> Inward </a></li>
-            <li><a class="dropdown-item"  href="{{ url ('/Inward/entry') }}">Inward Material Entry </a></li>
+            
             <li><a class="dropdown-item" href="{{ url ('/page') }}"> Page</a></li>
             <li><a class="dropdown-item" href="{{ url ('/party_package') }}">Party Package </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/die') }}">Die Entry</a></li>

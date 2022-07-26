@@ -572,16 +572,16 @@ function weight(x)
 						$.get('m_index/pytn_wht', function(data)
 							{
 
-												 if(data>200 && data<250)
+                if(parseFloat(data)>200 && parseFloat(data)<250)
 															 {
 															 alert('Overloaded WT');
 															 }
-															 else if(data == 600)
+															 else if(parseFloat(data) == 600)
 															 {
 															 alert('Weighing machine is Off');
 															 }
                                <!--  // Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
-															 else if(data > 655)
+															 else if(parseFloat(data) > 655)
 															 {
 																	x.value = 0;
 															 }
@@ -589,6 +589,7 @@ function weight(x)
 															 {
 																	x.value = data ;
 															 }
+
 
 
 });
