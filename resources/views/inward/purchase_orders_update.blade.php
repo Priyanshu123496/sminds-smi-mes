@@ -212,15 +212,6 @@ function consolidate()
                                 row.find('.rate').focus();
                                 return false;
                             }  
-                            if(vdesc == '')
-                            {
-                                invalid = 1;
-                                alert('Please enter description');
-                                row.find('.description').focus();
-                                return false;
-                            }  
-                    
-                    
 
                     }
             }

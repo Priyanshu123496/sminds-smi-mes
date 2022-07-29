@@ -61,9 +61,9 @@
 	</tr>
 
     <tr>
-		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Party Name</p></td>
+		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Invoice</p></td>
 		<td>
-		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="showUser();get_InwardNetwtSerialNo();get_ActualGrossWt(this);"  >
+		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);"  >
         <option value=''>Select</option>
 		<?php
 		foreach ($wo_data as $key => $value)
@@ -79,6 +79,15 @@
 
 		</select><br><br></td>
 	</tr>
+
+	<tr>
+		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Purchase Order</p></td>
+		<td>
+		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="get_ActualGrossWt(this);showUser();"  ><!-- showUser(this); -->
+        
+
+		</select><br><br></td>
+	</tr>  
 
 	<tr>
 		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Type</p></td>
@@ -103,7 +112,7 @@
 
 	<tr>
 	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Sr_No</p></td>
-	<td><input type="number" step="1" name="sr_no" id="sr_no"  class="form-control" style="width:160px; height:50px; font-size:16;"  autocomplete="off" min="1" oninput="get_InwardSerialNoWt(this);" ><br><br></td>
+	<td><input type="number" step="1" name="sr_no" id="sr_no"  class="form-control" style="width:160px; height:50px; font-size:16;"  autocomplete="off"  oninput="get_InwardSerialNoWt(this);" ><br><br></td>
 	</tr>
 	<tr>
 	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Pcs</p></td>
@@ -281,22 +290,24 @@ function check_inw()
 function validate_inward_net_wt_form()
 {
 	var vpname         = document.getElementById("pname").value;
+	var poid           = document.getElementById("pocmb").value;
 	 var ventrytype     = document.getElementById("entrytype").value;
 	var vsr_no         = document.getElementById("sr_no").value;
 	var vpcs           = document.getElementById("pcs").value;
 	var vtarerejection = document.getElementById("tarerejection").value;
-
 	
 	var tempsrmax = document.getElementById("sr_no").max;
-	
-
-	
-	//alert(parseInt(document.getElementById("sr_no").max));
  
 	if(vpname == '')
 	{
         alert('Please select Party name (invoice)');
 		document.getElementById("pname").focus();
+        return false;
+	}
+	else if(poid == '')
+	{
+		alert('Please select purchase order');
+		document.getElementById("pocmb").focus();
         return false;
 	}
 	else if(ventrytype == '' ||  ventrytype <=0)
@@ -386,6 +397,8 @@ function calculate_net_wt(tarerejection)
 function get_ActualGrossWt(str)
 {
 	//alert(str.value);
+	var inw_id = document.getElementById("pname").value ;  
+	var poid   = document.getElementById("pocmb").value
 	if (str.value == '')
 	 {
 	  document.getElementById("gross_wt").value= '';		 
@@ -405,14 +418,34 @@ function get_ActualGrossWt(str)
 			var temp       = this.responseText;
             var tempobject = JSON.parse(temp);
 
-			document.getElementById("gross_wt").value  = tempobject[0].actual_gross_wt;
+
+			const poArray              = tempobject[0].purchase_order_id.split("|");
+			const actual_grosswt_Array = tempobject[0].actual_gross_wt.split("|");
+			const actual_netwt_Array   = tempobject[0].actual_net_wt.split("|");
+            
+			//alert(tempobject[0].purchase_order_id);
+			//alert(tempobject[0].actual_gross_wt);
+			//alert(tempobject[0].actual_net_wt);
+
+			for(var tempcounter = 0; tempcounter < poArray.length ; tempcounter++)
+			{
+                  if(poArray[tempcounter] == poid)
+				     {
+						document.getElementById("gross_wt").value = parseFloat(actual_grosswt_Array[tempcounter]);
+						document.getElementById("net_wt").value   = parseFloat(actual_netwt_Array[tempcounter]);
+						document.getElementById("actual_net_wt").value = parseFloat(actual_netwt_Array[tempcounter]);
+						break;
+					 }
+			}
+
+			/* document.getElementById("gross_wt").value  = tempobject[0].actual_gross_wt;
             document.getElementById("net_wt").value    = tempobject[0].actual_net_wt;
-			document.getElementById("actual_net_wt").value    = tempobject[0].actual_net_wt;
+			document.getElementById("actual_net_wt").value    = tempobject[0].actual_net_wt; */
 
 
 			}
 		}
-		xmlhttp.open("GET","/Inward/getctualGrossWt?q=" + str.value ,true);
+		xmlhttp.open("GET","/Inward/getctualGrossWt?q=" + inw_id  ,true);
 		xmlhttp.send(); 
 }
 //======================================================================================
@@ -423,6 +456,7 @@ function get_InwardNetwtSerialNo()
 
   var vpname     = document.getElementById('pname').value;
   var ventrytype = document.getElementById('entrytype').value;
+  var poid       = document.getElementById('pocmb').value
   
 
 	if (vpname =="" || ventrytype ==0)
@@ -444,10 +478,83 @@ function get_InwardNetwtSerialNo()
 			//(this.responseText);
 			}
 		}
-		xmlhttp.open("GET","/Inward/getInwardNetWtSerialNo?q=" + vpname + "&etype=" + ventrytype ,true);
+		xmlhttp.open("GET","/Inward/getInwardNetWtSerialNo?q=" + vpname + "&etype=" + ventrytype + "&poid=" + poid,true);
 		xmlhttp.send(); 
 	}
+//=====================================================================================================
 
+function convertDate(inputFormat) {
+  function pad(s) { return (s < 10) ? '0' + s : s; }
+  var d = new Date(inputFormat)
+  return [pad(d.getDate()), pad(d.getMonth()+1), d.getFullYear()].join('/')
+}	
+//==========================================================================================================
+function get_inv_porders(str)
+{
+	var po_data = <?php echo $po_data?>;
+
+	console.log(po_data);
+
+	if (str.value=="")
+	 {
+      return;
+     }
+	 if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+		} else { // code for IE6, IE5
+			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+		}
+		xmlhttp.onreadystatechange=function() {
+			if (this.readyState==4 && this.status==200) {
+				//alert(this.responseText);
+				var temp       = this.responseText;
+                var tempobject = JSON.parse(temp); 
+
+				var x = document.getElementById('pocmb');
+
+				while(x.length != 0) // remove old 
+                            {
+                              x.remove(x.length-1);
+                            }
+
+			
+				const poid_array = tempobject[0].purchase_order_id.split("|");
+
+				var tempoption       = document.createElement('option');
+                tempoption.innerHTML = 'Select';
+                tempoption.value     = '';
+                x.appendChild(tempoption);	
+
+			   counter = 0 ;
+
+				  
+				 	for(var ancounter = 0 ; ancounter < po_data.length ; ancounter++)
+					  {
+			 		     if(poid_array[counter] = po_data[ancounter].id)
+						    {
+								//alert(poid_array[counter]);
+								//alert(po_data[ancounter].id);
+								var vdate  = convertDate(po_data[ancounter].date);
+                                var option = document.createElement('option');
+                                      option.innerHTML = po_data[ancounter].id + ' - ' + vdate + ' - ' +  po_data[ancounter].item + ' - ' +  po_data[ancounter].item_qty + ' - ' + po_data[ancounter].item_rate;
+                                      option.value = po_data[ancounter].id;
+									  x.appendChild(option);
+									 
+							}
+							counter++;
+					  }
+				  
+
+				
+				
+						
+			//document.getElementById("sr_no").value=this.responseText;
+			}
+		}
+		xmlhttp.open("GET","/Inward/get_inv_porders/?q=" + str.value,true);
+		xmlhttp.send(); 
+	} 
 //==========================================================================================================
 function get_InwardSerialNoWt(str)
 {
@@ -516,8 +623,9 @@ function get_InwardNetWeight(str)
 function showUser() {
 //	
   var vpname     = document.getElementById('pname').value; 
+  var poid       = document.getElementById('pocmb').value
 
-  if (vpname =="")
+  if (vpname =="" || poid == '')
 	 {
 		document.getElementById("txtHint").innerHTML="";
 		return;
@@ -532,7 +640,7 @@ function showUser() {
       document.getElementById("txtHint").innerHTML=this.responseText;
     }
   }
-  xmlhttp.open("GET","/Inward/NetWtdata?q=" + vpname ,true);
+  xmlhttp.open("GET","/Inward/NetWtdata?q=" + vpname + "&poid=" + poid,true);
   xmlhttp.send();
 }
 //===========================================================================================================

@@ -542,7 +542,7 @@ function fetch_PO_item_rate(sel , index)
  var elementid = 'rate' + index;
  var hiddenelementid =  'ratehidden' + index;
 
- document.getElementById(elementid).value = myArray[4];
+ //document.getElementById(elementid).value = myArray[4];
  document.getElementById(hiddenelementid).value = myArray[4];
 
 }

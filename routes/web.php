@@ -335,6 +335,7 @@ Route::group(['middleware' => ['auth']], function ()
         Route::match(['get','post'],'GetInwardGrossweight', 'InwardController@get_InwardGrossWeight');
         Route::match(['get','post'],'getInwardSerialNo', 'InwardController@get_InwardSerialNo'); 
         Route::get('NetWtdata', 'InwardController@netwtdata')->middleware('Permission')->middleware('Permission');
+        Route::get('get_inv_porders','InwardController@get_inv_porders')->middleware('Permission')->middleware('Permission');
         
         Route::match(['get','post'],'getInwardNetWtSerialNo', 'InwardController@get_InwardNetwtSerialNo'); 
         Route::match(['get','post'],'getctualGrossWt', 'InwardController@getctualGrossWt'); 

@@ -59,9 +59,9 @@
 	</tr>
 
     <tr>
-		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Party Name</p></td>
+		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Invoice</p></td>
 		<td>
-		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="getInwardSerialNo(this);showUser(this);"   >
+		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);"   >
         <option value=''>Select</option>
 		<?php
 		foreach ($wo_data as $key => $value)
@@ -74,6 +74,15 @@
 	        echo "<input type='hidden' name='hide[]' id='hide[]' value=".$inw_id.">";
 		?>
 
+
+		</select><br><br></td>
+	</tr>  
+
+	<tr>
+		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Purchase Order</p></td>
+		<td>
+		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="getInwardSerialNo(this);showUser(this);"   >
+        
 
 		</select><br><br></td>
 	</tr>  
@@ -282,8 +291,84 @@ else
 
 }	
 //=================================================================================
+ 
+function convertDate(inputFormat) {
+  function pad(s) { return (s < 10) ? '0' + s : s; }
+  var d = new Date(inputFormat)
+  return [pad(d.getDate()), pad(d.getMonth()+1), d.getFullYear()].join('/')
+}
+//=================================================================================
+function get_inv_porders(str)
+{
+	var po_data = <?php echo $po_data?>;
+
+	console.log(po_data);
+
+	if (str.value=="")
+	 {
+      return;
+     }
+	 if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+		} else { // code for IE6, IE5
+			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+		}
+		xmlhttp.onreadystatechange=function() {
+			if (this.readyState==4 && this.status==200) {
+				//alert(this.responseText);
+				var temp       = this.responseText;
+                var tempobject = JSON.parse(temp); 
+
+				var x = document.getElementById('pocmb');
+
+				while(x.length != 0) // remove old 
+                            {
+                              x.remove(x.length-1);
+                            }
+
+			
+				const poid_array = tempobject[0].purchase_order_id.split("|");
+
+				var tempoption       = document.createElement('option');
+                tempoption.innerHTML = 'Select';
+                tempoption.value     = '';
+                x.appendChild(tempoption);	
+
+			   counter = 0 ;
+
+				  
+				 	for(var ancounter = 0 ; ancounter < po_data.length ; ancounter++)
+					  {
+			 		     if(poid_array[counter] = po_data[ancounter].id)
+						    {
+								var vdate  = convertDate(po_data[ancounter].date);
+                                var option = document.createElement('option');
+                                      option.innerHTML = po_data[ancounter].id + ' - ' + vdate + ' - ' +  po_data[ancounter].item + ' - ' +  po_data[ancounter].item_qty + ' - ' + po_data[ancounter].item_rate;
+                                      option.value = po_data[ancounter].id;
+									  x.appendChild(option);
+									 
+							}
+							counter++;
+					  }
+				  
+
+				
+				
+						
+			//document.getElementById("sr_no").value=this.responseText;
+			}
+		}
+		xmlhttp.open("GET","/Inward/get_inv_porders/?q=" + str.value,true);
+		xmlhttp.send(); 
+	} 
+
+
+
+//=================================================================================================
 function getInwardSerialNo(str)
 {
+	var inwid = document.getElementById("pname").value;
 	if (str.value=="")
 	 {
       return;
@@ -300,13 +385,13 @@ function getInwardSerialNo(str)
 			document.getElementById("sr_no").value=this.responseText;
 			}
 		}
-		xmlhttp.open("GET","/Inward/getInwardSerialNo?q=" + str.value,true);
+		xmlhttp.open("GET","/Inward/getInwardSerialNo?q=" + str.value + "&inwid=" + inwid ,true);
 		xmlhttp.send(); 
 	}
 
 //=====================================================================================
 function showUser(str) {
-	
+	var inwid = document.getElementById("pname").value;
   if (str.value=="" && str.value=="no") {
     document.getElementById("txtHint").innerHTML="";
     return;
@@ -323,7 +408,7 @@ function showUser(str) {
       document.getElementById("txtHint").innerHTML=this.responseText;
     }
   }
-  xmlhttp.open("GET","/Inward/data?q=" + str.value,true);
+  xmlhttp.open("GET","/Inward/data?q=" + str.value + "&inwid=" + inwid ,true);
   xmlhttp.send();
 }
 </script>
