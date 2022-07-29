@@ -33,7 +33,7 @@ class InwardController extends Controller
             $list_inw_data = DB::table('inw_inv')
                              ->get();
 
-            return view('inward.inward_list', compact('pending_mso' , 'sundry_data','list_inw_data','from','to','inv','pname',));
+            return view('inward.inward_list', compact('pending_mso' , 'sundry_data','list_inw_data','from','to','inv','pname'));
           }
        else
           {
@@ -78,7 +78,7 @@ class InwardController extends Controller
 
                 $list_inw_data = $list_inw_data->get();
 
-                return view('inward.inward_list', compact('pending_mso' , 'sundry_data','list_inw_data','from','to','inv','pname',));
+                return view('inward.inward_list', compact('pending_mso' , 'sundry_data','list_inw_data','from','to','inv','pname'));
                 
               }  
               //===================================================================================
@@ -475,7 +475,7 @@ class InwardController extends Controller
                    $pname =$request->p_name;
                    $list_inw_data = DB::table('inw_inv')->get();
 
-                   return view('inward.inward_list', compact('pending_mso' , 'sundry_data','list_inw_data','from','to','inv','pname',));
+                   return view('inward.inward_list', compact('pending_mso' , 'sundry_data','list_inw_data','from','to','inv','pname'));
                } //1
 
               //==================================================================================
@@ -783,8 +783,8 @@ class InwardController extends Controller
       ->orderBy('party_name')
       ->get();
 
-      $item_data = DB::table('item_ledgers')     
-                    ->groupBy('composition')
+      $item_data = DB::table('compositions')     
+                    ->groupBy('compo_name')
                     ->get();
 
         if ($request->isMethod('get'))
@@ -847,6 +847,23 @@ class InwardController extends Controller
 
     }
     //=========================================================================================
+     function get_inv_porders(Request $request)
+     {
+      $id = intval($request->q);
+      $pending_mso = 0;
+
+      $POArr = array();
+  
+    
+      $inw_po_data = DB::table('inw_inv')
+                     ->where('id',$id)
+                     ->get();
+      
+
+      echo $inw_po_data;
+      
+     }
+    //=========================================================================================
 
     function main_purchase_orders_update(Request $request , $id)
     {
@@ -856,8 +873,8 @@ class InwardController extends Controller
       ->orderBy('id','asc')
       ->get();
 
-      $item_data = DB::table('item_ledgers')     
-                    ->groupBy('composition')
+      $item_data = DB::table('compositions')     
+                    ->groupBy('compo_name')
                     ->get();
      
       $dpp_name=DB::table('sundry_debtors')
@@ -1075,6 +1092,13 @@ class InwardController extends Controller
                  $difference_found = '';
                  $temp_final_total = 0;
                  $temp_grand_total = 0;
+
+                 $concat_actual_gross_wt = '';
+                 $concat_actual_net_wt = '';
+                 $concat_actual_no_pcs = '';
+                 $concat_returned_wt = '';
+                 $concat_total_tare = '';
+                 $concat_tare_rejection_no_pcs = '';
  
                    for ($i = 1; $i <= $row_count; $i++)
                    {
@@ -1090,6 +1114,13 @@ class InwardController extends Controller
                            $concat_description.= $request->description[$i].'|';
                            $concat_subtotal.=$request->subtotal[$i].'|'; 
                            $concat_ratehidden.= $request->ratehidden[$i].'|';
+                           $concat_actual_gross_wt.= '0'.'|';
+                           $concat_actual_net_wt.='0'.'|';
+                           $concat_actual_no_pcs.= '0'.'|';
+                           $concat_returned_wt.='0'.'|';
+                           $concat_total_tare.='0'.'|';
+                           $concat_tare_rejection_no_pcs.='0'.'|';
+
 
                            $final_total = $final_total + $request->subtotal[$i];
 
@@ -1122,6 +1153,12 @@ class InwardController extends Controller
                            $concat_ratehidden.= $request->ratehidden[$i];
                            $final_total = $final_total + $request->subtotal[$i];
                            $final_total_qty = $final_total_qty + $request->netwt[$i];
+                           $concat_actual_gross_wt.= '0'; 
+                           $concat_actual_no_pcs.= '0';                         
+                           $concat_actual_net_wt.='0';                          
+                           $concat_returned_wt.='0';
+                           $concat_total_tare.='0';
+                           $concat_tare_rejection_no_pcs.='0';
 
                            $temp_subtotal = $request->rate[$i] * $request->netwt[$i]; 
                               if($request->rate[$i] != $request->ratehidden[$i])
@@ -1235,19 +1272,20 @@ class InwardController extends Controller
                       $difference_found.= 'GrandTotal'.',';
                      }  
                  
-
+                   
 
                    $difference_found_final =   substr($difference_found, 0, strlen($difference_found)-1);
                    
-                   DB::insert('insert into inw_inv (inv_no,date, party_name,party_id,purchase_order_id,party_net_wt,party_gross_wt,item_description,status,party_no_pcs,po_rate,inw_inv_rate,sub_total,final_total,final_total_qty,gst,final_amount , Difference_Found, hsn_code , CGSTamt , SGSTamt , 	IGSTamt)
-                   values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',                         
-                        [ $inv_no, $date , $pname ,  $party_id , $concat_purchase_order_id , $concat_netwt ,  $concat_grosswt , $concat_description ,'pending' , $concat_pcs , $concat_ratehidden , $concat_rate , $concat_subtotal , $user_entered_finaltotal,$final_total_qty,$gst_total,$user_entered_grandtotal , $difference_found_final , $concat_hsn_code , $user_CGST , $user_SGST , $user_IGST]);       
+                   DB::insert('insert into inw_inv (inv_no,date, party_name,party_id,purchase_order_id,party_net_wt,party_gross_wt,item_description,status,party_no_pcs,po_rate,inw_inv_rate,sub_total,final_total,final_total_qty,gst,final_amount , Difference_Found, hsn_code , CGSTamt , SGSTamt , 	IGSTamt , actual_gross_wt,actual_no_pcs , actual_net_wt,   returned_wt ,   total_tare  , tare_rejection_no_pcs)
+                   values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',                         
+                        [ $inv_no, $date , $pname ,  $party_id , $concat_purchase_order_id , $concat_netwt ,  $concat_grosswt , $concat_description ,'pending' , $concat_pcs , $concat_ratehidden , $concat_rate , $concat_subtotal , $user_entered_finaltotal,$final_total_qty,$gst_total,$user_entered_grandtotal , $difference_found_final , $concat_hsn_code , $user_CGST , $user_SGST , $user_IGST,$concat_actual_gross_wt,$concat_actual_no_pcs,$concat_actual_net_wt,   $concat_returned_wt ,   $concat_total_tare  , $concat_tare_rejection_no_pcs]);       
                  
 
               }// end Done code
 
                
-            echo"<script>window.location.replace('/Inward/entry')</script>";
+           // echo"<script>window.location.replace('/Inward/entry')</script>";
+           echo"<script>window.location.replace('/Inward/inwardlist')</script>";
           }//end else
 
         }//end partycreate function
@@ -1290,6 +1328,41 @@ return $thecash; // writes the final format where $currency is the currency symb
 public function netwtdata(Request $request)
 {
   $q     = intval($request->q);
+  $poid  = intval($request->poid);
+
+  /*
+  $noofgrosswtrecords            = count(explode("|" ,$data[0]->purchase_order_id));                   
+            $purchase_order_id_array       = explode("|" ,$data[0]->purchase_order_id);   
+            $actual_gross_wt_array         = explode("|" , $data[0]->actual_gross_wt)  ; 
+            $final_pcs_array               = explode("|", $data[0]->actual_no_pcs);
+            $party_gross_wt_array          = explode("|", $data[0]->party_gross_wt);        
+
+            $concat_actual_gross_wt = '';
+            $concat_actual_no_pcs   = '';
+
+            for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+               {                
+                if($q == $purchase_order_id_array[$n])
+                  {
+                    $pw = $party_gross_wt_array[$n];
+                    $total_wt =  $actual_gross_wt_array[$n];
+                  }
+             }
+
+             $rw       = round(($pw - $total_wt) , 2);
+
+            $pack_data = DB::table('in_pack_lst')
+                        ->where('inw_inv_id',$id)
+                        ->where('entry_type','inward')
+                        ->where('purchase_order_id', $q)  
+                        ->where('status' , '!=' , 'deleted')
+                        ->orderBy('sr_no','DESC')
+                        ->get();
+            if(count($pack_data) > 0)
+            {
+              $flag=0;
+            }
+  */
   
 
   if($q != "")
@@ -1299,19 +1372,39 @@ public function netwtdata(Request $request)
     $g=1;
     $sum_qty=0;
     $sum_pcs=0;
+    $pw= 0;
+    $total_wt = 0;
 
       $data = DB::table('inw_inv')
           ->where('id',$q)             
           ->get();
       $id = $data[0]->id;
-      $pw = $data[0]->party_net_wt;
+
+      $noofgrosswtrecords            = count(explode("|" ,$data[0]->purchase_order_id));                   
+      $purchase_order_id_array       = explode("|" ,$data[0]->purchase_order_id);   
+      $party_net_wt_array            = explode("|" , $data[0]->party_net_wt)  ; 
+      $actual_net_wt_array           = explode("|", $data[0]->actual_net_wt);
+
+      for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+               {                
+                if($poid == $purchase_order_id_array[$n])
+                  {
+                    $pw       = $party_net_wt_array[$n];
+                    $total_wt =  $actual_net_wt_array[$n];
+                  }
+                } 
+                
+                $rw       = $pw - $total_wt;          
+        
+      /* $pw = $data[0]->party_net_wt;
       $total_wt = $data[0]->actual_net_wt;
-      $rw       = $pw - $total_wt;
+      $rw       = $pw - $total_wt; */
 
       $pack_data = DB::table('in_pack_lst')
                   ->where('inw_inv_id',$id)
                   ->where('entry_type', '!=' , 'inward')
                   ->where('status', '!=' , 'deleted')
+                  ->where('purchase_order_id' , $poid)
                   ->orderBy('sr_no','DESC')
                   ->get();
       if(count($pack_data) > 0)
@@ -1327,13 +1420,13 @@ public function netwtdata(Request $request)
       echo "<tr>";
       echo "<td style='width:30%'> Party Net Weight </td>";
       echo "<td style='width:6%'>&nbsp;&nbsp;</td>";
-      echo "<td style='width:64%'><input type='number' step='0.001' name='pw' id='pw' class='pw' style='background-color:black; color:lime;font-weight: bold' value='$pw' readonly></td>";
+      echo "<td style='width:64%'><input type='number' step='any' name='pw' id='pw' class='pw' style='background-color:black; color:lime;font-weight: bold' value='$pw' readonly></td>";
       echo "</tr>";
 
       echo "<tr>";
       echo "<td>Actual Net Weight </td>";
       echo "<td>&nbsp;&nbsp;</td>";
-      echo "<td><input type='number' step='0.001' name='aw' id='aw' class='aw' style='background-color:black; color:lime;font-weight: bold' value='$total_wt' readonly></td>";
+      echo "<td><input type='number' step='any' name='aw' id='aw' class='aw' style='background-color:black; color:lime;font-weight: bold' value='$total_wt' readonly></td>";
       echo "</tr></table>";
 
       
@@ -1396,12 +1489,15 @@ public function netwtdata(Request $request)
           $wo_data = DB::table('inw_inv')
           ->where('status','grosswtdone') 
           ->get();
+
+          $po_data = DB::table('purchase_orders')
+                 ->get();
  
           $pending_mso = 0;
 
           if($request->isMethod('get'))
           {
-            return view('inward.inward_net_wt',compact('wo_data','pending_mso'));
+            return view('inward.inward_net_wt',compact('wo_data','pending_mso','po_data'));
           }
           else
           { //post starts here
@@ -1409,24 +1505,35 @@ public function netwtdata(Request $request)
             $main                  = $request->submit;
             if($main == 'submit')
             {
-            $posted_entrytype      = $request->entrytype;
-            $posted_inw_id         = $request->pname;
+            $posted_entrytype         = $request->entrytype;
+            $posted_inw_id            = $request->pname;
+            $posted_purchase_order_id = $request->pocmb;
            
-            $posted_sr_no          = $request->sr_no;
-            $posted_pcs            = $request->pcs;
-            $posted_tarerejection  = $request->tarerejection;  
-            $posted_net_wt         = $request->net_wt;
-            $deviceid              = $request->deviceid;
+            $posted_sr_no             = $request->sr_no;
+            $posted_pcs               = $request->pcs;
+            $posted_tarerejection     = $request->tarerejection;  
+            $posted_net_wt            = $request->net_wt;
+            $deviceid                 = $request->deviceid;
 
            // 'deviceid' => $deviceid
            
+            $actual_net_wt = 0;
 
             $inw_data = DB::table('inw_inv')
             ->where('id',$posted_inw_id) 
             ->get();
 
-            $id               = $inw_data[0]->id;
-            $actual_net_wt    = $inw_data[0]->actual_net_wt;
+            $id                     = $inw_data[0]->id;
+            $actual_net_wt_array    = explode("|" ,$inw_data[0]->actual_net_wt);
+            $poid_array             = explode("|" ,$inw_data[0]->purchase_order_id);
+
+            for($a = 0 ; $a < count($poid_array) ; $a++)
+               {
+                 if($poid_array[$a] == $posted_purchase_order_id)  
+                       {
+                        $actual_net_wt =  $actual_net_wt_array[$a];
+                       } 
+               }
 
             $flag = 1;
 
@@ -1443,13 +1550,40 @@ public function netwtdata(Request $request)
             $in_pack_data = DB::table('in_pack_lst')
                               ->where('inw_inv_id',$id) 
                               ->where('sr_no', $posted_sr_no)
+                              ->where('purchase_order_id', $posted_purchase_order_id)
                               ->where('entry_type', $posted_entrytypetext)
                               ->get();
-            $total_tare        = $inw_data[0]->total_tare;     
-            $returned_wt       = $inw_data[0]->returned_wt;         
-            $actual_net_wt     = $inw_data[0]->actual_net_wt;
-            $actual_no_pcs     = $inw_data[0]->actual_no_pcs;
-            $Tare_Rejection_no_pcs	= $inw_data[0]->Tare_Rejection_no_pcs	;
+
+            $total_tare = 0;
+            $returned_wt = 0;
+            $actual_net_wt = 0;
+            $actual_no_pcs = 0;
+            $Tare_Rejection_no_pcs = 0;
+
+            
+
+
+            $total_tare_array    = explode("|" , $inw_data[0]->total_tare);
+            $returned_wt_array   = explode("|" , $inw_data[0]->returned_wt);
+            $actual_net_wt_array = explode("|", $inw_data[0]->actual_net_wt); 
+            $actual_gross_wt_array = explode("|", $inw_data[0]->actual_gross_wt); 
+            $actual_no_pcs_array = explode("|" , $inw_data[0]->actual_no_pcs);
+            $Tare_Rejection_no_pcs_array = explode("|" , $inw_data[0]->Tare_Rejection_no_pcs);
+            $poid_array             = explode("|" ,$inw_data[0]->purchase_order_id);
+
+            for($a = 0 ; $a < count($poid_array) ; $a++)
+              {
+                if($poid_array[$a] == $posted_purchase_order_id)
+                  {
+                    $total_tare            =  $total_tare_array[$a];
+                    $returned_wt           =  $returned_wt_array[$a];
+                    $actual_net_wt         =  $actual_net_wt_array[$a];
+                    $actual_gross_wt       =  $actual_gross_wt_array[$a];
+                    $actual_no_pcs         =  $actual_no_pcs_array[$a];
+                    $Tare_Rejection_no_pcs =  $Tare_Rejection_no_pcs_array[$a];
+                  }
+              }
+
 
             if(count($in_pack_data) > 0)
             {
@@ -1462,12 +1596,25 @@ public function netwtdata(Request $request)
               $ch_wt  = 0; 
               $ch_pcs = 0;
             }
-                                               
+                 
+            
+            if($posted_entrytype == '1')
+            {
+              $text = "Return";
+            }
+            else
+            {
+              $text = "Tare";
+            }
 
             $child_rec_check_data =  DB::table('in_pack_lst')
                                     ->where('inw_inv_id',$id)
-                                    ->where('entry_type', '!=' , 'inward')
-                                    ->get();                 
+                                    ->where('entry_type', $posted_entrytypetext)
+                                    ->where('purchase_order_id', $posted_purchase_order_id)
+                                    ->where('status', '!=' , 'deleted')
+                                    ->get();  
+           // echo "SELECT * FROM in_pack_lst WHERE inw_inv_id = ".$id." entry_type =".$posted_entrytype." AND purchase_order_id =".$posted_purchase_order_id." AND status != 'deleted'";                         
+            //echo '<br>';  echo count($child_rec_check_data);      echo '<br>';                                 
             
             if(count($in_pack_data) > 0)  //if record exists for relevant invoice
                               {
@@ -1477,9 +1624,12 @@ public function netwtdata(Request $request)
                 {     
                       if($flag == 0)         //if record exists for relevant invoice in child table 
                       {   
-                            DB::table('in_pack_lst')
+                             echo 'flag 0';
+                             DB::table('in_pack_lst')
                             ->where('id',$in_pack_data[0]->id)     
-                            ->where('entry_type', $posted_entrytypetext)                 
+                            ->where('entry_type', $posted_entrytypetext) 
+                            ->where('purchase_order_id', $posted_purchase_order_id)
+                            ->where('sr_no', $posted_sr_no)                
                             ->update([
                                       'wt'=>$posted_tarerejection,
                                       'pcs'=>$posted_pcs,  
@@ -1487,62 +1637,255 @@ public function netwtdata(Request $request)
                             ]);
                             
                             if($posted_entrytype == 1)
-                            {       
-                              $old_returned_wt =  $returned_wt;                    
-                              $returned_wt     =  $returned_wt + $ch_wt - $posted_tarerejection;
+                            {   
+                              ////
+                            $total_tare = 0;
+                            $returned_wt = 0;
+                            $actual_net_wt = 0;
+                            $actual_no_pcs = 0;
+                            $Tare_Rejection_no_pcs = 0;
+
+
+                            $total_tare_array            = explode("|" , $inw_data[0]->total_tare);
+                            $returned_wt_array           = explode("|" , $inw_data[0]->returned_wt);
+                            $actual_net_wt_array         = explode("|", $inw_data[0]->actual_net_wt); 
+                            $actual_gross_wt_array       = explode("|", $inw_data[0]->actual_gross_wt); 
+                            $actual_no_pcs_array         = explode("|" , $inw_data[0]->actual_no_pcs);
+                            $Tare_Rejection_no_pcs_array = explode("|" , $inw_data[0]->Tare_Rejection_no_pcs);
+                            $poid_array                  = explode("|" ,$inw_data[0]->purchase_order_id);
+
+                            for($a = 0 ; $a < count($poid_array) ; $a++)
+                              {
+                                if($poid_array[$a] == $posted_purchase_order_id)
+                                  {
+                                    $total_tare            =  $total_tare_array[$a];
+                                    $returned_wt           =  $returned_wt_array[$a];
+                                    $actual_net_wt         =  $actual_net_wt_array[$a];
+                                    $actual_gross_wt       =  $actual_gross_wt_array[$a];
+                                    $actual_no_pcs         =  $actual_no_pcs_array[$a];
+                                    $Tare_Rejection_no_pcs =  $Tare_Rejection_no_pcs_array[$a];
+                                  }
+                              }
+                              
+
+                              ////
+                              
+                                $returned_wt     =  $returned_wt + $ch_wt - $posted_tarerejection;
+                               
+                                          
+                              
                               $actual_net_wt   =  $actual_net_wt + $ch_wt  - $posted_tarerejection;
                               $actual_no_pcs   =  $actual_no_pcs + $ch_pcs - $posted_pcs;
+                              
+
+                              $concat_actual_net_wt = '';
+                              $concat_returned_wt   = '';
+                              $concat_actual_no_pcs = '';
+
+                              for($n = 0 ; $n < count($poid_array) ; $n++) 
+                                 {
+                                  if($posted_purchase_order_id == $poid_array[$n])
+                                     {
+                                      $concat_actual_net_wt.= $actual_net_wt.'|';
+                                      $concat_returned_wt.= $returned_wt.'|';
+                                      $concat_actual_no_pcs.= $actual_no_pcs.'|';
+                                     }
+                                   else
+                                     {
+                                      $concat_actual_net_wt.= $actual_net_wt_array[$n].'|';
+                                      $concat_returned_wt.= $returned_wt_array[$n].'|';
+                                      $concat_actual_no_pcs.= $actual_no_pcs_array[$n].'|';
+                                     }  
+
+                                 }
+                                 $concat_actual_net_wt_final =  substr($concat_actual_net_wt, 0, strlen($concat_actual_net_wt)-1);
+                                 $concat_returned_wt_final   =  substr($concat_returned_wt, 0, strlen($concat_returned_wt)-1);
+                                 $concat_actual_no_pcs_final = substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
                              
                                               
                                                  DB::table('inw_inv')
                                                 ->where('id',$id)
                                                 ->update([
-                                                          'actual_net_wt' =>  $actual_net_wt ,
-                                                          'returned_wt'=> $returned_wt,
-                                                          'actual_no_pcs' => $actual_no_pcs,
+                                                          'actual_net_wt' =>  $concat_actual_net_wt_final ,
+                                                          'returned_wt'=> $concat_returned_wt_final,
+                                                          'actual_no_pcs' =>  $concat_actual_no_pcs_final,
                                                           ]);
                                     
                             }  
 
                             if($posted_entrytype == 2)
-                            {                             
-                              $total_tare      = $total_tare + $ch_wt - $posted_tarerejection;
+                            {    
+                               ////
+                             //  echo 'in';
+                            $total_tare = 0;
+                            $returned_wt = 0;
+                            $actual_net_wt = 0;
+                            $actual_no_pcs = 0;
+                            $Tare_Rejection_no_pcs = 0;
+
+
+                            $total_tare_array    = explode("|" , $inw_data[0]->total_tare);
+                            $returned_wt_array   = explode("|" , $inw_data[0]->returned_wt);
+                            $actual_net_wt_array = explode("|", $inw_data[0]->actual_net_wt); 
+                            $actual_gross_wt_array = explode("|", $inw_data[0]->actual_gross_wt); 
+                            $actual_no_pcs_array = explode("|" , $inw_data[0]->actual_no_pcs);
+                            $Tare_Rejection_no_pcs_array = explode("|" , $inw_data[0]->Tare_Rejection_no_pcs);
+                            $poid_array             = explode("|" ,$inw_data[0]->purchase_order_id);
+
+                            for($a = 0 ; $a < count($poid_array) ; $a++)
+                              {
+                                if($poid_array[$a] == $posted_purchase_order_id)
+                                  {
+                                    $total_tare            =  $total_tare_array[$a];
+                                    $returned_wt           =  $returned_wt_array[$a];
+                                    $actual_net_wt         =  $actual_net_wt_array[$a];
+                                    $actual_gross_wt       =  $actual_gross_wt_array[$a];
+                                    $actual_no_pcs         =  $actual_no_pcs_array[$a];
+                                    $Tare_Rejection_no_pcs =  $Tare_Rejection_no_pcs_array[$a];
+                                  }
+                              }
+                              
+                              
+
+
+                              $total_tare      = $total_tare - $ch_wt + $posted_tarerejection;
+                                         
+                              
                               $actual_net_wt   =  $actual_net_wt + $ch_wt - $posted_tarerejection;
                               $actual_no_pcs   =  $actual_no_pcs + $ch_pcs - $posted_pcs;
+
+                              $concat_total_tare = '';
+                              $concat_actual_net_wt = '';
+                              $concat_actual_no_pcs = '';
+
+                              for($n = 0 ; $n < count($poid_array) ; $n++) 
+                                 {
+                                  if($posted_purchase_order_id == $poid_array[$n])
+                                     {
+                                      $concat_actual_net_wt.= $actual_net_wt.'|';
+                                      $concat_total_tare.= $total_tare.'|';
+                                      $concat_actual_no_pcs.= $actual_no_pcs.'|';
+                                     }
+                                   else
+                                     {
+                                      $concat_actual_net_wt.= $actual_net_wt_array[$n].'|';
+                                      $concat_total_tare.= $total_tare_array[$n].'|';
+                                      $concat_actual_no_pcs.= $actual_no_pcs_array[$n].'|';
+                                     }  
+
+                                 }
+                                 $concat_actual_net_wt_final =  substr($concat_actual_net_wt , 0, strlen($concat_actual_net_wt)-1);
+                                 $concat_total_tare_final   =  substr($concat_total_tare, 0, strlen($concat_total_tare)-1);
+                                 $concat_actual_no_pcs_final = substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
 
                               DB::table('inw_inv')
                                       ->where('id',$id)
                                       ->update([
-                                                'actual_net_wt' => $actual_net_wt ,
-                                                'total_tare'=> $total_tare,
-                                                'actual_no_pcs' =>$actual_no_pcs
+                                                'actual_net_wt' => $concat_actual_net_wt_final ,
+                                                'total_tare'=> $concat_total_tare_final,
+                                                'actual_no_pcs' =>$concat_actual_no_pcs_final
                                               ]);
                                                       
-                            }                           
+                            }  
+                                                    
                                      
                       }
                       else
                       {
-                        DB::insert('insert into in_pack_lst (inw_inv_id,sr_no,pcs,wt, status ,	entry_type,deviceid)
-                        values(?,?,?,?,?,?,?)',
-                        [$id,$posted_sr_no, $posted_pcs,$posted_tarerejection , 'entered', $posted_entrytypetext ,$deviceid]); 
 
+                        DB::insert('insert into in_pack_lst (inw_inv_id,sr_no,pcs,wt, status ,entry_type,deviceid , purchase_order_id)
+                        values(?,?,?,?,?,?,?,?)',
+                        [$id,$posted_sr_no, $posted_pcs,$posted_tarerejection , 'entered', $posted_entrytypetext ,$deviceid , $posted_purchase_order_id]); 
+                        
+                         ////
+                         $total_tare = 0;
+                         $returned_wt = 0;
+                         $actual_net_wt = 0;
+                         $actual_no_pcs = 0;
+                         $Tare_Rejection_no_pcs = 0;
 
-                        if(count($child_rec_check_data) <= 0)
+                         
+                         $total_tare_array            = explode("|" , $inw_data[0]->total_tare);
+                         $returned_wt_array           = explode("|" , $inw_data[0]->returned_wt);
+                         $actual_net_wt_array         = explode("|", $inw_data[0]->actual_net_wt); 
+                         $actual_gross_wt_array       = explode("|", $inw_data[0]->actual_gross_wt); 
+                         $actual_no_pcs_array         = explode("|" , $inw_data[0]->actual_no_pcs);
+                         $Tare_Rejection_no_pcs_array = explode("|" , $inw_data[0]->Tare_Rejection_no_pcs);
+                         $poid_array                  = explode("|" ,$inw_data[0]->purchase_order_id);
+                         
+                        
+
+                         for($a = 0 ; $a < count($poid_array) ; $a++)
+                           {
+                             if($poid_array[$a] == $posted_purchase_order_id)
+                               {
+                                 $total_tare            =  $total_tare_array[$a];
+                                 $returned_wt           =  $returned_wt_array[$a];
+                                 $actual_net_wt         =  $actual_net_wt_array[$a];
+                                 $actual_gross_wt       =  $actual_gross_wt_array[$a];
+                                 $actual_no_pcs         =  $actual_no_pcs_array[$a];
+                                 $Tare_Rejection_no_pcs =  $Tare_Rejection_no_pcs_array[$a];
+                               }
+                           }
+
+                           
+                           ////
+
+                        if(count($child_rec_check_data) <= 0) // for first update query
                         {
-                          $actual_net_wt   =  ($inw_data[0]->actual_gross_wt) - $posted_tarerejection;
-                          $actual_no_pcs   =  ($inw_data[0]->actual_no_pcs)  - $posted_pcs;
+                          
+                          $concat_actual_net_wt = '';
+                          $concat_actual_no_pcs = '';
+
+                          for($n = 0 ; $n < count($poid_array) ; $n++) 
+                          {
+                            if($posted_purchase_order_id == $poid_array[$n])
+                               {
+                                $tempcal = abs($actual_net_wt - $posted_tarerejection); 
+                                $concat_actual_net_wt.= ($tempcal).'|';
+                                $concat_actual_no_pcs.= ($actual_no_pcs_array[$n]- $posted_pcs).'|';
+                               }    
+                            else
+                               {
+                                $concat_actual_net_wt.= $actual_net_wt_array[$n].'|';
+                                $concat_actual_no_pcs.= $actual_no_pcs_array[$n].'|';
+                               }   
+                          }
+                           
+                          $concat_actual_net_wt_final =  substr($concat_actual_net_wt , 0, strlen($concat_actual_net_wt)-1);
+                          $concat_actual_no_pcs_final =  substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
+
+
 
                           if($posted_entrytype == 1)
                                 {
                                   $returned_wt     =  $posted_tarerejection;
+
+                                  $concat_returned_wt = '';
+
+                                  for($n = 0 ; $n < count($poid_array) ; $n++) 
+                                  {
+                                    if($posted_purchase_order_id == $poid_array[$n])
+                                       {
+                                        $concat_returned_wt.= ($returned_wt_array[$n] + $posted_tarerejection).'|';
+                                       }
+                                    else
+                                       {
+                                        $concat_returned_wt.= $returned_wt_array[$n].'|';
+                                       }   
+                                  }  
+                                  $concat_returned_wt_final = substr($concat_returned_wt, 0, strlen($concat_returned_wt)-1);
+                                  $concat_returned_wt_final =  substr($concat_returned_wt, 0, strlen($concat_returned_wt)-1);
+                                
                                   DB::table('inw_inv')
                                   ->where('id',$id)
                                   ->update([
-                                            'actual_net_wt' =>  $actual_net_wt ,
-                                            'returned_wt'=> $returned_wt,
-                                            'actual_no_pcs' => $actual_no_pcs
+                                            'actual_net_wt' =>  $concat_actual_net_wt_final ,
+                                            'returned_wt'=> $concat_returned_wt_final ,
+                                            'actual_no_pcs' =>  $concat_actual_no_pcs_final
                                           ]);
+
+                                         // exit;
 
                                                  
                                   
@@ -1550,49 +1893,112 @@ public function netwtdata(Request $request)
                           if($posted_entrytype == 2)
                                 {
                                   $total_tare      =  $posted_tarerejection;
+
+                                  $concat_total_tare = '';
+
+                                  for($n = 0 ; $n < count($poid_array) ; $n++) 
+                                  {
+                                    if($posted_purchase_order_id == $poid_array[$n])
+                                       {
+                                        $concat_total_tare.= ($total_tare_array[$n] + $posted_tarerejection).'|';
+                                       }
+                                    else
+                                       {
+                                        $concat_total_tare.= $total_tare_array[$n].'|';
+                                       }   
+                                  }      
+                                  $concat_total_tare_final =  substr($concat_total_tare, 0, strlen($concat_total_tare)-1);  
+
                                   DB::table('inw_inv')
                                      ->where('id',$id)
                                      ->update([
-                                               'actual_net_wt' => $actual_net_wt ,
-                                               'total_tare'=> $total_tare,
-                                               'actual_no_pcs' => $actual_no_pcs
+                                               'actual_net_wt' => $concat_actual_net_wt_final ,
+                                               'total_tare'=> $concat_total_tare_final ,
+                                               'actual_no_pcs' =>  $concat_actual_no_pcs_final
                                              ]);
 
                                                                  
                                 }  
+                                
                         }
                         else
                         {
+                          
                            //=====================================================================
                            if($posted_entrytype == 1)
                            {                            
-                             $returned_wt     = abs($returned_wt + $ch_wt - $posted_tarerejection);
-                             $actual_net_wt   = abs($actual_net_wt + $ch_wt - $posted_tarerejection);
-                             $actual_no_pcs   = abs($actual_no_pcs + $ch_pcs -  $posted_pcs); 
+                             
+
+                             $concat_returned_wt   = '';
+                             $concat_actual_net_wt = '';
+                             $concat_actual_no_pcs = '';
+
+                             for($n = 0 ; $n < count($poid_array) ; $n++) 
+                                  {
+                                    if($posted_purchase_order_id == $poid_array[$n])
+                                       {
+                                        $concat_returned_wt.=   abs($returned_wt_array[$n] + $posted_tarerejection).'|';
+                                        $concat_actual_net_wt.= abs($actual_net_wt_array[$n]  - $posted_tarerejection).'|';
+                                        $concat_actual_no_pcs.= abs($actual_no_pcs_array[$n]  -$posted_pcs).'|';
+                                       }
+                                    else
+                                       {
+                                        $concat_returned_wt.= $returned_wt_array[$n].'|';
+                                        $concat_actual_net_wt.= $actual_net_wt_array[$n].'|';
+                                        $concat_actual_no_pcs.= $actual_no_pcs_array[$n].'|';
+                                       }   
+                                  }   
+                                  $concat_returned_wt_final    = substr($concat_returned_wt, 0, strlen($concat_returned_wt)-1);
+                                  $concat_actual_net_wt_final  = substr($concat_actual_net_wt, 0, strlen($concat_actual_net_wt)-1);
+                                  $concat_actual_no_pcs_final = substr($concat_actual_no_pcs, 0 , strlen($concat_actual_no_pcs)-1);
 
                                                 DB::table('inw_inv')
                                                ->where('id',$id)
                                                ->update([
-                                                         'actual_net_wt' =>  $actual_net_wt ,
-                                                         'returned_wt'=> $returned_wt,
-                                                         'actual_no_pcs' => $actual_no_pcs
+                                                         'actual_net_wt' =>  $concat_actual_net_wt_final ,
+                                                         'returned_wt'=> $concat_returned_wt_final,
+                                                         'actual_no_pcs' => $concat_actual_no_pcs_final
                                                        ]);
                                     
 
                            }  
    
                            if($posted_entrytype == 2)
-                           {                             
-                             $total_tare      = abs($total_tare + $ch_wt - $posted_tarerejection);
-                             $actual_net_wt   = abs($actual_net_wt + $ch_wt - $posted_tarerejection);
-                             $actual_no_pcs   = abs($actual_no_pcs + $ch_pcs -  $posted_pcs); 
+                           {   
+
+                            
+                           
+                             $concat_total_tare   = '';
+                             $concat_actual_net_wt = '';
+                             $concat_actual_no_pcs = '';
+
+                             for($n = 0 ; $n < count($poid_array) ; $n++) 
+                                  {
+                                    if($posted_purchase_order_id == $poid_array[$n])
+                                       {
+                                        $concat_total_tare.=   ($total_tare_array[$n] + $posted_tarerejection).'|';
+                                        $concat_actual_net_wt.=($actual_net_wt_array[$n]  - $posted_tarerejection).'|';
+                                        $concat_actual_no_pcs.= ($actual_no_pcs_array[$n]  -$posted_pcs).'|';
+                                       }
+                                    else
+                                       {
+                                        $concat_total_tare.= $total_tare_array[$n].'|';
+                                        $concat_actual_net_wt.= $actual_net_wt_array[$n].'|';
+                                        $concat_actual_no_pcs.= $actual_no_pcs_array[$n].'|';
+                                       }   
+                                  } 
+                                
+
+                                  $concat_total_tare_final    = substr($concat_total_tare, 0, strlen($concat_total_tare)-1);
+                                  $concat_actual_net_wt_final  = substr($concat_actual_net_wt, 0, strlen($concat_actual_net_wt)-1);
+                                  $concat_actual_no_pcs_final = substr($concat_actual_no_pcs, 0 , strlen($concat_actual_no_pcs)-1);
    
                              DB::table('inw_inv')
                                      ->where('id',$id)
                                      ->update([
-                                               'actual_net_wt' => $actual_net_wt ,
-                                               'total_tare'=> $total_tare,
-                                               'actual_no_pcs' => $actual_no_pcs
+                                               'actual_net_wt' => $concat_actual_net_wt_final ,
+                                               'total_tare'=> $concat_total_tare_final,
+                                               'actual_no_pcs' => $concat_actual_no_pcs_final
                                              ]);
                                                       
                            }                          
@@ -1603,6 +2009,7 @@ public function netwtdata(Request $request)
                         
 
                       }  
+                      
                 }
             else{   // if weight entered is zero 
                     if($flag == 0)         //if record exists for relevant invoice  
@@ -1611,35 +2018,127 @@ public function netwtdata(Request $request)
                           $final_tare_rejection = 0;
 
                           // if rejection or tare is deleted then net wet and actual no of increase
-                           $actual_net_wt        =  $actual_net_wt + $ch_wt ; 
-                           $actual_no_pcs        =  $actual_no_pcs + $ch_pcs;  
+                          $concat_actual_net_wt  = '';
+                          $concat_actual_no_pcs  = ''; 
+                          $concat_returned_wt = '';
+                          $concat_total_tare = '';
 
+                          $inw_data = DB::table('inw_inv')
+                          ->where('id',$posted_inw_id) 
+                          ->get();
+
+                          
+
+
+                          $total_tare_array    = explode("|" , $inw_data[0]->total_tare);
+                          $returned_wt_array   = explode("|" , $inw_data[0]->returned_wt);
+                          $actual_net_wt_array = explode("|", $inw_data[0]->actual_net_wt); 
+                          $actual_gross_wt_array = explode("|", $inw_data[0]->actual_gross_wt); 
+                          $actual_no_pcs_array = explode("|" , $inw_data[0]->actual_no_pcs);
+                          $Tare_Rejection_no_pcs_array = explode("|" , $inw_data[0]->Tare_Rejection_no_pcs);
+                          $poid_array             = explode("|" ,$inw_data[0]->purchase_order_id);
+
+
+
+                          for($a = 0 ; $a < count($poid_array) ; $a++)
+                          {
+                              if($poid_array[$a] == $posted_purchase_order_id)
+                                {
+                                  $concat_actual_net_wt.= ($actual_net_wt_array[$a] + $ch_wt).'|';
+                                  $concat_actual_no_pcs.= ($actual_no_pcs_array[$a] + $ch_pcs).'|'; 
+                                  
+
+                                  if($posted_entrytype == 1)
+                                    {
+                                      $concat_returned_wt.= ($returned_wt_array[$a]- $ch_wt).'|';   
+                                    } 
+                                  else
+                                    {
+                                      $concat_total_tare.=($total_tare_array[$a]-$ch_wt).'|';
+                                    }                                   
+                                }
+                              else
+                                {
+                                  $concat_actual_net_wt.= ($actual_net_wt_array[$a]).'|';
+                                  $concat_actual_no_pcs.= ($actual_no_pcs_array[$a]).'|'; 
+                                  
+
+                                  if($posted_entrytype == 1)//return
+                                    {
+                                      $concat_returned_wt.= ($returned_wt_array[$a]).'|';   
+                                    } 
+                                  else // tare
+                                    {
+                                      $concat_total_tare.=($total_tare_array[$a]).'|';
+                                    }                               
+                                }  
+                          }
+                          
+                          $concat_actual_net_wt_final  = substr($concat_actual_net_wt, 0, strlen($concat_actual_net_wt)-1);
+                          $concat_actual_no_pcs_final = substr($concat_actual_no_pcs, 0 , strlen($concat_actual_no_pcs)-1);
                           if($posted_entrytype == 1)
-                            {
-                              $returned_wt          = $returned_wt - $ch_wt;   
-                                                                             
-                            }  
-                          if($posted_entrytype == 2)
-                            {
-                              $total_tare           = $total_tare - $ch_wt;                                              
-                            }  
-
+                          {
+                            $concat_returned_wt_final   = substr($concat_returned_wt , 0 , strlen($concat_returned_wt) - 1);
+                          }
+                          else
+                          {
+                            $concat_total_tare_final    = substr($concat_total_tare, 0, strlen($concat_total_tare)-1);
+                          }
+                         
+                          
                             DB::table('in_pack_lst')
                             ->where('id',$in_pack_data[0]->id)
                             ->update([
                                       'sr_no' => '0',
                                       'status'=>'deleted',
                                       
-                            ]);  
+                            ]); 
+                            
+                            $check_poid_recs = DB::table('in_pack_lst')
+                                  ->where('inw_inv_id',$id)
+                                  ->where('status','!=', 'deleted')
+                                  ->where('entry_type',$posted_entrytypetext)   
+                                  ->where('purchase_order_id', $posted_purchase_order_id)  
+                                  ->orderby('id', 'ASC')
+                                  ->get();
 
-                            DB::table('inw_inv')
-                            ->where('id',$id)
-                            ->update([
-                                      'actual_net_wt' => $actual_net_wt ,
-                                      'returned_wt'=> $returned_wt,
-                                      'total_tare'=> $total_tare ,
-                                      'actual_no_pcs' => $actual_no_pcs    
+                            if(count($check_poid_recs) > 0)
+                            {
+                              $i=1;
+                              foreach($check_poid_recs AS $key => $value)
+                                  {
+                                    DB::table('in_pack_lst')
+                                    ->where('id',$check_poid_recs[$key]->id)
+                                    ->update([
+                                              'sr_no'=>$i
+          
                                     ]);
+                                    $i++;
+
+                                  }  
+                            }      
+                            
+                            if($posted_entrytype == 1)
+                            {
+                              DB::table('inw_inv')
+                              ->where('id',$id)
+                              ->update([
+                                        'actual_net_wt' => $concat_actual_net_wt_final ,
+                                        'returned_wt'=> $concat_returned_wt_final,                                       
+                                        'actual_no_pcs' => $concat_actual_no_pcs_final    
+                                      ]);
+                            }
+                            if($posted_entrytype == 2)
+                            {
+                              DB::table('inw_inv')
+                              ->where('id',$id)
+                              ->update([
+                                        'actual_net_wt' => $concat_actual_net_wt_final ,
+                                        'total_tare'=> $concat_total_tare_final ,                                     
+                                        'actual_no_pcs' => $concat_actual_no_pcs_final    
+                                      ]);
+                            }
+                            
 
                                     
 
@@ -1652,13 +2151,50 @@ public function netwtdata(Request $request)
                                        ->where('id',$id)
                                        ->get();
 
-               $fetched_rejection = $totaltare_rejection[0]->returned_wt ;
-               $fetched_tare      = $totaltare_rejection[0]->total_tare ; 
+              // $fetched_rejection = $totaltare_rejection[0]->returned_wt ;
+              // $fetched_tare      = $totaltare_rejection[0]->total_tare ; 
 
-               DB::table('inw_inv')
+              $fetched_rejection = 0;
+              $fetched_tare = 0;
+              $total = 0;
+
+
+              $Tare_Rejection_no_pcs_array = explode('|', $totaltare_rejection[0]->Tare_Rejection_no_pcs);
+              $poid_array                  = explode('|', $totaltare_rejection[0]->purchase_order_id);
+              $returned_wt_array           = explode('|',$totaltare_rejection[0]->returned_wt);
+              $total_tare_array            = explode('|',$totaltare_rejection[0]->total_tare);
+
+             // print_r($returned_wt_array); echo '<br>';
+             // print_r($total_tare_array);echo '<br>';
+
+              $concat_tare_rejection_no_pcs = '';
+
+              for($a = 0 ; $a < count($poid_array) ; $a++)
+                          {
+                              if($poid_array[$a] == $posted_purchase_order_id)
+                                {
+                                 // echo 'in calculation <br>';
+                                  $fetched_rejection = $returned_wt_array[$a];
+                                  $fetched_tare      = $total_tare_array[$a];
+                                  $total             = (float)$fetched_rejection + (float)$fetched_tare;
+                                  $concat_tare_rejection_no_pcs.= $total.'|';
+                                }
+                              else
+                                {
+                                  $concat_tare_rejection_no_pcs.= $Tare_Rejection_no_pcs_array[$a].'|';
+                                }  
+                          }     
+                          $concat_tare_rejection_no_pcs_final = substr($concat_tare_rejection_no_pcs , 0 , strlen($concat_tare_rejection_no_pcs) - 1);
+                          
+                          DB::table('inw_inv')
+                          ->where('id',$id)
+                          ->update([
+                                    'Tare_Rejection_no_pcs' => $concat_tare_rejection_no_pcs_final]);            
+
+              /*  DB::table('inw_inv')
                             ->where('id',$id)
                             ->update([
-                                      'Tare_Rejection_no_pcs' => $fetched_rejection + $fetched_tare]);
+                                      'Tare_Rejection_no_pcs' => $fetched_rejection + $fetched_tare]); */
 
               //========================================================================================================
 
@@ -1673,26 +2209,33 @@ public function netwtdata(Request $request)
                   $fetch_inw_data             =  DB::table('inw_inv')
                                                   ->where('id',$posted_inw_id)
                                                   ->get();
-                  $fetched_actual_net_wt      = $fetch_inw_data[0]->actual_net_wt;   
-                  
-                  $fetched_purchase_order_id	= $fetch_inw_data[0]->purchase_order_id	;
 
-                  $fetch_po_data              = DB::table('purchase_orders')
-                                                ->where('id',$fetched_purchase_order_id)
-                                                ->get();
-                  $fetched_Received_qty       = $fetch_po_data[0]->Received_qty ;
+                  $fcounter = count(explode('|', $fetch_inw_data[0]->purchase_order_id));   
+                  $fetched_actual_net_wt_array     = explode('|', $fetch_inw_data[0]->actual_net_wt); 
+                  $fetched_purchase_order_id_array = explode('|', $fetch_inw_data[0]->purchase_order_id);                        
+                  for($m = 0 ; $m < $fcounter ; $m++ ) 
+                  {                               
+                      $fetched_actual_net_wt      =  $fetched_actual_net_wt_array[$m];// $fetch_inw_data[0]->actual_net_wt;   
+                      
+                      $fetched_purchase_order_id	=  $fetched_purchase_order_id_array[$m];//$fetch_inw_data[0]->purchase_order_id	;
 
-                  $fetched_item_qty           = $fetch_po_data[0]->item_qty;
-                  
-                  $summed_qty                 = $fetched_Received_qty +  $fetched_actual_net_wt;
+                      $fetch_po_data              = DB::table('purchase_orders')
+                                                    ->where('id',$fetched_purchase_order_id)
+                                                    ->get();
+                      $fetched_Received_qty       = $fetch_po_data[0]->Received_qty ;
 
-                  $item_qty                   = $fetch_po_data[0]->item_qty;
+                      $fetched_item_qty           = $fetch_po_data[0]->item_qty;
+                      
+                      $summed_qty                 = $fetched_Received_qty +  $fetched_actual_net_wt;
 
-                  $Pending_qty                =  $item_qty - $summed_qty;
+                      $item_qty                   = $fetch_po_data[0]->item_qty;
 
-                  DB::table('purchase_orders')
-                  ->where('id',$fetched_purchase_order_id)
-                  ->update([ 'Received_qty' => $summed_qty , 'Pending_qty' =>$Pending_qty  ]);
+                      $Pending_qty                =  $item_qty - $summed_qty;
+
+                      DB::table('purchase_orders')
+                      ->where('id',$fetched_purchase_order_id)
+                      ->update([ 'Received_qty' => $summed_qty , 'Pending_qty' =>$Pending_qty  ]);
+                  } 
 
                 }
 
@@ -1705,7 +2248,8 @@ public function netwtdata(Request $request)
  //=========================================================================================================================================================  
 public function getctualGrossWt(Request $request)
 {
-  $q     = intval($request->q);
+  $q      = intval($request->q);
+  $inw_id = intval($request->q);
 
   $grosswt_data = DB::table('inw_inv')
   ->where('id', $q) 
@@ -1720,6 +2264,7 @@ public function get_InwardNetwtSerialNo(Request $request)
 {
   $q     = intval($request->q);
   $etype = $request->etype;
+  $poid  = $request->poid;
 
   if($etype == 1)
     {
@@ -1731,7 +2276,7 @@ public function get_InwardNetwtSerialNo(Request $request)
     }  
    
 
-  $Max_sr_no_qry = DB::select(DB::raw("SELECT MAX(`sr_no`) as 'MAXSRNO' FROM `in_pack_lst` WHERE status != 'deleted' AND entry_type ='".$text."' AND inw_inv_id = ".$q));
+  $Max_sr_no_qry = DB::select(DB::raw("SELECT MAX(`sr_no`) as 'MAXSRNO' FROM `in_pack_lst` WHERE status != 'deleted' AND entry_type ='".$text."' AND inw_inv_id = ".$q." AND purchase_order_id =".$poid));
 
   $max_sr_no     = $Max_sr_no_qry[0]->MAXSRNO;      
   
@@ -1755,7 +2300,7 @@ function get_InwardSerialNoWt(Request $request)
       $text = 'Tare';
     }  
 
-   $fetch_wt_qry = DB::select(DB::raw("SELECT wt FROM `in_pack_lst` WHERE inw_inv_id = '".$inw_inv_id."' AND entry_type ='".$text."' AND  sr_no = ".$q)); 
+   $fetch_wt_qry = DB::select(DB::raw("SELECT wt FROM `in_pack_lst` WHERE status != 'deleted' AND inw_inv_id = '".$inw_inv_id."' AND entry_type ='".$text."' AND  sr_no = ".$q)); 
 
    echo $fetch_wt_qry[0]->wt;
 
@@ -1763,9 +2308,10 @@ function get_InwardSerialNoWt(Request $request)
 //===========================================================================================================================================================
 public function get_InwardSerialNo(Request $request)
 {
-  $q = intval($request->q);
+  $q     = intval($request->q);
+  $inwid = intval($request->inwid);
 
-  $Max_sr_no_qry = DB::select(DB::raw("SELECT MAX(`sr_no`) as 'MAXSRNO' FROM `in_pack_lst` WHERE entry_type ='inward' AND inw_inv_id = ".$q));
+  $Max_sr_no_qry = DB::select(DB::raw("SELECT MAX(`sr_no`) as 'MAXSRNO' FROM `in_pack_lst` WHERE status != 'deleted' AND entry_type ='inward' AND inw_inv_id = ".$inwid." AND purchase_order_id =".$q));
 
   $max_sr_no     = $Max_sr_no_qry[0]->MAXSRNO;      
   
@@ -2229,9 +2775,12 @@ public function inwardEntry(Request $request) // actual gross weight entry
 
       $latest_sr_no = count($in_pack_list);
 
+      $po_data = DB::table('purchase_orders')
+                 ->get();       
+
       if($request->isMethod('get'))
       {
-        return view('inward.entry',compact('wo_data','latest_sr_no'));
+        return view('inward.entry',compact('wo_data','latest_sr_no','po_data'));
       }   
       else
       {
@@ -2245,6 +2794,7 @@ public function inwardEntry(Request $request) // actual gross weight entry
             $sr_no         = $request->sr_no;
             $wt            = $request->wt;
             $deviceid      = $request->deviceid;
+            $purchase_order_id = $request->pocmb;
 
             $inw_data = DB::table('inw_inv')
             ->where('id',$posted_inw_id) 
@@ -2264,7 +2814,16 @@ public function inwardEntry(Request $request) // actual gross weight entry
                               ->where('inw_inv_id',$id) 
                               ->where('sr_no', $sr_no)
                               ->where('entry_type','inward')
+                              ->where('purchase_order_id', $purchase_order_id)
                               ->get();
+
+            $check_invoice_data = DB::table('in_pack_lst')
+                                ->where('inw_inv_id',$id) 
+                                ->where('entry_type','inward')
+                                ->where('purchase_order_id', $purchase_order_id)
+                                ->get();
+            
+            
             if(count($in_pack_data) > 0)  //if record exists for relevant invoice
               {
                 $flag = 0;
@@ -2272,79 +2831,170 @@ public function inwardEntry(Request $request) // actual gross weight entry
                               
             if($wt != 0) // if weight entered is not zero 
               {
-                    if($flag == 0)         //if record exists for relevant invoice  
+                    if($flag == 0)         //sr no  exists  
                     {   
+                        DB::table('in_pack_lst')
+                        ->where('id',$in_pack_data[0]->id)     
+                        ->where('entry_type','inward')   
+                        ->where('purchase_order_id', $purchase_order_id)              
+                        ->update([
+                                  'wt'=>$wt,
+                                  'pcs'=>$pcs,
+                                  'deviceid' => $deviceid
+                        ]);
+
+                        
+
                        
-                      DB::table('in_pack_lst')
-                      ->where('id',$in_pack_data[0]->id)     
-                      ->where('entry_type','inward')                 
-                      ->update([
-                                'wt'=>$wt,
-                                'pcs'=>$pcs,
-                                'deviceid' => $deviceid
-                      ]);
+                        $noofgrosswtrecords            = count(explode("|" ,$inw_data[0]->purchase_order_id));                 
+                        $purchase_order_id_array       = explode("|" ,$inw_data[0]->purchase_order_id);   
+                        $actual_gross_wt_array         = explode("|" , $inw_data[0]->actual_gross_wt)  ; 
+                        $final_pcs_array               = explode("|", $inw_data[0]->actual_no_pcs);
 
-                      $ch_wt           = $in_pack_data[0]->wt;
-                      $ch_pcs          = $in_pack_data[0]->pcs;
+                        $concat_actual_gross_wt = '';
+                        $concat_actual_no_pcs   = '';
 
-                      $final_wt        = $total_wt - $ch_wt;                     
-                      $final_wt        = $final_wt + $wt;
+                        for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+                           {
+                            
+                            $temp_actual_gross_wt = 0;
+                            $temp_final_pcs = 0;
 
-                      $actual_gross_wt = $actual_gross_wt - $ch_wt;
-                      $actual_gross_wt = $actual_gross_wt + $wt;
+                            if($purchase_order_id == $purchase_order_id_array[$n])
+                                {
+                                  $ch_wt   = $in_pack_data[0]->wt;
+                                  $ch_pcs  = $in_pack_data[0]->pcs;  
 
-                      $final_pcs       = $total_bundle - $ch_pcs;
-                      $final_pcs       = $final_pcs +$pcs;
+                                  $temp_actual_gross_wt        = (float)$actual_gross_wt_array[$n] - $ch_wt; 
+                                  $temp_actual_gross_wt        = $temp_actual_gross_wt + $wt;
 
+                                  $temp_final_pcs       = (float)$final_pcs_array[$n] - $ch_pcs;
+                                  $temp_final_pcs       = $temp_final_pcs + $pcs;
 
+                                  $concat_actual_gross_wt.= $temp_actual_gross_wt.'|';
+                                  $concat_actual_no_pcs.= $temp_final_pcs.'|';
 
-                      DB::table('inw_inv')
-                      ->where('id',$id)
-                      ->update([
-                                'actual_gross_wt' => $actual_gross_wt,
-                                'total_wt'=> $final_wt,
-                                'total_bundle'=> $final_pcs,
-                                'actual_no_pcs' => $final_pcs,
-                                'max_sr_no'=> $sr_no,
-                                'status' => 'running'
-                                 
-                      ]);
+                                }
+                            else{
+                                  $t1 = (float)$actual_gross_wt_array[$n];
+                                  $t2 = (float)$final_pcs_array[$n];
+                                  $concat_actual_gross_wt.= $t1.'|';
+                                  $concat_actual_no_pcs.= $t2.'|';
+                                }    
+                           }
 
-                    }  
-                    else                   //if record does not exists for relevant invoice  
-                    {
-                      DB::insert('insert into in_pack_lst (inw_inv_id, sr_no, pcs, wt, status ,	entry_type,deviceid)
-                                  values(?,?,?,?,?,?,?)',
-                                  [$id, $sr_no, $pcs, $wt , 'entered' , 'inward' ,  $deviceid]); 
-
-                      $Max_sr_no_qry = DB::select(DB::raw("SELECT MAX(`sr_no`) as 'MAXSRNO' FROM `in_pack_lst` WHERE inw_inv_id = ".$id));
-
-                      $max_sr_no     = $Max_sr_no_qry[0]->MAXSRNO;            
-
-                                  if(count($inw_data) > 0)            
-                                  {
-                                    $total_wt        = $total_wt + $wt;
-                                    $actual_gross_wt = $actual_gross_wt + $wt;
-                                    $final_pcs       = $total_bundle + $pcs;
-                                  }
-                                  else
-                                  { 
-                                    $total_wt        = $wt;
-                                    $actual_gross_wt = $wt;
-                                    $final_pcs       = $pcs;    
-                                  }
-                                              
-
-                      DB::table('inw_inv')
+                           $concat_actual_gross_wt_final =  substr($concat_actual_gross_wt, 0, strlen($concat_actual_gross_wt)-1);
+                          $concat_actual_no_pcs_final   =  substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
+                                DB::table('inw_inv')
                                   ->where('id',$id)
                                   ->update([
-                                            'actual_gross_wt' => $actual_gross_wt,
-                                            'total_wt'=>$total_wt,
-                                            'total_bundle'=>$final_pcs,
-                                            'actual_no_pcs' => $final_pcs,
-                                            'max_sr_no'=>$max_sr_no,
+                                            'actual_gross_wt' => $concat_actual_gross_wt_final,                                            
+                                            'actual_no_pcs' =>$concat_actual_no_pcs_final,                                          
                                             'status' => 'running'
-                                  ]);            
+                                  ]);
+
+                           
+
+                    }  
+                    else                   //sr no does not exist  
+                    {
+                        DB::insert('insert into in_pack_lst (inw_inv_id, sr_no, pcs, wt, status ,	entry_type,deviceid,purchase_order_id)
+                                    values(?,?,?,?,?,?,?,?)',
+                                    [$id, $sr_no, $pcs, $wt , 'entered' , 'inward' ,  $deviceid , $purchase_order_id]); 
+
+                                                
+
+                        $noofgrosswtrecords            = count(explode("|" ,$inw_data[0]->purchase_order_id));  echo '<br>';                 
+                        $purchase_order_id_array       = explode("|" ,$inw_data[0]->purchase_order_id);   
+                        $actual_gross_wt_array         = explode("|" , $inw_data[0]->actual_gross_wt)  ; 
+                        $final_pcs_array               = explode("|", $inw_data[0]->actual_no_pcs);
+
+                        $concat_actual_gross_wt = '';
+                        $concat_actual_no_pcs   = '';
+                     
+                      
+                        if(count($check_invoice_data) > 0) // if child record exists for this p order for this inw_inv
+                        {
+                          $temp_actual_gross_wt = 0;
+                          $temp_final_pcs = 0;
+
+                                for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+                                {
+                                  
+                                      if($purchase_order_id == $purchase_order_id_array[$n])
+                                        {
+                                          $temp_actual_gross_wt = (float)$actual_gross_wt_array[$n] + (float)$wt;
+                                          $temp_final_pcs       = (float)$final_pcs_array[$n] + (float)$pcs;  
+                                          
+                                            $concat_actual_gross_wt.= $temp_actual_gross_wt.'|';
+                                            $concat_actual_no_pcs.= $temp_final_pcs.'|';
+                                          
+                                                                          
+                                        }
+                                      else
+                                        {
+                                            $t1 = (float)$actual_gross_wt_array[$n];
+                                            $t2 = (float)$final_pcs_array[$n];
+                                            $concat_actual_gross_wt.= $t1.'|';
+                                            $concat_actual_no_pcs.= $t2.'|';
+                                          
+                                        }  
+
+                                        
+                                }
+                                $concat_actual_gross_wt_final =  substr($concat_actual_gross_wt, 0, strlen($concat_actual_gross_wt)-1);
+                                $concat_actual_no_pcs_final   =  substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
+                                DB::table('inw_inv')
+                                  ->where('id',$id)
+                                  ->update([
+                                            'actual_gross_wt' => $concat_actual_gross_wt_final,                                            
+                                            'actual_no_pcs' =>$concat_actual_no_pcs_final,                                          
+                                            'status' => 'running'
+                                  ]);
+                        }
+                        else // update after first insert query in child table
+                        {
+                              $temp_actual_gross_wt = 0;
+                              $temp_final_pcs = 0;
+                            //  echo '<br>';
+                            //  echo 'actual_gross_wt_array'.count($actual_gross_wt_array); echo '<br>';
+                                for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+                                {
+                                 
+                                      if($purchase_order_id == $purchase_order_id_array[$n])
+                                        {
+                                          $temp_actual_gross_wt =  (float)$wt;
+                                          $temp_final_pcs       =  (float)$pcs;  
+                                          
+                                            $concat_actual_gross_wt.= $temp_actual_gross_wt.'|';
+                                            $concat_actual_no_pcs.= $temp_final_pcs.'|';
+                                          
+                                        }
+                                        else
+                                        {
+                                         
+                                          $t1 = (float)$actual_gross_wt_array[$n];
+                                          $t2 = (float)$final_pcs_array[$n];
+                                          $concat_actual_gross_wt.= $t1.'|';
+                                          $concat_actual_no_pcs.= $t2.'|';
+                                          
+                                        }  
+                          
+                                }
+
+                              //  exit;
+
+                                 $concat_actual_gross_wt_final =  substr($concat_actual_gross_wt, 0, strlen($concat_actual_gross_wt)-1);
+                                 $concat_actual_no_pcs_final   =  substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
+                                DB::table('inw_inv')
+                                  ->where('id',$id)
+                                  ->update([
+                                            'actual_gross_wt' => $concat_actual_gross_wt_final,                                            
+                                            'actual_no_pcs' =>$concat_actual_no_pcs_final,                                          
+                                            'status' => 'running'
+                                  ]);
+                        }  
+                            
                     }
               }  
             else        // if weight entered is zero 
@@ -2356,38 +3006,79 @@ public function inwardEntry(Request $request) // actual gross weight entry
                         $ch_wt           = $in_pack_data[0]->wt;
                         $ch_pcs          = $in_pack_data[0]->pcs;
 
-                        $final_wt        = $total_wt - $ch_wt;                     
-                       
+                        $noofgrosswtrecords            = count(explode("|" ,$inw_data[0]->purchase_order_id));  echo '<br>';                 
+                        $purchase_order_id_array       = explode("|" ,$inw_data[0]->purchase_order_id);   
+                        $actual_gross_wt_array         = explode("|" , $inw_data[0]->actual_gross_wt)  ; 
+                        $final_pcs_array               = explode("|", $inw_data[0]->actual_no_pcs);
 
-                        $actual_gross_wt = $actual_gross_wt - $ch_wt;
-                      
+                        $concat_actual_gross_wt = '';
+                        $concat_actual_no_pcs   = '';
 
-                        $final_pcs       = $total_bundle - $ch_pcs;
-                     
+                        for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+                           {
+                            
+                            $temp_actual_gross_wt = 0;
+                            $temp_final_pcs = 0;
 
-                        DB::table('in_pack_lst')
-                        ->where('id',$in_pack_data[0]->id)
-                        ->update([
-                                  'sr_no'=>'0',
-                                  'status'=>'deleted'
-                        ]);
+                            if($purchase_order_id == $purchase_order_id_array[$n])
+                                {
+                                  $temp_actual_gross_wt = (float)$actual_gross_wt_array[$n]- $ch_wt;
+                                  $temp_final_pcs       = (float)$final_pcs_array[$n]-$ch_pcs;
+                                  $concat_actual_gross_wt.= $temp_actual_gross_wt.'|';
+                                  $concat_actual_no_pcs.= $temp_final_pcs.'|';
 
-                        
-                        $Max_sr_no_qry = DB::select(DB::raw("SELECT MAX(`sr_no`) as 'MAXSRNO' FROM `in_pack_lst` WHERE inw_inv_id = ".$id));
+                                }
+                            else{
+                                    $t1 = (float)$actual_gross_wt_array[$n];
+                                    $t2 = (float)$final_pcs_array[$n];
+                                    $concat_actual_gross_wt.= $t1.'|';
+                                    $concat_actual_no_pcs.= $t2.'|';
+                                }
+                           }     
+                           
+                           $concat_actual_gross_wt_final =  substr($concat_actual_gross_wt, 0, strlen($concat_actual_gross_wt)-1);
+                           $concat_actual_no_pcs_final   =  substr($concat_actual_no_pcs, 0, strlen($concat_actual_no_pcs)-1);
 
-                        $max_sr_no     = $Max_sr_no_qry[0]->MAXSRNO;
-                       
+                           DB::table('in_pack_lst')
+                            ->where('id',$in_pack_data[0]->id)
+                            ->update([
+                                      'sr_no'=>'0',
+                                      'status'=>'deleted'
+                            ]);
 
-                        DB::table('inw_inv')
-                        ->where('id',$id)
-                        ->update([
-                                  'actual_gross_wt' => $actual_gross_wt,
-                                  'total_wt'=>$wt,
-                                  'total_bundle'=>$pcs,
-                                  'actual_no_pcs' => $final_pcs,
-                                  'max_sr_no'=>$max_sr_no,
-                                  'status' => 'running'
-                        ]);  
+                            $check_poid_recs = DB::table('in_pack_lst')
+                                  ->where('inw_inv_id',$id)
+                                  ->where('status','!=', 'deleted')
+                                  ->where('entry_type','inward')   
+                                  ->where('purchase_order_id', $purchase_order_id)  
+                                  ->orderby('id', 'ASC')
+                                  ->get();
+
+                            if(count($check_poid_recs) > 0)
+                            {
+                              $i=1;
+                              foreach($check_poid_recs AS $key => $value)
+                                  {
+                                    DB::table('in_pack_lst')
+                                    ->where('id',$check_poid_recs[$key]->id)
+                                    ->update([
+                                              'sr_no'=>$i
+          
+                                    ]);
+                                    $i++;
+
+                                  }  
+                            }      
+
+                            DB::table('inw_inv')
+                            ->where('id',$id)
+                            ->update([
+                                      'actual_gross_wt' => $concat_actual_gross_wt_final,
+                                      'actual_no_pcs' =>  $concat_actual_no_pcs_final,
+                                      
+                            ]);
+
+
                    }                     
                     
               } 
@@ -2411,8 +3102,10 @@ public function inwardEntry(Request $request) // actual gross weight entry
 //getting party wise data on party name selection
     public function partydata(Request $request)// display all bundle details records at right side
     {
-      $q = intval($request->q);
-        if($q != "")
+      $q     = intval($request->q); // poid
+      $inwid = intval($request->inwid);
+
+        if($q != "" && $inwid !='')
         {
 
           $flag=1;
@@ -2421,16 +3114,39 @@ public function inwardEntry(Request $request) // actual gross weight entry
         	$sum_pcs=0;
 
           $data = DB::table('inw_inv')
-                ->where('id',$q)             
+                ->where('id',$inwid)                     
                 ->get();
-            $id = $data[0]->id;
-        		$pw = $data[0]->party_gross_wt;
+
+            $id       = $data[0]->id;
+        	/*	$pw       = $data[0]->party_gross_wt;
         		$total_wt = $data[0]->total_wt;
-        		$rw       = round(($pw - $total_wt) , 2);
+        		$rw       = round(($pw - $total_wt) , 2); */
+
+            $noofgrosswtrecords            = count(explode("|" ,$data[0]->purchase_order_id));                   
+            $purchase_order_id_array       = explode("|" ,$data[0]->purchase_order_id);   
+            $actual_gross_wt_array         = explode("|" , $data[0]->actual_gross_wt)  ; 
+            $final_pcs_array               = explode("|", $data[0]->actual_no_pcs);
+            $party_gross_wt_array          = explode("|", $data[0]->party_gross_wt);        
+
+            $concat_actual_gross_wt = '';
+            $concat_actual_no_pcs   = '';
+
+            for($n = 0 ; $n < $noofgrosswtrecords ; $n++) 
+               {                
+                if($q == $purchase_order_id_array[$n])
+                  {
+                    $pw = $party_gross_wt_array[$n];
+                    $total_wt =  $actual_gross_wt_array[$n];
+                  }
+             }
+
+             $rw       = round(($pw - $total_wt) , 2);
 
             $pack_data = DB::table('in_pack_lst')
                         ->where('inw_inv_id',$id)
                         ->where('entry_type','inward')
+                        ->where('purchase_order_id', $q)  
+                        ->where('status' , '!=' , 'deleted')
                         ->orderBy('sr_no','DESC')
                         ->get();
             if(count($pack_data) > 0)

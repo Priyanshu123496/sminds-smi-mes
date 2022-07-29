@@ -259,7 +259,7 @@ class meltingController extends Controller
     //13-03-2020 Nagashree: new sub- melting function start
     public function m_index (request $request)
     {
-      $melting = DB::table('melting_batch_wt')
+        $melting = DB::table('melting_batch_wt')
                 ->orderBy('melting_ba_wid','desc')
                 ->first();
         $flag=0;
@@ -376,7 +376,7 @@ class meltingController extends Controller
                             'status' => $melting_status,
                             ]);
           }
-        return \App::make('redirect')->back();
+       // return \App::make('redirect')->back();
       }
     }
   }

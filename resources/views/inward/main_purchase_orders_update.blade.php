@@ -109,7 +109,7 @@
                 foreach($item_data as $key => $value)
                 {
                     ?>
-                     <option <?php if($item_tmp == $item_data[$key]->composition) { ?>selected <?php } ?>><?php echo $item_data[$key]->composition;?></option>
+                     <option <?php if($item_tmp == $item_data[$key]->compo_name) { ?>selected <?php } ?>><?php echo $item_data[$key]->compo_name;?></option>
                     <?php
                 }
              ?>
@@ -232,13 +232,7 @@ function consolidate()
                                 row.find('.rate').focus();
                                 return false;
                             }  
-                            if(vdesc == '')
-                            {
-                                invalid = 1;
-                                alert('Please enter description');
-                                row.find('.description').focus();
-                                return false;
-                            }  
+                              
                     
                     
 
@@ -345,13 +339,7 @@ function DuplicateRow(x)
                                 row.find('.rate').focus();
                                 return false;
                             }  
-                            if(vdesc == '')
-                            {
-                                invalid = 1;
-                                alert('Please enter description');
-                                row.find('.description').focus();
-                                return false;
-                            }  
+                              
                     
                     
 
@@ -464,13 +452,7 @@ function insertRow()
                                 row.find('.rate').focus();
                                 return false;
                             }  
-                            if(vdesc == '')
-                            {
-                                invalid = 1;
-                                alert('Please enter description');
-                                row.find('.description').focus();
-                                return false;
-                            }  
+                              
                     
                     
 
@@ -513,8 +495,8 @@ function insertRow()
             markup +="<option value=''>Select</option>"
             for(i = 0; i < itemsarray.length; i++)
              {               
-               var composition_c =  itemsarray[i].composition;
-               markup += "<option value='"+ itemsarray[i].composition+"'>"+ itemsarray[i].composition +"</option>";
+               var composition_c =  itemsarray[i].compo_name;
+               markup += "<option value='"+ itemsarray[i].compo_name+"'>"+ itemsarray[i].compo_name +"</option>";
              }
             markup +="</select></td>"   
           //  markup += "<td><select name='item["+index+"]'  id='item"+index+"' class='form-control input-sm item' ><option value=''>Select</option><option value='Copper'>Copper</option><option value='Zinc'>Zinc</option><option value='Brass'>Brass</option><option value='Brass wire'>Brass wire</option><option value='Tin'>Tin</option></select></td>";
