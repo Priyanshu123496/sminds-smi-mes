@@ -42,7 +42,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <center><h2>Inward - Gross Weight</h2></center>
 <div id=”container” class="flex-container container-fluid">
-<?php if(count($wo_data) > 0 )  { ?>	 
+<?php if(count($wo_data) > 0 )  { ?>
 <div class="flex-item-left"> <!--  style="float:left;width:100px; height:80%; margin-top: 25px; margin-left: 150px;"  -->
 	<form method="post" action="{{action('InwardController@inwardEntry')}}" class="form-inline">
 
@@ -52,8 +52,8 @@
 
 	<tr>
 		<td colspan='4' >
-		<center>		
-		<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Stop"><br><br>
+		<center>
+		<input type="submit" id="stopsubmit" name="submit" disabled class="btn btn-primary"  value="Stop" onclick="return check_inw();"><br><br>
 	    </center>
 	    </td>
 	</tr>
@@ -61,7 +61,7 @@
     <tr>
 		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Invoice</p></td>
 		<td>
-		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);"   >
+		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);changeStopbtnStatus(this);"   >
         <option value=''>Select</option>
 		<?php
 		foreach ($wo_data as $key => $value)
@@ -76,28 +76,28 @@
 
 
 		</select><br><br></td>
-	</tr>  
+	</tr>
 
 	<tr>
 		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Purchase Order</p></td>
 		<td>
 		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="getInwardSerialNo(this);showUser(this);"   >
-        
+
 
 		</select><br><br></td>
-	</tr>  
+	</tr>
 
 	<tr>
 	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Weighing Scale No</p></td>
 	<td>
 	<select style="width:160px;font-size:14px; " class="form-control" name='deviceid' id='deviceid'>
-                           
+
                             <option value='2'>2</option>
                             <option value='4'>4</option>
                             <option value='5'>5</option>
-    </select>  
+    </select>
 	</td>
-	</tr>	
+	</tr>
 
 
 	<tr>
@@ -124,7 +124,7 @@
 		<td colspan='2' >
 		<center>
 		<input type="submit" id="submit" name="submit" class="btn btn-primary" value="submit" onclick="return validate_inward_gross_wt();">
-       
+
 	    </center>
 	    </td>
 	</tr>
@@ -139,7 +139,7 @@
 
 
 </div>
-<?php } 
+<?php }
 else {
 ?>
 <font>No Records found  !</font>
@@ -150,7 +150,12 @@ else {
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
 <script>
-///==============================================================================================================		
+///==============================================================================================================
+function validateStop()
+{
+	var inw_id = document.getEle
+}
+
 function weight(x , deviceid)
 {
 	if(deviceid == 2) //uts_testController - pytnweight_2 function
@@ -158,26 +163,26 @@ function weight(x , deviceid)
         $.get('net_weight/pytn_wht', function(data)
 				{
 
-                    if(data>200 && data<250)
+                    if(parseFloat(data)>200 && parseFloat(data)<250)
                         {
                             alert('Overloaded WT');
                             return false;
                         }
-                    else if(data == 600)
+                    else if(parseFloat(data) == 600)
                         {
                         alert('Weighing machine is Off');
                         return false;
                         }
-					else if(data > 655)
+					else if(parseFloat(data) > 655)
 						{
 						x.value = 0;
 					    }
 					else
 						{
-						x.value = data ;
+						x.value = parseFloat(data) ;
 
 						}
-                });                                 
+                });
 
 
      }
@@ -186,71 +191,85 @@ function weight(x , deviceid)
         $.get('casted_weight/pytn_wht', function(data)
 							{
 
-												 if(data>1500 && data<1550)
+												 if(parseFloat(data)>1500 && parseFloat(data)<1550)
 															 {
 															 alert('Overloaded WT');
                                return false;
 															 }
-															 else if(data == 60000)
+															 else if(parseFloat(data) == 60000)
 															 {
 															 alert('Weighing machine is Off');
                                return false;
 															 }
 															 <!--  // zero value -->
-															 else if(data > 65553)
+															 else if(parseFloat(data) > 65553)
 															 {
 																	x.value = 0;
 															 }
 															 else
 															 {
 
-																	x.value = data ;
+																	x.value = parseFloat(data) ;
 
 															 }
 
                           });
-     }   
+     }
   if(deviceid == 5) //uts_testController - pytnweight function
      {
         $.get('melting/m_index/pytn_wht', function(data)
 							{
-                                 if(data > 200 && data < 250)
+                                 if(parseFloat(data) > 200 && parseFloat(data) < 250)
                                  {
 							        alert('Overloaded WT'); return false;
 								 }
-								else if(data == 600)
+								else if(parseFloat(data) == 600)
 								 {
 								    alert('Weighing machine is Off'); return false;
 								 }
-                                else if(data > 655)
+                                else if(parseFloat(data) > 655)
 								{
 								   x.value = 0;
 								}
 								else
 								{
-								  x.value = data ;
+								  x.value = parseFloat(data) ;
 								}
                           });
-     }   
+     }
 }
 
 
-//========================================================================================	
+//========================================================================================
 function check_inw()
 {
 	var vpname         = document.getElementById("pname").value;
+	var vpoid          = document.getElementById("pocmb").value; 
 	if(vpname == '')
 	{
-        alert('Please select Party name (invoice)');
+        alert('Please select party name (invoice)');
 		document.getElementById("pname").focus();
         return false;
 	}
-	else
+	else if(vpoid == '')
 	{
-		return true;
+		alert('Please select purchase order .');
+		document.getElementById("pocmb").focus();
+        return false;
+	}
+	else
+	{   
+		let text = "Are you sure ? ";
+		if (confirm(text) == true) {                 
+                return true;
+              }
+            else
+              {
+                return false;  
+              }  
 	}
 }
-//========================================================================================	
+//========================================================================================
 function validate_inward_gross_wt()
 {
 var vpname = document.getElementById("pname");
@@ -289,17 +308,61 @@ else
 	return false;
 }
 
-}	
+}
 //=================================================================================
- 
+
 function convertDate(inputFormat) {
   function pad(s) { return (s < 10) ? '0' + s : s; }
   var d = new Date(inputFormat)
   return [pad(d.getDate()), pad(d.getMonth()+1), d.getFullYear()].join('/')
 }
 //=================================================================================
+function changeStopbtnStatus(inwid)
+{
+	document.getElementById("stopsubmit").disabled = true;
+	if (inwid.value=="")
+	 {
+      return;
+     }
+	 if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+		} else { // code for IE6, IE5
+			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+		}
+		xmlhttp.onreadystatechange=function() {
+			if (this.readyState==4 && this.status==200) {
+				var temp       = this.responseText;
+                var tempobject = JSON.parse(temp);
+ 
+				const actual_gross_wt_array = tempobject[0].actual_gross_wt.split("|");
+				console.log(actual_gross_wt_array);
+				console.log(actual_gross_wt_array.length);
+
+				var temp_nonzero_counter = 0 ; 
+
+				for(var iterator = 0 ; iterator < actual_gross_wt_array.length ; iterator++)
+			       {
+					 if(parseFloat(actual_gross_wt_array[iterator]) > parseFloat(0))
+					   {
+						temp_nonzero_counter++;
+					   }
+				   }
+				if(temp_nonzero_counter == actual_gross_wt_array.length) 
+				   {
+					document.getElementById("stopsubmit").disabled = false;
+				   }  
+			}
+		}
+		xmlhttp.open("GET","/Inward/get_inv_porders/?q=" + inwid.value,true);
+		xmlhttp.send();
+
+}
+
+//=================================================================================
 function get_inv_porders(str)
 {
+	document.getElementById("stopsubmit").disabled = true;
 	var po_data = <?php echo $po_data?>;
 
 	console.log(po_data);
@@ -318,50 +381,53 @@ function get_inv_porders(str)
 			if (this.readyState==4 && this.status==200) {
 				//alert(this.responseText);
 				var temp       = this.responseText;
-                var tempobject = JSON.parse(temp); 
+                var tempobject = JSON.parse(temp);
 
 				var x = document.getElementById('pocmb');
 
-				while(x.length != 0) // remove old 
+				while(x.length != 0) // remove old
                             {
                               x.remove(x.length-1);
                             }
 
-			
-				const poid_array = tempobject[0].purchase_order_id.split("|");
+ 
+				const poid_array   = tempobject[0].purchase_order_id.split("|");
+				const status_array = tempobject[0].process_status.split("|");
+
+				console.log(status_array);
 
 				var tempoption       = document.createElement('option');
                 tempoption.innerHTML = 'Select';
                 tempoption.value     = '';
-                x.appendChild(tempoption);	
+                x.appendChild(tempoption);
 
 			   counter = 0 ;
 
-				  
+
 				 	for(var ancounter = 0 ; ancounter < po_data.length ; ancounter++)
 					  {
-			 		     if(poid_array[counter] = po_data[ancounter].id)
-						    {
-								var vdate  = convertDate(po_data[ancounter].date);
-                                var option = document.createElement('option');
+						//alert('in1');
+			 		     if((parseFloat(poid_array[counter]) == parseFloat(po_data[ancounter].id)) )
+						    { 								
+								if(status_array[counter] == 'pending')
+								{
+                                    var vdate  = convertDate(po_data[ancounter].date);
+                                    var option = document.createElement('option');
                                       option.innerHTML = po_data[ancounter].id + ' - ' + vdate + ' - ' +  po_data[ancounter].item + ' - ' +  po_data[ancounter].item_qty + ' - ' + po_data[ancounter].item_rate;
                                       option.value = po_data[ancounter].id;
 									  x.appendChild(option);
-									 
+								}
+							   counter++;
 							}
-							counter++;
+							
 					  }
-				  
 
-				
-				
-						
-			//document.getElementById("sr_no").value=this.responseText;
 			}
 		}
 		xmlhttp.open("GET","/Inward/get_inv_porders/?q=" + str.value,true);
-		xmlhttp.send(); 
-	} 
+		xmlhttp.send();
+}
+
 
 
 
@@ -373,7 +439,7 @@ function getInwardSerialNo(str)
 	 {
       return;
      }
-	
+
 	 if (window.XMLHttpRequest) {
     // code for IE7+, Firefox, Chrome, Opera, Safari
     xmlhttp=new XMLHttpRequest();
@@ -386,7 +452,7 @@ function getInwardSerialNo(str)
 			}
 		}
 		xmlhttp.open("GET","/Inward/getInwardSerialNo?q=" + str.value + "&inwid=" + inwid ,true);
-		xmlhttp.send(); 
+		xmlhttp.send();
 	}
 
 //=====================================================================================
@@ -396,7 +462,7 @@ function showUser(str) {
     document.getElementById("txtHint").innerHTML="";
     return;
   }
-  
+
   if (window.XMLHttpRequest) {
     // code for IE7+, Firefox, Chrome, Opera, Safari
     xmlhttp=new XMLHttpRequest();
@@ -412,4 +478,3 @@ function showUser(str) {
   xmlhttp.send();
 }
 </script>
-

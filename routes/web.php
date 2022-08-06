@@ -342,7 +342,8 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('get_InwardSerialNoWt', 'InwardController@get_InwardSerialNoWt')->middleware('Permission')->middleware('Permission');
         Route::match(['get','post'],'inwardlist', 'InwardController@inwardlist')->middleware('Permission');
         Route::match(['get','post'],'inwardupdate/{id}' , 'InwardController@inwardupdate')->middleware('Permission');
-
+        Route::get('get_inpacklistdata','InwardController@netwtdone')->middleware('Permission')->middleware('Permission');
+        
       
       });
       Route::group(['prefix' =>'party_package'], function () {

@@ -136,7 +136,7 @@
                   <tr>
                       
                        @php
-                        if($mp_order->status != 'reviewed')
+                        if($mp_order->inw_inv_id <= 0)
                         {
                         @endphp  
                         <th style="vertical-align:top ;" ><div style='width:60px; word-wrap: break-word'><a class="btn btn-primary" title="Edit" href="{{url('Inward/purchase_orders_update/'.$mp_order->poid)}}">
