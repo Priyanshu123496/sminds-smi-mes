@@ -6,6 +6,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Redirect;
 use Auth;
+use Mail;
 /*
         This controller is created for keeping record of Purchase Material
 
@@ -82,9 +83,457 @@ class InwardController extends Controller
                 
               }  
               //===================================================================================
+                if($main == 'Email')
+                  {
+                    ////////////////////////////////
 
+                    error_reporting(0);
+
+                   $textallxml = $request->textallxml;
+
+                   $inv_noarr =array();
+                  
+
+                   foreach ($textallxml as  $value)
+                   {
+                     //$inv_noarr[]= $value;
+                     array_push($inv_noarr,$value);
+                   }
+
+                  // echo count($inv_noarr);
+
+                   $buyer_data =  DB::table('sundry_debtors')
+                   ->where('party_name', 'SUPER METAL INDUSTRIES')
+                   ->get();
+
+                   $AddressArray = explode(",", $buyer_data[0]->Address);
+
+                   $Adline1 = str_replace(" ","",$AddressArray[0]); 
+                   $Adline2 = str_replace(" ","",$AddressArray[1]); 
+                   $Adline3 = str_replace(" ","",$AddressArray[2]); 
+
+                   for ($i = 0; $i < count($inv_noarr); $i++)
+                   {//main for starts 
+                        
+
+                        $invoice_data = DB::table('inw_inv')
+                        ->where('id',$inv_noarr[$i])
+                        ->get();
+
+                        $inv       = $inv_noarr[$i] ;
+                        $date      = $invoice_data[0]->date;
+
+                        $sun_data  = DB::table('sundry_debtors')
+                        ->where('party_name', $invoice_data[0]->party_name)
+                        ->get();
+
+                        $codeg    = substr($sun_data[0]->GST,0,2);
+                        $distance =$sun_data[0]->distance;
+
+                        $sun_email = DB::table('sundry_debtors')
+                                ->where('party_name',$invoice_data[0]->party_name)
+                                ->get();
+                       $sun_email_id=$sun_email[0]->email_id;
+                        
+
+                        if (date('m') > 3) {
+                          $year = date('y')."-".(date('y') +1);
+                          $year_wo_hyphen = date('y').(date('y') +1);
+                        }
+                        else {
+                          $year = (date('y')-1)."-".date('y');
+                          $year_wo_hyphen = (date('y')-1).date('y');
+                        }
+                        //echo $year; // 2015-2016
+                        $r_id = dechex($inv)."-".$year_wo_hyphen;
+
+                        $request_xml='<ENVELOPE>
+                          <HEADER>
+                            <TALLYREQUEST>Import Data</TALLYREQUEST>
+                          </HEADER>
+                          <BODY>
+                            <IMPORTDATA>
+                            <REQUESTDESC>
+                            <REPORTNAME>Vouchers</REPORTNAME>
+                            <STATICVARIABLES>
+                            <SVCURRENTCOMPANY>Super Metal Industries(Partnership)</SVCURRENTCOMPANY>
+                            </STATICVARIABLES>
+                            </REQUESTDESC>
+                            <REQUESTDATA>
+                            <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                            <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'"  VCHTYPE="Purchase -GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
+                            <ADDRESS.LIST TYPE="String">
+                            <ADDRESS>'.$sun_data[0]->Address.'</ADDRESS>
+                            <ADDRESS>'.$sun_data[0]->city.'</ADDRESS>
+                            <ADDRESS>'.$sun_data[0]->state.'-'.$sun_data[0]->pincode.'</ADDRESS>
+                            <ADDRESS>'.$sun_data[0]->country.'</ADDRESS>
+                            </ADDRESS.LIST>
+                            <BASICBUYERADDRESS.LIST TYPE="String">
+                            <BASICBUYERADDRESS>'.$Adline1.'</BASICBUYERADDRESS>
+                            <BASICBUYERADDRESS>'.$Adline2.'</BASICBUYERADDRESS>
+                            <BASICBUYERADDRESS>'.$Adline3.'</BASICBUYERADDRESS>
+                            <BASICBUYERADDRESS>E-Mail : '.$buyer_data[0]->email_id.'</BASICBUYERADDRESS>
+                            </BASICBUYERADDRESS.LIST>
+                            <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                            <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                            </OLDAUDITENTRYIDS.LIST>
+                            <DATE>'.date('Ymd',strtotime($date)).'</DATE>
+                            <REFERENCEDATE>'.date('Ymd',strtotime($date)).'</REFERENCEDATE>
+                            <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'</GUID>                           
+                            <STATENAME>'.$sun_data[0]->state.'</STATENAME>
+                            <COUNTRYOFRESIDENCE>'.$sun_data[0]->country.'</COUNTRYOFRESIDENCE>
+                            <PARTYGSTIN>'.$sun_data[0]->GST.'</PARTYGSTIN>
+                            <CLASSNAME>Default Voucher Class</CLASSNAME>
+                            <PARTYNAME>'.$sun_data[0]->party_name.'</PARTYNAME>
+                            <VOUCHERTYPENAME>Purchase -GST</VOUCHERTYPENAME>
+                            <REFERENCE>'.$inv.'</REFERENCE>
+                            <VOUCHERNUMBER>'.$inv.'</VOUCHERNUMBER>
+                            <VOUCHERNUMBER>'.$inv.'</VOUCHERNUMBER>
+                            <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
+                            <BASICBASEPARTYNAME>'.$sun_data[0]->party_name.'</BASICBASEPARTYNAME>
+                            <CSTFORMISSUETYPE/>
+                            <CSTFORMRECVTYPE/>
+                            <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
+                            <PLACEOFSUPPLY>'.$sun_data[0]->state.'</PLACEOFSUPPLY>
+                            <CONSIGNEEGSTIN>'.$sun_data[0]->GST.'</CONSIGNEEGSTIN>
+                            <BASICBUYERNAME>'.$sun_data[0]->party_name.'</BASICBUYERNAME>
+                            <BASICDATETIMEOFINVOICE>'.date('d-M-Y',strtotime($invoice_data[0]->created_at)).' at '.date('H:i', strtotime($invoice_data[0]->created_at)).'</BASICDATETIMEOFINVOICE>
+                            <BASICDATETIMEOFREMOVAL>'.date('d-M-Y',strtotime($date)).' at '.date('H:i', strtotime($invoice_data[0]->created_at)).'</BASICDATETIMEOFREMOVAL>
+                            <VCHGSTCLASS/>
+                            <CONSIGNEEPINNUMBER>'.$sun_data[0]->pincode.'</CONSIGNEEPINNUMBER>
+                            <CONSIGNEESTATENAME>'.$sun_data[0]->state.'</CONSIGNEESTATENAME>
+                            <DIFFACTUALQTY>No</DIFFACTUALQTY>
+                            <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
+                            <ASORIGINAL>No</ASORIGINAL>
+                            <AUDITED>No</AUDITED>
+                            <FORJOBCOSTING>No</FORJOBCOSTING>
+                            <ISOPTIONAL>No</ISOPTIONAL>
+                            <EFFECTIVEDATE>'.date('Ymd',strtotime($date)).'</EFFECTIVEDATE>
+                            <USEFOREXCISE>No</USEFOREXCISE>
+                            <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
+                            <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
+                            <USEFORINTEREST>No</USEFORINTEREST>
+                            <USEFORGAINLOSS>No</USEFORGAINLOSS>
+                            <USEFORGODOWNTRANSFER>No</USEFORGODOWNTRANSFER>
+                            <USEFORCOMPOUND>No</USEFORCOMPOUND>
+                            <USEFORSERVICETAX>No</USEFORSERVICETAX>
+                            <ISEXCISEVOUCHER>No</ISEXCISEVOUCHER>
+                            <EXCISETAXOVERRIDE>No</EXCISETAXOVERRIDE>
+                            <USEFORTAXUNITTRANSFER>No</USEFORTAXUNITTRANSFER>
+                            <IGNOREPOSVALIDATION>No</IGNOREPOSVALIDATION>
+                            <EXCISEOPENING>No</EXCISEOPENING>
+                            <USEFORFINALPRODUCTION>No</USEFORFINALPRODUCTION>
+                            <ISTDSOVERRIDDEN>No</ISTDSOVERRIDDEN>
+                            <ISTCSOVERRIDDEN>No</ISTCSOVERRIDDEN>
+                            <ISTDSTCSCASHVCH>No</ISTDSTCSCASHVCH>
+                            <INCLUDEADVPYMTVCH>No</INCLUDEADVPYMTVCH>
+                            <ISSUBWORKSCONTRACT>No</ISSUBWORKSCONTRACT>
+                            <ISVATOVERRIDDEN>No</ISVATOVERRIDDEN>
+                            <IGNOREORIGVCHDATE>No</IGNOREORIGVCHDATE>
+                            <ISVATPAIDATCUSTOMS>No</ISVATPAIDATCUSTOMS>
+                            <ISDECLAREDTOCUSTOMS>No</ISDECLAREDTOCUSTOMS>
+                            <ISSERVICETAXOVERRIDDEN>No</ISSERVICETAXOVERRIDDEN>
+                            <ISISDVOUCHER>No</ISISDVOUCHER>
+                            <ISEXCISEOVERRIDDEN>No</ISEXCISEOVERRIDDEN>
+                            <ISEXCISESUPPLYVCH>No</ISEXCISESUPPLYVCH>
+                            <ISGSTOVERRIDDEN>No</ISGSTOVERRIDDEN>
+                            <GSTNOTEXPORTED>No</GSTNOTEXPORTED>
+                            <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+                            <ISVATPRINCIPALACCOUNT>No</ISVATPRINCIPALACCOUNT>
+                            <ISBOENOTAPPLICABLE>No</ISBOENOTAPPLICABLE>
+                            <ISSHIPPINGWITHINSTATE>No</ISSHIPPINGWITHINSTATE>
+                            <ISOVERSEASTOURISTTRANS>No</ISOVERSEASTOURISTTRANS>
+                            <ISDESIGNATEDZONEPARTY>No</ISDESIGNATEDZONEPARTY>
+                            <ISCANCELLED>No</ISCANCELLED>
+                            <HASCASHFLOW>No</HASCASHFLOW>
+                            <ISPOSTDATED>No</ISPOSTDATED>
+                            <USETRACKINGNUMBER>No</USETRACKINGNUMBER>
+                            <ISINVOICE>Yes</ISINVOICE>
+                            <MFGJOURNAL>No</MFGJOURNAL>
+                            <HASDISCOUNTS>No</HASDISCOUNTS>
+                            <ASPAYSLIP>No</ASPAYSLIP>
+                            <ISCOSTCENTRE>No</ISCOSTCENTRE>
+                            <ISSTXNONREALIZEDVCH>No</ISSTXNONREALIZEDVCH>
+                            <ISEXCISEMANUFACTURERON>Yes</ISEXCISEMANUFACTURERON>
+                            <ISBLANKCHEQUE>No</ISBLANKCHEQUE>
+                            <ISVOID>No</ISVOID>
+                            <ISONHOLD>No</ISONHOLD>
+                            <ORDERLINESTATUS>No</ORDERLINESTATUS>
+                            <VATISAGNSTCANCSALES>No</VATISAGNSTCANCSALES>
+                            <VATISPURCEXEMPTED>No</VATISPURCEXEMPTED>
+                            <ISVATRESTAXINVOICE>No</ISVATRESTAXINVOICE>
+                            <VATISASSESABLECALCVCH>No</VATISASSESABLECALCVCH>
+                            <ISVATDUTYPAID>Yes</ISVATDUTYPAID>
+                            <ISDELIVERYSAMEASCONSIGNEE>No</ISDELIVERYSAMEASCONSIGNEE>
+                            <ISDISPATCHSAMEASCONSIGNOR>No</ISDISPATCHSAMEASCONSIGNOR>
+                            <ISDELETED>No</ISDELETED>
+                            <CHANGEVCHMODE>No</CHANGEVCHMODE>
+                            <ALTERID> 57956</ALTERID>
+                            <MASTERID> 27641</MASTERID>
+                            <VOUCHERKEY>192109592182824</VOUCHERKEY>
+                            <LEDGERENTRIES.LIST>
+                            <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                              <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                            </OLDAUDITENTRYIDS.LIST>
+                            <LEDGERNAME>'.$sun_data[0]->party_name.'</LEDGERNAME>
+                            <GSTCLASS/>
+                            <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                            <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                            <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                            <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+                            <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                            <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                            <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                            <AMOUNT>'.$invoice_data[0]->final_amount.'</AMOUNT>
+                            </LEDGERENTRIES.LIST>
+                            
+                            ';
+
+                            if($codeg == 24)
+                               {
+                                  $request_xml.='<LEDGERENTRIES.LIST>
+                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                  <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                                  </OLDAUDITENTRYIDS.LIST>
+                                  <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
+                                  <LEDGERNAME>CGST</LEDGERNAME>
+                                  <METHODTYPE>GST</METHODTYPE>
+                                  <GSTCLASS/>
+                                  <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                  <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                  <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                                  <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                                  <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                                  <ROUNDLIMIT> 1</ROUNDLIMIT>
+                                  <AMOUNT>'.$invoice_data[0]->CGSTamt.'</AMOUNT>
+                                  <VATEXPAMOUNT>'.$invoice_data[0]->CGSTamt.'</VATEXPAMOUNT>
+                                  </LEDGERENTRIES.LIST>
+                                  <LEDGERENTRIES.LIST>
+                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                  <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                                 </OLDAUDITENTRYIDS.LIST>
+                                 <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
+                                 <LEDGERNAME>SGST</LEDGERNAME>
+                                 <METHODTYPE>GST</METHODTYPE>
+                                 <GSTCLASS/>
+                                 <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                 <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                 <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                                 <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                                 <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                                 <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                                 <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                                 <ROUNDLIMIT> 1</ROUNDLIMIT>
+                                 <AMOUNT>'.$invoice_data[0]->SGSTamt.'</AMOUNT>
+                                 <VATEXPAMOUNT>'.$invoice_data[0]->SGSTamt.'</VATEXPAMOUNT>
+                                 </LEDGERENTRIES.LIST>';
+                               }
+                            else
+                               {
+                                $request_xml.='<LEDGERENTRIES.LIST>
+                                <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                                </OLDAUDITENTRYIDS.LIST>
+                                <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
+                                <LEDGERNAME>IGST</LEDGERNAME>
+                                <METHODTYPE>GST</METHODTYPE>
+                                <GSTCLASS/>
+                                <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                                <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                                <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                                <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                                <ROUNDLIMIT> 1</ROUNDLIMIT>
+                                <AMOUNT>'.$invoice_data[0]->IGSTamt.'</AMOUNT>
+                                <VATEXPAMOUNT>'.$invoice_data[0]->IGSTamt.'</VATEXPAMOUNT>
+                                </LEDGERENTRIES.LIST>';
+                               }   
+
+                               $count                   = count(explode('|', $invoice_data[0]->purchase_order_id));
+                               $purchase_order_id_array = explode('|',$invoice_data[0]->purchase_order_id);
+                               $inw_inv_rate_array      = explode('|',$invoice_data[0]->inw_inv_rate);
+                               $sub_total_array         = explode('|',$invoice_data[0]->sub_total);
+                               $party_net_wt_array      = explode('|',$invoice_data[0]->party_net_wt);
+
+                               for($i = 0 ; $i < $count ; $i++)
+                               {
+                                 $po_data =  DB::table('purchase_orders')
+                                ->where('id', $purchase_order_id_array[$i])
+                                ->get();
+
+                                $request_xml.="<ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>".$po_data[0]->item."</STOCKITEMNAME>";
+                                $request_xml.='<ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                                <ISAUTONEGATE>No</ISAUTONEGATE>
+                                <ISCUSTOMSCLEARANCE>No</ISCUSTOMSCLEARANCE>
+                                <ISTRACKCOMPONENT>No</ISTRACKCOMPONENT>
+                                <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
+                                <ISPRIMARYITEM>No</ISPRIMARYITEM>
+                                <ISSCRAP>No</ISSCRAP>';
+
+                                $request_xml.='<RATE>'.$inw_inv_rate_array[$i].'/kgs</RATE>
+                                <AMOUNT>-'.$sub_total_array[$i].'</AMOUNT>
+                                <ACTUALQTY>'.$party_net_wt_array[$i].'kgs</ACTUALQTY>
+                                <BILLEDQTY>'.$party_net_wt_array[$i].'kgs</BILLEDQTY>
+                                <BATCHALLOCATIONS.LIST>
+                                  <GODOWNNAME>Main Location</GODOWNNAME>
+                                  <BATCHNAME>Primary Batch</BATCHNAME>
+                                  <DESTINATIONGODOWNNAME>Main Location</DESTINATIONGODOWNNAME>
+                                  <INDENTNO/>
+                                  <ORDERNO/>
+                                  <TRACKINGNUMBER/>
+                                  <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
+                                  <AMOUNT>-'.$sub_total_array[$i].'</AMOUNT>
+                                  <ACTUALQTY>'.$party_net_wt_array[$i].'kgs</ACTUALQTY>
+                                  <BILLEDQTY>'.$party_net_wt_array[$i].'kgs</BILLEDQTY>
+                                  </BATCHALLOCATIONS.LIST>
+                                  <ACCOUNTINGALLOCATIONS.LIST>
+                                    <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                                    <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                                    </OLDAUDITENTRYIDS.LIST>
+                                    <LEDGERNAME>Gst Purchase</LEDGERNAME>
+                                    <CLASSRATE>100</CLASSRATE>
+                                    <GSTCLASS/>
+                                    <GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY>
+                                    <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                                    <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                                    <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                                    <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                                    <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                                    <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                                    <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                                    <AMOUNT>-'.$sub_total_array[$i].'</AMOUNT>
+                                    <RATEDETAILS.LIST>
+                                    <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                                    <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                    </RATEDETAILS.LIST>
+                                    <RATEDETAILS.LIST>
+                                    <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                                    <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                    </RATEDETAILS.LIST>
+                                    <RATEDETAILS.LIST>
+                                    <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                                    <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                    </RATEDETAILS.LIST>
+                                    <RATEDETAILS.LIST>
+                                    <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+                                    <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                    </RATEDETAILS.LIST>
+                                  </ACCOUNTINGALLOCATIONS.LIST>
+                                  </ALLINVENTORYENTRIES.LIST>';
+                               }
+
+                               $request_xml.=' </VOUCHER>
+                               </TALLYMESSAGE>
+                               <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                                <COMPANY>
+                                 <REMOTECMPINFO.LIST MERGE="Yes">
+                                  <NAME>bad210b2-d72b-4815-b664-a0beacd9d98b</NAME>
+                                  <REMOTECMPNAME>Dummy SMI</REMOTECMPNAME>
+                                  <REMOTECMPSTATE>Gujarat</REMOTECMPSTATE>
+                                 </REMOTECMPINFO.LIST>
+                                 <REMOTECMPINFO.LIST MERGE="Yes">
+                                  <NAME>16478ad1-907c-4359-829a-5ea7afaf6471</NAME>
+                                  <REMOTECMPNAME>Super Metal Industries(Partnership)</REMOTECMPNAME>
+                                  <REMOTECMPSTATE>Gujarat</REMOTECMPSTATE>
+                                 </REMOTECMPINFO.LIST>
+                                </COMPANY>
+                               </TALLYMESSAGE>
+                               <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                                <COMPANY>
+                                 <REMOTECMPINFO.LIST MERGE="Yes">
+                                  <NAME>bad210b2-d72b-4815-b664-a0beacd9d98b</NAME>
+                                  <REMOTECMPNAME>Dummy SMI</REMOTECMPNAME>
+                                  <REMOTECMPSTATE>Gujarat</REMOTECMPSTATE>
+                                 </REMOTECMPINFO.LIST>
+                                 <REMOTECMPINFO.LIST MERGE="Yes">
+                                  <NAME>16478ad1-907c-4359-829a-5ea7afaf6471</NAME>
+                                  <REMOTECMPNAME>Super Metal Industries(Partnership)</REMOTECMPNAME>
+                                  <REMOTECMPSTATE>Gujarat</REMOTECMPSTATE>
+                                 </REMOTECMPINFO.LIST>
+                                </COMPANY>
+                               </TALLYMESSAGE>
+                              </REQUESTDATA>
+                             </IMPORTDATA>
+                            </BODY>
+                           </ENVELOPE>';
+
+                           $temp_party_inv_no = $invoice_data[0]->inv_no;
+
+                           $public_path  = public_path();
+                           $file_name    = $public_path.'\Upload\xml\purchase_inv_'.$temp_party_inv_no.'.xml';
+
+                          //$file_name    = 'C:\Users\Dell\Downloads\invoice_'.$inv.'.xml';
+                          file_put_contents($file_name, $request_xml);
+
+                          if (date('m') > 3) {
+                            $year = date('y')."-".(date('y') +1);
+                            $year_wo_hyphen = date('y').(date('y') +1);
+                          }
+                          else {
+                            $year = (date('y')-1)."-".date('y');
+                            $year_wo_hyphen = (date('y')-1).date('y');
+                          }
+
+                        $subject = "XML File For Purchase Invoice No "."SMI/".$temp_party_inv_no."/".$year;
+                        $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                        $comment = "Dear Madam/Sir," . "<br>"."<br>"."
+
+                        Please find the attachment ( XML file )" . "<br>"."<br>"."                        
+
+                        Please contact us in case you need any further information." . "<br>"."<br>"."
+
+                        Best regards, "." <br>"."
+                        SMI CRM Team" . "<br>"."
+                        Super Metal Industries" . "<br>"."
+                        B-114/115 Akshar Industrial Park," . "<br>"."
+                        Vasna Charcharvadi, Sarkhej-Bavla Rd," . "<br>"."
+                        opp. Zydus Cadila, Ahmedabad, Gujarat 382213" . "<br>"."
+                        Web :- www.supermetalind.com" . "<br>"."
+                        Mob:- +91 99794 47790" . "<br>"."
+
+                        <font color=\"blue\">"."
+                        <b>"."
+                        <br>Please note down the following changes related to our Bank Account and GSTIN no.
+                        <br>Bank Name : HDFC Bank Ltd
+                        <br>Account Number : 50200046841206
+                        <br>Account Type : CC
+                        <br>IFSC Code : HDFC0000958
+
+                        <br>GSTIN : - 24ADZFS2704B1Z4
+                        </font>"."
+                        </b>"."
+                        Note:- This reminder mail is being sent automatically.";
+
+                        $data=array(
+                          'to_email'=>$sun_email_id,
+                          'messages'=>$comment,
+                          'subject'=>$subject,
+                          'a_file'=>$file_name
+                        );
+
+                        Mail::send('invoice.msg_body',$data,function($message) use ($data)
+                          {
+                            //var_dump($message);
+                            $message->to($data['to_email']);
+                            $message->subject($data['subject']);
+                            $message->from('crmteam.smi@gmail.com');
+                            $message->attach($data['a_file']);
+                          });
+
+                   }//main for ends 
+                      
+                    return \App::make('redirect')->back();
+                    ///////////////////////////////
+
+                  }
+              //===================================================================================
               if($main == 'generate XML') //textallxml
-              {//1
+              { //1
                    //dd($request);
                    error_reporting(0);
 
@@ -464,6 +913,18 @@ class InwardController extends Controller
                           //$file_name    = 'C:\Users\Dell\Downloads\invoice_'.$inv.'.xml';
                           file_put_contents($file_name, $request_xml);
 
+                          header('Content-Description: File Transfer');
+                          header('Content-Type: application/force-download');
+                          header("Content-Disposition: attachment; filename=\"" . basename($file_name) . "\";");
+                          header('Content-Transfer-Encoding: binary');
+                          header('Expires: 0');
+                          header('Cache-Control: must-revalidate');
+                          header('Pragma: public');
+                          header('Content-Length: ' . filesize($file_name));
+                          ob_clean();
+                          flush();
+                          readfile($file_name);
+
                                 
 
 
@@ -485,6 +946,8 @@ class InwardController extends Controller
 
    }
    //=====================================================================================
+   
+   //=====================================================================================
 
     //Code(function) added by Anjali Omkar: 27/06/2022 :jira task:SMI -149
 
@@ -495,6 +958,7 @@ class InwardController extends Controller
       $PO_data = DB::table('purchase_orders')
                  ->where('party_id',$q)
                  ->where('status','pending')
+                 ->where('inw_inv_id' , '0')
                  ->get();
 
       if(count($PO_data) > 0)
@@ -1075,6 +1539,7 @@ class InwardController extends Controller
       $sundry_data =  DB::table('sundry_debtors')
                       ->leftjoin('purchase_orders', 'purchase_orders.party_id', '=', 'sundry_debtors.id')
                       ->where('purchase_orders.status','pending')
+                      ->where('purchase_orders.inw_inv_id', 0)
                       ->select('sundry_debtors.*', 'purchase_orders.status')
                       ->groupBy('sundry_debtors.party_name')
                       ->get();
