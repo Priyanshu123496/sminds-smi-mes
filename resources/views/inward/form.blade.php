@@ -34,7 +34,7 @@
 <div id=”container”><br>
 <center><h2>Purchase Invoice Entry</h2></center><br>
 <center>	  
-<form method="post" action="{{action('InwardController@partycreate')}}" class="form" > 
+<form method="post" action="{{action('InwardController@partycreate')}}" class="form" id="mfrm" > 
 <div id='inwardcontainer' class='container-fluid'  style='width:500px'>
 	
 
@@ -101,7 +101,7 @@
 
   <br>
   <div class="form-group" style='font-size:14px;float:right;'>
-      <b><font >Final Total:</font> </b><input type="text" step='any' class='form-control input-sm' class="finaltotal" name="finaltotal" id="finaltotal"  style="width:130px;display:inline" value='0' onfocusout="calc_final_total();" />
+      <b><font >Final Total:</font> </b><input type="number" step='any' onkeypress='return isNumber(event)'  class='form-control input-sm' class="finaltotal" name="finaltotal" id="finaltotal"  style="width:130px;display:inline" value='0'  onchange="return calc_final_total();" />
   </div> 
 
   
@@ -113,19 +113,19 @@
           <div  class="userflex-container" style="margin-left:15%" > 
 
               <div style='font-size:14px;' >
-              <b><font >CGST:</font> </b><input type="text" step='any' class='form-control input-sm' class="CGST" name="CGST" id="CGST"  style="width:130px;display:inline" value='0' onfocusout="verify_CGST();" />
+              <b><font >CGST:</font> </b><input type="number" step='any' onkeypress='return isNumber(event)' onkeydown="document.getElementById('grandtotal').value = 0;" class='form-control input-sm' class="CGST" name="CGST" id="CGST"  style="width:130px;display:inline" value='0' onchange="verify_CGST();" />
               </div>
 
               <div style='font-size:14px;'>
-              <b><font >SGST:</font> </b><input type="text" step='any' class='form-control input-sm' class="SGST" name="SGST" id="SGST"  style="width:130px;display:inline" value='0' onfocusout="verify_SGST();" />
+              <b><font >SGST:</font> </b><input type="number" step='any' onkeypress='return isNumber(event)'  onkeydown="document.getElementById('grandtotal').value = 0;"  class='form-control input-sm' class="SGST" name="SGST" id="SGST"  style="width:130px;display:inline" value='0' onchange="verify_SGST();" />
               </div>
 
               <div style='font-size:14px;'>
-              <b><font >IGST:</font> </b><input type="text" step='any' class='form-control input-sm' class="IGST" name="IGST" id="IGST"  style="width:130px;display:inline" value='0' onfocusout="verify_IGST();"  />
+              <b><font >IGST:</font> </b><input type="number" step='any' onkeypress='return isNumber(event)' onkeydown="document.getElementById('grandtotal').value = 0;"  class='form-control input-sm' class="IGST" name="IGST" id="IGST"  style="width:130px;display:inline" value='0' onchange="verify_IGST();"  />
               </div>      
 
               <div  style='font-size:14px;'>
-              <b><font >Grand Total:</font> </b><input type="text" step='any' class='form-control input-sm' class="finaltotal" name="grandtotal" id="grandtotal"  style="width:130px;display:inline" value='0' onfocusout="verify_grandtotal();" />
+              <b><font >Grand Total:</font> </b><input type="number" step='any' onkeypress='return isNumber(event)'  class='form-control input-sm' class="finaltotal" name="grandtotal" id="grandtotal"  style="width:130px;display:inline" value='0' onchange="verify_grandtotal();" />
               </div>
                   
               <div>
@@ -149,6 +149,16 @@
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 
 <script>
+  function isNumber(evt) {
+    evt = (evt) ? evt : window.event;
+    var charCode = (evt.which) ? evt.which : evt.keyCode;
+
+    if (charCode > 31 && charCode !=46  && (charCode < 48  || charCode > 57))
+    {
+        return false;
+    }
+    return true;
+}
    var  invalid = 0;
 ///============================================================================================== 
 function validateinward()
@@ -162,8 +172,8 @@ function validateinward()
   var vSGST        = document.getElementById('SGST').value;
   var vIGST        = document.getElementById('IGST').value;
   var vgrandtotal  = document.getElementById('grandtotal').value;
-  var codeg        =  document.getElementById("codeg").value; 
-  //alert(vfinaltotal);
+  var codeg        =  document.getElementById("codeg").value;   //alert(vfinaltotal);
+  
 
 
   var index = document.getElementById("myTable").rows.length;
@@ -234,8 +244,8 @@ function validateinward()
                             var vpocmb    = row.find('.pocmb').val(); 
                             var vhsn_code = row.find('.hsn_code').val();
                             var vrate     = row.find('.rate').val(); 
-                            var vnetwt    = parseFloat(row.find('.netwt').val());
-                            var vgrosswt  = parseFloat(row.find('.grosswt').val());
+                            var vnetwt    = row.find('.netwt').val();
+                            var vgrosswt  = row.find('.grosswt').val();
                             var vpcs      = row.find('.pcs').val(); 
                             var vsubtotal = row.find('.subtotal').val();
 
@@ -259,27 +269,27 @@ function validateinward()
                                 alert('Please enter rate');     
                                 return false;
                               }
-                           else if(vnetwt == '' || vnetwt <=0)  
+                           else if(vnetwt == '' || parseFloat(vnetwt) <=0)  
                               {
                                 alert('Please enter net weight');   
                                 return false;
                               }
-                              else if(vgrosswt == '' || vgrosswt <= 0)  
+                              else if(vgrosswt == '' || parseFloat(vgrosswt) <= 0)  
                               {
                                 alert('Please enter gross weight');   
                                 return false;
                               }
-                              else if(vgrosswt > 0 && vnetwt > 0 && vgrosswt < vnetwt) 
+                              else if(parseFloat(vgrosswt) > 0 && parseFloat(vnetwt) > 0 && parseFloat(vgrosswt) < parseFloat(vnetwt)) 
                               {
                                 alert("Gross weight must be same or greater than Net weight");
                                 return false;
                               }
-                              else if(vpcs == '' || vpcs <= 0)  
+                              else if(vpcs == '' || parseFloat(vpcs) <= 0)  
                               {
                                 alert('Please enter no of pcs');
                                 return false;
                               } 
-                              else if(vsubtotal == '' || vsubtotal <= 0)  
+                              else if(vsubtotal == '' || parseFloat(vsubtotal) <= 0)  
                               {
                                 alert('Please enter subtotal');      
                                 return false;
@@ -291,14 +301,15 @@ function validateinward()
     //man else ends here
   }
   
-  if(vfinaltotal == '' || vfinaltotal<= 0 )
+  if(vfinaltotal == '' || parseFloat(vfinaltotal)<= 0 )
   {
     alert('Please enter valid total');
     document.getElementById('finaltotal').focus();
     return false;
   }
   
-  if(vfinaltotal !='' && vfinaltotal >  0)
+  
+  if(vfinaltotal !='' && parseFloat(vfinaltotal) >  0)
   {    
           var user_finaltotal = parseFloat(document.getElementById("finaltotal").value);
           var y = document.getElementById("myTable").rows.length;
@@ -324,27 +335,70 @@ function validateinward()
               }  
           }    
   }
-  if((vCGST == '' ||  vCGST <=0 ) &&  codeg == 24 )
+  if((vCGST == '' ||  vCGST <=0 ) &&  codeg == '24' )
    {
      alert('Please enter CGST amount');
      return false;
    }
-   if((vSGST == '' ||  vSGST <=0 ) &&  codeg == 24 )
+
+   if((vSGST == '' ||  vSGST <=0 ) &&  codeg == '24' )
    {
      alert('Please enter SGST amount');
      return false;
    }
-   if((vIGST == '' ||  vIGST <=0 ) &&  codeg != 24 )
+   
+
+   if((vIGST == '' ||  vIGST <=0 ) &&  codeg != '24' )
    {
      alert('Please enter IGST amount');
      return false;
-   }
+   }   
+
    if(vgrandtotal == '' || vgrandtotal <=0)
    {
     alert('Please enter grand total amount');
     return false;
+   } 
+   else
+   {
+    //////
+    if(vgrandtotal > 0 &&  ((codeg == '24'  && tempSGST > 0 &&  tempCGST >0)  ||  (codeg != '24'  && tempIGST >0) )  )
+      {
+              var vcalculated_grandtotal = 0;
+          
+              if(codeg == '24')
+              {
+                vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempSGST) + parseFloat(tempCGST);
+              }
+              if(codeg != '24')
+              {
+                vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempIGST) ;
+              }
+
+            if((Math.abs(vgrandtotal - vcalculated_grandtotal) > 1 ))
+            {
+              let text = "Grand total entered "+vgrandtotal+" is not matching with calculated grandtotal amount "+vcalculated_grandtotal +" (sum of finaltotal and gst amounts) , do you want to continue ?";
+                        
+                          if(confirm(text) == true) {                       
+                            return true;
+                            }
+                          else
+                            {
+                              document.getElementById("grandtotal").value = '0';            
+                              return false;           
+                            }  
+            }
+            else
+            {
+              return;
+            }
+    
+       }
+
+    //////
    }
    
+  
  
  } 
 //===============================================================================================
@@ -368,8 +422,14 @@ function verify_subtotal(index)
   var userentered_subtotal = document.getElementById(subtotalid).value ;
 
   var temp = document.getElementById(elementid1).value  *  document.getElementById(elementid2).value;
+  
+  if(document.getElementById(subtotalid).value <= 0)
+  {
+     alert('Please enter valid subtotal')
+     return;
+  }
 
-  if((document.getElementById(subtotalid).value !='') &&  (Math.abs(temp - document.getElementById(subtotalid ).value) > 1 ))
+  if((document.getElementById(subtotalid).value !='') && (document.getElementById(subtotalid).value > 0) &&  (Math.abs(temp - document.getElementById(subtotalid ).value) > 1 ))
      {
       let text = "Subtotal entered "+userentered_subtotal+" is not matching the as per rate and net weight entered "+temp+". Are you sure ? ";
      
@@ -387,47 +447,215 @@ function verify_subtotal(index)
     }   
 }
 
+function checkblanksubtotals()
+{
+  //====================================================================================
+
+  var pname        = document.getElementById('p_name1').value;
+  var inv_no       = document.getElementById('inv_no1').value;
+  var Date         = document.getElementById('Date').value;
+ 
+  var index = document.getElementById("myTable").rows.length;
+  document.getElementById("post_row_count").value = index;
+
+  var x =  document.getElementById('p_name1');
+
+  var sundry_data_array = <?php echo $sundry_data ;?>;
+
+  console.log(sundry_data_array);
+
+  var counter = 0; var invalid = 0;
+
+  for(var j=0; j < sundry_data_array.length; j++)
+  {
+      if(sundry_data_array[j].party_name == x.value.trim())
+      {
+        $('#post_party_id').val(sundry_data_array[j].id);
+        counter++;
+      }  
+  }
+  if(counter == 0)
+  {
+    alert('Please select valid Party name.');     
+    document.getElementById('post_party_id').value = '';
+    document.getElementById('p_name1').value = '';    
+    document.getElementById('p_name1').focus();
+    return false;
+  }
+  else
+  {
+    var xparty_id =  document.getElementById('post_party_id').value ;
+  }    
+
+  if(p_name1 == '')
+  {
+    invalid = 1 ;
+    alert('Please enter Party name');
+    document.getElementById('p_name1').focus();
+    return false;
+  }
+  else if(inv_no =='')
+  {
+    invalid = 1 ;
+    alert('Please enter inoice number');
+    document.getElementById('inv_no1').focus();
+    return false;
+  }
+  else if(Date =='')
+  {
+    invalid = 1 ;
+    alert('Please enter date');
+    document.getElementById('Date').focus();
+    return false;
+  }
+  else if(index <=1)
+  {
+    invalid = 1 ;
+    alert('Please enter at least one child record');
+    return false;
+  }
+  else if(index > 1)
+  {
+    //man else starts here
+    for(var i= 1 ; i< index ; i++)
+                            {//2
+                            var x = document.getElementById("myTable").rows[i].cells  ;
+                            var row = $(x).closest('tr');
+
+                            var vpocmb    = row.find('.pocmb').val(); 
+                            var vhsn_code = row.find('.hsn_code').val();
+                            var vrate     = row.find('.rate').val(); 
+                            var vnetwt    = row.find('.netwt').val();
+                            var vgrosswt  = row.find('.grosswt').val();
+                            var vpcs      = row.find('.pcs').val(); 
+                            var vsubtotal = row.find('.subtotal').val();
+
+                            var calcsubtotal  = vrate * vnetwt;
+                            //if()
+
+                            if(vpocmb == '')
+                              {
+                                invalid = 1 ;
+                                alert('Please select purchase order'); 
+                                return false;
+                              }
+                              else if(vhsn_code == '' || vhsn_code<= 0)  
+                              {
+                                invalid = 1 ;
+                                alert('Please enter hsn code');                               
+                                invalid = 1;
+                                return false;
+                              }    
+                            else if(vrate == '' || vrate<= 0)  
+                              {
+                                invalid = 1 ;
+                                alert('Please enter rate');     
+                                return false;
+                              }
+                           else if(vnetwt == '' || parseFloat(vnetwt) <=0)  
+                              {
+                                invalid = 1 ;
+                                alert('Please enter net weight');   
+                                return false;
+                              }
+                              else if(vgrosswt == '' || parseFloat(vgrosswt) <= 0)  
+                              {
+                                invalid = 1 ;
+                                alert('Please enter gross weight');   
+                                return false;
+                              }
+                              else if(parseFloat(vgrosswt) > 0 && parseFloat(vnetwt) > 0 && parseFloat(vgrosswt) < parseFloat(vnetwt)) 
+                              {
+                                invalid = 1 ;
+                                alert("Gross weight must be same or greater than Net weight");
+                                return false;
+                              }
+                              else if(vpcs == '' || parseFloat(vpcs) <= 0)  
+                              {
+                                invalid = 1 ;
+                                alert('Please enter no of pcs');
+                                return false;
+                              } 
+                              else if(vsubtotal == '' || parseFloat(vsubtotal) <= 0)  
+                              {
+                                invalid = 1 ;
+                                alert('Please enter subtotal');      
+                                return false;
+                              }  
+
+                              if(invalid == 1)
+                              {
+                                document.getElementById("finaltotal").value = 0;
+                                return false;
+                              }
+
+                              
+                              
+                              
+                            }//2       
+    //man else ends here
+  }
+  
+  
+
+
+}
+
 //===============================================================================================================
 function calc_final_total()
 {
-  var temp_user_finaltotal =document.getElementById("finaltotal").value;
+  var temp = checkblanksubtotals();
 
- // alert(temp_user_finaltotal);
-
-  if(temp_user_finaltotal == '')
+  //alert(temp);
+  if(temp != false)
   {
-    alert('Please enter final total');
-    return;
+            var temp_user_finaltotal =document.getElementById("finaltotal").value;
+
+            var user_finaltotal = parseFloat(document.getElementById("finaltotal").value);
+
+
+            var y = document.getElementById("myTable").rows.length;
+
+            var sum = 0; 
+
+            if(temp_user_finaltotal == '')
+            {
+              alert('Please enter final total');
+              return;
+            }
+
+
+            for(var i = 1; i < y; i++)
+            {
+                  var elementid = "subtotal" + i;
+                  sum += parseFloat(document.getElementById(elementid).value);
+            }
+
+            
+            
+            if((Math.abs(sum -user_finaltotal) > 1 ) && user_finaltotal > 0)
+            {
+              let text = "The entered finaltotal "+ user_finaltotal  +" is not matching the actual sum of subtotals which is " + sum + " . Are you sure you want to continue ?";
+              
+              if (confirm(text) == true) { 
+                  document.getElementById('p_name1').focus();        
+                  return true;
+                }
+              else
+                {
+                  document.getElementById("finaltotal").value = 0;   
+                  return true;  
+                }  
+
+            } 
+
   }
-
-  var user_finaltotal = parseFloat(document.getElementById("finaltotal").value);
-
-
-  var y = document.getElementById("myTable").rows.length;
-
-  var sum = 0; 
-
-  for(var i = 1; i < y; i++)
-   {
-        var elementid = "subtotal" + i;
-        sum += parseFloat(document.getElementById(elementid).value);
-   }
-   
-  if((Math.abs(sum -user_finaltotal) > 1 ) && user_finaltotal > 0)
-   {
-    let text = "The entered finaltotal "+ user_finaltotal  +"is not matching the actual sum of subtotals which is " + sum + " . Are you sure you want to continue ?";
-    
-    if (confirm(text) == true) { 
-         document.getElementById('p_name1').focus();        
-         return true;
-       }
-     else
-       {
-        document.getElementById("finaltotal").value = 0;   
-        return true;  
-       }  
+  else
+  {
+    document.getElementById("finaltotal").value = 0;   
+    return false; 
+  }
   
-   } 
      
 }
 //=============================================================================================  
@@ -455,6 +683,8 @@ function verify_rate(index)
   var newrate = document.getElementById(elementid).value;
   var oldrate = document.getElementById(hiddenelementid).value;
 
+  
+
   if(newrate != '' && newrate > 0)
   {
     var newrate = parseFloat(document.getElementById(elementid).value);
@@ -479,12 +709,15 @@ function verify_rate(index)
   }
   else
   {
+    alert(newrate);
+    alert(oldrate);
     alert("Please enter valid rate");
     return false;
   }
   
 }
 //============================================================================================== 
+
 
 function insertRow()
 { 
@@ -549,6 +782,17 @@ function insertRow()
     var fetched_responsetext = '';
     var xparty_id =  document.getElementById('post_party_id').value ;
     var index = document.getElementById("myTable").rows.length;
+
+    if(index > 1)
+     {
+              document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;
+
+     }
+              
    
 
           if (window.XMLHttpRequest) {
@@ -578,12 +822,14 @@ function insertRow()
                             var vpocmb    = row.find('.pocmb').val(); 
                             var vhsn_code = row.find('.hsn_code').val();
                             var vrate     = row.find('.rate').val(); 
-                            var vnetwt    = parseFloat(row.find('.netwt').val());
-                            var vgrosswt  = parseFloat(row.find('.grosswt').val());
+                            var vnetwt    = row.find('.netwt').val();
+                            var vgrosswt  = row.find('.grosswt').val();
                             var vpcs      = row.find('.pcs').val(); 
                             var vsubtotal = row.find('.subtotal').val();
 
                             var calcsubtotal  = parseFloat(vrate) * parseFloat(vnetwt);
+
+                           // alert(parseFloat(vnetwt)); alert(parseFloat(vgrosswt));
                             //if()
 
                             if(vpocmb == '')
@@ -606,20 +852,20 @@ function insertRow()
                                 invalid = 1;
                                 return false;
                               }
-                           else if(vnetwt == '' || vnetwt <=0)  
+                              else if(vnetwt == '' || parseFloat(vnetwt) <=0)  
                               {
                                 alert('Please enter net weight');
                                
                                 invalid = 1;
                                 return false;
                               }
-                              else if(vgrosswt == '' || vgrosswt <= 0)  
+                              else if(vgrosswt == '' || parseFloat(vgrosswt) <= 0)  
                               {
                                 alert('Please enter gross weight');                              
                                 invalid = 1;
                                 return false;
                               }
-                              else if(vgrosswt > 0 && vnetwt > 0 && (vgrosswt < vnetwt)) 
+                              else if(parseFloat(vgrosswt) > 0 && parseFloat(vnetwt) > 0 && (parseFloat(vgrosswt) < parseFloat(vnetwt))) 
                               {
                                 alert("Gross weight must be same or greater than Net weight");
                                 invalid = 1;
@@ -627,15 +873,13 @@ function insertRow()
                               }
                               else if(vpcs == '' || vpcs <= 0)  
                               {
-                                alert('Please enter no of pcs');
-                               
+                                alert('Please enter no of pcs');                               
                                 invalid = 1;
                                 return false;
                               } 
                               else if(vsubtotal == '' || vsubtotal <= 0)  
                               {
-                                alert('Please enter subtotal');
-                               
+                                alert('Please enter subtotal');                               
                                 invalid = 1;
                                 return false;
                               } 
@@ -668,15 +912,16 @@ function insertRow()
                                       var vvalue     = tempobject[i].id;
                                       markup += "<option value='"+ vvalue+"'>"+ vinnerHTML +"</option>";
                                 } 
+                                var finaltotalid = "finaltotal";
                               markup +="</select><input type='hidden' id='ratehidden"+index+"' name='ratehidden["+index+"]' value=''/></td>";
                               markup +="<td><input type='text' class='form-control input-sm hsn_code' name='hsn_code["+index+"]' id='hsn_code"+index+"'/></td>";
-                              markup +="<td><input type='number'  step='any' class='form-control input-sm rate'  name='rate["+index+"]' id='rate"+index+"'  min='0'  onfocusout='verify_rate("+indexval+")' /></td>";
-                              markup +="<td><input type='number'  step='any' class='form-control input-sm netwt' name='netwt["+index+"]' id='netwt"+index+"'  min='0' /></td>";
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm rate'  name='rate["+index+"]' id='rate"+index+"'  min='0'  onchange='verify_rate("+indexval+");' /></td>"; //oninput='reset_subtotal("+indexval+");resetfinaltotal();'
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm netwt'  name='netwt["+index+"]' id='netwt"+index+"'  min='0' onfocus='copyoldnetwt(this.value, "+indexval+");' onchange='reset_subtotal("+indexval+");resetnetwt("+indexval+",-1);' /> <input type='hidden' class='form-control input-sm netwthidden' name='netwthidden["+index+"]' id='netwthidden"+index+"'   /></td>"; 
                               markup +="<td><input type='number'  step='any' class='form-control input-sm grosswt' name='grosswt["+index+"]' id='grosswt"+index+"' /></td>";
                               markup +="<td><input type='number'  step='any' class='form-control input-sm pcs'  name='pcs["+index+"]' id='pcs"+index+"' /></td>";
                                                           
                               markup +="<td><input type='text' class='form-control input-sm description'  name='description["+index+"]' id='description"+index+"' /></td>";
-                              markup +="<td><input type='number'  step='any' class='form-control input-sm subtotal' name='subtotal["+index+"]' id='subtotal"+index+"' onfocusout='verify_subtotal("+indexval+");' />"; //onfocusout='verify_subtotal("+indexval+");'
+                              markup +="<td><input type='number'  step='any' class='form-control input-sm subtotal' name='subtotal["+index+"]' id='subtotal"+index+"' onfocus='copyoldsubtotal(this.value, "+indexval+");'  onchange='verify_subtotal("+indexval+");' onchange='resetsubtotal("+indexval+",-1);verify_subtotal("+indexval+");' />"; //onblur='verify_subtotal("+indexval+");'
                               markup +="<input type='hidden' class='form-control input-sm subtotalhidden' name='subtotalhidden["+index+"]' id='subtotalhidden"+index+"' value ='0' /></td>";
                               
                               markup += "<td><button type='button' class='btn btn-info' id='btndel' title='Delete' onClick='deleteRow(this)' style='padding:2px;font-size:22px;color:#fff' ><i class='fa fa-trash-o'></i></button></td>";
@@ -695,10 +940,123 @@ function insertRow()
     //========================================================================================
   }
 }
+
+function copyoldnetwt(oldnetwt , index)
+{
+//alert(oldnetwt);
+var id = "netwthidden" + index ;
+document.getElementById(id).value = oldnetwt;
+}
+
+function copyoldsubtotal(oldsubtotal , index)
+{
+//alert(oldnetwt);
+var id = "subtotalhidden" + index ;
+document.getElementById(id).value = oldsubtotal;
+}
+//============================================================================================
+function reset_subtotal(index)
+{
+   var subtotalid = 'subtotal' + index ;
+   document.getElementById(subtotalid).value = 0;
+}
+//===========================================================================================
+function resetsubtotal(index , subtotal)
+{
+  let text = "Are you sure ? This will reset all gst values , final total and grandtotal."
+
+  var subtotalidhidden = 'subtotalhidden' + index;
+
+  var subtotalid = "subtotal" + index ;
+
+          if (confirm(text) == true) 
+            { 
+              document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;       
+              return true;
+            }
+          else
+            {   
+              if(parseFloat(subtotal) != -1)
+              {
+                document.getElementById(subtotalid).value = subtotal;   
+              }
+              else
+              {
+                document.getElementById(subtotalid).value = document.getElementById(subtotalidhidden).value
+              }
+                     
+              return false;  
+            }  
+
+}
+
+function resetnetwt(index , oldnetwt)
+{
+  let text = "Are you sure ? This will reset all gst values , final total and grandtotal."
+
+  var netwtid = "netwt" + index ;
+
+  
+
+if (confirm(text) == true) 
+            { 
+              document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;       
+              return true;
+            }
+          else
+            {   
+              if(parseFloat(oldnetwt) != -1)
+              {
+                document.getElementById(netwtid).value = oldnetwt; 
+              }
+              else
+              {
+                var netwtidhidden = "netwthidden" + index;
+                document.getElementById(netwtid).value = document.getElementById(netwtidhidden).value
+              }
+                        
+              return false;  
+            }  
+
+
+}
+
+//===========================================================================================
+function resetfinaltotal()
+{
+ // alert('inrest');
+ let text = "Are you sure ? This will reset all gst values , final total and grandtotal."
+
+if (confirm(text) == true) 
+            { 
+              document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;       
+              return true;
+            }
+          else
+            {               
+              return false;  
+            }  
+}
 //============================================================================================
 
 function deleteRow(x)
 {
+   let text = "Are you sure ? This will reset all gst values , final total and grandtotal."
+
+   if (confirm(text) == true) 
+       {
         var index          = document.getElementById("myTable").rows.length;
         var current_row_no = x.parentNode.parentNode.rowIndex;
         var row            = $(x).closest('tr');       
@@ -731,8 +1089,18 @@ function deleteRow(x)
 
         var last_row_no = document.getElementById("myTable").rows[index - 1].cells;
         var last_tr = $(last_row_no).closest('tr');
-        last_tr.remove();      
-
+        last_tr.remove();     
+        
+        document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;
+    }
+    else
+    {
+      return false;
+    }
 }
 
 //=============================================================================================
@@ -743,33 +1111,22 @@ function convertDate(inputFormat) {
   return [pad(d.getDate()), pad(d.getMonth()+1), d.getFullYear()].join('/')
 }
 
-//=============================================================================================
-
 
 
 //=============================================================================================
 function verify_CGST()
 {
+  
   var tempCGST                =  parseFloat(document.getElementById("CGST").value);
   var user_entered_finaltotal =  parseFloat(document.getElementById("finaltotal").value);
 
-  if(user_entered_finaltotal =='' || user_entered_finaltotal <=0)
-    {
-      alert("Please enter final total");
-      return;
-    }
-  else if(tempCGST =='' || tempCGST <=0) 
-   {
-    alert("Please enter valid CGST amount");
-    return;
-   }
-  else
+  if(user_entered_finaltotal > 0 && tempCGST > 0)
   {
     var codeg   =  document.getElementById("codeg").value; //substr($sundry_data_array[j],0,2);
         
         //alert(codeg);     
 
-        if(codeg == 24)
+        if(codeg == '24')
         {
           var rate_g = "9%";
           var tax1 = (9 * user_entered_finaltotal) / 100;
@@ -783,13 +1140,24 @@ function verify_CGST()
                 }
               else
                 {
-                  document.getElementById("CGST").value = '';            
-                  return false;           
+                  document.getElementById("CGST").value = '0';            
+                  return;           
                 }  
           }
          
         }
   } 
+  else if(user_entered_finaltotal =='' || user_entered_finaltotal <=0)
+    {
+      alert("Please enter final total");
+      return;
+    }
+  else
+  {
+    alert("Please enter CGST amount");
+   // document.getElementById("mfrm").focus();
+    return;
+  }  
 
 
 }
@@ -797,29 +1165,20 @@ function verify_CGST()
 
 function verify_SGST()
 {
+  
   var tempSGST1                =  document.getElementById("SGST").value;
   var user_entered_finaltotal1 =  document.getElementById("finaltotal").value;
 
-  if(user_entered_finaltotal1 =='' || user_entered_finaltotal1 <=0)
-    {
-      alert("Please enter final total");
-      return;
-    }
-  else if(tempSGST1 =='' || tempSGST1 <=0) 
-   {
-    alert("Please enter valid SGST amount");
-    return;
-   }
 
-  else
+  if(user_entered_finaltotal1 > 0 && tempSGST1 > 0)
   {
     var codeg   =  document.getElementById("codeg").value; //substr($sundry_data_array[j],0,2);
     var tempSGST                =  parseFloat(document.getElementById("SGST").value);
     var user_entered_finaltotal =  parseFloat(document.getElementById("finaltotal").value);
         
-       // alert(codeg);     
+      
 
-        if(codeg == 24)
+        if(codeg == '24')
         {
               var rate_g = "9%";
               var tax1 = (9 * user_entered_finaltotal) / 100;
@@ -834,40 +1193,44 @@ function verify_SGST()
                     }
                   else
                     {
-                      document.getElementById("SGST").value = '';            
+                      document.getElementById("SGST").value = '0';      
+                     // document.getElementById("mfrm").focus();      
                       return;           
                     }  
               }
          
         }
   } 
+  else if(user_entered_finaltotal1 =='' || user_entered_finaltotal1 <=0)
+    {
+      alert("Please enter final total");
+      return;
+    }
+  else
+  {
+    alert("Please enter SGST amount");
+   // document.getElementById("mfrm").focus();
+    return;
+  }  
+  
 
 
 }
 //==================================================================================================
 function verify_IGST()
 {
-
+  
   var tempIGST                =  document.getElementById("IGST").value;
   var user_entered_finaltotal =  document.getElementById("finaltotal").value;
 
-  if(user_entered_finaltotal =='' || user_entered_finaltotal <=0)
-    {
-      alert("Please enter final total");
-      return;
-    }
-  else if(tempIGST =='' || tempIGST <= 0) 
-   {
-    alert("Please enter valid IGST amount");
-    return;
-   }
-  else
+  
+  if(user_entered_finaltotal > 0  &&  tempIGST > 0)
   {
     var codeg   =  document.getElementById("codeg").value; //substr($sundry_data_array[j],0,2);
         
        // alert(codeg);     
 
-        if(codeg != 24)
+        if(codeg != '24')
         {
               var rate_g = "18%";
               var tax1 = (18 * user_entered_finaltotal) / 100;
@@ -882,13 +1245,74 @@ function verify_IGST()
                     }
                   else
                     {
-                      document.getElementById("IGST").value = '';            
+                      document.getElementById("IGST").value = '0'; 
+                     // document.getElementById("mfrm").focus();           
                       return false;           
                     }  
               }
          
         }
   } 
+  else if(user_entered_finaltotal =='' || user_entered_finaltotal <=0)
+    {
+      alert("Please enter final total");
+      document.getElementById("IGST").value = '0'; 
+      return;
+    }
+  else
+  {
+    alert("Please enter IGST amount");
+    return;
+  }  
+  
+
+}
+//=======================================================================================================
+function resetsubtotal(index , subtotal)
+{
+  let text = "Are you sure ? This will reset all gst values , final total and grandtotal."
+
+  var subtotalid = "subtotal" + index ;
+
+          if (confirm(text) == true) 
+            { 
+              document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;       
+              return true;
+            }
+          else
+            {   
+              document.getElementById(subtotalid).value = subtotal;           
+              return false;  
+            }  
+
+}
+
+//=============================================================================================
+
+function resetnetwt(index , oldnetwt)
+{
+  let text = "Are you sure ? This will reset all gst values , final total and grandtotal."
+
+  var netwtid = "netwt" + index ;
+
+if (confirm(text) == true) 
+            { 
+              document.getElementById('finaltotal').value = 0;
+              document.getElementById('CGST').value = 0;
+              document.getElementById('SGST').value = 0;
+              document.getElementById('IGST').value = 0;
+              document.getElementById('grandtotal').value = 0;       
+              return true;
+            }
+          else
+            {   
+              document.getElementById(netwtid).value = oldnetwt;           
+              return false;  
+            }  
 
 
 }
@@ -904,14 +1328,56 @@ function verify_grandtotal()
  var tempSGST    =  document.getElementById("SGST").value;
  var tempCGST    =  document.getElementById("CGST").value;
 
- if(codeg == 24  && (tempSGST == '' || tempSGST<=0 || tempCGST == '' ||  tempCGST <=0))
+ 
+
+ if(vgrandtotal > 0 &&  ((codeg == '24'  && tempSGST > 0 &&  tempCGST >0)  ||  (codeg != '24'  && tempIGST >0) )  )
  {
-   alert("Please enter both CGST and SGST amounts");
+        var vcalculated_grandtotal = 0;
+        
+        if(codeg == '24')
+        {
+          vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempSGST) + parseFloat(tempCGST);
+        }
+        if(codeg != '24')
+        {
+          vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempIGST) ;
+        }
+
+        if((Math.abs(vgrandtotal - vcalculated_grandtotal) > 1 ))
+        {
+          let text = "Grand total entered "+vgrandtotal+" is not matching with calculated grandtotal amount "+vcalculated_grandtotal +" (sum of finaltotal and gst amounts) , do you want to continue ?";
+                    
+                      if(confirm(text) == true) {                       
+                        return true;
+                        }
+                      else
+                        {
+                          document.getElementById("grandtotal").value = '0';            
+                          return false;           
+                        }  
+        }
+        else
+        {
+          return;
+        }
+ }
+ else if(codeg == 24  && (tempCGST == '' ||  tempCGST <=0))
+ {
+   alert("Please enter CGST amount");
+   document.getElementById("grandtotal").value = 0;
    return false;
  }
+ else if(codeg == 24  && (tempSGST == '' || tempSGST<=0 ))
+ {
+   alert("Please enter SGST amount");
+   document.getElementById("grandtotal").value = 0;
+   return false;
+ }
+ 
  else if(codeg != 24  && (tempIGST == '' || tempIGST<=0))
  {
-  alert("Please enter both IGST amount");
+  alert("Please enter IGST amount");
+  document.getElementById("grandtotal").value = 0;
    return false;
  }
  else if(vgrandtotal == '' || vgrandtotal <=0)
@@ -919,33 +1385,7 @@ function verify_grandtotal()
   alert("Please enter grandtotal amount");
    return false;
  }
- else
- {
-    var vcalculated_grandtotal = 0;
-    
-    if(codeg == 24)
-    {
-      vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempSGST) + parseFloat(tempCGST);
-    }
-    if(codeg != 24)
-    {
-      vcalculated_grandtotal = parseFloat(vfinaltotal) + parseFloat(tempIGST) ;
-    }
-
-    if((Math.abs(vgrandtotal - vcalculated_grandtotal) > 1 ))
-    {
-      let text = "Grand total entered "+vgrandtotal+" is not matching with calculated grandtotal amount "+vcalculated_grandtotal +" (sum of finaltotal and gst amounts) , do you want to continue ?";
-                 
-                  if(confirm(text) == true) {                       
-                    return true;
-                    }
-                  else
-                    {
-                      document.getElementById("grandtotal").value = '';            
-                      return false;           
-                    }  
-    }
- }
+ 
 
 }
 
@@ -975,17 +1415,29 @@ function validate_party(x)
        // alert(codeg);
         document.getElementById("codeg").value = codeg;      
 
-        if(codeg == 24)
+        if(codeg == '24')
                     {
                       document.getElementById("SGST").readOnly = false;
                       document.getElementById("CGST").readOnly = false;
                       document.getElementById("IGST").readOnly = true; 
+                      document.getElementById("IGST").addEventListener("click", function(event)
+                      {
+                         event.preventDefault();
+                      });
                       document.getElementById("IGST").value = 0;                     
                     }
         else
         {
                       document.getElementById("SGST").readOnly = true;
                       document.getElementById("CGST").readOnly = true;
+                      document.getElementById("SGST").addEventListener("click", function(event)
+                      {
+                         event.preventDefault();
+                      });
+                      document.getElementById("CGST").addEventListener("click", function(event)
+                      {
+                         event.preventDefault();
+                      });
                       document.getElementById("IGST").readOnly = false; 
                       document.getElementById("SGST").value = 0;   
                       document.getElementById("CGST").value = 0;                     
