@@ -12,8 +12,22 @@
   flex-direction:row;
       margin:5px;
       padding:0px;
+   
   }
 
+  .userflex-container {
+  display: flex;
+  align-items: center;
+  }
+
+  /* On screens that are 600px or less, set the  content: center */
+  @media screen and (max-width: 600px) {
+    .userflex-container2 {
+      justify-content: center;
+  }
+
+  }
+    
   
 
 </style>
@@ -30,7 +44,7 @@
         </div>
 
         <div class="float-right">
-            <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="OK" onclick="validate_meltingwt();">
+            <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="OK" onclick="return validate_meltingwt();">
 
         </div>
 
@@ -39,18 +53,18 @@
 
       <div class='userflex-container'>
       <div>
-          <label style='font-weight: normal;font-size: 13px;'>भट्टी के अंदर का वजन  : &nbsp;</label> 
+          <label style='font-weight: normal;font-size: 13px;'>भट्टी के अंदर <br> का वजन  : &nbsp;</label> 
           <input type="number" step="any" name="rmela" id="rmela" min="1" class="form-control input-sm rmela" style="font-weight: bold;" value="0">     
       </div>
 
       <div>
-          <label style='font-weight: normal;font-size: 13px;'>भट्टी के अंदर का मेले में  तांबा की मात्रा (%) :&nbsp;</label>  
+          <label style='font-weight: normal;font-size: 13px;'>भट्टी के अंदर के मेले <br> में तांबा की मात्रा (%) :&nbsp;</label>  
           <input type="number" step="any" name="compor" id="compor" min="1" class="form-control input-sm">    
       </div>
 
       <div>
-          <label style='font-weight: normal;font-size: 13px;'>नया मेला: </label> 
-          <select name="compo" id="compo"  required=""  class="form-control input-sm" style="width:70px">
+          <label style='font-weight: normal;font-size: 13px;'>नया मेला: <br>(कम्पोझीशन)</label> 
+          <select name="compo" id="compo"  required=""  class="form-control input-sm" >
                 <option value="">Compo</option>
                 <option value="CuZn40">60</option>
                 <option value="CuZn37">63</option>
@@ -64,8 +78,8 @@
       </div>
 
       <div>
-          <label style='font-weight: normal;font-size: 13px;'>नए मेले में तांबा की मात्रा :&nbsp;</label>  
-          <input type="number" id="txtcompo" name="txtcompo" class="form-control input-sm" step="any" style="width:70px">    
+          <label style='font-weight: normal;font-size: 13px;'>नए मेले में <br> तांबा की मात्रा :&nbsp;</label>  
+          <input type="number" id="txtcompo" name="txtcompo" class="form-control input-sm" step="any" >    
       </div>
 
 </div> 
@@ -141,12 +155,12 @@
 <div class='userflex-container2'>
            
       <div style="text-align:center">
-      <label style='font-weight: normal;font-size: 13px;'> कुल</label>
+      <label style='font-weight: normal;font-size: 13px;'>तांबा कुल</label>
       <input type="number" step="any" id="txttotal" name="txttotal" class="total form-control input-sm" style="font-weight:bold;margin-left:20px" value="0" readOnly  >
       </div>
 
       <div style="text-align:center">
-      <label style='font-weight: normal;font-size: 13px;'> कुल</label>
+      <label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन कुल </label>
       <input type="number" step="any" id="totalz" name="totalz" class="totalz form-control input-sm" style="font-weight: bold;margin-left:22px" value="0" readOnly >
       </div>
 
@@ -201,7 +215,7 @@ function validate_meltingwt()
  }
  else if(vcompor == '' || vcompor<=0)
  {
-  alert("भट्टी के अंदर का मेला तांबा की मात्रा एंटर करिये");
+  alert("भट्टी के अंदर के मेले में  तांबा की मात्रा एंटर करिये");
   document.getElementById("compor").focus();
   return false;
  }
@@ -350,7 +364,7 @@ function Calculate_weight()
  }
  else if(vcompor == '' || vcompor<=0)
  {
-  alert("भट्टी के अंदर का मेला तांबा की मात्रा एंटर करिये");
+  alert("भट्टी के अंदर  के मेले  में तांबा की मात्रा एंटर करिये");
   document.getElementById("compor").focus();
   return false;
  }
@@ -501,14 +515,14 @@ function Calculate_weight()
 function weight(x)
 {
   console.log(x);
-						/* $.get('weight/pytn_wht', function(data)
+						 $.get('weight/pytn_wht', function(data)
 							{
 
 												 if(parseFloat(data)> parseFloat(200) && parseFloat(data) < parseFloat(250))
 															 {
 															 alert('Overloaded WT');
 															 }
-															 else if(parseFloat(data) == parseFloat(600))
+															 else if(parseFloat(data) == parseFloat(60000))
 															 {
 															 alert('Weighing machine is Off');
 															 }
@@ -522,7 +536,7 @@ function weight(x)
 																	x.value = parseFloat(data) ;
 															 }
 
-}); */
+}); 
 }
 //======================================================================================================================================
 
