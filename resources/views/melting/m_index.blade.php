@@ -9,16 +9,13 @@
 <center>
     <font size='5px'><b>Melting</b></font>
   </center>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 
+  
   <hr/>
     <center>
   		<br><br>
 
-
+      <?php if($melting_status == 'started' || $melting_status == 'Started' ) {?>
   			<table style="width:90%;height:20%; font-size:20;">
   			<tr>
   				<td>भट्ठी न.<br>(Furnace No.)</td>
@@ -176,6 +173,15 @@
            <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
 
       </div>     
+
+      <?php }
+      else
+      {?>
+        <center><div class='alert alert-danger' role='alert' style='font-size:16px'>पहले गलाई मेले में एंट्री करिये ! </div></center>  
+      <?php
+
+      }
+      ?>
            
   		</center>
   	</form>

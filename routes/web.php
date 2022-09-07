@@ -108,6 +108,7 @@ Route::group(['middleware' => ['auth']], function ()
           });
           Route::group(['prefix' =>'invoice'], function () {
           Route::get('/', 'invoiceController@index');
+          Route::match(['get', 'post'], 'c_invoice_data', 'ewaybillController@c_invoice_data')->middleware('Permission');
           Route::match(['get', 'post'], 'submit', 'invoiceController@submit')->middleware('Permission');
           Route::match(['get', 'post'], 'inv_generate_bun','invoiceController@generate_bun')->middleware('Permission');
           Route::match(['get', 'post','put'], '/inv_generate_bun/update/{id}/{bno}','invoiceController@bunupdate')->middleware('Permission');

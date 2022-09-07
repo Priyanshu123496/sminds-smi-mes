@@ -32,6 +32,13 @@ include 'PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
 */
 class ewaybillController extends Controller
 {
+    //Anjali Omkar : 07-09-2022 : Display cumulative invoice screen
+    /* public function c_invoice_data(Request $request)
+    {
+
+
+    }  */
+
     //display ewaybill data function start
     public function index(Request $request)
     {
@@ -1952,6 +1959,26 @@ class ewaybillController extends Controller
                                   }
                                   //$test_inv.= "<tr>";
 
+                                  ////Display $tcs_value here
+                                  ///Anjali Omkar : 07/09/2022 : Display TCS amount if sell for non 10 crore party is more than 50lacs
+                                  
+                                  if($tcs_value !='' && $tcs_value > 0)
+                                  {
+                                  $t1.= "<br>";
+                                  $t2.= "<br>";
+                                  $t3.= "TCS";
+                                  $t4.= " ";
+                                  $t5.= "<br> ";
+                                  $t6.= "<br> ";
+                                  $t7.= "<br> ";
+                                  $t8.= "<b>".$tcs_value.".00</b><br>";
+                                  }
+                                  
+
+                                  
+
+                                  
+
                                   $t1.= "</td>";
                                   $t2.= "</td>";
                                   $t3.= "</td>";
@@ -1960,6 +1987,7 @@ class ewaybillController extends Controller
                                   $t6.= "</td>";
                                   $t7.= "</td>";
                                   $t8.= "</td>";
+                                  
                                   $test_inv.= $t1;
                                   $test_inv.= $t2;
                                   $test_inv.= $t3;
@@ -1970,6 +1998,8 @@ class ewaybillController extends Controller
                                   $test_inv.= $t8;
 
                                   $test_inv.= "</tr>";
+
+                                  
                                   //$test_inv.= "</tr>";
                                   $test_inv.= "</table>";
                                   $test_inv.= "<table width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;' width='100%'>";
