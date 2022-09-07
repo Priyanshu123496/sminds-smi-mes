@@ -925,10 +925,6 @@ class InwardController extends Controller
                           flush();
                           readfile($file_name);
 
-                                
-
-
-
                    }//main for ends 
 
                    $main  =$request->submit;

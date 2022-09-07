@@ -65,41 +65,47 @@ class meltingController extends Controller
           //on submit code start
           else
           {
+
             $melting_status = "started";
             $melting_row = DB::table('melting_batch_wt')
                         ->where('status',$melting_status)
                         ->get();
             if(count($melting_row) == 0)
               {
-                      //fetching data
-                     $crucible_no = $request->txtcruce;
-                     $batch = $request->txtbatch;
+                   //fetching data
+                   //  $crucible_no = $request->txtcruce;
+                   //   $batch = $request->txtbatch;
+                     
                      $compo = $request->compo;
                      $c1 = $request->txtc1;
                      $c2 = $request->txtc2;
                      $c3 = $request->txtc3;
                      $c4 = $request->txtc4;
-                     $c5 = $request->txtc5;
-                     $c6 = $request->txtc6;
+
+                  //   $c5 = $request->txtc5;
+                  //   $c6 = $request->txtc6;
                      $z1 = $request->txtz1;
                      $z2 = $request->txtz2;
                      $z3 = $request->txtz3;
                      $z4 = $request->txtz4;
-                     $p1 = $request->txtp1;
-                     $p2 = $request->txtp2;
-                     $totalc = $request->txttotal;
-                     $totalz = $request->txtztotal;
+
+                  //   $p1 = $request->txtp1;
+                 //    $p2 = $request->txtp2;
+
+                     $totalc = $request->txttotal; 
+                     $totalz = $request->totalz;
                      $totalp = $request->txtptotal;
+
                      $accepz = $request->txtez;
                      $accepc = $request->txtec;
-                     $accepp = $request->txtep;
+                 //    $accepp = $request->txtep;
                      $copcr = $request->txtcr;
                      $zinr = $request->txtzr;
-                     $pbr = $request->txtpbr;
-                     $scrap = $request->scrap;
+                 //    $pbr = $request->txtpbr;
+                 //    $scrap = $request->scrap;
                      $rmela = $request->rmela;
 
-                     if($zinr > 0.200)
+                     /* if($zinr > 0.200)
                 			{
                         echo"<script>
                 				alert('तांबा के मुताबिक जस्ता ' + $zinr + ' किलोग्राम  कम है' );
@@ -120,16 +126,22 @@ class meltingController extends Controller
                         window.location.replace('/melting/weight');
                 			</script>";
                 			}
+                     */
 
+                    //Anjali Omkar : 19-08-2022 : SMI -160 : phosphorus functionality is not added yet
+                    $totalp = 0;
                 			if($compo == 'CuSn2' || $compo == 'CuSn5')
                 				{
-                						$totalmela = $totalc + $totalz + $totalp + $scrap + $rmela;
+                					   //	$totalmela = $totalc + $totalz + $totalp + $scrap + $rmela;
+                             $totalmela = $totalc + $totalz +  $rmela + $totalp ;
                 				}
                 				else
                 				{
-                						$totalmela = $totalc + $totalz + $scrap + $rmela;
+                					   //	$totalmela = $totalc + $totalz + $scrap + $rmela;
+                            $totalmela = $totalc + $totalz +  $rmela ;
                 				}
-                			if($crucible_no == 0)
+
+                			/* if($crucible_no == 0)
                 			{
                 				$crucible_no = 0;
                 				echo " <script> alert('...क्रूसिबल नंबर दर्ज करें...');
@@ -152,7 +164,7 @@ class meltingController extends Controller
                         window.location.replace('/melting/weight');
                         </script>";
                 			//return \App::make('redirect')->back();
-                			}
+                			} */
 
                 			if($c1 == 0)
                 			{
@@ -170,14 +182,14 @@ class meltingController extends Controller
                 			{
                 				$c4 = 0;
                 			}
-                			if($c5 == 0)
-                			{
-                				$c5 = 0;
-                			}
-                			if($c6 == 0)
-                			{
-                				$c6 = 0;
-                			}
+                			// if($c5 == 0)
+                			// {
+                			// 	$c5 = 0;
+                			// }
+                			// if($c6 == 0)
+                			// {
+                			// 	$c6 = 0;
+                			// }
                 			if($z1 == 0)
                 			{
                 				$z1 = 0;
@@ -194,28 +206,30 @@ class meltingController extends Controller
                 			{
                 				$z4 = 0;
                 			}
-                			if($p1 == 0)
-                			{
-                				$p1 = 0;
-                			}
-                			if($p2 == 0)
-                			{
-                				$p2 = 0;
-                			}
+                			// if($p1 == 0)
+                			// {
+                			// 	$p1 = 0;
+                			// }
+                			// if($p2 == 0)
+                			// {
+                			// 	$p2 = 0;
+                			// }
                       $melting_batch = DB::table('melting_batch_wt')
                                       ->orderBy('melting_ba_wid','desc')
                                       ->first();
                       // Nagashree-Priyanshu : 10-03-2020 added following code to control batch no.
-                      if(count($melting_batch) == 0)
+
+                      if($melting_batch == '')
+                      // if(count($melting_batch) == 0)
                       {
                         $batch = 1;
                       }
                       else {
                         $batch = $melting_batch->batch_no + 1;
                         $row_id = $melting_batch->melting_ba_wid;
-                      }
+                      } 
                       // Nagashree-Priyanshu : 10-03-2020 added following to fix furnace no as crucible Number
-                      $crucible_no = 1;
+                       $crucible_no = 1; //commented by Anjali Omkar : 19/08/2022 : SMI -160 : remove crucible number
                       $melting_status = "started";
                       // Nagashree-Priyanshu : 10-03-2020 updating previous batch total kgs Total_Kg_Melted
                       if($rmela != 0 && $batch != 1)
@@ -231,16 +245,15 @@ class meltingController extends Controller
                       DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
                                                                 compo, total_kg, Cu_we1,
                                                                 Cu_we2, Cu_we3, Cu_we4,
-                                                                Cu_we5, Cu_we6, Zn_we1,
-                                                               Zn_we2, Zn_we3, Zn_we4,
-                                                                pb_we1, pb_we2, status)
-                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                Zn_we1, Zn_we2, Zn_we3, Zn_we4,
+                                                                status)
+                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                             [$crucible_no,$batch,$compo,$totalmela,
-                                                            $c1,$c2,$c3,$c4,$c5,
-                                                            $c6,$z1,$z2,$z3,$z4,$p1,
-                                                            $p2,$melting_status]);
+                                                            $c1,$c2,$c3,$c4,
+                                                            $z1,$z2,$z3,$z4,
+                                                            $melting_status]);
                      return \App::make('redirect')->back();
-                   }
+           }
               else{
                   $crucible_no = 1;
                    echo"<script>
@@ -270,7 +283,7 @@ class meltingController extends Controller
                 $Grade = $melting->compo;
                 $Total_Kg_Melted = $melting->total_kg;
                 //print_r($melting);
-        if ($request->isMethod('get'))
+        if($request->isMethod('get'))
         {
              return view('melting.m_index',compact('Crucible_No','Batch_No','Grade','Total_Kg_Melted'));
         }
@@ -377,6 +390,9 @@ class meltingController extends Controller
                             ]);
           }
        // return \App::make('redirect')->back();
+       echo "<script> 
+         window.location.replace('/melting/m_index');
+       </script>";
       }
     }
   }
