@@ -480,10 +480,16 @@ public function melting_data_process(request $request)
                         ->get();
 
       $sql_batchno   =   DB::table('melting')         
-                        ->orderBy('Batch_No' , 'DESC')
+                        ->orderBy('id' , 'DESC')
                         ->take(1)
                         ->get();  
-      $Batch_No =  $sql_batchno[0]->Batch_No ; 
+      $Batch_No =  $sql_batchno[0]->id ; 
+
+      $manual_casted_weight =  DB::table('casted_weight')
+                              ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual')) 
+                              ->groupBy('melting_no')
+                              ->where('melting_no', $Batch_No)                                  
+                              ->get();  
 
 
       if(count($sql_melting ))
@@ -623,7 +629,7 @@ public function melting_data_process(request $request)
       
       $pending_mso = 0;                           
 
-      return view('Annealing.melting_data_process', compact('sql6','last_compo','last_Total_Kg_Melted','annealing_bit_data','pending_mso' , 'last_Total_Kg_Melted' , 'batch_last' , 'last_compo' , 'Grade' ,'Batch_No' , 'CASTING_STATUS' , 'reset' , 'ANNEALING_PROFILE' ,'batch_last' , 'total_casted_wt' , 'CASTING_STATUS_PREV' , 'Total_Kg_Casted' , 'prev_reset' , 'MELTING_ID' , 'MELTING_ID_last' ,'sql_casting_water_parameters' ,'sql_weight_of_casted_wire','sql_alarm' ,'sql3' , 'MeltwtrData5sec_alarmcode'));
+      return view('Annealing.melting_data_process', compact('manual_casted_weight','sql6','last_compo','last_Total_Kg_Melted','annealing_bit_data','pending_mso' , 'last_Total_Kg_Melted' , 'batch_last' , 'last_compo' , 'Grade' ,'Batch_No' , 'CASTING_STATUS' , 'reset' , 'ANNEALING_PROFILE' ,'batch_last' , 'total_casted_wt' , 'CASTING_STATUS_PREV' , 'Total_Kg_Casted' , 'prev_reset' , 'MELTING_ID' , 'MELTING_ID_last' ,'sql_casting_water_parameters' ,'sql_weight_of_casted_wire','sql_alarm' ,'sql3' , 'MeltwtrData5sec_alarmcode'));
     }
     else
     {

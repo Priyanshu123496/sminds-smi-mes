@@ -147,6 +147,8 @@
             <li><a class="dropdown-item"  href="{{ url ('/Quotation/list') }}">Quotation</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Proforma/list') }}"> Proforma </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/invoice/list') }}">Invoice List</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/invoice/c_invoice_data') }}">Sales Data</a></li>
+
             <li><a class="dropdown-item"  href="{{ url ('/Mail/PreList') }}">Pre Mail List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Mail/PostList') }}"> Dispatch Mail List</a></li>
 
@@ -157,6 +159,7 @@
             <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load_report') }}">Servo Load List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
+            <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_tlist') }}">Melting SV Update List</a> </li>
           </ul>
         </li>
         @endif
@@ -183,6 +186,8 @@
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
               <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       --> 
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
+            
+              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
 
 
           </ul>
@@ -225,6 +230,7 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
            
               <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
+              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
             </ul>
         </li>
         @endif

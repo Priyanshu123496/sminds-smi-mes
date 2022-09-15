@@ -16,10 +16,13 @@
 
 
 <div class="userflex-container">
+     <input type="hidden" value="{{ $compo_name }}" id="compo1hidden">
+     <input type="hidden" value="{{ $rod_size }}" id="newsizecmbhidden">
+     <input type="hidden" value="{{ $tempcomboval }}" id="newtempcmbhidden"> 
 
     <div>
-            <label style='font-weight: normal;font-size: 13px;'>Composition :&nbsp;</label>
-            <input onfocus="this.select();" list="compo" name="compo" id='compo1'  value="{{ $compo_name }}" class="form-control input-sm" required>
+            <label style='font-weight: normal;font-size: 13px;'>(From) Composition :&nbsp;</label>
+            <input onfocus="this.select();" list="compo" name="compo" id='compo1'  value="{{ $compo_name }}" class="form-control input-sm" required <?php if($btn_name == 'Display'){?> readOnly <?php } ?> >
             <datalist id="compo" name="compo">
                             <?php
                             foreach($compositions as $temp)
@@ -34,7 +37,7 @@
 
     <div>
             &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Rod Size :&nbsp;</label>
-            <select name="newsizecmb" id="newsizecmb" class="form-control selectpicker" required>
+            <select name="newsizecmb" id="newsizecmb" class="form-control input-sm" required <?php if($btn_name == 'Display'){?> disabled <?php } ?>>
             <option value=''> Select</option>
             <option <?php if($rod_size == 8) { ?>selected <?php } ?>> 8 </option>
             <option <?php if($rod_size == 10) { ?>selected <?php } ?>> 10 </option>
@@ -44,7 +47,7 @@
 
     <div>
             &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Temperature :&nbsp;</label>
-            <select name="newtempcmb" id="newtempcmb" class="form-control " required>
+            <select name="newtempcmb" id="newtempcmb" class="form-control input-sm" required <?php if($btn_name == 'Display'){?> disabled <?php } ?>>
             <option value=''> Select</option>    
             <option value='1' <?php if($tempcomboval == 1) { ?>selected <?php } ?> >27-37</option>
             <option value='2' <?php if($tempcomboval == 2) { ?>selected <?php } ?> >37-47</option>
@@ -70,7 +73,7 @@
  
  <?php if($flag != -1) { ?>  
     <center><label style='font-size:15px'>Program No . {{ $programno }} </label> </center>     
-<div class="tableFixHead" style='padding:0px;margin:0px' >
+<div class="tableFixHead" style='padding:0px;margin:0px;min-height:48em' >
 <table id='myTable' >
     <thead>
            <th style="width:30px;vertical-align:top">Cycle No</th>
@@ -218,14 +221,155 @@ else
 <br>
 <?php if($flag > 0) { ?> 
 
-<center><input type='submit' name='submit' id='submit' value='Update' class="btn btn-primary" onclick="return validateservoprograms();" /></center>
+<div class="userflex-container">
+
+<div>
+        <label style='font-weight: normal;font-size: 13px;'>(To) Composition :&nbsp;</label>
+        <input onfocus="this.select();" list="compoto" name="compoto" id='compo2'   class="form-control input-sm" >
+        <datalist id="compoto" name="compoto">
+                        <?php
+                        foreach($compositions as $temp)
+                        {
+                            ?>
+                            <option value='<?php echo $temp->compo_name ; ?>'>
+                            <?php    
+                        }
+                        ?>
+        </datalist>
+</div>
+
+<div>
+        &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Rod Size :&nbsp;</label>
+        <select name="sizecmbto" id="sizecmbto" class="form-control input-sm" >
+        <option value=''> Select</option>
+        <option value='8'> 8 </option>
+        <option value='10'> 10 </option>
+        <option value='12'> 12 </option>
+        </select>
+</div>        
+
+<div>
+        &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Temperature :&nbsp;</label>
+        <select name="tempcmbto" id="tempcmbto" class="form-control input-sm" >
+        <option value=''> Select</option>    
+        <option value='1'>27-37</option>
+        <option value='2'>37-47</option>
+        </select>
+</div>    
+
+
+
+<div>
+<input type="submit" id="submit" name='submit' class="btn btn-primary copy"  value='Copy' style="margin-top:0" onclick="return validate_copydata();">
+</div>
+
+<div>
+
+<input type='submit' name='submit' id='submit' value='Update' class="btn btn-primary" style="margin-top:0" onclick="return validateservoprograms();" />
+</div>     
+
+</div>
+
 <?php  } 
 else {
         if($flag  !=-1) { ?>
-                      <center><input type='submit' name='submit' id='submit' value='Save' class="btn btn-primary" onclick="return validateservoprograms();"/></center>
+          <center><input type='submit' name='submit' id='submit' value='Save' class="btn btn-primary" onclick="return validateservoprograms();"/></center>
          <?php          } 
      } ?>
 <script type='text/javascript'>
+ function validate_copydata()
+ {
+    /*
+     <input type="hidden" value="{{ $compo_name }}" id="compo1hidden">
+     <input type="hidden" value="{{ $rod_size }}" id="newsizecmbhidden">
+     <input type="hidden" value="{{ $tempcomboval }}" id="newtempcmbhidden">   
+     
+    */  
+   //alert('in');
+    
+     let txt = "Are you sure";
+
+     if (confirm(txt) == true) 
+            { 
+                        var vfromcompo  =  document.getElementById("compo1hidden").value ;   
+                        var vfromsize   =  document.getElementById("newsizecmbhidden").value ;  
+                        var vfromtemp   =  document.getElementById("newtempcmbhidden").value ;   
+                        var vtocompo    =  document.getElementById("compo2").value ;   
+                        var vtosize     =  document.getElementById("sizecmbto").value ;  
+                        var vtotemp     =  document.getElementById("tempcmbto").value ; 
+
+                        if(vfromcompo == '')
+                        {
+                              alert('Please select (from)composition');
+                              document.getElementById("compo").focus()
+                              return false;
+                        }
+                        else if(vfromsize =='')
+                        {
+                              alert('Please select (from)rod size');
+                              document.getElementById("newsizecmb").focus()
+                              return false;
+                        }
+                        else if(vfromtemp =='')
+                        {
+                              alert('Please select (from)temperature');
+                              document.getElementById("newtempcmb").focus()
+                              return false;
+                        }
+                        else if(vtocompo =='')
+                        {
+                              alert('Please select (to)composition');
+                              document.getElementById("compoto").focus()
+                              return false;
+                        }
+                        else if(vtosize =='')
+                        {
+                              alert('Please select (to)rod size');
+                              document.getElementById("sizecmbto").focus()
+                              return false;
+                        }
+                        else if(vtotemp =='')
+                        {
+                              alert('Please select (to)temperature');
+                              document.getElementById("tempcmbto").focus()
+                              return false;
+                        }
+                        else
+                        {
+                                    //alert(vfromcompo); alert(vtocompo); alert(vfromsize); alert(vtosize);
+                                    //alert(vfromtemp); alert(vtotemp);
+                                    if((vfromcompo == vtocompo) &&  (vfromsize == vtosize)  &&  (vfromtemp == vtotemp))
+                                    {                 
+                                          alert("Please enter different combinations for copy functionality");
+                                          return false;
+                                    }
+                                    else
+                                    {
+                                          var returnvalue = validateservoprograms();
+
+                                          if(returnvalue == true)
+                                          {
+                                                document.getElementById('compo1').disabled = false;
+                                                document.getElementById('newsizecmb').disabled = false;
+
+                                                document.getElementById('newtempcmb').disabled = false; 
+                                                return true;
+                                          }
+                                          if(returnvalue == false)
+                                          {
+                                          return false;
+                                          } 
+                                          
+                                    }   
+                        }
+
+            }
+            else
+            {
+                  return false;
+            }
+
+ }     
  //=================================================================================================   
  function validateservoprograms()
  {
@@ -501,6 +645,10 @@ else {
          if(invalid == 0)
           {
             $(".post_row_count").val(y);
+            document.getElementById('compo1').disabled = false;
+            document.getElementById('newsizecmb').disabled = false;
+            document.getElementById('newtempcmb').disabled = false;
+
             var xhttp = new XMLHttpRequest();
             var url = '/servo_programs';
             xhttp.open('POST', url);

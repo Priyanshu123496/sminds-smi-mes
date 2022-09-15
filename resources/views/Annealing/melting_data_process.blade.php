@@ -111,6 +111,8 @@ for($i = 1;$i<9;$i++)
 		$status = "Casting of batch no:".$Batch_No." is over";
 	}
 
+	$status.= " and casted weight is ".$manual_casted_weight[0]->total_kg_casted_manual;
+
 	$MoltenSVPV_difference = abs($MOLTEN_SV - $FURNACE_PV_BOTTOM);
 	
 
@@ -129,7 +131,7 @@ for($i = 1;$i<9;$i++)
 <div  class='table-responsive' style='width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;padding:0px'>
     <table id='example2' class='table table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
 								<tr>
-									<td colspan='3'><?php echo $status;?><br>Melting Batch_No  <?php echo $batch_last; ?>(<?php echo $last_compo; ?>) had <br>Total_Kg_Melted <?php echo $last_Total_Kg_Melted; ?> & Total_Kg_Casted <?php echo round($total_casted_wt,2); ?>  </td>
+									<td colspan='3'><?php echo $status;?><br>Melting Batch_No  <?php echo $batch_last; ?>(<?php echo $last_compo; ?>) has Total_Kg_Melted <?php echo $last_Total_Kg_Melted; ?> . </td>
 									
 									
 								</tr>

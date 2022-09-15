@@ -822,6 +822,7 @@ public function generate_invoice(Request $request)
                               ->where('id', '=' ,$sundry_debtor_id)
                               ->get();
                       $cumulative_invoice_value = $cumulative_invoice[0]->cumulative_invoice_value;
+                      $fetched_inv_no           = $cumulative_invoice[0]->inv_no;
                       //print_r($codeg);
                       //formating the data
                       $ncompo = "";
@@ -2014,11 +2015,21 @@ else {
         //  alert('".$update_value."/".$sundry_debtor_id."')
         //  location='/invoice';
         //  </script>";
+        
           DB::table('customer_cumulative_invoice')
             ->where('id',$sundry_debtor_id)
             ->update([
                     'cumulative_invoice_value'=> $update_value
                     ]);
+
+          /* if($fetched_inv_no == '' || $fetched_inv_no <=0)
+            {
+              DB::table('customer_cumulative_invoice')
+              ->where('id',$sundry_debtor_id)
+              ->update([
+                      'inv_no'=> $inv
+                      ]);
+            }   */        
 
           $j=0;
         foreach($com AS $key => $value)

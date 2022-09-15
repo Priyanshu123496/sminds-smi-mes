@@ -193,6 +193,12 @@ Route::group(['middleware' => ['auth']], function ()
          // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
           Route::get('weight/pytn_wht', 'uts_testController@pytnweight');
             Route::match(['get', 'post'], 'record', 'meltingController@record')->middleware('Permission');
+          //Anjali Omkar:09-09-2022:Added route for melting sv set  screen master
+          Route::match(['get', 'post'], 'melting_sv_set', 'meltingController@melting_sv_set')->middleware('Analyst');
+          //Anjali Omkar : 12-09-2022 :Added route for melting sv set  screen transaction
+          Route::match(['get', 'post'], 'melting_sv_set_t', 'meltingController@melting_sv_set_t')->middleware('AdminAnalyst');
+          Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist')->middleware('AdminAnalyst');
+
           });
 
           //Anjali omkar 20-04-22 :SMI-128 : Route for servo programs screen

@@ -33,11 +33,48 @@ include 'PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
 class ewaybillController extends Controller
 {
     //Anjali Omkar : 07-09-2022 : Display cumulative invoice screen
-    /* public function c_invoice_data(Request $request)
+     public function c_invoice_data(Request $request)
     {
+      $pending_mso = 0;
+      $sundry_data=DB::table('sundry_debtors')
+                         // ->where('tencrclub','no')
+                          ->orderBy('party_name')
+                          ->get();
 
+      if ($request->isMethod('get'))
+      {
+        
+        $pname = '';
+        $sales_data ='';
+        
 
-    }  */
+         return view('invoice.cu_invoice' , compact('sales_data' , 'pending_mso', 'sundry_data' ,  'pname'));
+      }
+      else
+      {
+            
+             $pname  = $request->p_name;
+
+             $qry_txt = "SELECT * FROM  customer_cumulative_invoice 
+                         LEFT JOIN sundry_debtors ON customer_cumulative_invoice.id = sundry_debtors.id
+                         WHERE 1 ";
+
+             
+               if($pname !='') 
+               {
+                $qry_txt.= " AND party_name ='".$pname."'";
+               }  
+
+               $qry_txt.= " ORDER BY customer_cumulative_invoice.id DESC";
+      
+               $sales_data = DB::select(DB::raw($qry_txt));
+
+               return view('invoice.cu_invoice' , compact('qry_txt','sales_data','pending_mso', 'sundry_data' , 'pname'));
+           
+      }  
+
+    }  
+    //------------------------------------------------------------------------------------------------------
 
     //display ewaybill data function start
     public function index(Request $request)
