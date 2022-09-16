@@ -33,61 +33,61 @@ th{
             <input type="date" class="form-control input-sm" name="to" id='to'  value='{{ $todate }}' >
         </div>
 
-        
 
-        <div>                             
-            <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display'  style='margin-top:0px'  onclick="return validateSVReport();"> 
-        </div>
-        
-        
+
         <div>
-            <a href="{{url('/melting/melting_sv_set_tlist')}}" style='margin-top:0px' class="btn btn-primary clear" >Clear Selection</a>  
+            <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display'  style='margin-top:0px'  onclick="return validateSVReport();">
         </div>
 
-</div>  
-<hr> 
+
+        <div>
+            <a href="{{url('/melting/melting_sv_set_tlist')}}" style='margin-top:0px' class="btn btn-primary clear" >Clear Selection</a>
+        </div>
+
+</div>
+<hr>
 <div class="tableFixHead" style='padding:0px;margin:0px;'>
 <table>
         <thead>
                 <th>Date</th>
-                <th>Casting Id</th>                
+                <th>Melting Batch No</th>
                 <th>Composition</th>
-                <th>Set Value</th>     
+                <th>Set Value</th>
         </thead>
         <tbody>
-        <?php 
+        <?php
                if(count($sv_qry) > 0) {
                foreach($sv_qry as  $key => $value) { ?>
                <tr>
                    <td><?php echo date('d-m-Y H:i:s' , strtotime($sv_qry[$key]->created_at)); ?></td>
-                   <td><?php echo $sv_qry[$key]->castingid; ?></td>                
+                   <td><?php echo $sv_qry[$key]->melting_batch_no; ?></td>
                    <td><?php echo $sv_qry[$key]->composition ;?></td>
-                   <td><?php echo $sv_qry[$key]->set_value; ?></td>                   
-                  
+                   <td><?php echo $sv_qry[$key]->set_value; ?></td>
+
                </tr>
-               <?php } 
+               <?php }
                }
                else
                {
                    ?>
                     <tr>
-                        <td colspan='7' style='text-align:center'><font style='color:red'>No Records found!</font></td>  
+                        <td colspan='7' style='text-align:center'><font style='color:red'>No Records found!</font></td>
                     </tr>
                    <?php
                }
-               
+
                ?>
 
         </tbody>
-</table>  
-</div> 
+</table>
+</div>
 
 <script>
 function validateSVReport()
 {
     var vfromdate       = document.getElementById('from').value;//alert(vfromdate);
     var vtodate         = document.getElementById('to').value;//alert(vtodate);
-    
+
 
     if((vfromdate == '' &&  vtodate != '') || (vfromdate !='' &&  vtodate == ''))
       {
@@ -102,24 +102,24 @@ function validateSVReport()
         var tempfromdate    =  d1.getDate();     //alert(d1.getDate());
         var tempfrommonth   =  d1.getMonth();    //alert(d1.getMonth());
         var tempfromyear    =  d1.getFullYear(); //alert(d1.getFullYear());
-                                                                        
-                                                                
+
+
         var temptodate     = d2.getDate();       //alert(d2.getDate());
         var temptomonth    = d2.getMonth();      //alert(d2.getMonth());
-        var temptoyear     = d2.getFullYear();   //alert(d2.getFullYear()); 
+        var temptoyear     = d2.getFullYear();   //alert(d2.getFullYear());
 
-        if((tempfromyear >  temptoyear)   ||   ((tempfromyear  ==  temptoyear) &&  (tempfrommonth > temptomonth))  || ((tempfromyear  ==  temptoyear ) &&  (tempfrommonth == temptomonth) &&  (tempfromdate > temptodate))) 
+        if((tempfromyear >  temptoyear)   ||   ((tempfromyear  ==  temptoyear) &&  (tempfrommonth > temptomonth))  || ((tempfromyear  ==  temptoyear ) &&  (tempfrommonth == temptomonth) &&  (tempfromdate > temptodate)))
                   {
                     alert('From date must be less than or equal to To date');
                     document.getElementById("from").focus();
                     return false;
-                  }   
+                  }
                 else
                   {
                     return true;
-                  } 
+                  }
 
-      }  
+      }
 }
 </script>
 
