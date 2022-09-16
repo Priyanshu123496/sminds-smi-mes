@@ -117,8 +117,8 @@
           <td></td>
           <td></td>
           <td></td>
-          <td>&nbsp;<input type="number" step='0.001' name="txtzr" id="txtzr" class="txtzr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
-          <td>&nbsp;<input type="number" step='0.001' name="txtcr" id="txtcr" class="txtcr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
+          <td>&nbsp;<input type="number" step='any' name="txtzr" id="txtzr" class="txtzr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
+          <td>&nbsp;<input type="number" step='any' name="txtcr" id="txtcr" class="txtcr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
     </tr>
         <tr>
           <th>Tick&nbsp;</th>
@@ -132,14 +132,14 @@
         </tr>
         <tr>
           <td>&nbsp;&nbsp;&nbsp;<input type="radio" name="group1" id="radiobr" value="Brass" checked="checked" onclick="check(this)" /></td>
-          <td>&nbsp;&nbsp;<input type="number" step='0.001'name="txtb1" id="txtb1" class="qty3" style ="width:60%" value=0 onclick="weight(this)"></td>
-          <!--<td>&nbsp;<input type="number" step='0.001'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:40%" value=0 onchange ="comtextfun()"></td>-->
-          <td>&nbsp;<input type="number" step='0.001'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:60%" value=0 onchange ="comtextfun()"></td>
+          <td>&nbsp;&nbsp;<input type="number" step='any'name="txtb1" id="txtb1" class="qty3" style ="width:60%" value=0 onclick="weight(this)"></td>
+          <!--<td>&nbsp;<input type="number" step='any'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:40%" value=0 onchange ="comtextfun()"></td>-->
+          <td>&nbsp;<input type="number" step='any'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:60%" value=0 onchange ="comtextfun()"></td>
         <!--  // Date:14-10-2020 Priyanshu Goradia  :: added onclick="weight(this)"; to get weight atomatically -->
-          <td>&nbsp;<input type="number" step='0.001'name="txtz1" id="txtz1" class="qty2" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
+          <td>&nbsp;<input type="number" step='any'name="txtz1" id="txtz1" class="qty2" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
           <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
           <td>
-      	&nbsp;<input type="number" step='0.001' name="txtc1" id="txtc1" class="qty1" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
+      	&nbsp;<input type="number" step='any' name="txtc1" id="txtc1" class="qty1" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
       	</td>
       </tr>
       <tr>
@@ -157,10 +157,10 @@
         <td></td>
         <td></td>
         <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
-        <td>&nbsp;<input type="number" step='0.001'name="txtz2" id="txtz2" class="qty2" style ="width:60%; background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
+        <td>&nbsp;<input type="number" step='any'name="txtz2" id="txtz2" class="qty2" style ="width:60%; background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
         <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
         <td>
-      &nbsp;<input type="number" step='0.001' name="txtc2" id="txtc2" value=0 class="qty1" style ="width:60%; background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
+      &nbsp;<input type="number" step='any' name="txtc2" id="txtc2" value='0' class="qty1" style ="width:60%; background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
     </tr>
     		</table>
         <br>

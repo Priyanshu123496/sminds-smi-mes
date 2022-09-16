@@ -157,15 +157,20 @@ class servoprogramsController extends Controller
             $rod_size     = '';
             $tempcomboval = '';   
             $programno = '';
-           return view('servo_programs.servoprograms',compact('programno','flag' ,'pending_mso','compositions', 'compo_name' , 'servo_qry' , 'rod_size' , 'tempcomboval' ));
+            $btn_name = '';
+           return view('servo_programs.servoprograms',compact('btn_name','programno','flag' ,'pending_mso','compositions', 'compo_name' , 'servo_qry' , 'rod_size' , 'tempcomboval' ));
           }   
       else
           {
             $main = $request->submit;
 
+
+
             if($main == 'Display')
               {
                     //dd($request);
+
+                    $btn_name     = $main;
                     $compo_name   = $request->compo;
                     $rod_size     = $request->newsizecmb;
                     $tempcomboval = $request->newtempcmb;
@@ -210,15 +215,218 @@ class servoprogramsController extends Controller
                     $flag = count($servo_qry);
                             
 
-                    return view('servo_programs.servoprograms', compact('programno' , 'flag','pending_mso','compositions' , 'servo_qry' , 'compo_name' , 'rod_size' , 'tempcomboval' ));        
+                    return view('servo_programs.servoprograms', compact('btn_name','programno' , 'flag','pending_mso','compositions' , 'servo_qry' , 'compo_name' , 'rod_size' , 'tempcomboval' ));        
 
               }
               //===============================================================================================
+              if($main == 'Copy')
+              {
+                //dd($request);
+                $row_count    = $request->post_row_count;
+                $btn_name     = $main;
+                $tempcomboval = $request->tempcmbto;
+
+                  if($tempcomboval == 1)
+                    {
+                        $temp1        = 27;
+                        $temp2        = 37;
+                    }
+                   
+                    if($tempcomboval == 2)
+                    {
+                        $temp1        = 37;
+                        $temp2        = 47;
+                    }
+
+              $new_rec_data =  DB::table('cc_servo2_programs')
+                                ->where('composition', $request->compoto) 
+                                ->where('rod_size', $request->sizecmbto) 
+                                ->where('min_temperature', $temp1)
+                                ->where('max_temperature', $temp2)
+                                ->orderBy('id' , 'ASC')
+                                ->get();
+
+              
+             
+
+              //  print_r($new_rec_data); exit;
+               //================================================================================
+               //copy starts here
+
+                if(count($new_rec_data) > 0)
+                {
+                for ($i = 1; $i < $row_count; $i++)
+                {
+                   //starts
+                   $vcycle_time  =   $request->cycle_time[$i] ;
+                   $vreq_length  =   $request->req_length[$i] ;
+                   $vfwd_stk     =   $request->fwd_stk[$i] ;
+         
+                   $vfwd_stk_time  = $request->fwd_stk_time[$i] ;
+                   $vfwd_dwel_time = $request->fwd_dwel_time[$i] ;
+         
+                   $vrev_stk_time  =  $request->rev_stk_time[$i] ;
+                   $vrev_dwel_time =  $request->rev_dwel_time[$i] ;
+                   $vrev_stk       =  $request->rev_stk[$i] ;
+         
+                   $vrev2_stk_time  =  $request->rev2_stk_time[$i] ;
+                   $vrev2_dwel_time = $request->rev2_dwel_time[$i] ;
+         
+                   $vrev2_stk       = $request->rev2_stk[$i] ;
+                   $vrd_cycle_time  = $request->rd_cycle_time[$i] ;
+                   $vrd_req_length  = $request->rd_req_length[$i] ;
+         
+                   $vrd_fwd_stk          = $request->rd_fwd_stk[$i] ;
+                   $vrd_fwd_stk_time     = $request->rd_fwd_stk_time[$i] ;
+                   $vrd_fwd_dwel_time    = $request->rd_fwd_dwel_time[$i] ;
+         
+                   $vrd_rev_stk_time     = $request->rd_rev_stk_time[$i] ;
+                   $vrd_rev_dwel_time    = $request->rd_rev_dwel_time[$i] ;
+         
+                   $vrd_rev_stk          =  $request->rd_rev_stk[$i] ;
+         
+                   $vrd_rev2_stk_time    = $request->rd_rev2_stk_time[$i] ;
+                   $vrd_rev2_dwel_time   = $request->rd_rev2_dwel_time[$i] ;
+         
+                   $vrd_rev2_stk         = $request->rd_rev2_stk[$i] ;
+         
+                   $vramp_up_laststep    = $request->ramp_up_laststep[$i] ;
+                   $vramp_down_laststep  = $request->ramp_down_laststep[$i] ;
+         
+                   $vswitch1             = $request->switch1[$i] ;
+                   $vswitch2             = $request->switch2[$i] ;
+                   
+                   $j = $i-1;
+                   $vservopid            = $new_rec_data[$j]->id;
+
+                   DB::table('cc_servo2_programs')
+                         ->where('id',$vservopid) 
+                         ->update([
+                                    'cycle_time' => $vcycle_time ,
+                                    'req_length' => $vreq_length ,
+                                    'fwd_stk'   => $vfwd_stk ,
+                 
+                                    'fwd_stk_time' => $vfwd_stk_time ,
+                                    'fwd_dwel_time' => $vfwd_dwel_time,
+                 
+                                     'rev_stk_time'  => $vrev_stk_time,
+                                     'rev_dwel_time' => $vrev_dwel_time,
+                                     'rev_stk' => $vrev_stk ,
+                 
+                                     'rev2_stk_time' => $vrev2_stk_time,
+                                     'rev2_dwel_time' => $vrev2_dwel_time ,
+                 
+                                     'rev2_stk' =>   $vrev2_stk ,
+                                     'rd_cycle_time' => $vrd_cycle_time,
+                                     'rd_req_length' => $vrd_req_length ,
+                 
+                                      'rd_fwd_stk'  =>  $vrd_fwd_stk ,
+                                      'rd_fwd_stk_time'  => $vrd_fwd_stk_time,
+                                      'rd_fwd_dwel_time' =>  $vrd_fwd_dwel_time ,
+                 
+                                      'rd_rev_stk_time'  =>  $vrd_rev_stk_time ,
+                                      'rd_rev_dwel_time' =>  $vrd_rev_dwel_time ,
+                 
+                                      'rd_rev_stk'  =>     $vrd_rev_stk ,
+                 
+                                      'rd_rev2_stk_time' => $vrd_rev2_stk_time,
+                                      'rd_rev2_dwel_time' => $vrd_rev2_dwel_time ,
+                                      'rd_rev2_stk' =>   $vrd_rev2_stk  ,
+                 
+                                      'ramp_up_laststep' => $vramp_up_laststep   ,
+                                      'ramp_down_laststep' => $vramp_down_laststep ,
+                 
+                                      'switch1' =>  $vswitch1, 
+                                      'switch2' => $vswitch2 
+
+                         ]);
+
+                   //ends
+               }  
+               }//if ends here
+               else
+               {
+                $qry_txt = "SELECT MAX(program_no) AS MAXPRONO FROM cc_servo2_programs";                  
+
+                $max_rec_data =  DB::select(DB::raw($qry_txt));  
+                $MAXPRONO     =  $max_rec_data[0]->MAXPRONO; 
+                $NewProNo     =  $MAXPRONO + 1 ;
+                
+                $New_compo    = $request->compoto;
+                $New_rod_size = $request->sizecmbto;
+                $New_min_temp = $temp1;
+                $New_max_temp = $temp2;
+                
+
+                for ($i = 1; $i < $row_count; $i++)
+                {
+                   //starts
+                   $New_cycle_no = $i;
+                   $vcycle_time  =   $request->cycle_time[$i] ;
+                   $vreq_length  =   $request->req_length[$i] ;
+                   $vfwd_stk     =   $request->fwd_stk[$i] ;
+         
+                   $vfwd_stk_time  = $request->fwd_stk_time[$i] ;
+                   $vfwd_dwel_time = $request->fwd_dwel_time[$i] ;
+         
+                   $vrev_stk_time  =  $request->rev_stk_time[$i] ;
+                   $vrev_dwel_time =  $request->rev_dwel_time[$i] ;
+                   $vrev_stk       =  $request->rev_stk[$i] ;
+         
+                   $vrev2_stk_time  =  $request->rev2_stk_time[$i] ;
+                   $vrev2_dwel_time = $request->rev2_dwel_time[$i] ;
+         
+                   $vrev2_stk       = $request->rev2_stk[$i] ;
+                   $vrd_cycle_time  = $request->rd_cycle_time[$i] ;
+                   $vrd_req_length  = $request->rd_req_length[$i] ;
+         
+                   $vrd_fwd_stk          = $request->rd_fwd_stk[$i] ;
+                   $vrd_fwd_stk_time     = $request->rd_fwd_stk_time[$i] ;
+                   $vrd_fwd_dwel_time    = $request->rd_fwd_dwel_time[$i] ;
+         
+                   $vrd_rev_stk_time     = $request->rd_rev_stk_time[$i] ;
+                   $vrd_rev_dwel_time    = $request->rd_rev_dwel_time[$i] ;
+         
+                   $vrd_rev_stk          =  $request->rd_rev_stk[$i] ;
+         
+                   $vrd_rev2_stk_time    = $request->rd_rev2_stk_time[$i] ;
+                   $vrd_rev2_dwel_time   = $request->rd_rev2_dwel_time[$i] ;
+         
+                   $vrd_rev2_stk         = $request->rd_rev2_stk[$i] ;
+         
+                   $vramp_up_laststep    = $request->ramp_up_laststep[$i] ;
+                   $vramp_down_laststep  = $request->ramp_down_laststep[$i] ;
+         
+                   $vswitch1             = $request->switch1[$i] ;
+                   $vswitch2             = $request->switch2[$i] ;
+
+                   DB::insert('insert into cc_servo2_programs(program_no , composition , rod_size , min_temperature ,	max_temperature , cycle_no , cycle_time, 	req_length , 	fwd_stk , fwd_stk_time , fwd_dwel_time , rev_stk_time , rev_dwel_time , rev_stk , rev2_stk_time , rev2_dwel_time , rev2_stk , rd_cycle_time , 	rd_req_length ,rd_fwd_stk , rd_fwd_stk_time	 , 	rd_fwd_dwel_time , 	rd_rev_stk_time , 	rd_rev_dwel_time , rd_rev_stk , rd_rev2_stk_time , rd_rev2_dwel_time , rd_rev2_stk , ramp_up_laststep , ramp_down_laststep , switch1 , switch2
+                    )
+                    values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                  [$NewProNo , $New_compo , $New_rod_size , $New_min_temp , $New_max_temp , $New_cycle_no ,  $vcycle_time ,  $vreq_length , $vfwd_stk , $vfwd_stk_time ,
+                  $vfwd_dwel_time ,$vrev_stk_time  ,$vrev_dwel_time , $vrev_stk , $vrev2_stk_time , $vrev2_dwel_time ,
+                  $vrev2_stk , $vrd_cycle_time , $vrd_req_length , $vrd_fwd_stk , $vrd_fwd_stk_time , $vrd_fwd_dwel_time ,
+                  $vrd_rev_stk_time  , $vrd_rev_dwel_time  , $vrd_rev_stk  , $vrd_rev2_stk_time  ,$vrd_rev2_dwel_time ,
+                  $vrd_rev2_stk  , $vramp_up_laststep  , $vramp_down_laststep , $vswitch1 ,
+                  $vswitch2 ]);  
+                }
+      
+                  
+               } 
+               
+               //copy ends here
+
+               return \App::make('redirect')->back();
+              }
+              //====================================================================================
+
+              //====================================================================================
               if($main == 'Update')
               {
 
 
                 $row_count = $request->post_row_count;
+                $btn_name     = $main;
 
                 for ($i = 1; $i < $row_count; $i++)
                 {
@@ -313,10 +521,11 @@ class servoprogramsController extends Controller
 
               if($main = 'Save')
               {
-                
+                        $btn_name     = $main;
                         $compo_name   = $request->compo;
                         $rod_size     = $request->newsizecmb;
                         $tempcomboval = $request->newtempcmb;
+
                         if($tempcomboval == 1)
                         {
                             $temp1        = 27;

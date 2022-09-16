@@ -26,6 +26,235 @@ use Auth;
 */
 class meltingController extends Controller
 {
+    //======================================================================================
+    //melting_sv_set
+    //Anjali Omkar:15-09-2022:Added route for melting sv set  screen
+    public function melting_sv_set_tlist(request $request)
+    {
+      if($request->isMethod('get'))    
+      {
+        $pending_mso  = 0;
+        $fromdate = ''; 
+        $todate   = '';
+        $current_date = date('Y-m-d');
+
+        $qry_txt = "SELECT * FROM  melting_sv_set_t  WHERE date(`created_at`) = '".$current_date."'";
+
+                
+        $qry_txt.=" ORDER BY id DESC";
+
+        $sv_qry =  DB::select(DB::raw($qry_txt));                                      
+        return view('melting.melting_sv_set_tlist', compact('sv_qry','pending_mso' , 'fromdate' , 'todate'));
+      }
+      else
+      {
+        $pending_mso  = 0;
+        $fromdate = $request->from;
+        $todate   = $request->to;
+        $qry_txt = "SELECT * FROM  melting_sv_set_t  WHERE 1";
+
+        if($fromdate != '' && $todate != '')
+        {
+        $qry_txt.=  " AND date(`created_at`) BETWEEN '".$fromdate."' AND '".$todate."' ";
+        }
+        
+        $qry_txt.= " ORDER BY id DESC";
+
+        $sv_qry =  DB::select(DB::raw($qry_txt));                                      
+        return view('melting.melting_sv_set_tlist', compact('sv_qry','pending_mso' , 'fromdate' , 'todate'));
+      }
+    }
+    //=======================================================================================
+  
+    //melting_sv_set
+    //Anjali Omkar:09-09-2022:Added route for melting sv set  screen
+    public function melting_sv_set_t(request $request)
+    {
+      $pending_mso  = 0;
+      
+      $compositions = DB::table('compositions')
+                      ->get();
+      if($request->isMethod('get'))    
+        {
+             $m_data =  DB::table('melting')
+             ->where('status', 'started')
+             ->get();
+
+                    $master_data     = DB::table('melting_sv_set_m')
+                                      ->where('composition', $m_data[0]->Grade)                                                             
+                                      ->get();
+                    $mcounter        = count($master_data);  
+                    
+                    $compo_name      = $m_data[0]->Grade;
+
+                    $test_qry        = "SELECT COUNT(id) AS Counter FROM melting_sv_set_t 
+                                         WHERE  composition ='".$compo_name."'";
+                    $check_trs_data  = DB::select(DB::raw($test_qry));  
+                    
+                    $lcounter = 0;
+                   
+                    $flag     = $check_trs_data[0]->Counter;                  
+                   
+                    if($flag > 0)
+                    {
+                          $findmaxidqry  = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_sv_set_t` WHERE composition ='".$compo_name."'"));
+                          $fetched_maxid = $findmaxidqry[0]->MAXID; 
+      
+                          $latest_set_value_trs_data = DB::table('melting_sv_set_t')
+                                                      ->where('id',$fetched_maxid)
+                                                      ->get();
+                          $lcounter =  count($latest_set_value_trs_data)  ;                          
+                    }
+                    else
+                    {
+                          $latest_set_value_trs_data = 0;
+                    }         
+
+                    $btn_name     = '';
+
+             return view('melting.melting_sv_set_trs', compact('master_data' , 'mcounter','lcounter','flag' ,'latest_set_value_trs_data' , 'btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name'));    
+        } 
+      else
+        {
+              error_reporting(0);
+              $main = $request->submit;
+
+              //dd($request);
+
+             /*  if($main == 'Display')
+                  {
+                    $compo_name = $request->compo;
+                    $rod_size   = $request->newsizecmb;
+                    $btn_name   = $main;
+                    $flag = 0;
+                    $mcounter = 0;
+
+                    $m_data = DB::table('melting_sv_set_m')
+                              ->where('composition', $compo_name)
+                              ->where('size' , $rod_size)                                 
+                              ->get();
+                    $mcounter  = count($m_data);          
+
+                    $test_qry = "SELECT COUNT(id) AS Counter FROM melting_sv_set_t 
+                                  WHERE  composition ='".$compo_name."' AND size = ".$rod_size;
+                    $check_trs_data = DB::select(DB::raw($test_qry));  
+                    
+                    $lcounter = 0;
+                   
+                    $flag = $check_trs_data[0]->Counter;                  
+                   
+                    if($flag > 0)
+                    {
+                          $findmaxidqry  = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_sv_set_t` WHERE composition ='".$compo_name."' AND size = ".$rod_size));
+                          $fetched_maxid = $findmaxidqry[0]->MAXID; 
+      
+                          $latest_set_value_trs_data = DB::table('melting_sv_set_t')
+                                                      ->where('id',$fetched_maxid)
+                                                      ->get();
+                          $lcounter =  count($latest_set_value_trs_data)  ;                          
+                    }
+                    else
+                    {
+                          $latest_set_value_trs_data = 0;
+                    }         
+
+                    return view('melting.melting_sv_set_trs', compact('mcounter','lcounter' ,'flag' ,'latest_set_value_trs_data' ,'btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name', 'rod_size'));    
+                    
+                  } */
+              
+              if($main == 'Save')
+                  {
+                    $m_data =  DB::table('melting')
+                    ->where('status', 'started')
+                    ->get();
+                    
+                    $compo_name = $request->compo;
+                   // $rod_size   = $request->newsizecmb;
+                    $castingid  = $m_data[0]->id;
+                    $btn_name   = $main;
+                    $set_value  = $request->set_value ; 
+
+                    DB::insert('insert into melting_sv_set_t(castingid , composition,set_value)
+                    values(?,?,?)',[ $castingid , $compo_name, $set_value]);
+
+                    return \App::make('redirect')->back(); 
+                  }     
+
+                 
+
+        }             
+
+    }
+
+    ///=======================================================================================================
+
+    //Anjali Omkar:09-09-2022:Added route for melting sv set  screen
+    public function melting_sv_set(request $request)
+    {
+      $pending_mso  = 0;
+
+      $compositions = DB::table('compositions')
+      ->get();      
+
+      if($request->isMethod('get'))
+          {
+            
+            $m_data  = DB::table('compositions')
+                      ->leftjoin('melting_sv_set_m', 'compositions.compo_name' , '=' , 'melting_sv_set_m.composition')
+                      ->select('compositions.compo_name', 'melting_sv_set_m.set_value' )
+                      ->get();
+
+            
+             $compo_name   = '';
+             $rod_size     = '';
+             $btn_name     = '';
+             return view('melting.melting_sv_set', compact('btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name', 'rod_size'));    
+          }  
+      else{
+             //dd($request);
+             $main = $request->submit;
+
+            
+             if($main== 'Save')  
+               {
+                //dd($request);
+                $btn_name   = $main;
+                 $counter = count($request->compo); 
+               // $compo_name = $request->compo;
+               // $rod_size   = $request->newsizecmb;
+               // $set_value  = $request->set_value ; 
+                for($i = 1 ; $i <= $counter ; $i++)
+                {
+                      $compo_name = $request->compo[$i];
+                      $set_value  = $request->set_value[$i];
+
+                      $m_data = DB::table('melting_sv_set_m')
+                      ->where('composition', $compo_name )                      
+                      ->get(); 
+
+                      if(count($m_data)<= 0)
+                      {
+                        DB::insert('insert into melting_sv_set_m(composition,set_value)
+                            values(?,?)',[$compo_name  , $set_value]);
+                      }
+                      else
+                      {
+                        date_default_timezone_set('Asia/Calcutta'); 
+                        $updated_at = date("Y-m-d,h:m:s");
+                        DB::table('melting_sv_set_m')
+                              ->where('composition',$compo_name)                         
+                              ->update(['set_value' => $set_value , 'updated_at' => $updated_at ]);
+                      }  
+                }  
+                  return \App::make('redirect')->back();
+
+               }     
+
+             
+          }    
+    }
+    //==============================================================================
+
     //function for melting material weight
     public function meltingwt (request $request)
     {
@@ -520,7 +749,7 @@ class meltingController extends Controller
                                                       ->where('melting_no', $casting_id)                                  
                                                       ->get(); 
 
-                          $Total_Kg_Casted_Manual  = $casted_wt_Manual_latest[0]->coil_wt ;  
+                          $Total_Kg_Casted_Manual  = $casted_wt_Manual_latest[0]->total_kg_casted_manual ;  
 
               			      $D_C_die_Size_1 = $melting->die_Size_1;
               			      $D_C_die_Size_2 = $melting->die_Size_2;

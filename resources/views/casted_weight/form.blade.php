@@ -16,15 +16,7 @@ body{
 </h1>
 </center>
 </div>
-<script>
 
-//Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number 	
-$(document).ready(function(){
-showUser(document.getElementById('melting_id'));
-getcoilnumber(document.getElementById('melting_id').value);
-});
-
-</script>
 
 <div class="table responsive">
 <div style="float:left;width:200px; height:100%;backgrund:pink;border:0">
@@ -103,6 +95,25 @@ getcoilnumber(document.getElementById('melting_id').value);
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
+<script>
+
+//Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number
+
+/* $(document).ready(function(){
+alert('in');
+showUser(document.getElementById('melting_id'));
+getcoilnumber(document.getElementById('melting_id').value);
+}); */
+
+//Anjali Omkar : 13/09/2022 :SMI-134 - display coil number of selected casting number 
+//jquery code not working changed to js code
+
+window.addEventListener('load', (event) => {
+	showUser(document.getElementById('melting_id'));
+	getcoilnumber(document.getElementById('melting_id').value);
+});
+
+</script>
 <script>
 
 //Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number and set max value of coil number by Ajax call
