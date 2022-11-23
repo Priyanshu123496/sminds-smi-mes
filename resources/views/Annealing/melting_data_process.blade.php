@@ -8,31 +8,31 @@
 }
 
 
-@media (min-width: 768px) 
+@media (min-width: 768px)
  {
       form {
                text-align:center;
-               margin: 0 auto; 
+               margin: 0 auto;
                width:450px;
                min-height:2000px;
 
 
                }
-              
+
 
       input[type="text"]{
-         
+
          margin-top:10px;
       }
 
 }
 
 /* styles for browsers less than 768px; */
-@media (max-width: 767px) 
+@media (max-width: 767px)
 {
   form {
       text-align:left;
-      margin: 0 auto; 
+      margin: 0 auto;
       width:auto;
       min-height:2000px;
 
@@ -46,7 +46,7 @@
 }
 
 </style>
-<?php 
+<?php
 $WATER_OUTLET_TEMPERATURE_1 = $sql_casting_water_parameters[0]->WATER_OUTLET_TEMPERATURE_1;
 $WATER_OUTLET_TEMPERATURE_2 = $sql_casting_water_parameters[0]->WATER_OUTLET_TEMPERATURE_2;
 $WATER_OUTLET_TEMPERATURE_3 = $sql_casting_water_parameters[0]->WATER_OUTLET_TEMPERATURE_3;
@@ -67,8 +67,8 @@ $WEIGHT_6 = round($sql_weight_of_casted_wire[0]->WEIGHT_6,1);
 $WEIGHT_7 = round($sql_weight_of_casted_wire[0]->WEIGHT_7,1);
 $WEIGHT_8 = round($sql_weight_of_casted_wire[0]->WEIGHT_8,1);
 
-//Anjali Omkar:11-05-2022: Calculate the total weight in blade instead of table column value 
-//$TOTAL_WEIGHT = round($sql_weight_of_casted_wire[0]->TOTAL_WEIGHT,1 );// 
+//Anjali Omkar:11-05-2022: Calculate the total weight in blade instead of table column value
+//$TOTAL_WEIGHT = round($sql_weight_of_casted_wire[0]->TOTAL_WEIGHT,1 );//
 
 $TOTAL_WEIGHT = $WEIGHT_1 + $WEIGHT_2 + $WEIGHT_3 + $WEIGHT_4 + $WEIGHT_5 + $WEIGHT_6 + $WEIGHT_7 + $WEIGHT_8;
 
@@ -96,9 +96,9 @@ for($i = 1;$i<9;$i++)
     $FURNACE_PV_TOP    = $sql3[0]->FURNACE_PV;
     $MOLTEN_SV         = $sql3[0]->MOLTEN_SV;
     $FURNACE_PV_BOTTOM = $sql3[0]->MOLTEN_PV;
-   
+
     $time_stamp        = $sql3[0]->TIME_MTD;
-    $WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;    
+    $WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;
 
 	$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
 
@@ -111,10 +111,18 @@ for($i = 1;$i<9;$i++)
 		$status = "Casting of batch no:".$Batch_No." is over";
 	}
 
-	$status.= " and casted weight is ".$manual_casted_weight[0]->total_kg_casted_manual;
+ if(count($manual_casted_weight) > 0)
+ {
+ $manual_casted_weight = $manual_casted_weight[0]->total_kg_casted_manual;
+}
+ else {
+   $manual_casted_weight = 0;
+ }
+
+	$status.= " and casted weight is ".$manual_casted_weight;
 
 	$MoltenSVPV_difference = abs($MOLTEN_SV - $FURNACE_PV_BOTTOM);
-	
+
 
 ?>
 <div class='container-fluid'>
@@ -126,14 +134,14 @@ for($i = 1;$i<9;$i++)
 <font size='5px'><b>Melting Production Data</b></font><br><br>
 <font size='5px'>Timestamps : <?php echo $time_stamp;?></font>
 </center>
-<br>   
+<br>
 
 <div  class='table-responsive' style='width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;padding:0px'>
     <table id='example2' class='table table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
 								<tr>
 									<td colspan='3'><?php echo $status;?><br>Melting Batch_No  <?php echo $batch_last; ?>(<?php echo $last_compo; ?>) has Total_Kg_Melted <?php echo $last_Total_Kg_Melted; ?> . </td>
-									
-									
+
+
 								</tr>
 								<tr>
 									<td>MOLTEN <br>TEMP TOP(°C) SV & PV</td>
@@ -144,12 +152,12 @@ for($i = 1;$i<9;$i++)
 									<td><label><?php echo $FURNACE_SV." | ". $FURNACE_PV_TOP?></label></td>
 									<td><label><?php echo $MOLTEN_SV." | ". $FURNACE_PV_BOTTOM;?></label></td>
 									<td><label><?php echo $WATER_INLET_TEMPERATURE;?></label></td>
-									
-									
+
+
 									<!--<td><label>FT</label></td>-->
 								</tr>
 	</table>
-</div>  
+</div>
 <br>
 
 						<table id='example3' class='table table-bordered table-fixed-header table-hover table-responsive '  >
@@ -219,15 +227,15 @@ for($i = 1;$i<9;$i++)
 					   </table>
 
 					   <?php
-					  if($CASTING_STATUS == 1  &&  $MoltenSVPV_difference > 20) 
+					  if($CASTING_STATUS == 1  &&  $MoltenSVPV_difference > 20)
 						{
 							?>
 						<div class='alert-danger' style='font-size:15px'>MOLTEN TEMP BOTTOM SV & PV difference has exceeded than 20</div>
-							<?php		
+							<?php
 						}
 						?>
-                     
-</form>   
+
+</form>
 </div>
 
 @stop

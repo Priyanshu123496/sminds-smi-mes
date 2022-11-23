@@ -31,19 +31,19 @@ class meltingController extends Controller
     //Anjali Omkar:15-09-2022:Added route for melting sv set  screen
     public function melting_sv_set_tlist(request $request)
     {
-      if($request->isMethod('get'))    
+      if($request->isMethod('get'))
       {
         $pending_mso  = 0;
-        $fromdate = ''; 
+        $fromdate = '';
         $todate   = '';
         $current_date = date('Y-m-d');
 
         $qry_txt = "SELECT * FROM  melting_sv_set_t  WHERE date(`created_at`) = '".$current_date."'";
 
-                
+
         $qry_txt.=" ORDER BY id DESC";
 
-        $sv_qry =  DB::select(DB::raw($qry_txt));                                      
+        $sv_qry =  DB::select(DB::raw($qry_txt));
         return view('melting.melting_sv_set_tlist', compact('sv_qry','pending_mso' , 'fromdate' , 'todate'));
       }
       else
@@ -57,132 +57,98 @@ class meltingController extends Controller
         {
         $qry_txt.=  " AND date(`created_at`) BETWEEN '".$fromdate."' AND '".$todate."' ";
         }
-        
+
         $qry_txt.= " ORDER BY id DESC";
 
-        $sv_qry =  DB::select(DB::raw($qry_txt));                                      
+        $sv_qry =  DB::select(DB::raw($qry_txt));
         return view('melting.melting_sv_set_tlist', compact('sv_qry','pending_mso' , 'fromdate' , 'todate'));
       }
     }
     //=======================================================================================
-  
+
     //melting_sv_set
     //Anjali Omkar:09-09-2022:Added route for melting sv set  screen
     public function melting_sv_set_t(request $request)
     {
+      error_reporting(0);
       $pending_mso  = 0;
-      
+
       $compositions = DB::table('compositions')
                       ->get();
-      if($request->isMethod('get'))    
+      if($request->isMethod('get'))
         {
-             $m_data =  DB::table('melting')
+             $m_data =  DB::table('melting_batch_wt')
              ->where('status', 'started')
              ->get();
 
                     $master_data     = DB::table('melting_sv_set_m')
-                                      ->where('composition', $m_data[0]->Grade)                                                             
+                                      ->where('composition', $m_data[0]->compo)
                                       ->get();
-                    $mcounter        = count($master_data);  
-                    
-                    $compo_name      = $m_data[0]->Grade;
+                    $mcounter        = count($master_data);
 
-                    $test_qry        = "SELECT COUNT(id) AS Counter FROM melting_sv_set_t 
+                    $compo_name      = $m_data[0]->compo;
+
+                    $test_qry        = "SELECT COUNT(id) AS Counter FROM melting_sv_set_t
                                          WHERE  composition ='".$compo_name."'";
-                    $check_trs_data  = DB::select(DB::raw($test_qry));  
-                    
+                    $check_trs_data  = DB::select(DB::raw($test_qry));
+
                     $lcounter = 0;
-                   
-                    $flag     = $check_trs_data[0]->Counter;                  
-                   
+
+                    $flag     = $check_trs_data[0]->Counter;
+
                     if($flag > 0)
                     {
                           $findmaxidqry  = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_sv_set_t` WHERE composition ='".$compo_name."'"));
-                          $fetched_maxid = $findmaxidqry[0]->MAXID; 
-      
+                          $fetched_maxid = $findmaxidqry[0]->MAXID;
+
                           $latest_set_value_trs_data = DB::table('melting_sv_set_t')
                                                       ->where('id',$fetched_maxid)
                                                       ->get();
-                          $lcounter =  count($latest_set_value_trs_data)  ;                          
+                          $lcounter =  count($latest_set_value_trs_data)  ;
                     }
                     else
                     {
                           $latest_set_value_trs_data = 0;
-                    }         
+                    }
 
                     $btn_name     = '';
 
-             return view('melting.melting_sv_set_trs', compact('master_data' , 'mcounter','lcounter','flag' ,'latest_set_value_trs_data' , 'btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name'));    
-        } 
+             return view('melting.melting_sv_set_trs', compact('master_data' , 'mcounter','lcounter','flag' ,'latest_set_value_trs_data' , 'btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name'));
+        }
       else
         {
               error_reporting(0);
               $main = $request->submit;
 
-              //dd($request);
-
-             /*  if($main == 'Display')
-                  {
-                    $compo_name = $request->compo;
-                    $rod_size   = $request->newsizecmb;
-                    $btn_name   = $main;
-                    $flag = 0;
-                    $mcounter = 0;
-
-                    $m_data = DB::table('melting_sv_set_m')
-                              ->where('composition', $compo_name)
-                              ->where('size' , $rod_size)                                 
-                              ->get();
-                    $mcounter  = count($m_data);          
-
-                    $test_qry = "SELECT COUNT(id) AS Counter FROM melting_sv_set_t 
-                                  WHERE  composition ='".$compo_name."' AND size = ".$rod_size;
-                    $check_trs_data = DB::select(DB::raw($test_qry));  
-                    
-                    $lcounter = 0;
-                   
-                    $flag = $check_trs_data[0]->Counter;                  
-                   
-                    if($flag > 0)
-                    {
-                          $findmaxidqry  = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_sv_set_t` WHERE composition ='".$compo_name."' AND size = ".$rod_size));
-                          $fetched_maxid = $findmaxidqry[0]->MAXID; 
-      
-                          $latest_set_value_trs_data = DB::table('melting_sv_set_t')
-                                                      ->where('id',$fetched_maxid)
-                                                      ->get();
-                          $lcounter =  count($latest_set_value_trs_data)  ;                          
-                    }
-                    else
-                    {
-                          $latest_set_value_trs_data = 0;
-                    }         
-
-                    return view('melting.melting_sv_set_trs', compact('mcounter','lcounter' ,'flag' ,'latest_set_value_trs_data' ,'btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name', 'rod_size'));    
-                    
-                  } */
               
+
               if($main == 'Save')
                   {
-                    $m_data =  DB::table('melting')
+                    $master_data     = DB::table('melting_sv_set_m')
+                                      ->where('composition', $m_data[0]->compo)
+                                      ->get();
+                    $mcounter        = count($master_data);
+
+                    $m_data =  DB::table('melting_batch_wt')
                     ->where('status', 'started')
                     ->get();
-                    
+
+
                     $compo_name = $request->compo;
                    // $rod_size   = $request->newsizecmb;
-                    $castingid  = $m_data[0]->id;
+                    $melting_batch_no  = $m_data[0]->batch_no;
                     $btn_name   = $main;
-                    $set_value  = $request->set_value ; 
+                    $set_value  = $request->set_value ;
 
-                    DB::insert('insert into melting_sv_set_t(castingid , composition,set_value)
-                    values(?,?,?)',[ $castingid , $compo_name, $set_value]);
+                    DB::insert('insert into melting_sv_set_t(melting_batch_no , composition,set_value)
+                    values(?,?,?)',[ $melting_batch_no , $compo_name, $set_value]);
 
-                    return \App::make('redirect')->back(); 
-                  }     
+                    return \App::make('redirect')->back();
+                  }
 
-                 
 
-        }             
+
+        }
 
     }
 
@@ -194,43 +160,43 @@ class meltingController extends Controller
       $pending_mso  = 0;
 
       $compositions = DB::table('compositions')
-      ->get();      
+      ->get();
 
       if($request->isMethod('get'))
           {
-            
+
             $m_data  = DB::table('compositions')
                       ->leftjoin('melting_sv_set_m', 'compositions.compo_name' , '=' , 'melting_sv_set_m.composition')
                       ->select('compositions.compo_name', 'melting_sv_set_m.set_value' )
                       ->get();
 
-            
+
              $compo_name   = '';
              $rod_size     = '';
              $btn_name     = '';
-             return view('melting.melting_sv_set', compact('btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name', 'rod_size'));    
-          }  
+             return view('melting.melting_sv_set', compact('btn_name' , 'm_data','pending_mso', 'compositions' , 'compo_name', 'rod_size'));
+          }
       else{
              //dd($request);
              $main = $request->submit;
 
-            
-             if($main== 'Save')  
+
+             if($main== 'Save')
                {
                 //dd($request);
                 $btn_name   = $main;
-                 $counter = count($request->compo); 
+                 $counter = count($request->compo);
                // $compo_name = $request->compo;
                // $rod_size   = $request->newsizecmb;
-               // $set_value  = $request->set_value ; 
+               // $set_value  = $request->set_value ;
                 for($i = 1 ; $i <= $counter ; $i++)
                 {
                       $compo_name = $request->compo[$i];
                       $set_value  = $request->set_value[$i];
 
                       $m_data = DB::table('melting_sv_set_m')
-                      ->where('composition', $compo_name )                      
-                      ->get(); 
+                      ->where('composition', $compo_name )
+                      ->get();
 
                       if(count($m_data)<= 0)
                       {
@@ -239,19 +205,19 @@ class meltingController extends Controller
                       }
                       else
                       {
-                        date_default_timezone_set('Asia/Calcutta'); 
+                        date_default_timezone_set('Asia/Calcutta');
                         $updated_at = date("Y-m-d,h:m:s");
                         DB::table('melting_sv_set_m')
-                              ->where('composition',$compo_name)                         
+                              ->where('composition',$compo_name)
                               ->update(['set_value' => $set_value , 'updated_at' => $updated_at ]);
-                      }  
-                }  
+                      }
+                }
                   return \App::make('redirect')->back();
 
-               }     
+               }
 
-             
-          }    
+
+          }
     }
     //==============================================================================
 
@@ -304,7 +270,7 @@ class meltingController extends Controller
                    //fetching data
                    //  $crucible_no = $request->txtcruce;
                    //   $batch = $request->txtbatch;
-                     
+
                      $compo = $request->compo;
                      $c1 = $request->txtc1;
                      $c2 = $request->txtc2;
@@ -321,7 +287,7 @@ class meltingController extends Controller
                   //   $p1 = $request->txtp1;
                  //    $p2 = $request->txtp2;
 
-                     $totalc = $request->txttotal; 
+                     $totalc = $request->txttotal;
                      $totalz = $request->totalz;
                      $totalp = $request->txtptotal;
 
@@ -456,7 +422,7 @@ class meltingController extends Controller
                       else {
                         $batch = $melting_batch->batch_no + 1;
                         $row_id = $melting_batch->melting_ba_wid;
-                      } 
+                      }
                       // Nagashree-Priyanshu : 10-03-2020 added following to fix furnace no as crucible Number
                        $crucible_no = 1; //commented by Anjali Omkar : 19/08/2022 : SMI -160 : remove crucible number
                       $melting_status = "started";
@@ -504,7 +470,7 @@ class meltingController extends Controller
         $check_melting_status =  DB::table('melting_batch_wt')
                                 ->orderBy('melting_ba_wid','desc')
                                 ->first();
-        $melting_status =  $check_melting_status->status ;                        
+        $melting_status =  $check_melting_status->status ;
 
         $melting = DB::table('melting_batch_wt')
                 ->orderBy('melting_ba_wid','desc')
@@ -624,7 +590,7 @@ class meltingController extends Controller
                             ]);
           }
        // return \App::make('redirect')->back();
-       echo "<script> 
+       echo "<script>
          window.location.replace('/melting/m_index');
        </script>";
       }
@@ -682,7 +648,7 @@ class meltingController extends Controller
                   ->where('coil_no', $coil_id)
                   ->get(); */
 
-                          
+
 
         // 15-03-2020 Priyanshu : commenting the alert part
       /*  $Batch_No = $melting_batch->batch_no;
@@ -729,27 +695,27 @@ class meltingController extends Controller
 
               			      $Gas_Reading_On_M_C_STOP_time = $melting->Gas_Reading_On_M_C_STOP_time;
               			      $Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
-                          
+
                           //Anjali Omkar :22-06-2022 : SMI-145 : change variable name to Total_Kg_Casted_Sensor
                           $Total_Kg_Casted_Sensor = $coiler->TOTAL_WEIGHT;
 
-                           //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column 
+                           //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
                           $casting_status = "started";
                           $casting_row = DB::table('melting')
                                     ->where('status',$casting_status)
                                     ->get();
 
-                          $casting_id = $casting_row[0]->id;   
+                          $casting_id = $casting_row[0]->id;
 
-                                              
+
                           //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                           $casted_wt_Manual_latest = DB::table('casted_weight')
-                                                      ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual')) 
+                                                      ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual'))
                                                       ->groupBy('melting_no')
-                                                      ->where('melting_no', $casting_id)                                  
-                                                      ->get(); 
+                                                      ->where('melting_no', $casting_id)
+                                                      ->get();
 
-                          $Total_Kg_Casted_Manual  = $casted_wt_Manual_latest[0]->total_kg_casted_manual ;  
+                          $Total_Kg_Casted_Manual  = $casted_wt_Manual_latest[0]->total_kg_casted_manual ;
 
               			      $D_C_die_Size_1 = $melting->die_Size_1;
               			      $D_C_die_Size_2 = $melting->die_Size_2;
@@ -925,7 +891,7 @@ class meltingController extends Controller
 
                      $total_qty        = $coiler->TOTAL_WEIGHT;
                      $total_qty_Manual = $request->total_qty_manual;
-                     
+
 
                       $rod1 = $request->rod1;
                       $rod2 = $request->rod2;
@@ -1019,7 +985,7 @@ class meltingController extends Controller
                                   //echo $compo;
                                   $compo_substr = substr($newcompo,0,4);
 
-                                  
+
                                   DB::table('servo_latest_loaded')
                                   ->where('switch1',$sw1_param)
                                   ->where('switch2',$sw2_param)
@@ -1055,8 +1021,8 @@ class meltingController extends Controller
                                                                            $rod4,$dia4,$new4,$rod5,$dia5,$new5,
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
                                                                             $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID]);
-                
-                 exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);                                                            
+
+                 exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
 					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
 								 exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
                                   if($ret == 2000 || $ret == 3000)
@@ -1206,23 +1172,23 @@ class meltingController extends Controller
                                     ->where('status',$casting_status)
                                     ->get();
 
-                        $casting_id = $casting_row[0]->id;   
+                        $casting_id = $casting_row[0]->id;
 
-                                              
+
                         //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                         $casted_wt_Manual_latest = DB::table('casted_weight')
-                                                  ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual')) 
+                                                  ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual'))
                                                   ->groupBy('melting_no')
-                                                  ->where('melting_no', $casting_id)                                  
-                                                  ->get(); 
+                                                  ->where('melting_no', $casting_id)
+                                                  ->get();
 
-                        $total_kg_casted_manual  = $casted_wt_Manual_latest[0]->coil_wt ; 
+                        $total_kg_casted_manual  = $casted_wt_Manual_latest[0]->coil_wt ;
 
 
                         DB::table('melting')
                           ->where('id',$casting_id)
                           ->update([
-                                  'Total_Kg_Casted' => $total_kg_casted, 
+                                  'Total_Kg_Casted' => $total_kg_casted,
                                   'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                                   'status' => "completed" , 'M_C_Stop_time' => now()]);
                         // 22-03-2020 Nagashree : coiler counters reset python

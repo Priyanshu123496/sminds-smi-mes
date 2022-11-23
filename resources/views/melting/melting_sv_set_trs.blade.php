@@ -23,15 +23,15 @@
 <div class="userflex-container">
 
     <div>
-    <label style='font-weight: normal;font-size: 13px;'>Composition :</label>    
+    <label style='font-weight: normal;font-size: 13px;'>Composition :</label>
 
-    <input type="text"  name="compo"  id="compo"   value="<?php echo $m_data[0]->Grade ; ?>"   readonly class="form-control input-sm" >
+    <input type="text"  name="compo"  id="compo"   value="<?php echo $m_data[0]->compo ; ?>"   readonly class="form-control input-sm" >
     </div>
 
- 
+
 <div>
 <label style='font-weight: normal;font-size: 13px;'>Set Value :&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
-<input type='number'  name="set_value" id='set_value' step='any' min='1' value="<?php if($flag > 0){ echo $latest_set_value_trs_data[0]->set_value;} else if($mcounter > 0){ echo $m_data[0]->set_value; } else {echo 0;}?>" class="form-control input-sm" >
+<input type='number'  name="set_value" id='set_value' step='any' min='1' value="<?php if($flag > 0){ echo $latest_set_value_trs_data[0]->set_value;} else if($mcounter > 0){ echo $master_data[0]->set_value; } else {echo 0;}?>" class="form-control input-sm" >
 </div>
 
 
@@ -52,7 +52,7 @@ function validateSetVal()
          {
             alert('Please enter valid set value');
             document.getElementById('set_value').value = 0;
-            return false; 
+            return false;
         }
         else
         {
@@ -65,7 +65,7 @@ function validateSetVal()
 @stop
 @section('js')
 
-  
+
     <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
     <script src="{{asset('js/tab.js')}}"></script>
 
