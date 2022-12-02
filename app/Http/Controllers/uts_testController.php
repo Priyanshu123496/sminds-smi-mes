@@ -372,7 +372,7 @@ public function getutsvalues(Request $request)//getting weight data from to weig
 
         public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
         {
-         // $out[0] = 46;
+          //$out[0] = 46;
            exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
           	$i = $out[0];
           	//echo $i."<br>";

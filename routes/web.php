@@ -198,6 +198,7 @@ Route::group(['middleware' => ['auth']], function ()
           //Anjali Omkar : 12-09-2022 :Added route for melting sv set  screen transaction
           Route::match(['get', 'post'], 'melting_sv_set_t', 'meltingController@melting_sv_set_t')->middleware('AdminAnalyst');
           Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist')->middleware('AdminAnalyst');
+          Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list')->middleware('AdminAnalyst');
 
           });
 

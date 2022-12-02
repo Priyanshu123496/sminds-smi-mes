@@ -1478,177 +1478,220 @@ else {
 
           //echo $year; // 2015-2016
           $r_id = dechex($inv)."-".$year_wo_hyphen;
-          $request_xml='<ENVELOPE>
-                         <HEADER>
-                          <TALLYREQUEST>Import Data</TALLYREQUEST>
-                         </HEADER>
-                         <BODY>
-                          <IMPORTDATA>
-                           <REQUESTDESC>
-                            <REPORTNAME>Vouchers</REPORTNAME>
-                            <STATICVARIABLES>
-                             <SVCURRENTCOMPANY>Dummy SMI</SVCURRENTCOMPANY>
-                            </STATICVARIABLES>
-                           </REQUESTDESC>
-                           <REQUESTDATA>
-                            <TALLYMESSAGE xmlns:UDF="TallyUDF">
-                             <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
-                              <ADDRESS.LIST TYPE="String">
-                               <ADDRESS>'.$sun_data[0]->Address.'</ADDRESS>
-                               <ADDRESS>'.$sun_data[0]->city.'</ADDRESS>
-                               <ADDRESS>'.$sun_data[0]->state.'-'.$sun_data[0]->pincode.'</ADDRESS>
-                               <ADDRESS>'.$sun_data[0]->country.'</ADDRESS>
-                              </ADDRESS.LIST>
-                              <BASICBUYERADDRESS.LIST TYPE="String">
-                               <BASICBUYERADDRESS>'.$sun_data[0]->Address.'</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>'.$sun_data[0]->city.'</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>'.$sun_data[0]->state.'-'.$sun_data[0]->pincode.'</BASICBUYERADDRESS>
-                               <BASICBUYERADDRESS>'.$sun_data[0]->country.'</BASICBUYERADDRESS>
-                              </BASICBUYERADDRESS.LIST>
-                              <OLDAUDITENTRYIDS.LIST TYPE="Number">
-                               <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
-                              </OLDAUDITENTRYIDS.LIST>
-                              <DATE>'.date('Ymd',strtotime($date)).'</DATE>
-                              <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'</GUID>
-                              <STATENAME>'.$sun_data[0]->state.'</STATENAME>
-                              <COUNTRYOFRESIDENCE>'.$sun_data[0]->country.'</COUNTRYOFRESIDENCE>
-                              <PARTYGSTIN>'.$sun_data[0]->GST.'</PARTYGSTIN>
-                              <CLASSNAME>Default Voucher Class</CLASSNAME>
-                              <PARTYNAME>'.$sun_data[0]->party_name.'</PARTYNAME>
-                              <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
-                              <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
-                              <VOUCHERNUMBER>SMI/'.$inv.'/'.$year.'</VOUCHERNUMBER>
-                              <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
-                              <BASICBASEPARTYNAME>'.$sun_data[0]->party_name.'</BASICBASEPARTYNAME>
-                              <CSTFORMISSUETYPE/>
-                              <CSTFORMRECVTYPE/>
-                              <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
-                              <PLACEOFSUPPLY>'.$sun_data[0]->state.'</PLACEOFSUPPLY>
-                              <CONSIGNEEGSTIN>'.$sun_data[0]->GST.'</CONSIGNEEGSTIN>
-                              <BASICSHIPPEDBY>'.$transport.'</BASICSHIPPEDBY>
-                              <BASICBUYERNAME>'.$sun_data[0]->party_name.'</BASICBUYERNAME>
-                              <BASICFINALDESTINATION>'.$booking.'</BASICFINALDESTINATION>
-                              <BASICSHIPVESSELNO>'.$veh_no.'</BASICSHIPVESSELNO>
-                              <BASICDATETIMEOFINVOICE>'.date('d-M-Y',strtotime($date)).' at'.date('H:i').'</BASICDATETIMEOFINVOICE>
-                              <BASICDATETIMEOFREMOVAL>'.date('d-M-Y',strtotime($date)).' at'.date('H:i').'</BASICDATETIMEOFREMOVAL>
-                              <VCHGSTCLASS/>
-                              <CONSIGNEEPINNUMBER>'.$sun_data[0]->pincode.'</CONSIGNEEPINNUMBER>
-                              <CONSIGNEESTATENAME>'.$sun_data[0]->state.'</CONSIGNEESTATENAME>
-                              <ENTEREDBY>super</ENTEREDBY>
-                              <DIFFACTUALQTY>No</DIFFACTUALQTY>
-                              <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
-                              <ASORIGINAL>No</ASORIGINAL>
-                              <AUDITED>No</AUDITED>
-                              <FORJOBCOSTING>No</FORJOBCOSTING>
-                              <ISOPTIONAL>No</ISOPTIONAL>
-                              <EFFECTIVEDATE>'.date('Ymd',strtotime($date)).'</EFFECTIVEDATE>
-                              <USEFOREXCISE>No</USEFOREXCISE>
-                              <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
-                              <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
-                              <USEFORINTEREST>No</USEFORINTEREST>
-                              <USEFORGAINLOSS>No</USEFORGAINLOSS>
-                              <USEFORGODOWNTRANSFER>No</USEFORGODOWNTRANSFER>
-                              <USEFORCOMPOUND>No</USEFORCOMPOUND>
-                              <USEFORSERVICETAX>No</USEFORSERVICETAX>
-                              <ISEXCISEVOUCHER>No</ISEXCISEVOUCHER>
-                              <EXCISETAXOVERRIDE>No</EXCISETAXOVERRIDE>
-                              <USEFORTAXUNITTRANSFER>No</USEFORTAXUNITTRANSFER>
-                              <IGNOREPOSVALIDATION>No</IGNOREPOSVALIDATION>
-                              <EXCISEOPENING>No</EXCISEOPENING>
-                              <USEFORFINALPRODUCTION>No</USEFORFINALPRODUCTION>
-                              <ISTDSOVERRIDDEN>No</ISTDSOVERRIDDEN>
-                              <ISTCSOVERRIDDEN>No</ISTCSOVERRIDDEN>
-                              <ISTDSTCSCASHVCH>No</ISTDSTCSCASHVCH>
-                              <INCLUDEADVPYMTVCH>No</INCLUDEADVPYMTVCH>
-                              <ISSUBWORKSCONTRACT>No</ISSUBWORKSCONTRACT>
-                              <ISVATOVERRIDDEN>No</ISVATOVERRIDDEN>
-                              <IGNOREORIGVCHDATE>No</IGNOREORIGVCHDATE>
-                              <ISVATPAIDATCUSTOMS>No</ISVATPAIDATCUSTOMS>
-                              <ISDECLAREDTOCUSTOMS>No</ISDECLAREDTOCUSTOMS>
-                              <ISSERVICETAXOVERRIDDEN>No</ISSERVICETAXOVERRIDDEN>
-                              <ISISDVOUCHER>No</ISISDVOUCHER>
-                              <ISEXCISEOVERRIDDEN>No</ISEXCISEOVERRIDDEN>
-                              <ISEXCISESUPPLYVCH>No</ISEXCISESUPPLYVCH>
-                              <ISGSTOVERRIDDEN>No</ISGSTOVERRIDDEN>
-                              <GSTNOTEXPORTED>No</GSTNOTEXPORTED>
-                              <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
-                              <ISVATPRINCIPALACCOUNT>No</ISVATPRINCIPALACCOUNT>
-                              <ISBOENOTAPPLICABLE>No</ISBOENOTAPPLICABLE>
-                              <ISSHIPPINGWITHINSTATE>No</ISSHIPPINGWITHINSTATE>
-                              <ISOVERSEASTOURISTTRANS>No</ISOVERSEASTOURISTTRANS>
-                              <ISDESIGNATEDZONEPARTY>No</ISDESIGNATEDZONEPARTY>
-                              <ISCANCELLED>No</ISCANCELLED>
-                              <HASCASHFLOW>No</HASCASHFLOW>
-                              <ISPOSTDATED>No</ISPOSTDATED>
-                              <USETRACKINGNUMBER>No</USETRACKINGNUMBER>
-                              <ISINVOICE>Yes</ISINVOICE>
-                              <MFGJOURNAL>No</MFGJOURNAL>
-                              <HASDISCOUNTS>No</HASDISCOUNTS>
-                              <ASPAYSLIP>No</ASPAYSLIP>
-                              <ISCOSTCENTRE>No</ISCOSTCENTRE>
-                              <ISSTXNONREALIZEDVCH>No</ISSTXNONREALIZEDVCH>
-                              <ISEXCISEMANUFACTURERON>No</ISEXCISEMANUFACTURERON>
-                              <ISBLANKCHEQUE>No</ISBLANKCHEQUE>
-                              <ISVOID>No</ISVOID>
-                              <ISONHOLD>No</ISONHOLD>
-                              <ORDERLINESTATUS>No</ORDERLINESTATUS>
-                              <VATISAGNSTCANCSALES>No</VATISAGNSTCANCSALES>
-                              <VATISPURCEXEMPTED>No</VATISPURCEXEMPTED>
-                              <ISVATRESTAXINVOICE>No</ISVATRESTAXINVOICE>
-                              <VATISASSESABLECALCVCH>No</VATISASSESABLECALCVCH>
-                              <ISVATDUTYPAID>Yes</ISVATDUTYPAID>
-                              <ISDELIVERYSAMEASCONSIGNEE>No</ISDELIVERYSAMEASCONSIGNEE>
-                              <ISDISPATCHSAMEASCONSIGNOR>No</ISDISPATCHSAMEASCONSIGNOR>
-                              <ISDELETED>No</ISDELETED>
-                              <CHANGEVCHMODE>No</CHANGEVCHMODE>
-                              <EWAYBILLDETAILS.LIST>
-                               <CONSIGNORADDRESS.LIST TYPE="String">
-                                <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
-                               </CONSIGNORADDRESS.LIST>
-                               <CONSIGNEEADDRESS.LIST TYPE="String">
-                                <CONSIGNEEADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.','.$sun_data[0]->state.'-'.$sun_data[0]->pincode.','.$sun_data[0]->country.'</CONSIGNEEADDRESS>
-                               </CONSIGNEEADDRESS.LIST>
-                               <DOCUMENTTYPE> Tax Invoice </DOCUMENTTYPE>
-                               <CONSIGNEEGSTIN>'.$sun_data[0]->GST.'</CONSIGNEEGSTIN>
-                               <CONSIGNEESTATENAME>'.$sun_data[0]->state.'</CONSIGNEESTATENAME>
-                               <CONSIGNEEPINCODE>'.substr($sun_data[0]->pincode, -1).'</CONSIGNEEPINCODE>
-                               <SUBTYPE>Supply</SUBTYPE>
-                               <CONSIGNORNAME>Super Metal Industries</CONSIGNORNAME>
-                               <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
-                               <CONSIGNORGSTIN>24ADZFS2704B1Z4</CONSIGNORGSTIN>
-                               <CONSIGNORSTATENAME>Gujarat</CONSIGNORSTATENAME>
-                               <CONSIGNEENAME>'.$sun_data[0]->party_name.'</CONSIGNEENAME>
-                               <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
-                               <SHIPPEDTOSTATE>'.$sun_data[0]->state.'</SHIPPEDTOSTATE>
-                               <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
-                               <TRANSPORTDETAILS.LIST>
-                                <TRANSPORTMODE>Road</TRANSPORTMODE>
-                                <VEHICLENUMBER>'.$veh_no.'</VEHICLENUMBER>
-                                <VEHICLETYPE>Regular</VEHICLETYPE>
-                                <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
-                               </TRANSPORTDETAILS.LIST>
-                              </EWAYBILLDETAILS.LIST>
-                            <LEDGERENTRIES.LIST>
-                               <OLDAUDITENTRYIDS.LIST TYPE="Number">
-                                <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
-                               </OLDAUDITENTRYIDS.LIST>
-                               <LEDGERNAME>'.$sun_data[0]->party_name.'</LEDGERNAME>
-                               <GSTCLASS/>
-                               <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-                               <LEDGERFROMITEM>No</LEDGERFROMITEM>
-                               <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
-                               <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
-                               <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
-                               <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
-                               <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                               <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
-                               <BILLALLOCATIONS.LIST>
-                                <NAME>SMI/'.$inv.'/'.$year.'</NAME>
-                                <BILLTYPE>New Ref</BILLTYPE>
-                                <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
-                                <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
-                              </BILLALLOCATIONS.LIST>
-                              </LEDGERENTRIES.LIST>';
+          
+          $request_xml='<ENVELOPE><HEADER>
+          <TALLYREQUEST>Import Data</TALLYREQUEST>
+          </HEADER><BODY>
+          <IMPORTDATA>
+          <REQUESTDESC>
+          <REPORTNAME>Vouchers</REPORTNAME>
+          <STATICVARIABLES>
+          <SVCURRENTCOMPANY>Super Metal Industries(Partnership)</SVCURRENTCOMPANY>
+          </STATICVARIABLES>
+          </REQUESTDESC>
+          <REQUESTDATA>
+          <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-000070b8" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-0000af4e:0000001c" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
+           <ADDRESS.LIST TYPE="String">
+           <ADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.'</ADDRESS>
+           <ADDRESS>'.$sun_data[0]->state.','.$sun_data[0]->country.'</ADDRESS>
+           </ADDRESS.LIST>
+           <DISPATCHFROMADDRESS.LIST TYPE="String">
+           <DISPATCHFROMADDRESS>B114/115, AKSHAR INDUSTRIAL PARK</DISPATCHFROMADDRESS>
+           <DISPATCHFROMADDRESS>SARKHEJ BAVLA ROAD</DISPATCHFROMADDRESS>
+           <DISPATCHFROMADDRESS>VASNA CHARCHARWADI</DISPATCHFROMADDRESS>
+           </DISPATCHFROMADDRESS.LIST>
+           <BASICBUYERADDRESS.LIST TYPE="String">
+           <BASICBUYERADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.'</BASICBUYERADDRESS>
+           <BASICBUYERADDRESS>'.$sun_data[0]->state.','.$sun_data[0]->country.'</BASICBUYERADDRESS>
+           </BASICBUYERADDRESS.LIST>
+           <OLDAUDITENTRYIDS.LIST TYPE="Number">
+           <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+           </OLDAUDITENTRYIDS.LIST>
+           <DATE>'.date('Ymd',strtotime($date)).'</DATE>
+           <REFERENCEDATE>'.date('Ymd',strtotime($date)).'</REFERENCEDATE>
+           <IRNACKDATE>'.date('Ymd',strtotime($date)).'</IRNACKDATE>
+           <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-'.$r_id.'</GUID>
+           <GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>
+           <STATENAME>'.$sun_data[0]->state.'</STATENAME>
+           <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
+           <ENTEREDBY>super</ENTEREDBY>
+           <COUNTRYOFRESIDENCE>'.$sun_data[0]->country.'</COUNTRYOFRESIDENCE>
+           <PARTYGSTIN>'.$sun_data[0]->GST.'</PARTYGSTIN>
+           <PLACEOFSUPPLY>'.$sun_data[0]->state.'</PLACEOFSUPPLY>
+           <PARTYNAME>'.$sun_data[0]->party_name.'</PARTYNAME>
+           <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
+           <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
+           <PARTYMAILINGNAME>'.$sun_data[0]->party_name.'</PARTYMAILINGNAME>
+           <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>
+           <IRN></IRN>
+           <BILLTOPLACE>AHMEDABAD</BILLTOPLACE>
+           <DISPATCHFROMNAME>Super Metal Industries</DISPATCHFROMNAME>
+           <DISPATCHFROMSTATENAME>Gujarat</DISPATCHFROMSTATENAME>
+           <DISPATCHFROMPINCODE>382213</DISPATCHFROMPINCODE>
+           <DISPATCHFROMPLACE>AHMEDABAD</DISPATCHFROMPLACE>
+           <SHIPTOPLACE>'.$sun_data[0]->city.'</SHIPTOPLACE>
+           <CONSIGNEEGSTIN>'.$sun_data[0]->GST.'</CONSIGNEEGSTIN>
+           <CONSIGNEEMAILINGNAME>'.$sun_data[0]->party_name.'</CONSIGNEEMAILINGNAME>
+           <CONSIGNEEPINCODE>'.$sun_data[0]->pincode.'</CONSIGNEEPINCODE>
+           <CONSIGNEESTATENAME>'.$sun_data[0]->state.'</CONSIGNEESTATENAME>
+           <VOUCHERNUMBER>SMI/'.$inv.'/'.$year.'</VOUCHERNUMBER>
+           <BASICBASEPARTYNAME>'.$sun_data[0]->party_name.'</BASICBASEPARTYNAME>
+           <CSTFORMISSUETYPE/>
+           <CSTFORMRECVTYPE/>
+           <FBTPAYMENTTYPE>Default</FBTPAYMENTTYPE>
+           <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
+           
+           <BASICSHIPPEDBY>'.$transport.'</BASICSHIPPEDBY>
+           <BASICBUYERNAME>'.$sun_data[0]->party_name.'</BASICBUYERNAME>
+           <BASICFINALDESTINATION>'.$booking.'</BASICFINALDESTINATION>
+           <BASICSHIPVESSELNO>'.$veh_no.'</BASICSHIPVESSELNO>
+           <CONSIGNEECOUNTRYNAME>'.$sun_data[0]->country.'</CONSIGNEECOUNTRYNAME>
+           <VCHGSTCLASS/>
+           <BUYERPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</BUYERPINNUMBER>
+           <CONSIGNEEPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</CONSIGNEEPINNUMBER>
+          
+           <VCHENTRYMODE>Item Invoice</VCHENTRYMODE>
+           <VOUCHERTYPEORIGNAME>Sale - GST</VOUCHERTYPEORIGNAME>
+           <DIFFACTUALQTY>No</DIFFACTUALQTY>
+           <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
+           <ISDELETED>No</ISDELETED>
+           <ISSECURITYONWHENENTERED>No</ISSECURITYONWHENENTERED>
+           <AUDITED>No</AUDITED>
+           <FORJOBCOSTING>No</FORJOBCOSTING>
+           <ISOPTIONAL>No</ISOPTIONAL>
+           <EFFECTIVEDATE>'.date('Ymd',strtotime($date)).'</EFFECTIVEDATE>
+           <USEFOREXCISE>No</USEFOREXCISE>
+           <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
+           <USEFOREXCISE>No</USEFOREXCISE>
+           <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
+           <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
+           <USEFORINTEREST>No</USEFORINTEREST>
+           <USEFORGAINLOSS>No</USEFORGAINLOSS>
+           <USEFORGODOWNTRANSFER>No</USEFORGODOWNTRANSFER>
+           <USEFORCOMPOUND>No</USEFORCOMPOUND>
+           <USEFORSERVICETAX>No</USEFORSERVICETAX>
+           <ISONHOLD>No</ISONHOLD>
+           <ISBOENOTAPPLICABLE>No</ISBOENOTAPPLICABLE>
+           <ISGSTSECSEVENAPPLICABLE>No</ISGSTSECSEVENAPPLICABLE>
+           <ISEXCISEVOUCHER>No</ISEXCISEVOUCHER>
+           <EXCISETAXOVERRIDE>No</EXCISETAXOVERRIDE>
+           <USEFORTAXUNITTRANSFER>No</USEFORTAXUNITTRANSFER>
+           <IGNOREPOSVALIDATION>No</IGNOREPOSVALIDATION>
+           <EXCISEOPENING>No</EXCISEOPENING>
+           <USEFORFINALPRODUCTION>No</USEFORFINALPRODUCTION>
+           <ISTDSOVERRIDDEN>No</ISTDSOVERRIDDEN>
+           <ISTCSOVERRIDDEN>No</ISTCSOVERRIDDEN>
+           <ISTDSTCSCASHVCH>No</ISTDSTCSCASHVCH>
+           <INCLUDEADVPYMTVCH>No</INCLUDEADVPYMTVCH>
+           <ISSUBWORKSCONTRACT>No</ISSUBWORKSCONTRACT>
+           <ISVATOVERRIDDEN>No</ISVATOVERRIDDEN>
+           <IGNOREORIGVCHDATE>No</IGNOREORIGVCHDATE>
+           <ISVATPAIDATCUSTOMS>No</ISVATPAIDATCUSTOMS>
+           <ISDECLAREDTOCUSTOMS>No</ISDECLAREDTOCUSTOMS>
+           <ISSERVICETAXOVERRIDDEN>No</ISSERVICETAXOVERRIDDEN>
+           <ISISDVOUCHER>No</ISISDVOUCHER>
+           <ISEXCISEOVERRIDDEN>No</ISEXCISEOVERRIDDEN>
+           <ISEXCISESUPPLYVCH>No</ISEXCISESUPPLYVCH>
+           <ISGSTOVERRIDDEN>No</ISGSTOVERRIDDEN>
+           <GSTNOTEXPORTED>No</GSTNOTEXPORTED>
+           <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+           <ISGSTREFUND>No</ISGSTREFUND>
+           <OVRDNEWAYBILLAPPLICABILITY>No</OVRDNEWAYBILLAPPLICABILITY>
+           <ISVATPRINCIPALACCOUNT>No</ISVATPRINCIPALACCOUNT>
+           <IGNOREEINVVALIDATION>No</IGNOREEINVVALIDATION>
+           <IRNJSONEXPORTED>No</IRNJSONEXPORTED>
+           <IRNCANCELLED>No</IRNCANCELLED>
+           <ISSHIPPINGWITHINSTATE>No</ISSHIPPINGWITHINSTATE>
+           <ISOVERSEASTOURISTTRANS>No</ISOVERSEASTOURISTTRANS>
+           <ISDESIGNATEDZONEPARTY>No</ISDESIGNATEDZONEPARTY>
+           <ISCANCELLED>No</ISCANCELLED>
+           <HASCASHFLOW>No</HASCASHFLOW>
+           <ISPOSTDATED>No</ISPOSTDATED>
+           <USETRACKINGNUMBER>No</USETRACKINGNUMBER>
+           <ISINVOICE>Yes</ISINVOICE>
+           <MFGJOURNAL>No</MFGJOURNAL>
+           <HASDISCOUNTS>No</HASDISCOUNTS>
+           <ASPAYSLIP>No</ASPAYSLIP>
+           <ISCOSTCENTRE>No</ISCOSTCENTRE>
+           <ISSTXNONREALIZEDVCH>No</ISSTXNONREALIZEDVCH>
+           <ISEXCISEMANUFACTURERON>No</ISEXCISEMANUFACTURERON>
+           <ISBLANKCHEQUE>No</ISBLANKCHEQUE>
+           <ISVOID>No</ISVOID>
+           <ORDERLINESTATUS>No</ORDERLINESTATUS>
+           <VATISAGNSTCANCSALES>No</VATISAGNSTCANCSALES>
+           <VATISPURCEXEMPTED>No</VATISPURCEXEMPTED>
+           <ISVATRESTAXINVOICE>No</ISVATRESTAXINVOICE>
+           <VATISASSESABLECALCVCH>No</VATISASSESABLECALCVCH>
+           <ISVATDUTYPAID>Yes</ISVATDUTYPAID>
+           <ISDELIVERYSAMEASCONSIGNEE>No</ISDELIVERYSAMEASCONSIGNEE>
+           <ISDISPATCHSAMEASCONSIGNOR>No</ISDISPATCHSAMEASCONSIGNOR>
+           <ISDELETEDVCHRETAINED>No</ISDELETEDVCHRETAINED>
+           <CHANGEVCHMODE>No</CHANGEVCHMODE>
+           <RESETIRNQRCODE>No</RESETIRNQRCODE>           
+           <EWAYBILLDETAILS.LIST>
+           <CONSIGNORADDRESS.LIST TYPE="String">
+           <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
+           </CONSIGNORADDRESS.LIST>
+           <CONSIGNEEADDRESS.LIST TYPE="String">
+           <CONSIGNEEADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.' , '.$sun_data[0]->state.'-'.$sun_data[0]->pincode.' , '.$sun_data[0]->country.'</CONSIGNEEADDRESS>
+           </CONSIGNEEADDRESS.LIST>
+           <BILLDATE>'.date('Ymd',strtotime($date)).'</BILLDATE>
+           <DOCUMENTTYPE>Tax Invoice</DOCUMENTTYPE>
+           <CONSIGNEEPINCODE>'.$sun_data[0]->pincode.'</CONSIGNEEPINCODE>
+           <SUBTYPE>Supply</SUBTYPE>
+           <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
+           <CONSIGNEEPLACE>'.$sun_data[0]->city.'</CONSIGNEEPLACE>
+           <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
+           <SHIPPEDTOSTATE>'.$sun_data[0]->state.'</SHIPPEDTOSTATE>
+           <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+           <ISCANCELLED>No</ISCANCELLED>
+           <ISCANCELPENDING>No</ISCANCELPENDING>
+           <IGNOREGENERATIONVALIDATION>No</IGNOREGENERATIONVALIDATION>
+           <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
+           <UPDATEDDATE></UPDATEDDATE>
+           <TRANSPORTDETAILS.LIST>
+           <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
+               <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
+               <TRANSPORTMODE>Road</TRANSPORTMODE>
+               <VEHICLENUMBER>'.$veh_no.'</VEHICLENUMBER>
+               <VEHICLETYPE>Regular</VEHICLETYPE>
+               <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
+               <ISTRANSIDPENDING>No</ISTRANSIDPENDING>
+               <ISTRANSIDUPDATED>Yes</ISTRANSIDUPDATED>
+               <IGNORETRANSIDVALIDATION>No</IGNORETRANSIDVALIDATION>
+               <ISEXPORTEDFORTRANSPORTERID>No</ISEXPORTEDFORTRANSPORTERID>
+               <ISPARTBPENDING>No</ISPARTBPENDING>
+               <ISPARTBUPDATED>No</ISPARTBUPDATED>
+               <IGNOREPARTBVALIDATION>No</IGNOREPARTBVALIDATION>
+               <ISEXPORTEDFORPARTB>No</ISEXPORTEDFORPARTB>
+               <DISTANCE>'.$sun_data[0]->distance.'</DISTANCE> 
+           </TRANSPORTDETAILS.LIST>    
+           </EWAYBILLDETAILS.LIST>                   
+           ';
+
+
+               $request_xml.='<LEDGERENTRIES.LIST>
+                <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                 <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                </OLDAUDITENTRYIDS.LIST>
+                <LEDGERNAME>'.$sun_data[0]->party_name.'</LEDGERNAME>
+                <GSTCLASS/>
+                <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+                <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                <BILLALLOCATIONS.LIST>
+                 <NAME>SMI/'.$inv.'/'.$year.'</NAME>
+                 <BILLTYPE>New Ref</BILLTYPE>
+                 <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
+                 <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+               </BILLALLOCATIONS.LIST>
+               </LEDGERENTRIES.LIST>';
                               // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
                               if($paid > 0)
                               {
@@ -1731,30 +1774,7 @@ else {
                                      <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                      <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                      <AMOUNT>'.$tcs_value.'</AMOUNT>
-                                     <VATEXPAMOUNT>'.$tcs_value.'</VATEXPAMOUNT>
-                                     <SERVICETAXDETAILS.LIST>       </SERVICETAXDETAILS.LIST>
-                                     <BANKALLOCATIONS.LIST>       </BANKALLOCATIONS.LIST>
-                                     <BILLALLOCATIONS.LIST>       </BILLALLOCATIONS.LIST>
-                                     <INTERESTCOLLECTION.LIST>       </INTERESTCOLLECTION.LIST>
-                                     <OLDAUDITENTRIES.LIST>       </OLDAUDITENTRIES.LIST>
-                                     <ACCOUNTAUDITENTRIES.LIST>       </ACCOUNTAUDITENTRIES.LIST>
-                                     <AUDITENTRIES.LIST>       </AUDITENTRIES.LIST>
-                                     <INPUTCRALLOCS.LIST>       </INPUTCRALLOCS.LIST>
-                                     <DUTYHEADDETAILS.LIST>       </DUTYHEADDETAILS.LIST>
-                                     <EXCISEDUTYHEADDETAILS.LIST>       </EXCISEDUTYHEADDETAILS.LIST>
-                                     <RATEDETAILS.LIST>       </RATEDETAILS.LIST>
-                                     <SUMMARYALLOCS.LIST>       </SUMMARYALLOCS.LIST>
-                                     <STPYMTDETAILS.LIST>       </STPYMTDETAILS.LIST>
-                                     <EXCISEPAYMENTALLOCATIONS.LIST>       </EXCISEPAYMENTALLOCATIONS.LIST>
-                                     <TAXBILLALLOCATIONS.LIST>       </TAXBILLALLOCATIONS.LIST>
-                                     <TAXOBJECTALLOCATIONS.LIST>       </TAXOBJECTALLOCATIONS.LIST>
-                                     <TDSEXPENSEALLOCATIONS.LIST>       </TDSEXPENSEALLOCATIONS.LIST>
-                                     <VATSTATUTORYDETAILS.LIST>       </VATSTATUTORYDETAILS.LIST>
-                                     <COSTTRACKALLOCATIONS.LIST>       </COSTTRACKALLOCATIONS.LIST>
-                                     <REFVOUCHERDETAILS.LIST>       </REFVOUCHERDETAILS.LIST>
-                                     <INVOICEWISEDETAILS.LIST>       </INVOICEWISEDETAILS.LIST>
-                                     <VATITCDETAILS.LIST>       </VATITCDETAILS.LIST>
-                                     <ADVANCETAXDETAILS.LIST>       </ADVANCETAXDETAILS.LIST>
+                                     <VATEXPAMOUNT>'.$tcs_value.'</VATEXPAMOUNT>                                    
                                     </LEDGERENTRIES.LIST>';
                               }
                               $m=0;
@@ -1906,8 +1926,29 @@ else {
                                        <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                        <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                        <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                       <AMOUNT>'.$sub[$m-1].'.00</AMOUNT>
-                                       </ACCOUNTINGALLOCATIONS.LIST>
+                                       <AMOUNT>'.$sub[$m-1].'.00</AMOUNT>';
+
+                                       if($paid > 0 ||  $CO_count > 1  ||  $codeg == '24' )
+                                          {
+                                            $request_xml.='<RATEDETAILS.LIST>
+                                            <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                            </RATEDETAILS.LIST>
+                                            <RATEDETAILS.LIST>
+                                            <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                            </RATEDETAILS.LIST>
+                                            <RATEDETAILS.LIST>
+                                            <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                            </RATEDETAILS.LIST>
+                                            <RATEDETAILS.LIST>
+                                            <GSTRATEDUTYHEAD>Cess</GSTRATEDUTYHEAD>
+                                            <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                                            </RATEDETAILS.LIST>';
+                                          }
+
+                                       $request_xml.'</ACCOUNTINGALLOCATIONS.LIST>
                                       </ALLINVENTORYENTRIES.LIST>';
                                      $tt++;
                                    }
@@ -1931,6 +1972,7 @@ else {
                           </IMPORTDATA>
                          </BODY>
                         </ENVELOPE>';
+
                          $file_name    = 'Upload/invoice/invoice_'.$inv.'.xml';
                           file_put_contents($file_name, $request_xml);
                         //downloading xml file
@@ -2246,6 +2288,10 @@ else {
                               ->get();
         $fetched_PaidType  =  $fetch_freightType[0]->paid;
 
+        $fetch_transport_id = DB::table('transporter_details')
+        ->where('name', $transport)
+        ->get();
+
         foreach($pieces AS $pkey => $pvalue)
           {
              foreach($array AS $wkey => $wvalue)
@@ -2399,7 +2445,7 @@ else {
                <tr>
                <td valign='top' style='border:1px solid black;'>Supplier's Ref<br><b>".$value."</b></td>";
 
-               if ($fr_paid > 0)
+               if($fr_paid > 0)
                {
                $test_inv.= "<td valign='top' style='border:1px solid black;'>Other Reference(s)<br><b>Frieght Paid : </b><b>".$fr_paid."</b></td>";
                }

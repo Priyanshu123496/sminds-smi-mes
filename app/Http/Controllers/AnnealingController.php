@@ -38,9 +38,10 @@ class AnnealingController extends Controller
     $Batch_No = 0 ;
     $Grade = 0 ;
     $flag = 0;
+   // $tempid = 889;
     //------------------------------- annealing data started ---------------------------------------------------------
     $annealing_data = DB::table('annealing')
-                             ->where('status','started')
+                             //->where('status','started')
                              ->orderBy('an_id' , 'DESC')
                              ->take(1)
                              ->get();
@@ -118,7 +119,17 @@ class AnnealingController extends Controller
 
     if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
     {
-        $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
+       
+        $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
+      
+        if($coloncounter > 1)
+        {
+          $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time;
+        }
+        else
+        {
+          $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
+        }
         $Heat_on_Time    = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
         $Heat_off_Time   = strtotime($AllAnnealingNosArray[0]->Heat_off_Time);
         $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
@@ -146,7 +157,15 @@ class AnnealingController extends Controller
       $difference = 'NA';
     }
 
+    $TimeStampQry =  DB::table('melting_temperature_data')
+    ->select('TIME_MTD' )
+    ->where('ANNEALING_ID' , $tempan_id)
+    ->get();
 
+    $AnnealingSVQry =  DB::table('melting_temperature_data')
+    ->select('ANNEALING_SV' )
+    ->where('ANNEALING_ID' , $tempan_id)
+    ->get();
 
 
     $AnnealingPVQry =  DB::table('melting_temperature_data')
@@ -173,14 +192,21 @@ class AnnealingController extends Controller
 
     for($i= 0 ; $i <=  $maxvaluelimit ; $i++)
           {
-            $xaxisvals[] = $i;
+            if($i != 0)
+            {
+              $xaxisvals[] = $i * 5;
+            }
+            else
+            {
+              $xaxisvals[] = $i;
+            }  
           }
 
 
 
     //===============================graph code ends here=================================
 
-    return view('Annealing.cannealing' , compact('total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
+    return view('Annealing.cannealing' , compact('AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
  }
 
 //function added by anjali omkar:17/3/2022:overall process meaningful messages : SMI-31
@@ -710,6 +736,8 @@ public function tgraph(request $request)
                      ->take(10)
                      ->get(); */
 
+                     if($fromdate !='' && $todate !='')
+                     {
                      $annealingdata = DB::table('annealing')
                      ->whereBetween('date', [$fromdate , $todate])
                      ->where('an_id', '>' , '0' )
@@ -726,7 +754,7 @@ public function tgraph(request $request)
                      }
 
                      $AllAnnealingNosArray = DB::table('annealing')
-                     ->select('an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
                      ->whereBetween('date', [$fromdate , $todate])
                      ->where('an_id', '>' , '0' )
                      ->whereIn('an_id', function ($query) {
@@ -736,11 +764,74 @@ public function tgraph(request $request)
                      ->orderBy('an_id' , 'DESC')
                      ->take(10)
                      ->get();
+                      }
 
+                      else if($fromdate !='' && $todate =='')
+                      {
+                          $annealingdata = DB::table('annealing')
+                        ->where('date', $fromdate)
+                        ->where('an_id', '>' , '0' )
+                        ->whereIn('an_id', function ($query) {
+                          $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                          })
+                        ->orderBy('date' , 'DESC')
+                        ->orderBy('An_no' , 'DESC')
+                        ->get();
+
+                        if(count($annealingdata) > 0)
+                        {
+                          $flag = 1;
+                        }
+
+                        $AllAnnealingNosArray = DB::table('annealing')
+                        ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                        ->where('date', $fromdate)
+                        ->where('an_id', '>' , '0' )
+                        ->whereIn('an_id', function ($query) {
+                          $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                          })
+                        ->orderBy('date' , 'DESC')
+                        ->orderBy('an_id' , 'DESC')
+                        ->take(10)
+                        ->get();
+
+                        
+                      }
+
+                      else if($fromdate =='' && $todate !='')
+                      {
+                        $annealingdata = DB::table('annealing')
+                        ->where('date', $todate)
+                        ->where('an_id', '>' , '0' )
+                        ->whereIn('an_id', function ($query) {
+                          $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                          })
+                        ->orderBy('date' , 'DESC')
+                        ->orderBy('An_no' , 'DESC')
+                        ->get();
+
+                        if(count($annealingdata) > 0)
+                        {
+                          $flag = 1;
+                        }
+
+                        $AllAnnealingNosArray = DB::table('annealing')
+                        ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                        ->where('date', $todate)
+                        ->where('an_id', '>' , '0' )
+                        ->whereIn('an_id', function ($query) {
+                          $query->select('ANNEALING_ID')->from('melting_temperature_data');
+                          })
+                        ->orderBy('date' , 'DESC')
+                        ->orderBy('an_id' , 'DESC')
+                        ->take(10)
+                        ->get();
+                      }
 
                      //=============================================================================
                      $i = 0;
                      $AnnealingPvarr = array();
+                     $AnnealingSvarr = array();
 
                      $numsarr =array();
 
@@ -748,11 +839,20 @@ public function tgraph(request $request)
 
                      foreach($AllAnnealingNosArray AS $key=>$value)
                        {
-
-                        $tempAnNo =  $AllAnnealingNosArray[$key]->an_id; //$AllAnnealingNosArray[$key]->An_no;
+                        $DisplayAnNo =  $AllAnnealingNosArray[$key]->An_no;
+                        $tempAnNo    =  $AllAnnealingNosArray[$key]->an_id; //$AllAnnealingNosArray[$key]->An_no;
                         if($AllAnnealingNosArray[$key]->Heat_on_Time !='' &&  $AllAnnealingNosArray[$key]->Heat_off_Time !='')
                         {
-                        $AllAnnealingNosArray[$key]->Heat_on_Time = $AllAnnealingNosArray[$key]->Heat_on_Time.":00";
+                          $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
+                         if($coloncounter > 1)
+                          {
+                            $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time;
+                          }
+                          else
+                          {
+                            $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
+                          }
+                       // $AllAnnealingNosArray[$key]->Heat_on_Time = $AllAnnealingNosArray[$key]->Heat_on_Time.":00";
                         $Heat_on_Time    = strtotime($AllAnnealingNosArray[$key]->Heat_on_Time);
                         $Heat_off_Time   = strtotime($AllAnnealingNosArray[$key]->Heat_off_Time);
                         $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
@@ -782,12 +882,20 @@ public function tgraph(request $request)
                           $difference = 'NA';
                         }
 
-                        $Timearr[$tempAnNo] = $difference;
+                        $Timearr[$tempAnNo] = $difference; 
 
                         $AnnealingPVQry =  DB::table('melting_temperature_data')
                                             ->select('ANNEALING_PV' )
                                             ->where('ANNEALING_ID' , $tempAnNo)
                                             ->get();
+                       $AnnealingSVQry =  DB::table('melting_temperature_data')
+                                            ->select('ANNEALING_SV' )
+                                            ->where('ANNEALING_ID' , $tempAnNo)
+                                            ->get();     
+                       $TIME_MTDQry =  DB::table('melting_temperature_data')
+                                            ->select('TIME_MTD' )
+                                            ->where('ANNEALING_ID' , $tempAnNo)
+                                            ->get();                                    
 
                         $AnnealingPVQry2    = DB::table('melting_temperature_data')
                                               ->where('ANNEALING_ID' , $tempAnNo)
@@ -801,12 +909,19 @@ public function tgraph(request $request)
 
                         $tempannealingvalsarr = [];
 
+                        $tempannealing_svvalsarr = [];
+
                         foreach($AnnealingPVQry as $key => $value)
                            {
                              $tempannealingvalsarr[] =   $value->ANNEALING_PV;
                            }
+                           foreach($AnnealingSVQry as $key => $value)
+                           {
+                             $tempannealing_svvalsarr[] =   $value->ANNEALING_SV;
+                           }   
 
-                        $AnnealingPvarr[$tempAnNo] =  $tempannealingvalsarr;
+                        $AnnealingPvarr[$DisplayAnNo] =  $tempannealingvalsarr;
+                        $AnnealingSvarr[$DisplayAnNo] = $tempannealing_svvalsarr;
 
                              $i++;
                        }
@@ -817,7 +932,15 @@ public function tgraph(request $request)
 
                     for($i= 0 ; $i <=  $maxvaluelimit ; $i++)
                          {
-                           $xaxisvals[] = $i;
+                          // $xaxisvals[] = $i;
+                          if($i != 0)
+                            {
+                              $xaxisvals[] = $i * 5;
+                            }
+                            else
+                            {
+                              $xaxisvals[] = $i;
+                            }  
                          }
 
 
@@ -826,7 +949,7 @@ public function tgraph(request $request)
 
 
 
-                      return view('Annealing.Graph', compact('Heat_on_Time' , 'Heat_off_Time' , 'Timearr','tempcnt' ,'numsarr','AllAnnealingNosArray', 'AnnealingPvarr' , 'xaxisvals','annealingdata' , 'AnnealingPvarr' ,   'flag' ));
+                      return view('Annealing.Graph', compact('Heat_on_Time' , 'Heat_off_Time' , 'Timearr','tempcnt' ,'numsarr','AllAnnealingNosArray', 'AnnealingPvarr' , 'xaxisvals','annealingdata' , 'AnnealingPvarr' ,   'flag' , 'AnnealingSvarr'));
 
 
 

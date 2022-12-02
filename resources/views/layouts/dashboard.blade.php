@@ -160,6 +160,13 @@
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
             <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_tlist') }}">Melting SV Update List</a> </li>
+            
+            <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
+             <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
+           
+              <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
+              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Melting Index List</a> </li>
           </ul>
         </li>
         @endif
@@ -221,16 +228,13 @@
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/Profileset') }}"> Annealing Profileset</a></li>
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : changed position of sub menu for screen Annealing map -->
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/mapping') }}"> Annealing map</a></li>
-             <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
-             <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
+             
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/overall_process') }}"> Overall Production Data </a></li>
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/melting_data_process') }}"> Melting Production Data </a></li>
              <!-- <li><a class="dropdown-item"   href="{{ url ('/Annealing/annealing_data_process') }}"> Annealing Production Data </a></li> -->
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : Added sub menu for new screen Servo Programs -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
-           
-              <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
-              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
+
             </ul>
         </li>
         @endif
