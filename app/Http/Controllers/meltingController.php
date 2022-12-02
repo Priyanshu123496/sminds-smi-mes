@@ -463,7 +463,49 @@ class meltingController extends Controller
           }  //end else of melting weight function
           //return \App::make('redirect')->back();
     }//melting weight function end
+    //===============================================================================================
+    //23-11-2022 :Anjali Omkar : SMI-162 : m_index list page (sql table melting_wt_data)
 
+    public function melting_m_index_list(request $request)
+    {
+      $pending_mso = 0;
+      $melting_wt_data = DB::table('melting_wt_data')
+                         ->get();
+
+      $current_date = date('Y-m-d');                   
+      
+      if($request->isMethod('get'))
+          {
+            $fromdate = '';
+            $todate   = '';
+            $qry_txt = "SELECT * FROM  melting_wt_data  WHERE date(`time_m`) = '".$current_date."'";
+
+
+            $qry_txt.=" ORDER BY id DESC";
+    
+            $sv_qry =  DB::select(DB::raw($qry_txt));
+            return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry'));
+          }
+      else
+          {
+            $fromdate = $request->from;
+            $todate   = $request->to;
+            $qry_txt = "SELECT * FROM   melting_wt_data  WHERE 1";
+
+            if($fromdate != '' && $todate != '')
+            {
+            $qry_txt.=  " AND date(`time_m`) BETWEEN '".$fromdate."' AND '".$todate."' ";
+            }
+
+            $qry_txt.= " ORDER BY id DESC";
+
+            $sv_qry =  DB::select(DB::raw($qry_txt));
+            
+            return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry'));
+          }                   
+
+    }
+    //===============================================================================================
     //13-03-2020 Nagashree: new sub- melting function start
     public function m_index (request $request)
     {

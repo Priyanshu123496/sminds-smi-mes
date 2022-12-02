@@ -422,7 +422,7 @@ else {
 
           var invalid = 0;
 
-          if(vcycle_time =='' || vcycle_time <= 0)
+          if(vcycle_time =='')
           {
                 alert('Please enter cycle time');
                 row.find('.cycle_time').focus();
@@ -510,7 +510,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_cycle_time == '' || vrd_cycle_time <= 0 )
+          else if(vrd_cycle_time == '')
           {
                 alert('Please enter rd_cycle_time');
                 row.find('.rd_cycle_time').focus();

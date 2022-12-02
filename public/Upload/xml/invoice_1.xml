@@ -1,0 +1,289 @@
+<ENVELOPE><HEADER>
+                   <TALLYREQUEST>Import Data</TALLYREQUEST>
+                   </HEADER><BODY>
+                   <IMPORTDATA>
+                   <REQUESTDESC>
+                   <REPORTNAME>Vouchers</REPORTNAME>
+                   <STATICVARIABLES>
+                   <SVCURRENTCOMPANY>Super Metal Industries(Partnership)</SVCURRENTCOMPANY>
+                   </STATICVARIABLES>
+                   </REQUESTDESC>
+                   <REQUESTDATA>
+                   <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                   <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-000070b8" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-0000af4e:0000001c" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
+                    <ADDRESS.LIST TYPE="String">
+                    <ADDRESS>JAMNAGAR,JAMNAGAR</ADDRESS>
+                    <ADDRESS>Gujarat,India</ADDRESS>
+                    </ADDRESS.LIST>
+                    <DISPATCHFROMADDRESS.LIST TYPE="String">
+                    <DISPATCHFROMADDRESS>B114/115, AKSHAR INDUSTRIAL PARK</DISPATCHFROMADDRESS>
+                    <DISPATCHFROMADDRESS>SARKHEJ BAVLA ROAD</DISPATCHFROMADDRESS>
+                    <DISPATCHFROMADDRESS>VASNA CHARCHARWADI</DISPATCHFROMADDRESS>
+                    </DISPATCHFROMADDRESS.LIST>
+                    <BASICBUYERADDRESS.LIST TYPE="String">
+                    <BASICBUYERADDRESS>JAMNAGAR,JAMNAGAR</BASICBUYERADDRESS>
+                    <BASICBUYERADDRESS>Gujarat,India</BASICBUYERADDRESS>
+                    </BASICBUYERADDRESS.LIST>
+                    <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                    <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                    </OLDAUDITENTRYIDS.LIST>
+                    <DATE>20220623</DATE>
+                    <REFERENCEDATE>20220623</REFERENCEDATE>
+                    <IRNACKDATE>20220623</IRNACKDATE>
+                    <GUID>16478ad1-907c-4359-829a-5ea7afaf6471-1-2223</GUID>
+                    <GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>
+                    <STATENAME>Gujarat</STATENAME>
+                    <VOUCHERTYPENAME>Sale - GST</VOUCHERTYPENAME>
+                    <ENTEREDBY>super</ENTEREDBY>
+                    <COUNTRYOFRESIDENCE>India</COUNTRYOFRESIDENCE>
+                    <PARTYGSTIN>33aaaaa1111z1a1</PARTYGSTIN>
+                    <PLACEOFSUPPLY>Gujarat</PLACEOFSUPPLY>
+                    <PARTYNAME>SANKALP METALS</PARTYNAME>
+                    <PARTYLEDGERNAME>SANKALP METALS</PARTYLEDGERNAME>
+                    <REFERENCE>SMI/1/22-23</REFERENCE>
+                    <PARTYMAILINGNAME>SANKALP METALS</PARTYMAILINGNAME>
+                    <PARTYPINCODE>560033</PARTYPINCODE>
+                    <IRN></IRN>
+                    <BILLTOPLACE>AHMEDABAD</BILLTOPLACE>
+                    <DISPATCHFROMNAME>Super Metal Industries</DISPATCHFROMNAME>
+                    <DISPATCHFROMSTATENAME>Gujarat</DISPATCHFROMSTATENAME>
+                    <DISPATCHFROMPINCODE>382213</DISPATCHFROMPINCODE>
+                    <DISPATCHFROMPLACE>AHMEDABAD</DISPATCHFROMPLACE>
+                    <SHIPTOPLACE>JAMNAGAR</SHIPTOPLACE>
+                    <CONSIGNEEGSTIN>33aaaaa1111z1a1</CONSIGNEEGSTIN>
+                    <CONSIGNEEMAILINGNAME>SANKALP METALS</CONSIGNEEMAILINGNAME>
+                    <CONSIGNEEPINCODE>560033</CONSIGNEEPINCODE>
+                    <CONSIGNEESTATENAME>Gujarat</CONSIGNEESTATENAME>
+                    <VOUCHERNUMBER>SMI/1/22-23</VOUCHERNUMBER>
+                    <BASICBASEPARTYNAME>SANKALP METALS</BASICBASEPARTYNAME>
+                    <CSTFORMISSUETYPE/>
+                    <CSTFORMRECVTYPE/>
+                    <FBTPAYMENTTYPE>Default</FBTPAYMENTTYPE>
+                    <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>                    
+                    <BASICSHIPPEDBY></BASICSHIPPEDBY>
+                    <BASICBUYERNAME>SANKALP METALS</BASICBUYERNAME>
+                    <BASICFINALDESTINATION>dd</BASICFINALDESTINATION>
+                    <BASICSHIPVESSELNO>GJ07218</BASICSHIPVESSELNO>
+                    <CONSIGNEECOUNTRYNAME>India</CONSIGNEECOUNTRYNAME>
+                    <VCHGSTCLASS/>
+                    <BUYERPINNUMBER>aaaaa1111z1</BUYERPINNUMBER>
+                    <CONSIGNEEPINNUMBER>aaaaa1111z1</CONSIGNEEPINNUMBER>
+                   
+                    <VCHENTRYMODE>Item Invoice</VCHENTRYMODE>
+                    <VOUCHERTYPEORIGNAME>Sale - GST</VOUCHERTYPEORIGNAME>
+                    <DIFFACTUALQTY>No</DIFFACTUALQTY>
+                    <ISMSTFROMSYNC>No</ISMSTFROMSYNC>
+                    <ISDELETED>No</ISDELETED>
+                    <ISSECURITYONWHENENTERED>No</ISSECURITYONWHENENTERED>
+                    <AUDITED>No</AUDITED>
+                    <FORJOBCOSTING>No</FORJOBCOSTING>
+                    <ISOPTIONAL>No</ISOPTIONAL>
+                    <EFFECTIVEDATE>20220623</EFFECTIVEDATE>
+                    <USEFOREXCISE>No</USEFOREXCISE>
+                    <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
+                    <USEFOREXCISE>No</USEFOREXCISE>
+                    <ISFORJOBWORKIN>No</ISFORJOBWORKIN>
+                    <ALLOWCONSUMPTION>No</ALLOWCONSUMPTION>
+                    <USEFORINTEREST>No</USEFORINTEREST>
+                    <USEFORGAINLOSS>No</USEFORGAINLOSS>
+                    <USEFORGODOWNTRANSFER>No</USEFORGODOWNTRANSFER>
+                    <USEFORCOMPOUND>No</USEFORCOMPOUND>
+                    <USEFORSERVICETAX>No</USEFORSERVICETAX>
+                    <ISONHOLD>No</ISONHOLD>
+                    <ISBOENOTAPPLICABLE>No</ISBOENOTAPPLICABLE>
+                    <ISGSTSECSEVENAPPLICABLE>No</ISGSTSECSEVENAPPLICABLE>
+                    <ISEXCISEVOUCHER>No</ISEXCISEVOUCHER>
+                    <EXCISETAXOVERRIDE>No</EXCISETAXOVERRIDE>
+                    <USEFORTAXUNITTRANSFER>No</USEFORTAXUNITTRANSFER>
+                    <IGNOREPOSVALIDATION>No</IGNOREPOSVALIDATION>
+                    <EXCISEOPENING>No</EXCISEOPENING>
+                    <USEFORFINALPRODUCTION>No</USEFORFINALPRODUCTION>
+                    <ISTDSOVERRIDDEN>No</ISTDSOVERRIDDEN>
+                    <ISTCSOVERRIDDEN>No</ISTCSOVERRIDDEN>
+                    <ISTDSTCSCASHVCH>No</ISTDSTCSCASHVCH>
+                    <INCLUDEADVPYMTVCH>No</INCLUDEADVPYMTVCH>
+                    <ISSUBWORKSCONTRACT>No</ISSUBWORKSCONTRACT>
+                    <ISVATOVERRIDDEN>No</ISVATOVERRIDDEN>
+                    <IGNOREORIGVCHDATE>No</IGNOREORIGVCHDATE>
+                    <ISVATPAIDATCUSTOMS>No</ISVATPAIDATCUSTOMS>
+                    <ISDECLAREDTOCUSTOMS>No</ISDECLAREDTOCUSTOMS>
+                    <ISSERVICETAXOVERRIDDEN>No</ISSERVICETAXOVERRIDDEN>
+                    <ISISDVOUCHER>No</ISISDVOUCHER>
+                    <ISEXCISEOVERRIDDEN>No</ISEXCISEOVERRIDDEN>
+                    <ISEXCISESUPPLYVCH>No</ISEXCISESUPPLYVCH>
+                    <ISGSTOVERRIDDEN>No</ISGSTOVERRIDDEN>
+                    <GSTNOTEXPORTED>No</GSTNOTEXPORTED>
+                    <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+                    <ISGSTREFUND>No</ISGSTREFUND>
+                    <OVRDNEWAYBILLAPPLICABILITY>No</OVRDNEWAYBILLAPPLICABILITY>
+                    <ISVATPRINCIPALACCOUNT>No</ISVATPRINCIPALACCOUNT>
+                    <IGNOREEINVVALIDATION>No</IGNOREEINVVALIDATION>
+                    <IRNJSONEXPORTED>No</IRNJSONEXPORTED>
+                    <IRNCANCELLED>No</IRNCANCELLED>
+                    <ISSHIPPINGWITHINSTATE>No</ISSHIPPINGWITHINSTATE>
+                    <ISOVERSEASTOURISTTRANS>No</ISOVERSEASTOURISTTRANS>
+                    <ISDESIGNATEDZONEPARTY>No</ISDESIGNATEDZONEPARTY>
+                    <ISCANCELLED>No</ISCANCELLED>
+                    <HASCASHFLOW>No</HASCASHFLOW>
+                    <ISPOSTDATED>No</ISPOSTDATED>
+                    <USETRACKINGNUMBER>No</USETRACKINGNUMBER>
+                    <ISINVOICE>Yes</ISINVOICE>
+                    <MFGJOURNAL>No</MFGJOURNAL>
+                    <HASDISCOUNTS>No</HASDISCOUNTS>
+                    <ASPAYSLIP>No</ASPAYSLIP>
+                    <ISCOSTCENTRE>No</ISCOSTCENTRE>
+                    <ISSTXNONREALIZEDVCH>No</ISSTXNONREALIZEDVCH>
+                    <ISEXCISEMANUFACTURERON>No</ISEXCISEMANUFACTURERON>
+                    <ISBLANKCHEQUE>No</ISBLANKCHEQUE>
+                    <ISVOID>No</ISVOID>
+                    <ORDERLINESTATUS>No</ORDERLINESTATUS>
+                    <VATISAGNSTCANCSALES>No</VATISAGNSTCANCSALES>
+                    <VATISPURCEXEMPTED>No</VATISPURCEXEMPTED>
+                    <ISVATRESTAXINVOICE>No</ISVATRESTAXINVOICE>
+                    <VATISASSESABLECALCVCH>No</VATISASSESABLECALCVCH>
+                    <ISVATDUTYPAID>Yes</ISVATDUTYPAID>
+                    <ISDELIVERYSAMEASCONSIGNEE>No</ISDELIVERYSAMEASCONSIGNEE>
+                    <ISDISPATCHSAMEASCONSIGNOR>No</ISDISPATCHSAMEASCONSIGNOR>
+                    <ISDELETEDVCHRETAINED>No</ISDELETEDVCHRETAINED>
+                    <CHANGEVCHMODE>No</CHANGEVCHMODE>
+                    <RESETIRNQRCODE>No</RESETIRNQRCODE>
+                    <ALTERID></ALTERID>
+                    <MASTERID></MASTERID>
+                    <VOUCHERKEY></VOUCHERKEY>
+                    <QRCODECRC></QRCODECRC>
+                    <EWAYBILLDETAILS.LIST>
+                    <CONSIGNORADDRESS.LIST TYPE="String">
+                    <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
+                    </CONSIGNORADDRESS.LIST>
+                    <CONSIGNEEADDRESS.LIST TYPE="String">
+                    <CONSIGNEEADDRESS>JAMNAGAR,JAMNAGAR , Gujarat-560033 , India</CONSIGNEEADDRESS>
+                    </CONSIGNEEADDRESS.LIST>
+                    <BILLDATE>20220623</BILLDATE>
+                    <DOCUMENTTYPE>Tax Invoice</DOCUMENTTYPE>
+                    <CONSIGNEEPINCODE>560033</CONSIGNEEPINCODE>
+                    <SUBTYPE>Supply</SUBTYPE>
+                    <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
+                    <CONSIGNEEPLACE>JAMNAGAR</CONSIGNEEPLACE>
+                    <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
+                    <SHIPPEDTOSTATE>Gujarat</SHIPPEDTOSTATE>
+                    <IGNOREGSTINVALIDATION>No</IGNOREGSTINVALIDATION>
+                    <ISCANCELLED>No</ISCANCELLED>
+                    <ISCANCELPENDING>No</ISCANCELPENDING>
+                    <IGNOREGENERATIONVALIDATION>No</IGNOREGENERATIONVALIDATION>
+                    <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
+                    <UPDATEDDATE></UPDATEDDATE>
+                    <TRANSPORTDETAILS.LIST>
+                    <TRANSPORTERID></TRANSPORTERID>
+                        <TRANSPORTERNAME></TRANSPORTERNAME>
+                        <TRANSPORTMODE>Road</TRANSPORTMODE>
+                        <VEHICLENUMBER>GJ07218</VEHICLENUMBER>
+                        <VEHICLETYPE>Regular</VEHICLETYPE>
+                        <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
+                        <ISTRANSIDPENDING>No</ISTRANSIDPENDING>
+                        <ISTRANSIDUPDATED>Yes</ISTRANSIDUPDATED>
+                        <IGNORETRANSIDVALIDATION>No</IGNORETRANSIDVALIDATION>
+                        <ISEXPORTEDFORTRANSPORTERID>No</ISEXPORTEDFORTRANSPORTERID>
+                        <ISPARTBPENDING>No</ISPARTBPENDING>
+                        <ISPARTBUPDATED>No</ISPARTBUPDATED>
+                        <IGNOREPARTBVALIDATION>No</IGNOREPARTBVALIDATION>
+                        <ISEXPORTEDFORPARTB>No</ISEXPORTEDFORPARTB>
+                        <DISTANCE>33</DISTANCE> 
+                    </TRANSPORTDETAILS.LIST>    
+                    </EWAYBILLDETAILS.LIST>                   
+                    <LEDGERENTRIES.LIST>
+                         <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                          <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                         </OLDAUDITENTRYIDS.LIST>
+                         <LEDGERNAME>SANKALP METALS</LEDGERNAME>
+                         <GSTCLASS/>
+                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+                         <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                         <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                         <ISPARTYLEDGER>Yes</ISPARTYLEDGER>
+                         <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
+                         <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                         <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                         <AMOUNT>-0.00</AMOUNT>
+                         <BILLALLOCATIONS.LIST>
+                          <NAME>SMI/1/22-23</NAME>
+                          <BILLTYPE>New Ref</BILLTYPE>
+                          <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
+                          <AMOUNT>-0.00</AMOUNT>
+                        </BILLALLOCATIONS.LIST>
+                        </LEDGERENTRIES.LIST><LEDGERENTRIES.LIST>
+                           <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                            <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                           </OLDAUDITENTRYIDS.LIST>
+                           <ROUNDTYPE>Normal Rounding</ROUNDTYPE>
+                           <LEDGERNAME>IGST</LEDGERNAME>
+                           <METHODTYPE>GST</METHODTYPE>
+                           <GSTCLASS/>
+                           <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                           <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                           <REMOVEZEROENTRIES>Yes</REMOVEZEROENTRIES>
+                           <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                           <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                           <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                           <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                           <ROUNDLIMIT> 1</ROUNDLIMIT>
+                           <AMOUNT>0.00</AMOUNT>
+                           <VATEXPAMOUNT>0.00</VATEXPAMOUNT>
+                           </LEDGERENTRIES.LIST><ALLINVENTORYENTRIES.LIST>
+                           <BASICUSERDESCRIPTION.LIST TYPE="String">
+                            <BASICUSERDESCRIPTION>CuZn40 0.3 MM</BASICUSERDESCRIPTION>
+                           </BASICUSERDESCRIPTION.LIST>
+                           <STOCKITEMNAME>Brass Wire</STOCKITEMNAME>
+                           <BASICNUMPACKAGES></BASICNUMPACKAGES>
+                           <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                           <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                           <ISAUTONEGATE>No</ISAUTONEGATE>
+                           <ISCUSTOMSCLEARANCE>No</ISCUSTOMSCLEARANCE>
+                           <ISTRACKCOMPONENT>No</ISTRACKCOMPONENT>
+                           <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
+                           <ISPRIMARYITEM>No</ISPRIMARYITEM>
+                           <ISSCRAP>No</ISSCRAP>
+                           <RATE>20.00/kgs</RATE>
+                           <AMOUNT>2000.00</AMOUNT>
+                           <ACTUALQTY> 100 kgs</ACTUALQTY>
+                           <BILLEDQTY> 100 kgs</BILLEDQTY>
+                           <BATCHALLOCATIONS.LIST>
+                            <GODOWNNAME>Main Location</GODOWNNAME>
+                            <BATCHNAME>Primary Batch</BATCHNAME>
+                            <INDENTNO/>
+                            <ORDERNO/>
+                            <TRACKINGNUMBER/>
+                            <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
+                            <AMOUNT>2000.00</AMOUNT>
+                            <ACTUALQTY> 100 kgs</ACTUALQTY>
+                            <BILLEDQTY> 100 kgs</BILLEDQTY>
+                          </BATCHALLOCATIONS.LIST>
+                           <ACCOUNTINGALLOCATIONS.LIST>
+                            <OLDAUDITENTRYIDS.LIST TYPE="Number">
+                             <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
+                            </OLDAUDITENTRYIDS.LIST>
+                            <LEDGERNAME>Gst Sales</LEDGERNAME>
+                            <GSTCLASS/>
+                            <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+                            <LEDGERFROMITEM>No</LEDGERFROMITEM>
+                            <REMOVEZEROENTRIES>No</REMOVEZEROENTRIES>
+                            <ISPARTYLEDGER>No</ISPARTYLEDGER>
+                            <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
+                            <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
+                            <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
+                            <AMOUNT>2000.00</AMOUNT></ACCOUNTINGALLOCATIONS.LIST>
+                           </ALLINVENTORYENTRIES.LIST>
+                           </VOUCHER>
+                         </TALLYMESSAGE>
+                         <TALLYMESSAGE xmlns:UDF="TallyUDF">
+                          <COMPANY>
+                           <REMOTECMPINFO.LIST MERGE="Yes">
+                            <NAME>16478ad1-907c-4359-829a-5ea7afaf6471</NAME>
+                            <REMOTECMPNAME>Dummy SMI</REMOTECMPNAME>
+                            <REMOTECMPSTATE>Gujarat</REMOTECMPSTATE>
+                           </REMOTECMPINFO.LIST>
+                          </COMPANY>
+                         </TALLYMESSAGE>
+                        </REQUESTDATA>
+                       </IMPORTDATA>
+                      </BODY>
+                     </ENVELOPE>

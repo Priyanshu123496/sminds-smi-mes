@@ -1,5 +1,39 @@
 @extends('shopfloor.shopfloorhome')
 @section('section')
+<style>
+ .flex-container {
+  display: flex;
+  justify-content: space-around;;
+}
+
+.flex-container > div {
+  width:150px;
+  margin:2px;
+  text-align: center;
+  font-size:13px;
+  font-weight:bold
+}
+
+.endflex-container{
+ 
+  display:flex;
+  justify-content: end;
+  
+}
+
+.endflex-container > div {  
+  width: 300px;
+  margin: 2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight:bold
+}
+
+
+.form-control{
+  padding-right:0px;
+}
+</style>
 
 <form id="form" method="post" action="{{action('meltingController@m_index')}}" onsubmit="return submit_check()" class="form">
 
@@ -15,166 +49,162 @@
     <center>
   		<br><br>
 
-      <?php if($melting_status == 'started' || $melting_status == 'Started' ) {?>
-  			<table style="width:90%;height:20%; font-size:20;">
-  			<tr>
-  				<td>भट्ठी न.<br>(Furnace No.)</td>
-  				<td>गलाइ न.<br>(Galai No.)</td>
-  				<td>गलाइ रेश्यो<br>(Composition)</td>
-          <td>टोटल वजन<br>(Total QTY)</td>
-        </tr>
+      <?php if($melting_status == 'started' || $melting_status == 'Started' ) {
+         
+         if($Grade == "CuZn40")
+         {
+           $com = "60";
+         }
+         elseif($Grade == "CuZn37")
+         {
+           $com = "63";
+         }
+         elseif($Grade == "CuZn35")
+         {
+           $com = "65";
+         }
+         elseif($Grade == "CuZn30")
+         {
+           $com = "70";
+         }
+         elseif($Grade == "CuZn25")
+         {
+           $com = "75";
+         }
+         elseif($Grade == "CuZn20")
+         {
+           $com = "80";
+         }
+         elseif($Grade == "CuZn15")
+         {
+           $com = "85";
+         }
+         elseif($Grade == "CuZn10")
+         {
+           $com = "90";
+         }
+         elseif($Grade == "Cu")
+         {
+           $com = "100";
+         }
+           
+       
+         ?>
+        <div class="container" ><!--container starts here  -->
 
-  			<tr>
-  				<td><input type="number" name="crucible_no" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  style="width:110px; height:50px; font-size:20;" required></td>
-  				<td><input type="number" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" style="width:110px; height:50px; font-size:20;" required></td>
-  				<?php
-  					if($Grade == "CuZn40")
-  					{
-  						$com = "60";
-  					}
-  					elseif($Grade == "CuZn37")
-  					{
-  						$com = "63";
-  					}
-  					elseif($Grade == "CuZn35")
-  					{
-  						$com = "65";
-  					}
-  					elseif($Grade == "CuZn30")
-  					{
-  						$com = "70";
-  					}
-            elseif($Grade == "CuZn25")
-  					{
-  						$com = "75";
-  					}
-  					elseif($Grade == "CuZn20")
-  					{
-  						$com = "80";
-  					}
-  					elseif($Grade == "CuZn15")
-  					{
-  						$com = "85";
-  					}
-            elseif($Grade == "CuZn10")
-  					{
-  						$com = "90";
-  					}
-  					elseif($Grade == "Cu")
-  					{
-  						$com = "100";
-  					}
+        <div class="flex-container">
+           <div><font style="text-align:left">भट्ठी न.(Furnace No.)</font></div>
+           <div><font style="text-align:left">गलाइ न.(Galai No.)</font></div>
+           <div><font style="text-align:left">गलाइ रेश्यो(Compo)</font></div>
+           <div><font style="text-align:left">टोटल वजन(Total QTY) </font></div>
 
-  				?>
-  				<td>
-  				<select name="compo" id="compo" style="width:110px; height:50px; font-size:14s;" required onchange="admSelectCheck(this);" readonly>
-  					<option value="<?php echo $com;?>"><?php echo $com;?></option>
-  					<option value="60">60</option>
-  					<option value="63">63</option>
-  					<option value="65">65</option>
-            <option value="70">70</option>
-            <option value="75">75</option>
-  					<option value="85">85</option>
-  					<option value="80">80</option>
-            <option value="90">90</option>
-  					<option value="100">100</option>
-  					</select></td>
+        </div>
 
+        <div class="flex-container">
+                <div><input class="form-control input-sm" type="number" name="crucible_no" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"   required></div>
+                <div><input class="form-control input-sm" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off"  required></div>
+                <div><select class="form-control input-sm" name="compo" id="compo"  required onchange="admSelectCheck(this);" readonly>
+                      <option value="<?php  echo $com;?>"><?php echo $com;?></option>
+                      <option value="60">60</option>
+                      <option value="63">63</option>
+                      <option value="65">65</option>
+                      <option value="70">70</option>
+                      <option value="75">75</option>
+                      <option value="85">85</option>
+                      <option value="80">80</option>
+                      <option value="90">90</option>
+                      <option value="100">100</option>
+                      </select>
+                </div>  
+                <div>
+                                           <?php
+                                            if($Total_Kg_Melted == 0)
+                                              {
+                                            ?>
+                                            <td><input  class="form-control input-sm" type="number" step="0.01" name="total_qty" value="<?php echo $total_mela;?>" id="total_qty"  autocomplete="off"; readonly></td>
+                                            <?php
+                                              }
+                                              else
+                                              {
+                                            ?>
+                                            <td><input  class="form-control input-sm" type="number" step="0.01" name="total_qty" value="<?php echo $Total_Kg_Melted;?>" id="total_qty"  autocomplete="off"; readonly></td>
+                                            <?php
+                                              }
 
-
-  				<?php
-  				if($Total_Kg_Melted == 0)
-  					{
-  				?>
-  				<td><input type="number" step="0.01" name="total_qty" value="<?php echo $total_mela;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off"; readonly></td>
-  				<?php
-  					}
-  					else
-  					{
-  				?>
-  				<td><input type="number" step="0.01" name="total_qty" value="<?php echo $Total_Kg_Melted;?>" id="total_qty" style="width:110px; height:50px; font-size:20;" autocomplete="off"; readonly></td>
-  				<?php
-  					}
-
-  				?>
-        </tr>
-     </table>
+  				                                  ?> 
+              
+                </div> 
+        </div>
+             
+        </div>  				
+  		
       <br>
       <br>
-      <table>
-        <tr></tr>
-        <th></th>
-          <th></th>
-          <th></th>
-          <th>&nbsp;&nbsp;
-      जस्ता बाक&nbsp;</th>
 
-        <th>&nbsp;&nbsp;तांबा बाकी</th>
-
-        <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
-        </tr>
-        <tr>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>&nbsp;<input type="number" step='any' name="txtzr" id="txtzr" class="txtzr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
-          <td>&nbsp;<input type="number" step='any' name="txtcr" id="txtcr" class="txtcr" value=0 style="background-color:black; color:lime;font-weight: bold;width:60%" readonly></td>
-    </tr>
-        <tr>
-          <th>Tick&nbsp;</th>
-          <th>&nbsp;&nbsp;&nbsp;पीतल वजन</th>
-          <th>&nbsp;पीतल में<br>&nbsp;तांब %</th>
-          <th>
-      जस्ता वजन</th>
-
-        <th>&nbsp;तांबा वजन</th>
-        <th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
-        </tr>
-        <tr>
-          <td>&nbsp;&nbsp;&nbsp;<input type="radio" name="group1" id="radiobr" value="Brass" checked="checked" onclick="check(this)" /></td>
-          <td>&nbsp;&nbsp;<input type="number" step='any'name="txtb1" id="txtb1" class="qty3" style ="width:60%" value=0 onclick="weight(this)"></td>
-          <!--<td>&nbsp;<input type="number" step='any'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:40%" value=0 onchange ="comtextfun()"></td>-->
-          <td>&nbsp;<input type="number" step='any'name="txtcomp2" id="txtcomp2" class="comp2" style ="width:60%" value=0 onchange ="comtextfun()"></td>
-        <!--  // Date:14-10-2020 Priyanshu Goradia  :: added onclick="weight(this)"; to get weight atomatically -->
-          <td>&nbsp;<input type="number" step='any'name="txtz1" id="txtz1" class="qty2" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
-          <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
-          <td>
-      	&nbsp;<input type="number" step='any' name="txtc1" id="txtc1" class="qty1" style ="width:60%" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
-      	</td>
-      </tr>
-      <tr>
-        <td></td>
-        <td></td>
-        <td></td>
-        <td>OR</td>
-        <td></td>
-      <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <!--<button type="submit" class="btn btn-primary" style="color: white">Add</button></td>-->
-        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add'>
-    </tr>
-      <tr>
-        <td>&nbsp;&nbsp;&nbsp;<input type="radio" name="group1" id="radiocu"  value="Copper" onclick="check(this)" /></td>
-        <td></td>
-        <td></td>
-        <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
-        <td>&nbsp;<input type="number" step='any'name="txtz2" id="txtz2" class="qty2" style ="width:60%; background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
-        <!--  // Date:14-10-2020 Priyanshu Goradia :: added onclick="weight(this)"; to get weight atomatically -->
-        <td>
-      &nbsp;<input type="number" step='any' name="txtc2" id="txtc2" value='0' class="qty1" style ="width:60%; background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></td>
-    </tr>
-    		</table>
-        <br>
-        <br>
+      <div class="endflex-container">
+              <div style="width:255px">जस्ता बाकी <input class="form-control input-sm txtzr" type="number" step='any' name="txtzr" id="txtzr"  value=0 style="background-color:black; color:lime;font-weight: bold;" readonly></div>
+              <div style="width:255px">तांबा बाकी <input class="form-control input-sm txtcr" type="number" step='any' name="txtcr" id="txtcr" value=0 style="background-color:black; color:lime;font-weight: bold;" readonly></div>
       </div>
-    </center>
-    <center>
-      <div>
-        
-           <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
 
-      </div>     
+      <div class="endflex-container">
+              <div>Tick</div>
+              <div>पीतल वजन</div>
+              <div>पीतल में  तांब %</div>
+              <div>जस्ता वजन</div>
+              <div> तांबा वजन</div>             
+      </div>
 
-      <?php }
+      <div class="endflex-container">
+              <div>
+                <input type="radio" name="group1" id="radiobr" value="Brass" checked="checked" onclick="check(this)" />
+              </div>
+              <div>
+                <input class="form-control input-sm qty3" type="number" step='any'name="txtb1" id="txtb1"   value=0 onclick="weight(this)">
+              </div>
+              <div>
+                <input class="form-control input-sm comp2"  type="number" step='any'name="txtcomp2" id="txtcomp2"  value=0 onchange ="comtextfun()">
+              </div>
+              <div>
+                <input class="form-control input-sm qty2" type="number" step='any'name="txtz1" id="txtz1"   value=0 onclick="weight(this)" onfocusout ="comtextfun()">
+              </div>
+              <div>
+                <input class="form-control input-sm qty1" type="number" step='any' name="txtc1" id="txtc1"  value=0 onclick="weight(this)" onfocusout ="comtextfun()" >
+              </div>
+      </div>
+
+      <div class="endflex-container">
+              <div></div>
+              <div></div>
+              <div></div>
+              <div>जस्ता</div>
+              <div> तांबा</div>             
+      </div>
+
+
+      <div class="endflex-container">
+            <div>
+            <input type="radio" name="group1" id="radiocu"  value="Copper" onclick="check(this)" />
+            </div>
+
+            <div></div>
+            <div></div>
+
+            <div><input class="form-control input-sm qty2" type="number" step='any'name="txtz2" id="txtz2"  style ="background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></div>
+            <div><input class="form-control input-sm qty1" type="number" step='any' name="txtc2" id="txtc2" value='0'  style =" background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></div>
+
+      </div>
+
+      <div class="container my-5">
+        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add'>
+        <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
+      </div>
+
+
+      </div>
+      </center>
+      <?php 
+     
+      }
       else
       {?>
         <center><div class='alert alert-danger' role='alert' style='font-size:16px'>पहले गलाई मेले में एंट्री करिये ! </div></center>  

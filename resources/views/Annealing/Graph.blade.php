@@ -126,6 +126,7 @@ Object.keys(Timearrobj).forEach(function(key) {
 })
 //Timearr.reverse();
 console.log(Timearr);
+console.log(xValues);
 //============================================================================================
 
 var  labels = [];
@@ -169,7 +170,7 @@ for(var i = 0 ; i< labels.length ; i++) // annealing numbers array length checki
   
   if (i == 0)                                      // provide x axis values once in begining
   Object.keys(xValues).forEach(function(key) {
-  lineChartData.labels.push(key); // copy all annealing numbers
+  lineChartData.labels.push(xValues[key]); // copy all annealing numbers
   })
  
   lineChartData.datasets[i].data = y;              // copy annealingpv values to dataset array
@@ -184,6 +185,16 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
     type: 'line',
     data: lineChartData,                                  // assign lineChartData object to data of linechart
     //options: lineChartOption
+    tooltips: {
+      enabled: true,
+      mode: 'single',
+      callbacks: {
+        label: function(tooltipItems, data) {
+          var text = tooltipItems.datasetIndex === 0 ? 'some text 1' : 'some text 2'
+          return tooltipItems.yLabel + ' ' + text;
+        }
+      }
+    }
 })
 
 
@@ -198,9 +209,13 @@ function validategraphform()
  var fromdate = document.getElementById('from').value;
  var todate   = document.getElementById('to').value;
 
- if(fromdate !='')
+   if(fromdate =='' && todate =='')
     {
-     if(todate !='')
+      alert('Please enter at least one date');
+      document.getElementById('from').focus();
+      return false;   
+    }  
+   else if(fromdate !='' && todate !='')
           {
             var d1 = new Date(fromdate);   
             var d2 = new Date(todate);   
@@ -214,9 +229,10 @@ function validategraphform()
             var fromday  = d1.getDate();
             var today   = d2.getDate();
 
-            //alert(fromyear);alert(toyear);//alert(fromyear);alert(fromyear);
+            alert(fromyear);alert(toyear);
+            alert(frommonth);alert(tomonth);
 
-            if((fromyear > toyear) || (fromyear == toyear && frommonth > tomonth ) ||  ((fromyear == toyear) &&  (frommonth < tomonth) &&  (fromday > today)  ) )
+            if((fromyear > toyear) || (fromyear == toyear && frommonth > tomonth ) ||  ((fromyear == toyear) &&  (frommonth <= tomonth) &&  (fromday > today)  ) )
                  {
                      alert('Please enter valid dates');
                      document.getElementById('from').focus();
@@ -250,17 +266,7 @@ function validategraphform()
                 
             
           }
-      else{
-             alert('Please enter to date');
-             document.getElementById('to').focus();
-             return false;
-          }     
-    }
-else{
-      alert('Please enter from date');
-      document.getElementById('from').focus();
-      return false;
-    }    
+    
 }
 </script>
       
