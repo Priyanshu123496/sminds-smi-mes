@@ -116,6 +116,17 @@ class AnnealingController extends Controller
     $tempAnNo  =   $AllAnnealingNosArray[0]->An_no;
     $tempan_id =   $AllAnnealingNosArray[0]->an_id;
 
+    $MaxRecID        = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_temperature_data` WHERE ANNEALING_ID =".$tempan_id.""));
+    $fetched_maxid   = $MaxRecID[0]->MAXID;
+
+    $FetchMaxRecTime = DB::table('melting_temperature_data')
+                       ->where('id', $fetched_maxid)
+                       ->get();
+    $MaxRecTimeARR   =  $splitarr = explode(" ", $FetchMaxRecTime[0]->TIME_MTD); 
+    
+    $MaxRecTime      =  $MaxRecTimeARR[1];
+
+
 
     if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
     {
@@ -154,7 +165,41 @@ class AnnealingController extends Controller
     }
     else
     {
-      $difference = 'NA';
+      $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
+      
+      if($coloncounter > 1)
+      {
+        $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time;
+      }
+      else
+      {
+        $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
+      }
+
+      $Heat_on_Time     = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
+      $Current_Rec_Time = strtotime($MaxRecTime);
+
+      $difference      = round(abs($Current_Rec_Time - $Heat_on_Time) / 3600,2);
+
+      $diffarr = explode(".",$difference);
+      $hour    = $diffarr[0];
+      $minutes = $diffarr[1];
+
+      $minutes = (int)($minutes * 60);
+
+      $diffarr[0] = $hour ;
+      $diffarr[1] = $minutes;
+
+      $difference = implode(".",$diffarr);
+      $difference = round($difference , 2);
+
+      $diffarr = explode(".",$difference);
+      $hour    = $diffarr[0];
+      $minutes = $diffarr[1];
+
+      $difference = implode(" hrs ",$diffarr);
+
+      //$difference = 'NA';
     }
 
     $TimeStampQry =  DB::table('melting_temperature_data')
@@ -182,11 +227,19 @@ class AnnealingController extends Controller
 
 
     $tempannealingvalsarr = [];
+    $temp_timeframearr    = [];
 
     foreach($AnnealingPVQry as $key => $value)
        {
+        
          $tempannealingvalsarr[] =   $value->ANNEALING_PV;
        }
+
+    foreach($TimeStampQry as $key => $value) 
+      {
+        $splitarr = explode(" ", $value->TIME_MTD);
+        $temp_timeframearr[] =  $splitarr[1];
+      }  
 
     $AnnealingPvarr[$tempAnNo] =  $tempannealingvalsarr;
 
@@ -206,7 +259,7 @@ class AnnealingController extends Controller
 
     //===============================graph code ends here=================================
 
-    return view('Annealing.cannealing' , compact('AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
+    return view('Annealing.cannealing' , compact('temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
  }
 
 //function added by anjali omkar:17/3/2022:overall process meaningful messages : SMI-31
@@ -832,6 +885,7 @@ public function tgraph(request $request)
                      $i = 0;
                      $AnnealingPvarr = array();
                      $AnnealingSvarr = array();
+                    
 
                      $numsarr =array();
 

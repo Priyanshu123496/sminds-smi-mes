@@ -194,11 +194,11 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('weight/pytn_wht', 'uts_testController@pytnweight');
             Route::match(['get', 'post'], 'record', 'meltingController@record')->middleware('Permission');
           //Anjali Omkar:09-09-2022:Added route for melting sv set  screen master
-          Route::match(['get', 'post'], 'melting_sv_set', 'meltingController@melting_sv_set')->middleware('Analyst');
+          Route::match(['get', 'post'], 'melting_sv_set', 'meltingController@melting_sv_set')->middleware('Permission');
           //Anjali Omkar : 12-09-2022 :Added route for melting sv set  screen transaction
-          Route::match(['get', 'post'], 'melting_sv_set_t', 'meltingController@melting_sv_set_t')->middleware('AdminAnalyst');
-          Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist')->middleware('AdminAnalyst');
-          Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list')->middleware('AdminAnalyst');
+          Route::match(['get', 'post'], 'melting_sv_set_t', 'meltingController@melting_sv_set_t');
+          Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist')->middleware('Permission');
+          Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list')->middleware('Permission');
 
           });
 
@@ -216,7 +216,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
           
           //Anjali omkar 24-04-22:SMI-130 : Route for rate calculation Screen
-          Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index');
+          Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index')->middleware('Permission');
 
           //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen
           Route::group(['prefix' =>'weight_calibration'], function () {
@@ -282,7 +282,7 @@ Route::group(['middleware' => ['auth']], function ()
             Route::match(['get','post'],'profile_trial', 'AnnealingController@profile_trial');
             Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
             Route::match(['get', 'post'], 'overall_process', 'AnnealingController@overallprocess')->middleware('Analyst');
-            Route::match(['get', 'post'], 'cannealing', 'AnnealingController@cannealing')->middleware('Analyst');
+            Route::match(['get', 'post'], 'cannealing', 'AnnealingController@cannealing')->middleware('Permission');
             Route::match(['get', 'post'], 'melting_data_process', 'AnnealingController@melting_data_process')->middleware('Analyst');
             Route::match(['get', 'post'], 'annealing_data_process', 'AnnealingController@annealing_data_process')->middleware('Analyst');
 
@@ -293,7 +293,7 @@ Route::group(['middleware' => ['auth']], function ()
             Route::match(['get','post'],'mapping', 'AnnealingController@annealingmapping');
             Route::match(['get', 'post'], 'NMappingdata', 'AnnealingController@NMappingdata');
             Route::match(['get', 'post'], 'EMappingdata', 'AnnealingController@EMappingdata');
-            Route::match(['get', 'post'], 'tgraph', 'AnnealingController@tgraph')->middleware('Analyst');
+            Route::match(['get', 'post'], 'tgraph', 'AnnealingController@tgraph')->middleware('Permission');
 
 
           });

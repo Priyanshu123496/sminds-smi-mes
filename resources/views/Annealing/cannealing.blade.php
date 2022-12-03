@@ -279,78 +279,27 @@ else
 
 </div>
 
-<br><br>
-
-<div class="container-fluid">
-<!-- <div class="flex-item-left" > -->
-
-
-    <table id='example2' class='table-condensed table-bordered table-hover table-responsive' >
-								<tr>
-									<td style="width:15%">out1_led_bit0</td>
-                                    <td style="width:10%">{{ $binarynumber_arr[1]}} </td>
-                                    <td style="width:10%">{{ $binarynumber_arr[7]}} </td>
-									<td style="width:75%;vertical-align:top">OUT1 lamp - Lights when OUT1 is activated</td>
-                                </tr> 
-                                <tr>   
-									<td>out2_led_bit1</td>
-                                    <td>{{ $binarynumber_arr[2]}}  </td>
-                                    <td>{{ $binarynumber_arr[6]}}  </td>
-									<td  style="vertical-align:top">OUT2 lamp - Lights when OUT2 is activated</td>
-                                </tr>
-                                <tr>       
-									<td>al1_led_bit3</td>
-                                    <td>{{ $binarynumber_arr[3]}}  </td>
-                                    <td>{{ $binarynumber_arr[5]}}  </td>
-									<td style="vertical-align:top">Alarm 1 lamp - Lights when Alarm 1 is activated</td>
-                                </tr>  
-                                <tr>  
-									<td>al2_led_bit4</td>
-                                    <td>{{ $binarynumber_arr[4]}}  </td>
-                                    <td>{{ $binarynumber_arr[4]}}  </td>
-									<td style="vertical-align:top">Alarm 2 lamp - Lights when Alarm 2 is activated</td>
-                                </tr>  
-                                <tr>    
-                                    <td>pro_led_bit6</td>
-                                    <td>{{ $binarynumber_arr[5]}}  </td>
-                                    <td>{{ $binarynumber_arr[3]}}  </td>
-									<td style="vertical-align:top">Program running lamp - Flashes when program is running</td>
-                                </tr>
-                                <tr>    
-                                    <td>uuu1_bit12</td>
-                                    <td>{{ $binarynumber_arr[6]}}  </td>
-                                    <td>{{ $binarynumber_arr[2]}}  </td>
-									<td style="vertical-align:top">PV exceeds Upper Set Point Limit</td>
-                                </tr> 
-                                <tr>    
-                                    <td>nnn1_bit13</td>
-                                    <td>{{ $binarynumber_arr[7]}}  </td>
-                                    <td>{{ $binarynumber_arr[1]}}  </td>
-									<td style="vertical-align:top"> PV under Lower Set Point Limit</td>
-								</tr>
-</table>     
-</div>  
-
+<br>
 <br>
 
 <div  class='table-responsive' style='width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;padding:0px'>
     <table id='example2' class='table-condensed table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
 								<tr>
 									
-									<td colspan="3">ANNEALING PROFILE - <?php echo $set;?></td>
+									<td colspan="2">ANNEALING PROFILE - <?php echo $set;?></td>
 								</tr>
 								<tr>
 								
 									<td>Annealing SV</td>
 									<td>Annealing PV</td>
-									<td>Annealing OBIT</td>
+									<!-- <td>Annealing OBIT</td> -->
 
 								</tr>
 								<tr>
 								
 									<td><label><?php echo $ANNEALING_SV;?></label></td>
 									<td><label><?php echo $ANNEALING_PV;?></label></td>
-									<td><label><?php echo $ANNEALING_OBIT;?></label></td>
+									<!-- <td><label><?php echo $ANNEALING_OBIT;?></label></td> -->
 									
 							
 								</tr>
@@ -360,6 +309,57 @@ else
 <div class="container-fluid" >
 <canvas id="myChart" ></canvas>
 </div> 
+
+<br><br>
+<div class="container-fluid">
+<!-- <div class="flex-item-left" > -->
+
+
+    <table id='example2' class='table-condensed table-bordered table-hover table-responsive' >
+								<tr>
+									<td style="width:15%">out1_led_bit0</td>
+                                    <td style="width:10%"><?php if ($binarynumber_arr[1] == 1) echo 'ON'; else echo 'OFF'; ?> </td>
+                                  <!--   <td style="width:10%">{{ $binarynumber_arr[7]}} </td> -->
+									<td style="width:75%;vertical-align:top">OUT1 lamp - Lights when OUT1 is activated</td>
+                                </tr> 
+                                <tr>   
+									<td>out2_led_bit1</td>
+                                    <td><?php if ($binarynumber_arr[2] == 1) echo 'ON'; else echo 'OFF'; ?> </td>
+                                  <!--   <td>{{ $binarynumber_arr[6]}}  </td> -->
+									<td  style="vertical-align:top">OUT2 lamp - Lights when OUT2 is activated</td>
+                                </tr>
+                                <tr>       
+									<td>al1_led_bit3</td>
+                                    <td><?php if ($binarynumber_arr[3] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
+                                   <!--  <td>{{ $binarynumber_arr[5]}}  </td> -->
+									<td style="vertical-align:top">Alarm 1 lamp - Lights when Alarm 1 is activated</td>
+                                </tr>  
+                                <tr>  
+									<td>al2_led_bit4</td>
+                                    <td><?php if ($binarynumber_arr[4] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
+                                    <!-- <td>{{ $binarynumber_arr[4]}}  </td> -->
+									<td style="vertical-align:top">Alarm 2 lamp - Lights when Alarm 2 is activated</td>
+                                </tr>  
+                                <tr>    
+                                    <td>pro_led_bit6</td>
+                                    <td><?php if ($binarynumber_arr[5] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
+                                  <!--   <td>{{ $binarynumber_arr[3]}}  </td> -->
+									<td style="vertical-align:top">Program running lamp - Flashes when program is running</td>
+                                </tr>
+                                <tr>    
+                                    <td>uuu1_bit12</td>
+                                    <td><?php if ($binarynumber_arr[6] == 1) echo 'ON'; else echo 'OFF'; ?></td>
+                                  <!--   <td>{{ $binarynumber_arr[2]}}  </td> -->
+									<td style="vertical-align:top">PV exceeds Upper Set Point Limit</td>
+                                </tr> 
+                                <tr>    
+                                    <td>nnn1_bit13</td>
+                                    <td><?php if ($binarynumber_arr[7] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
+                                  <!--   <td>{{ $binarynumber_arr[1]}}  </td> -->
+									<td style="vertical-align:top"> PV under Lower Set Point Limit</td>
+								</tr>
+</table>     
+</div>  
 
 <!-- </div> -->
 </form>
@@ -373,8 +373,9 @@ let TimeStampArr   =   JSON.parse('<?php echo json_encode($TimeStampQry); ?>');
 let AnnealingPvarr = JSON.parse('<?php echo json_encode($AnnealingPvarr); ?>');
 let xValues        = JSON.parse('<?php echo json_encode($xaxisvals); ?>');
 var difference    =  <?php echo json_encode($difference); ?>;
+let temp_timeframearr =  JSON.parse('<?php echo json_encode($temp_timeframearr); ?>');
 
-console.log(AnnealingPvarr);
+console.log(temp_timeframearr);
 //============================================================================================
 
 var  labels = [];
@@ -424,7 +425,7 @@ ctx = document.getElementById("myChart").getContext("2d");
 var myLineChart = new Chart(ctx,{                         // draw the graph
     type: 'line',
     data: {
-    labels: xValues,
+    labels: temp_timeframearr,
     datasets: [{  
       label:differencelabel,   
       data: k,

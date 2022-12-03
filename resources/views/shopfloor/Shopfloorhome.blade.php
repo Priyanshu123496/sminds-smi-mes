@@ -79,6 +79,8 @@
         <a class="nav-link"   href="{{ url ('/melting/weight') }}">गलाइ मेला (Galai Mela)</a>
       </li>
 
+      <li class="nav-item"><a class="nav-link"  href="{{ url ('/melting/melting_sv_set_t') }}"> गलाइ एस व्ही <br> बदलाव  (Melting SV Change)</a></li>
+
       <li class="nav-item">
         <a class="nav-link"   href="{{ url ('/weight_calibration') }}">वजनकाटा कॅलिब्रेशन (Weight Calibrate)</a>
       </li>
@@ -86,6 +88,8 @@
       <li class="nav-item">
         <a class="nav-link"   href="{{ url ('/servo_programs/servo_load') }}">सर्वो लोड  (Servo Load)</a>
       </li>
+
+     
 
       <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
