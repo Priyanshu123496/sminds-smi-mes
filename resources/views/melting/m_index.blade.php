@@ -40,10 +40,12 @@
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
   <div class="table-responsive">
   <body>
-<center>
-    <font size='5px'><b>Melting</b></font>
+  <center>
+    <font size='5px'><b>Melting</b></font><br> <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
   </center>
 
+
+ 
   
   <hr/>
     <center>
@@ -195,8 +197,8 @@
       </div>
 
       <div class="container my-5">
-        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add'>
-        <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
+        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add' onclick="return confirm('Are you sure?')">
+       
       </div>
 
 
