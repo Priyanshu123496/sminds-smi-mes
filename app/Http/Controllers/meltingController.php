@@ -588,7 +588,10 @@ class meltingController extends Controller
                     ->update([
                             'total_kg' => $total_wt_final,
                             ]);
-                            return \App::make('redirect')->back();
+
+            //return \App::make('redirect')->back(); //commented by Anjali Omkar
+            echo "<script>window.location.replace('/melting/m_index')</script>";
+
           }
     else{
       //22-03-2020 Nagashree : add the code for "Stop" here

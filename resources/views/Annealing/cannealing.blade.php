@@ -70,10 +70,21 @@
  $ANNEALING_PV            = $sql3[0]->ANNEALING_PV;
  $ANNEALING_OBIT          = $sql3[0]->ANNEALING_OBIT;
 
+ //echo $AnnealingStatus;
+
+ if($AnnealingStatus == 'started' || $AnnealingStatus == 'Started')
+ {
+  $AnnealingStatus = 1;
+ }
+ else
+ {
+  $AnnealingStatus = 0;
+ }
+
 
   //Anjali Omkar : 06-06-2022 : SMI -142 : Display binary form of annealing obit column
 
-  $temp_ANNEALING_OBIT    =  decbin($ANNEALING_OBIT);           // convert obit decimal value to binary
+   $temp_ANNEALING_OBIT    =  decbin($ANNEALING_OBIT);           // convert obit decimal value to binary
   
   $finalbinarynumber      = (string)$temp_ANNEALING_OBIT;       // typecast to string
  
@@ -81,7 +92,9 @@
  
   $zerostring = '';
 
-  $noofzeros_to_append    = 8 - sizeof($temp_ANNEALING_OBIT2);  // find no of zeros to append to binary number
+  //echo  sizeof($temp_ANNEALING_OBIT2);
+
+  $noofzeros_to_append    = 16 - sizeof($temp_ANNEALING_OBIT2);  // find no of zeros to append to binary number
   
   for($m=0 ; $m < $noofzeros_to_append ; $m++)
      {
@@ -92,12 +105,13 @@
 
   $binarynumber_arr      = str_split($finalbinarynumber2);
 
+  //print_r(sizeof($binarynumber_arr)); //echo exit;
 
 
-  /* for($n=0 ; $n < sizeof($binarynumber_arr) ; $n++)
+  /*  for($n=0 ; $n < sizeof($binarynumber_arr) ; $n++)
    {
-     echo $binarynumber_arr[$n]; echo "<br>";
-   } */
+     echo $n.'_'.$binarynumber_arr[$n]; echo "<br>";
+   }  */
 
  $time_stamp              = $sql3[0]->TIME_MTD;
  $WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;    
@@ -152,7 +166,7 @@ else
 ?>
 
 <div class='container-fluid'>
-<form method="post"  name="myform" class="form-inline" autocomplete='off' style='min-height:1000px'>
+<form method="post"  name="myform" class="form-inline" autocomplete='off' style='min-height:1500px'>
 <div class="tableFixHead" style='padding:0px;margin:0px;'>
       <table  style='padding:0px;margin:0px;'>
           <thead>
@@ -299,7 +313,7 @@ else
 								
 									<td><label><?php echo $ANNEALING_SV;?></label></td>
 									<td><label><?php echo $ANNEALING_PV;?></label></td>
-									<!-- <td><label><?php echo $ANNEALING_OBIT;?></label></td> -->
+									<!-- <td><label><?php //echo $ANNEALING_OBIT;?></label></td> -->
 									
 							
 								</tr>
@@ -311,53 +325,126 @@ else
 </div> 
 
 <br><br>
-<div class="container-fluid">
+<div class="container">
 <!-- <div class="flex-item-left" > -->
 
 
     <table id='example2' class='table-condensed table-bordered table-hover table-responsive' >
-								<tr>
-									<td style="width:15%">out1_led_bit0</td>
-                                    <td style="width:10%"><?php if ($binarynumber_arr[1] == 1) echo 'ON'; else echo 'OFF'; ?> </td>
-                                  <!--   <td style="width:10%">{{ $binarynumber_arr[7]}} </td> -->
-									<td style="width:75%;vertical-align:top">OUT1 lamp - Lights when OUT1 is activated</td>
-                                </tr> 
-                                <tr>   
-									<td>out2_led_bit1</td>
-                                    <td><?php if ($binarynumber_arr[2] == 1) echo 'ON'; else echo 'OFF'; ?> </td>
-                                  <!--   <td>{{ $binarynumber_arr[6]}}  </td> -->
-									<td  style="vertical-align:top">OUT2 lamp - Lights when OUT2 is activated</td>
-                                </tr>
-                                <tr>       
-									<td>al1_led_bit3</td>
-                                    <td><?php if ($binarynumber_arr[3] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
-                                   <!--  <td>{{ $binarynumber_arr[5]}}  </td> -->
-									<td style="vertical-align:top">Alarm 1 lamp - Lights when Alarm 1 is activated</td>
-                                </tr>  
-                                <tr>  
-									<td>al2_led_bit4</td>
-                                    <td><?php if ($binarynumber_arr[4] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
-                                    <!-- <td>{{ $binarynumber_arr[4]}}  </td> -->
-									<td style="vertical-align:top">Alarm 2 lamp - Lights when Alarm 2 is activated</td>
-                                </tr>  
-                                <tr>    
-                                    <td>pro_led_bit6</td>
-                                    <td><?php if ($binarynumber_arr[5] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
-                                  <!--   <td>{{ $binarynumber_arr[3]}}  </td> -->
-									<td style="vertical-align:top">Program running lamp - Flashes when program is running</td>
-                                </tr>
-                                <tr>    
-                                    <td>uuu1_bit12</td>
-                                    <td><?php if ($binarynumber_arr[6] == 1) echo 'ON'; else echo 'OFF'; ?></td>
-                                  <!--   <td>{{ $binarynumber_arr[2]}}  </td> -->
-									<td style="vertical-align:top">PV exceeds Upper Set Point Limit</td>
-                                </tr> 
-                                <tr>    
-                                    <td>nnn1_bit13</td>
-                                    <td><?php if ($binarynumber_arr[7] == 1) echo 'ON'; else echo 'OFF'; ?>  </td>
-                                  <!--   <td>{{ $binarynumber_arr[1]}}  </td> -->
-									<td style="vertical-align:top"> PV under Lower Set Point Limit</td>
-								</tr>
+                  <?php if ($binarynumber_arr[15] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">out1_led_bit0</td>                                             
+									<td style="width:75%;vertical-align:top">OUT1 LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[14] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">out2_led_bit1</td>                                        
+									<td style="width:75%;vertical-align:top">OUT2 LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[13] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">AT_led_bit2</td>                                                 
+									<td style="width:75%;vertical-align:top">Auto tuning LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+                 
+                  <?php if ($binarynumber_arr[12] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">al1_led_bit3</td>                                                 
+									<td style="width:75%;vertical-align:top">Alarm 1 LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[11] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">al2_led_bit4</td>                                                
+									<td style="width:75%;vertical-align:top">Alarm 1 LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[10] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">al3_led_bit5</td>                                                
+									<td style="width:75%;vertical-align:top">Alarm 3 LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[9] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">pro_led_bit6</td>                                                
+									<td style="width:75%;vertical-align:top">Program LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[8] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">MAN_led_bit7</td>                                                
+									<td style="width:75%;vertical-align:top">MAN LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+
+                  <?php if ($binarynumber_arr[7] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">Message IN1E_led_bit8</td>                                                
+									<td style="width:75%;vertical-align:top">Message IN1E LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[6] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">Message ADCF_led_bit9</td>                                                
+									<td style="width:75%;vertical-align:top">Message IN1E LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[5] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">Message ADCF_led_bit9</td>                                                
+									<td style="width:75%;vertical-align:top">Message ADCF LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[4] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">Message CJCE_led_bit10</td>                                                
+									<td style="width:75%;vertical-align:top">Message CJCE LED is ON</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[3] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">uuu1_bit12</td>                                                
+									<td style="width:75%;vertical-align:top">uuu1 LED is ON. PV exceeded Upper Set Point Limit</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[2] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">nnn1_bit13</td>                                                
+									<td style="width:75%;vertical-align:top">nnn1 LED is ON . PV is under Lower Set Point Limit</td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[1] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">uuu2_bit14</td>                                                
+									<td style="width:75%;vertical-align:top">uuu2 LED is ON . </td>
+                  </tr> 
+                  <?php } ?>
+
+                  <?php if ($binarynumber_arr[0] == 1) {  ?>
+                  <tr>
+									<td style="width:15%">nnn2_bit15</td>                                                
+									<td style="width:75%;vertical-align:top">nnn2 LED is ON . </td>
+                  </tr> 
+                  <?php } ?>
+
+
+
 </table>     
 </div>  
 
@@ -375,7 +462,23 @@ let xValues        = JSON.parse('<?php echo json_encode($xaxisvals); ?>');
 var difference    =  <?php echo json_encode($difference); ?>;
 let temp_timeframearr =  JSON.parse('<?php echo json_encode($temp_timeframearr); ?>');
 
-console.log(temp_timeframearr);
+let AnnealingStatus = JSON.parse(<?php echo $AnnealingStatus; ?>);
+
+console.log(AnnealingStatus);
+
+var vborderColor = '';
+var textStatus = '';
+if(AnnealingStatus == 1)
+{
+vborderColor = 'green';
+textStatus   = 'Started';
+}
+else
+{
+vborderColor = 'red';
+textStatus   = 'Completed';
+}
+
 //============================================================================================
 
 var  labels = [];
@@ -410,11 +513,11 @@ Object.keys(AnnealingPvarr).forEach(function(key) {
   
 if(difference != 'NA')
   {
-    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' minutes';    // make label for relevent an no and assign it to obj property
+    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' minutes , Status : ' + textStatus  ;    // make label for relevent an no and assign it to obj property
   }
   else
   {
-    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' minutes' ; 
+    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' minutes , Status : ' + textStatus  ; 
   }
 
 
@@ -429,7 +532,7 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
     datasets: [{  
       label:differencelabel,   
       data: k,
-      borderColor: "red",
+      borderColor: vborderColor,
       fill: true
     }]
   },
@@ -444,7 +547,20 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
                 return "Annealing PV : " + Number(tooltipItem.yLabel);
             }
         }
-    }
+    },
+    
+    scales: {
+                   
+                    yAxes: [{
+                            display: true,
+                            ticks: {
+                                beginAtZero: true,
+                                stepSize: 25,                                
+                                max: 600
+                            }
+                        }]
+                }
+              
   }
 });
 

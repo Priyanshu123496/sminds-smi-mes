@@ -72,11 +72,11 @@
       </li>
 
       <li class="nav-item">
-        <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting Wt)</a>
+        <a class="nav-link" href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting)</a>
       </li>
       
       <li class="nav-item">
-        <a class="nav-link"   href="{{ url ('/melting/weight') }}">गलाइ मेला (Galai Mela)</a>
+        <a class="nav-link"   href="{{ url ('/melting/weight') }}">गलाइ मेला (Melting Weight)</a>
       </li>
 
       <li class="nav-item"><a class="nav-link"  href="{{ url ('/melting/melting_sv_set_t') }}"> गलाइ एस व्ही <br> बदलाव  (Melting SV Change)</a></li>

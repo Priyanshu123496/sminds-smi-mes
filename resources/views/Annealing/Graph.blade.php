@@ -194,7 +194,21 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
           return tooltipItems.yLabel + ' ' + text;
         }
       }
-    }
+    },
+    options: {
+    scales: {
+                   
+                    yAxes: [{
+                            display: true,
+                            ticks: {
+                                beginAtZero: true,
+                                stepSize: 25,                                
+                                max: 600
+                            }
+                        }]
+                }
+              },
+    
 })
 
 
@@ -229,10 +243,10 @@ function validategraphform()
             var fromday  = d1.getDate();
             var today   = d2.getDate();
 
-            alert(fromyear);alert(toyear);
-            alert(frommonth);alert(tomonth);
+          //  alert(fromyear);alert(toyear);
+          //  alert(frommonth);alert(tomonth);
 
-            if((fromyear > toyear) || (fromyear == toyear && frommonth > tomonth ) ||  ((fromyear == toyear) &&  (frommonth <= tomonth) &&  (fromday > today)  ) )
+            if((fromyear > toyear) || (fromyear == toyear && frommonth > tomonth ) ||  ((fromyear == toyear) &&  (frommonth == tomonth) &&  (fromday > today)  ) )
                  {
                      alert('Please enter valid dates');
                      document.getElementById('from').focus();

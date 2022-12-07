@@ -78,7 +78,7 @@ body{
 
 	</tr>
 	<tr>
-	<td colspan="2"><center><br><input type="submit" name="submit" value="submit" style="font-size:24; height:50px; onclick = "alert_fun()" "></center></td>
+	<td colspan="2"><center><br><input type="submit" name="submit" value="submit" style="font-size:24; height:50px;" onclick="return confirm('Are you sure?')"></center></td><!-- onclick= "alert_fun()" -->
 	</tr>
 
 	</table>

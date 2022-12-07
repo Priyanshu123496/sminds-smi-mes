@@ -99,7 +99,7 @@ class AnnealingController extends Controller
     //===============================graph code starts here=======================================================
      //Anjali Omkar:SMI-132: Fetch an_id column  from db.annealing table instead of An_no
     $AllAnnealingNosArray = DB::table('annealing')
-                     ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time')
+                     ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time' , 'status')
                      ->where('an_id', '>' , '0' )
                      ->whereIn('an_id', function ($query) {
                       $query->select('ANNEALING_ID')->from('melting_temperature_data');
@@ -115,6 +115,8 @@ class AnnealingController extends Controller
 
     $tempAnNo  =   $AllAnnealingNosArray[0]->An_no;
     $tempan_id =   $AllAnnealingNosArray[0]->an_id;
+
+    $AnnealingStatus = $AllAnnealingNosArray[0]->status;
 
     $MaxRecID        = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_temperature_data` WHERE ANNEALING_ID =".$tempan_id.""));
     $fetched_maxid   = $MaxRecID[0]->MAXID;
@@ -259,7 +261,7 @@ class AnnealingController extends Controller
 
     //===============================graph code ends here=================================
 
-    return view('Annealing.cannealing' , compact('temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
+    return view('Annealing.cannealing' , compact('AnnealingStatus','temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
  }
 
 //function added by anjali omkar:17/3/2022:overall process meaningful messages : SMI-31
