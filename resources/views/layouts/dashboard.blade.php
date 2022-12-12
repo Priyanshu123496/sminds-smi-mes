@@ -234,7 +234,7 @@
              <!-- <li><a class="dropdown-item"   href="{{ url ('/Annealing/annealing_data_process') }}"> Annealing Production Data </a></li> -->
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : Added sub menu for new screen Servo Programs -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
-
+              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_data_analysis') }}"> Melting Data Analysis </a></li>
             </ul>
         </li>
         @endif

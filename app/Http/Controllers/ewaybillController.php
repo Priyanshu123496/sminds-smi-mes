@@ -866,6 +866,13 @@ class ewaybillController extends Controller
                    $paid      = $invoice_data[0]->Frieght_paid;
                    $tcs_value = $invoice_data[0]->tcs_on_sales;
 
+                   $transport     = $invoice_data[0]->transport;
+
+                   $fetch_transport_id = DB::table('transporter_details')
+                   ->where('name', $transport)
+                   ->get();
+
+
                    $wo_id_Combo     =  trim($invoice_data[0]->wo_id);
                    $compo_Combo     =  trim($invoice_data[0]->compo);
                    $size_Combo      =  trim($invoice_data[0]->size);
@@ -1043,8 +1050,7 @@ class ewaybillController extends Controller
                     <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
                     <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
                     <PARTYMAILINGNAME>'.$sun_data[0]->party_name.'</PARTYMAILINGNAME>
-                    <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>
-                    <IRN></IRN>
+                    <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>                    
                     <BILLTOPLACE>AHMEDABAD</BILLTOPLACE>
                     <DISPATCHFROMNAME>Super Metal Industries</DISPATCHFROMNAME>
                     <DISPATCHFROMSTATENAME>Gujarat</DISPATCHFROMSTATENAME>
@@ -1167,8 +1173,7 @@ class ewaybillController extends Controller
                     <ISCANCELLED>No</ISCANCELLED>
                     <ISCANCELPENDING>No</ISCANCELPENDING>
                     <IGNOREGENERATIONVALIDATION>No</IGNOREGENERATIONVALIDATION>
-                    <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
-                    <UPDATEDDATE></UPDATEDDATE>
+                    <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>                   
                     <TRANSPORTDETAILS.LIST>
                     <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
                         <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
@@ -1524,7 +1529,7 @@ class ewaybillController extends Controller
                                              $quantity = $inv_data[0]->quantity;
                                              $booking = $inv_data[0]->booking;
                                              $veh_no = $inv_data[0]->auto_no;
-                                             $transport = $inv_data[0]->transport;
+                                            echo 'trs'.$transport = $inv_data[0]->transport;
                                              $ebno = $inv_data[0]->ebn;
                                              $ponum = $_POST['ponumber'];
                                              $podate =$_POST['podate'];

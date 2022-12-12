@@ -24,6 +24,11 @@ use Auth;
 */
 class DrawController extends Controller
 {
+
+
+//===============================================================================================
+
+
 //added by Anjali Omkar:27/05/2022:Rolling under shopfloor
 public function getRollingdata(request $request)
 {
@@ -797,7 +802,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                   //dd($request);
 
                   $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
-                	$Start = $date->format('H:i a');
+                	$Start = $date->format('h:i a');
                 	$machine = $request->machine_no;
                 	$Start_Size = $request->Start_Size;
                 	$Die_Size = $request->Die_Size;
@@ -928,7 +933,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
             {
                  //dd($request);
                 $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
-                $stop = $date->format('H:i a');
+                $stop = $date->format('h:i a');
               	$machine = $request->machine_no;
               	$Start_Size = $request->Start_Size;
               	$Die_Size = $request->Die_Size;
@@ -1272,45 +1277,81 @@ public function record(request $request)
   }
 
   $sub_type=array_unique($sub_type);
+  $flag = 0;
     if($request->isMethod('get'))
     {
-      return view('Draw.record',compact('access_pages','sub_type'));
+       $from = ''; $to = '';
+      return view('Draw.record',compact('access_pages','sub_type' , 'flag','from','to'));
     }
     else
     {
         //on submit
+
+        //dd($request);
+
         if($request->submit == 'Clear Selection')
         {
           echo "<script>window.location.replace('/Draw/record')</script>";
         }
-                      if($request->from == "" && $request->to != "" )
-                          {
-                                  $date = date("Y-m-d");
-                                  $record=DB::table('draw')
-                                        ->where('Time','like',$date.'%')
-                                        ->get();
-                                      $n=0;
-                                    //print_r($record);
-                          }
-                          elseif($request->to == "" && $request->from != "")
-                          {
-                                    $record=DB::table('draw')
-                                          ->where('Time','like',$request->from.'%')
-                                          ->get();
-                              $n=0;
+           
+        $machine_no = $request->draw;
+        $from       = $request->from;
+        $to         = $request->to;
+        $record = '';
+        $n = 0;
 
-                          }
+        $qry_txt = "SELECT * FROM draw WHERE 1 ";
+       
+        if($request->from == "" && $request->to != "" )
+        {
+          $qry_txt.= " AND date(Time) = '".$request->to."'";
+        }
 
-                          elseif($request->from != "" && $request->to != "")
+        else if($request->from != "" && $request->to == "" )
+        {
+          $qry_txt.= " AND date(Time) = '".$request->from."'";
+        }
+
+        else if($request->from != "" && $request->from != "" )
+        {
+          $qry_txt.= " AND date(Time) BETWEEN '".$request->from."' AND '".$request->to."' ";
+        }
+
+        else 
+        {
+          if($machine_no != '')
+          $qry_txt.= " AND Machine_no = ".$machine_no;
+        }
+       
+
+        $record =  DB::select(DB::raw($qry_txt));
+
+            /* if($request->from == "" && $request->to != "" )
+                              {
+                                      $date = date("Y-m-d");
+                                      $record=DB::table('draw')
+                                            ->where('Time','like',$date.'%')
+                                            ->get();
+                                          $n=0;
+                                        //print_r($record);
+                              }
+            elseif($request->to == "" && $request->from != "")
+                              {
+                                        $record=DB::table('draw')
+                                              ->where('Time','like',$request->from.'%')
+                                              ->get();
+                                  $n=0;
+
+                              }
+
+            elseif($request->from != "" && $request->to != "")
                           {
                               if($request->from < $request->to)
                               {
-
-
-                                $record=DB::table('draw')
-                                       ->whereBetween('Time', array("$request->from 00:00:00","$request->to 23:59:59"))
+                                $record = DB::table('draw')
+                                        ->whereBetween('Time', array("$request->from 00:00:00","$request->to 23:59:59"))
                                         ->get();
-                                  $n=0;
+                                $n=0;
                               }
                               else
                               {
@@ -1319,12 +1360,13 @@ public function record(request $request)
                                 </script>";
                               }
                           } //endelseif
-                        else
-                        {
-                           $flag=1;
-                        }
-                  $from = $request->from;
-                  $to = $request->to;
+            else
+                {
+                  $flag=1;
+                } */
+                 
+            $from = $request->from;
+            $to   = $request->to;
                  return view('Draw.record',compact('record','flag','n','from','to','access_pages','sub_type'));
     }
 }

@@ -202,8 +202,8 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
                             display: true,
                             ticks: {
                                 beginAtZero: true,
-                                stepSize: 25,                                
-                                max: 600
+                                stepSize: 25                               
+                               // max: 600
                             }
                         }]
                 }
