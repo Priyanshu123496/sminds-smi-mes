@@ -27,6 +27,49 @@ use Auth;
 class meltingController extends Controller
 {
     //======================================================================================
+    //Anjali Omkar:10-12-2022:melting_m_data_analysis screen 
+    public function melting_m_data_analysis(request $request)
+    {
+      $pending_mso  = 0;
+
+      $qry_txt  = "SELECT DISTINCT batch_no FROM melting_batch_wt ORDER BY melting_ba_wid DESC";
+
+      $batch_no =  DB::select(DB::raw($qry_txt));
+
+        if($request->isMethod('get'))
+        {
+         
+          $posted_batch_no = 0;
+          $weight_data  = '';    
+          $casting_data = '';      
+
+          return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'weight_data' , 'casting_data'));
+        }
+        else
+        {
+          //dd($request);
+
+          $posted_batch_no = $request->batchnocmb;
+
+          $weight_data  = DB::table('melting_batch_wt')
+                         ->where('batch_no' , $posted_batch_no)
+                         ->get();
+
+          $qry_txt      =  "SELECT melting_no , SUM(coil_wt) AS casted_wt FROM casted_weight WHERE melting_no IN (SELECT id FROM melting WHERE Batch_No = ".$posted_batch_no." ) GROUP BY melting_no";
+          
+          $casting_data = DB::select(DB::raw($qry_txt));
+          /*$casting_data               DB::table('melting')
+                         ->where('Batch_No' , $posted_batch_no )  
+                         ->get(); */             
+
+          return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'posted_batch_no' , 'weight_data' , 'casting_data'));
+
+        }  
+    }
+
+    //=======================================================================================
+
+
     //melting_sv_set
     //Anjali Omkar:15-09-2022:Added route for melting sv set  screen
     public function melting_sv_set_tlist(request $request)
@@ -437,16 +480,17 @@ class meltingController extends Controller
                                 ]);
                       }
                       //insert record into melting_batch_wt table
+                      //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry 
                       DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
                                                                 compo, total_kg, Cu_we1,
                                                                 Cu_we2, Cu_we3, Cu_we4,
                                                                 Zn_we1, Zn_we2, Zn_we3, Zn_we4,
-                                                                status)
-                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                status , Initial_melting_batch_wt)
+                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                             [$crucible_no,$batch,$compo,$totalmela,
                                                             $c1,$c2,$c3,$c4,
                                                             $z1,$z2,$z3,$z4,
-                                                            $melting_status]);
+                                                            $melting_status ,$totalmela ]);
                      return \App::make('redirect')->back();
            }
               else{

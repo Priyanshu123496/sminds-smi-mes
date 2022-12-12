@@ -60,7 +60,7 @@
 
   $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
   $reset             = $sql6[0]->RESET_STATUS;
-  $ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+  //$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
 
  $FURNACE_SV              = $sql3[0]->FURNACE_SV;
  $FURNACE_PV_TOP          = $sql3[0]->FURNACE_PV;
@@ -116,53 +116,25 @@
  $time_stamp              = $sql3[0]->TIME_MTD;
  $WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;    
 
-$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+//$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+//    $fetch_annealing_profile[0]->profile_id;
 
- if($CASTING_STATUS == 1 || $CASTING_STATUS == 2)
-{
- $status = "Casting of batch no:".$Batch_No."(". $Grade.") is ON";
-}
-else
-{
- $status = "Melting of batch no:".$Batch_No."(". $Grade.") is ON";
-}
+  $Hardness =   $fetch_annealing_profile[0]->hardness;
 
-if($ANNEALING_PROFILE== "0")
-{
- $set = "60/40";
-}
-elseif($ANNEALING_PROFILE== "1")
-{
- $set = "Raw";
-}
-elseif($ANNEALING_PROFILE== "2")
-{
- $set = "63/37";
-}
-elseif($ANNEALING_PROFILE== "3")
-{
- $set = "63/37 thin";
-}
-elseif($ANNEALING_PROFILE== "4")
-{
- $set = "PB-5%";
-}
-elseif($ANNEALING_PROFILE== "5")
-{
- $set = "Not Set";
-}
-elseif($ANNEALING_PROFILE== "6")
-{
- $set = "Not Set";
-}
-elseif($ANNEALING_PROFILE== "7")
-{
- $set = "Not Set";
-}
-else
-{
- $set = "OFF";
-}
+  if($Hardness == 'R')
+  {
+    $ANNEALING_PROFILE = 'Raw';
+  }
+  else if($Hardness == 'S')
+  {
+    $ANNEALING_PROFILE = 'Semi-Final';
+  }
+  else if($Hardness == 'D')
+  {
+    $ANNEALING_PROFILE = 'Dead Soft';
+  }
+ 
+
 ?>
 
 <div class='container-fluid'>
@@ -300,7 +272,7 @@ else
     <table id='example2' class='table-condensed table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
 								<tr>
 									
-									<td colspan="2">ANNEALING PROFILE - <?php echo $set;?></td>
+									<td colspan="2">An_no - <?php echo $annealing_data[0]->An_no ; ?> &nbsp;&nbsp; Time - <?php echo $annealing_data[0]->Time ;?>  &nbsp;&nbsp; ANNEALING PROFILE - <?php echo $ANNEALING_PROFILE;?></td>
 								</tr>
 								<tr>
 								
@@ -555,8 +527,8 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
                             display: true,
                             ticks: {
                                 beginAtZero: true,
-                                stepSize: 25,                                
-                                max: 600
+                                stepSize: 25                           
+                               // max: 600
                             }
                         }]
                 }

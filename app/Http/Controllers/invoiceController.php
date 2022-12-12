@@ -630,6 +630,10 @@ public function generate_invoice(Request $request)
           $paid      = $_SESSION['fri_paid'];
           $woid      = $_SESSION['chklistbun'];
 
+          $fetch_transport_id = DB::table('transporter_details')
+          ->where('name', $transport)
+          ->get();
+
           //print_r($woid);
           $work_order = DB::table('work_orders')
                   ->where('invoice_status', '!=' ,'yes')
@@ -1523,8 +1527,7 @@ else {
            <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
            <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
            <PARTYMAILINGNAME>'.$sun_data[0]->party_name.'</PARTYMAILINGNAME>
-           <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>
-           <IRN></IRN>
+           <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>           
            <BILLTOPLACE>AHMEDABAD</BILLTOPLACE>
            <DISPATCHFROMNAME>Super Metal Industries</DISPATCHFROMNAME>
            <DISPATCHFROMSTATENAME>Gujarat</DISPATCHFROMSTATENAME>
@@ -1540,8 +1543,7 @@ else {
            <CSTFORMISSUETYPE/>
            <CSTFORMRECVTYPE/>
            <FBTPAYMENTTYPE>Default</FBTPAYMENTTYPE>
-           <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
-           
+           <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>           
            <BASICSHIPPEDBY>'.$transport.'</BASICSHIPPEDBY>
            <BASICBUYERNAME>'.$sun_data[0]->party_name.'</BASICBUYERNAME>
            <BASICFINALDESTINATION>'.$booking.'</BASICFINALDESTINATION>
@@ -1549,8 +1551,7 @@ else {
            <CONSIGNEECOUNTRYNAME>'.$sun_data[0]->country.'</CONSIGNEECOUNTRYNAME>
            <VCHGSTCLASS/>
            <BUYERPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</BUYERPINNUMBER>
-           <CONSIGNEEPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</CONSIGNEEPINNUMBER>
-          
+           <CONSIGNEEPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</CONSIGNEEPINNUMBER>          
            <VCHENTRYMODE>Item Invoice</VCHENTRYMODE>
            <VOUCHERTYPEORIGNAME>Sale - GST</VOUCHERTYPEORIGNAME>
            <DIFFACTUALQTY>No</DIFFACTUALQTY>
@@ -1648,8 +1649,7 @@ else {
            <ISCANCELLED>No</ISCANCELLED>
            <ISCANCELPENDING>No</ISCANCELPENDING>
            <IGNOREGENERATIONVALIDATION>No</IGNOREGENERATIONVALIDATION>
-           <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
-           <UPDATEDDATE></UPDATEDDATE>
+           <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>           
            <TRANSPORTDETAILS.LIST>
            <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
                <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
@@ -1948,7 +1948,7 @@ else {
                                             </RATEDETAILS.LIST>';
                                           }
 
-                                       $request_xml.'</ACCOUNTINGALLOCATIONS.LIST>
+                                       $request_xml.='</ACCOUNTINGALLOCATIONS.LIST>
                                       </ALLINVENTORYENTRIES.LIST>';
                                      $tt++;
                                    }
@@ -2254,7 +2254,7 @@ else {
         $quantity      = $inv_data[0]->quantity;
         $booking       = $inv_data[0]->booking;
         $veh_no        = $inv_data[0]->auto_no;
-        $transport     = $inv_data[0]->transport;
+        $transport     = $inv_data[0]->transport; 
         $ebno          = $inv_data[0]->ebn;
         $ponum         = $_POST['ponumber'];
         $podate        = $_POST['podate'];

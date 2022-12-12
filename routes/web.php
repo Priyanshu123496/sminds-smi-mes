@@ -199,7 +199,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'melting_sv_set_t', 'meltingController@melting_sv_set_t');
           Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist')->middleware('Permission');
           Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list')->middleware('Permission');
-
+          Route::match(['get', 'post'], 'melting_m_data_analysis', 'meltingController@melting_m_data_analysis')->middleware('Analyst');
           });
 
           //Anjali omkar 20-04-22 :SMI-128 : Route for servo programs screen
@@ -245,6 +245,7 @@ Route::group(['middleware' => ['auth']], function ()
            Route::match(['get','post'],'GetDrawcomposition', 'DrawController@getdrawComposition');
            Route::match(['get','post'],'GetDrawinletwiresize', 'DrawController@getdrawinletwiresize');
            Route::match(['get','post'],'GetDrawDieSize', 'DrawController@getdrawdiesize');
+          
 
 
 

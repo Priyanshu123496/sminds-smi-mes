@@ -27,6 +27,7 @@ class AnnealingController extends Controller
 {
  public function cannealing(request $request)
  {
+    header("refresh: 60");
     $pending_mso = 0;
     $batch_last    = 0;
     $total_casted_wt = 0;
@@ -81,7 +82,17 @@ class AnnealingController extends Controller
 
       $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
       $reset             = $sql6[0]->RESET_STATUS;
-      $ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+    //  $ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
+
+     $new_annealing_profile_id = $annealing_data[0]->profile_id;
+     
+
+     $fetch_annealing_profile = DB::table('annealing_profile_map')
+                                ->where('profile_id', $new_annealing_profile_id )  
+                                ->get();
+
+     $ANNEALING_PROFILE  =  $fetch_annealing_profile[0]->hardness;                       
+
 
 
     $sql3 = DB::table('melting_temperature_data_5sec')
@@ -147,9 +158,22 @@ class AnnealingController extends Controller
         $Heat_off_Time   = strtotime($AllAnnealingNosArray[0]->Heat_off_Time);
         $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
 
-        $diffarr = explode(".",$difference);
+       /*  $diffarr = explode(".",$difference);
         $hour    = $diffarr[0];
-        $minutes = $diffarr[1];
+        $minutes = $diffarr[1]; */
+
+        $position =  strpos($difference ,".");
+
+        if($position !='')
+        {
+          $diffarr = explode(".",$difference);          
+          $hour    = $diffarr[0];
+          $minutes = $diffarr[1];
+        }
+        else {
+          $hour = $difference;
+          $minutes = '00';
+        }
 
         $minutes = (int)($minutes * 60);
 
@@ -181,11 +205,26 @@ class AnnealingController extends Controller
       $Heat_on_Time     = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
       $Current_Rec_Time = strtotime($MaxRecTime);
 
-      $difference      = round(abs($Current_Rec_Time - $Heat_on_Time) / 3600,2);
+      $difference       = round(abs($Current_Rec_Time - $Heat_on_Time) / 3600,2);
 
-      $diffarr = explode(".",$difference);
+      $position =  strpos($difference ,".");
+
+      if($position !='')
+      {
+        $diffarr = explode(".",$difference);
+        $hour    = $diffarr[0];
+        $minutes = $diffarr[1];
+      }
+      else
+      {
+        $hour = $difference;
+        $minutes = '00';
+      }
+
+
+      /* $diffarr = explode(".",$difference);
       $hour    = $diffarr[0];
-      $minutes = $diffarr[1];
+      $minutes = $diffarr[1]; */
 
       $minutes = (int)($minutes * 60);
 
@@ -261,7 +300,7 @@ class AnnealingController extends Controller
 
     //===============================graph code ends here=================================
 
-    return view('Annealing.cannealing' , compact('AnnealingStatus','temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
+    return view('Annealing.cannealing' , compact('fetch_annealing_profile','AnnealingStatus','temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
  }
 
 //function added by anjali omkar:17/3/2022:overall process meaningful messages : SMI-31

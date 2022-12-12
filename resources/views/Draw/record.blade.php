@@ -1,33 +1,8 @@
-@guest
 
-@else
 @extends('layouts.dashboard')
-@section('css')
-  <!-- For Display Draw Record -->
-    <style>
-        .loading {
-            background: lightgrey;
-            padding: 15px;
-            position: fixed;
-            border-radius: 4px;
-            left: 50%;
-            top: 50%;
-            text-align: center;
-            margin: -40px 0 0 -50px;
-            z-index: 2000;
-            display: none;
-        }
-
-        a, a:hover {
-            color: white;
-        }
-
-        .form-group.required label:after {
-            content: " *";
-            color: red;
-            font-weight: bold;
-        }
-
+@section('section')
+      <style>
+        
         input[type='number']
         {
           -moz-appearance:textfield;
@@ -39,39 +14,84 @@
           -webkit-appearance: none;
         }
 
-    </style>
-@endsection
-@section('section')
+       
+    label {
+    font-weight: normal;
+    font-size: 13px;
+}
 
-<form method="post" action="{{url('/Draw/record')}}" name="myform">
+
+    </style>
+
+
+<form method="post" action="{{url('/Draw/record')}}" name="myform" class='form form-inline'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
---><div class="float-right">
+
+<div class="userflex-container">
+
+
+
+<div>
+<label for="from">From Date:</label>
+<input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'  >
+</div>
+  
+<div>
+<label for="from">To Date:</label>
+<input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'>&nbsp; 
+</div>
+
+<div>
+<select name="draw" class="form-control input-sm" >
+        						<option value="no">Select Draw</option>
+        						<option value="1">Draw 1</option>
+        						<option value="2">Draw 2</option>
+        						<option value="3">Draw 3</option>
+        						<option value="4">Draw 4</option>
+        						<option value="5">Draw 5</option>
+                    <option value="6">Draw 6</option>
+        						<option value="7">Draw 7</option>
+</select>
+</div>
+
+<div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="OK">
+ 
+<a href="{{url('/Draw/record')}}"><input type="button" name="submit" value="Clear Selection"  class="btn btn-primary" style='margin-top:0'></a>
+</div>
+
+</div>
+
+
+
+<!-- <div class="container">
+<div class="float-right">
     &nbsp;&nbsp;&nbsp;
     <input type="submit" id="submit" name='submit' class="btn btn-primary" style="color: white" value='OK'>
-<!--
+
   </div>
 <div class="float-left">
   <font size='5px'><b>Draw Record</b></font>
 
 </div>
 <div class="float-right">
---><input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
-    </div>
+<input type="submit" id="submit" name="submit" class="btn btn-primary" style="color: white" value="Clear Selection">
+    </div>-->
       <?php
-      error_reporting(0);
-       $year=date('Y');
+      //error_reporting(0);
+      // $year=date('Y'); 
 ?>
-<center>
-<h4>From : <input type="date" name="from" style="font-size:20px;height:6%;" " value='<?php echo $from;?>'>
-  				To : <input type="date" name="to" style="font-size:20px;height:6%;" value='<?php echo $to;?>'>
+<!-- <center>
+<h4>From : <input type="date" name="from" style="font-size:20px;height:6%;" " value='<?php //echo $from;?>'>
+  				To : <input type="date" name="to" style="font-size:20px;height:6%;" value='<?php //echo $to;?>'>
 
 </h4>
-</center>
+</center> -->
 
 <center>
-  <table  class='table table-borderd'>
+<div  class='table-responsive' style='width:98%;margin:1%;overflow:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
+  <table class='table-bordered table-condensed' style='width:100%;border:1px solid #ddd;line-height:12px;' cellpadding='0' cellspacing='0' style='text-align:right;overflow:auto;padding:0px;margin:0px'>
   <thead class="header">
 								<tr>
                   <th>Machine No</th>
@@ -82,6 +102,7 @@
 										<th>WT</th>
 										<th>Start Time</th>
 										<th>End Time</th>
+                    <th>Time</th>
 
 									</tr>
 
@@ -98,10 +119,10 @@
                 if(empty($record[0]))
                 {
 
-                  echo "<tr><td colspan='15'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
+                  echo "<tr><td colspan='16'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
                 }
 
-                for($i=1;$i<=7;$i++)
+                for($i=1;$i<=8;$i++)
   							{
       								$sum=0;
       								foreach($record as $key=>$value)
@@ -118,6 +139,21 @@
           											echo "<td><center>".$record[$key]->WT."</center></td>";
           											echo "<td><center>".$record[$key]->Start_Time."</center></td>";
           											echo "<td><center>".$record[$key]->End_Time."</center></td>";
+                              
+                                if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !=0)
+                                {
+                                 $datetime1 = new DateTime($record[$key]->Start_Time);
+                                 $datetime2 = new DateTime($record[$key]->End_Time);
+                                 $interval = $datetime1->diff($datetime2);
+                                 $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+                                }
+                                else
+                                {
+                                      $timespan_txt = 'Not finished';   
+                                }
+
+                                echo "<td><center>". $timespan_txt."</center></td>";
+
           											$qty=$record[$key]->WT;
           											if($qty != "")
           											{
@@ -150,7 +186,4 @@
 <hr/>
 </div>
 </form>
-@endguest
-@stop
-</div>
-</div>
+@endsection
