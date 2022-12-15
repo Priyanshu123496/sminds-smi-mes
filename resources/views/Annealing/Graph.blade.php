@@ -74,7 +74,7 @@
                  <?php if($flag > 0){ ?>
                     @foreach($annealingdata as $tempdata)   
                  <tr>
-                      <td>{{ $tempdata->an_id}}</td>
+                      <td>{{ $tempdata->An_no}}</td>
                       <td>{{ date('d-m-Y', strtotime($tempdata->date)) }}</td> 
                       <td>{{ $tempdata->Heat_on_Time}}</td>
                       <td>{{ $tempdata->Heat_off_Time}}</td>

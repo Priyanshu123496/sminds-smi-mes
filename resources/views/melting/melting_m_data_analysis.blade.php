@@ -46,14 +46,15 @@ p{
 <br>
 <br>
 
+<?php if($weight_data) { ?>
+<p>Melting Batch <?php echo $posted_batch_no ; ?> Start Weight = <?php if($weight_data) echo $weight_data[0]->Initial_melting_batch_wt ; ?> Kgs</p>
 
-<p>Melting Batch <?php echo $posted_batch_no ; ?> Start Weight = <?php echo $weight_data[0]->Initial_melting_batch_wt ; ?> Kgs</p>
+<p>Melting Batch <?php echo $posted_batch_no ; ?> Total continuous weight = <?php if($weight_data) echo  $weight_data[0]->total_kg  - $weight_data[0]->Initial_melting_batch_wt ; ?> Kgs</p>
 
-<p>Melting Batch <?php echo $posted_batch_no ; ?> Total continuous weight = <?php echo  $weight_data[0]->total_kg  - $weight_data[0]->Initial_melting_batch_wt ; ?> Kgs</p>
-
-<p>Total Melted weight = <?php echo $weight_data[0]->total_kg ; ?> Kgs</p>
+<p>Total Melted weight = <?php  if($weight_data) echo $weight_data[0]->total_kg ; ?> Kgs</p>
 <?php
 $total_casted_wt = 0;
+if($weight_data)
 foreach ($casting_data as $key => $value)
 {                    
 ?>
@@ -67,7 +68,18 @@ foreach ($casting_data as $key => $value)
 
 <p>Total Weight Casted of Melting Batch <?php echo $posted_batch_no ; ?> = <?php echo $total_casted_wt; ?> Kgs</p>
 
-<p>Total Remaining weight in furnace after Batch <?php echo $posted_batch_no ; ?> stopped = <?php echo ($weight_data[0]->total_kg - $total_casted_wt) ; ?> Kgs </p>
+
+<?php 
+if($weight_data[0]->status == 'completed'){
+?>
+<p>Total Remaining weight in furnace after Batch <?php echo $posted_batch_no ; ?> stopped = <?php if($weight_data) echo ($weight_data[0]->total_kg - $total_casted_wt) ; ?> Kgs </p>
+
+
+<?php 
+
+}
+
+}?>
 </div>
 </form>
 

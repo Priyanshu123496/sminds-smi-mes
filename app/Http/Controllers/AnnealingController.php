@@ -605,6 +605,12 @@ public function melting_data_process(request $request)
                         ->take(1)
                         ->get();
       $Batch_No =  $sql_batchno[0]->id ;
+      $textstatus = $sql_batchno[0]->status;
+      
+      if($textstatus == 'started' || $textstatus == 'Started')
+      {
+         $CASTING_STATUS    =1;
+      } 
 
       $manual_casted_weight =  DB::table('casted_weight')
                               ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual'))
@@ -652,7 +658,7 @@ public function melting_data_process(request $request)
       ->take(1)
       ->get();
 
-      $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
+     // $CASTING_STATUS    = $sql6[0]->CASTING_STATUS;
 			$reset             = $sql6[0]->RESET_STATUS;
 			$ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
 

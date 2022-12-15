@@ -802,8 +802,10 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                   //dd($request);
 
                   $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
-                	$Start = $date->format('h:i a');
-                	$machine = $request->machine_no;
+                  date_default_timezone_set('Asia/Kolkata');
+                	//$Start = $date->format('h:i a');    // Commented by Anjali Omkar : Change time format from am pm to 24hrs format
+                  $Start   = date("H:i:s");
+                  $machine = $request->machine_no;
                 	$Start_Size = $request->Start_Size;
                 	$Die_Size = $request->Die_Size;
                   if($request->WT == '')
@@ -933,8 +935,10 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
             {
                  //dd($request);
                 $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
-                $stop = $date->format('h:i a');
-              	$machine = $request->machine_no;
+                date_default_timezone_set('Asia/Kolkata');
+                //$stop = $date->format('h:i a');   //Commented by Anjali Omkar to change time format from am pm to 24hrs format
+              	$stop    = date("H:i:s"); 
+                $machine = $request->machine_no;
               	$Start_Size = $request->Start_Size;
               	$Die_Size = $request->Die_Size;
               	$WT = $request->WT;
@@ -1280,8 +1284,8 @@ public function record(request $request)
   $flag = 0;
     if($request->isMethod('get'))
     {
-       $from = ''; $to = '';
-      return view('Draw.record',compact('access_pages','sub_type' , 'flag','from','to'));
+       $from = ''; $to = ''; $qry_txt = '';
+      return view('Draw.record',compact('qry_txt','access_pages','sub_type' , 'flag','from','to'));
     }
     else
     {
@@ -1319,7 +1323,7 @@ public function record(request $request)
 
         else 
         {
-          if($machine_no != '')
+          if($machine_no != 'no')
           $qry_txt.= " AND Machine_no = ".$machine_no;
         }
        
@@ -1367,7 +1371,7 @@ public function record(request $request)
                  
             $from = $request->from;
             $to   = $request->to;
-                 return view('Draw.record',compact('record','flag','n','from','to','access_pages','sub_type'));
+                 return view('Draw.record',compact('qry_txt','record','flag','n','from','to','access_pages','sub_type'));
     }
 }
 

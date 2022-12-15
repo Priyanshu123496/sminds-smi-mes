@@ -1655,6 +1655,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
               $casted_weight_list = DB::table('casted_weight')
                             ->where('Melting_no', '=', $q)
+                            ->where('coil_wt', '!=' , 0)
                             ->orderBy('casted_wt_id','asc')
                             ->get();
 
