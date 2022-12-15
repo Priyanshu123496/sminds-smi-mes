@@ -63,7 +63,10 @@
 
 </div>
 
+<?php //echo $qry_txt;
 
+//print_r($record);
+?>
 
 <!-- <div class="container">
 <div class="float-right">
@@ -90,8 +93,8 @@
 </center> -->
 
 <center>
-<div  class='table-responsive' style='width:98%;margin:1%;overflow:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
-  <table class='table-bordered table-condensed' style='width:100%;border:1px solid #ddd;line-height:12px;' cellpadding='0' cellspacing='0' style='text-align:right;overflow:auto;padding:0px;margin:0px'>
+<div  class='table-responsive' style='width:98%;margin:1%;max-height:35em;padding:0px'>
+  <table class='table-bordered table-condensed' style='width:100%;border:1px solid #ddd;line-height:12px;' cellpadding='0' cellspacing='0' style='text-align:right;padding:0px;margin:0px'>
   <thead class="header">
 								<tr>
                   <th>Machine No</th>
@@ -140,19 +143,83 @@
           											echo "<td><center>".$record[$key]->Start_Time."</center></td>";
           											echo "<td><center>".$record[$key]->End_Time."</center></td>";
                               
-                                if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !=0)
+                                if($record[$key]->Start_Time == 0 &&  $record[$key]->End_Time ==0)
                                 {
-                                 $datetime1 = new DateTime($record[$key]->Start_Time);
-                                 $datetime2 = new DateTime($record[$key]->End_Time);
-                                 $interval = $datetime1->diff($datetime2);
-                                 $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+                                  $timespan_txt = 'Not Started yet';  
+                                }
+                                else if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !=0)
+                                {                             
+
+                                    $Fetched_Start_Time    = ($record[$key]->Start_Time);
+                                    $Fetched_Stop_Time     = ($record[$key]->End_Time);
+                                    
+                                     $position1 =  strpos($Fetched_Start_Time ,"am");
+                                     $position2 =  strpos($Fetched_Start_Time ,"pm");
+
+                                    $old_time_format = 0;  
+                                    if($position1 !='' || $position2 !='')
+                                      {
+                                        $old_time_format =  1;
+                                      }
+       
+                                     
+                                    else if($old_time_format == 1)  // with am pm format
+                                      {
+                                              $Start_Time_arr =  explode(":",$Fetched_Start_Time); 
+                                              if($Start_Time_arr[0] > 12)
+                                                {
+                                                  $Start_Time_arr[0]  = $Start_Time_arr[0]-12;                                     
+                                                }
+                                              $Fetched_Start_Time = implode(":",$Start_Time_arr);
+
+                                              $Stop_Time_arr =  explode(":",$Fetched_Stop_Time ); 
+                                              if( $Stop_Time_arr[0] > 12)
+                                                {
+                                                  $Stop_Time_arr[0]  =  $Stop_Time_arr[0]-12;                                     
+                                                }
+                                              $Fetched_Stop_Time = implode(":", $Stop_Time_arr);
+
+
+                                            $datetime1 = new DateTime($Fetched_Start_Time);
+                                            $datetime2 = new DateTime($Fetched_Stop_Time);
+                                            $interval  = $datetime1->diff($datetime2);
+                                            $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+
+
+                                      }
+                                      else // new format with H:m:s 24 hrs format
+                                      {    
+                                        
+                                        $Fetched_Start_Time  = strtotime($record[$key]->Start_Time);
+                                        $Fetched_Stop_Time   = strtotime($record[$key]->End_Time);
+
+                                          $difference  = round(abs($Fetched_Stop_Time - $Fetched_Start_Time) / 3600,2);
+
+                                          $position =  strpos($difference ,".");
+
+                                          if($position !='')
+                                          {
+                                            $diffarr = explode(".",$difference);          
+                                            $hour    = $diffarr[0];
+                                            $minutes = $diffarr[1] - 2;
+                                          }
+                                          else {
+                                            $hour = $difference;
+                                            $minutes = '00';
+                                          }                                       
+
+                                        
+
+                                          $timespan_txt = $hour. ' hour(s) '.$minutes.' minutes(s)';
+                                      }
+
                                 }
                                 else
                                 {
-                                      $timespan_txt = 'Not finished';   
+                                  $timespan_txt = 'Not finished';   
                                 }
 
-                                echo "<td><center>". $timespan_txt."</center></td>";
+                                echo "<td>". $timespan_txt."</td>";
 
           											$qty=$record[$key]->WT;
           											if($qty != "")
@@ -160,16 +227,21 @@
           												$sum = $sum + $qty;
           											}
           										  echo "</tr>";
+                                echo "<tr class='normalRow'>";
+                                echo "<td colspan='5'><center>Total QTY on MAchine no. ".$i."</center></td>";
+                                echo "<td><center>".$sum."</center></td>";
+                                echo "<td><center></center></td>";
+                                echo "</tr>";
           									} //end if
       								}//end foreach
-                      if(!empty($record[0]))
+                      /* if($record[$key]->Machine_no == $i)
                       {
       								echo "<tr class='normalRow'>";
       								echo "<td colspan='5'><center>Total QTY on MAchine no. ".$i."</center></td>";
       								echo "<td><center>".$sum."</center></td>";
       								echo "<td><center></center></td>";
       								echo "</tr>";
-                    }
+                    } */
   								}//endif
             }
             else

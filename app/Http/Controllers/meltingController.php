@@ -40,10 +40,10 @@ class meltingController extends Controller
         {
          
           $posted_batch_no = 0;
-          $weight_data  = '';    
-          $casting_data = '';      
+          $weight_data     = '';    
+          $casting_data    = '';      
 
-          return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'weight_data' , 'casting_data'));
+          return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'weight_data' , 'casting_data' , 'posted_batch_no'));
         }
         else
         {
@@ -58,9 +58,7 @@ class meltingController extends Controller
           $qry_txt      =  "SELECT melting_no , SUM(coil_wt) AS casted_wt FROM casted_weight WHERE melting_no IN (SELECT id FROM melting WHERE Batch_No = ".$posted_batch_no." ) GROUP BY melting_no";
           
           $casting_data = DB::select(DB::raw($qry_txt));
-          /*$casting_data               DB::table('melting')
-                         ->where('Batch_No' , $posted_batch_no )  
-                         ->get(); */             
+                     
 
           return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'posted_batch_no' , 'weight_data' , 'casting_data'));
 
@@ -1281,8 +1279,12 @@ class meltingController extends Controller
                                   'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                                   'status' => "completed" , 'M_C_Stop_time' => now()]);
                         // 22-03-2020 Nagashree : coiler counters reset python
-                        exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
+                        exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
                         //var_dump($output);
+                        if ($ret != 0) {         
+                          exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);              
+                                          
+                           }                        
                         return \App::make('redirect')->back();
                 } // stop button clicked code ends
              }   //4 end  post request else
