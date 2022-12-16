@@ -39,15 +39,15 @@ public function getRollingdata(request $request)
                  ->where('rolling_id' , $q)
                  ->where('status' , 'Started')
                  ->get();
-                
+
   if(count($wocheckdata) > 0)
   {
     echo $wocheckdata;
-  }        
+  }
   else
   {
     echo '0';
-  }         
+  }
 }
 
 public function rolling(request $request)
@@ -58,12 +58,12 @@ public function rolling(request $request)
             ->where('WO_status','pending')
             ->whereNotIn('id',function($query) {
 
-    $query->select('wo_id')->from('rolling')->where('status' , 'finished'); 
- 
+    $query->select('wo_id')->from('rolling')->where('status' , 'finished');
+
  })->get();*/
 
 
-  
+
 
   $wocheckdata  =DB::table('rolling')
                    ->where('status' , 'Started')
@@ -72,33 +72,33 @@ public function rolling(request $request)
                  ->where('Size','like', '%'.'X'.'%')
                  ->orwhere('Size','like', '%'.'*'.'%')
                  ->where('WO_status','pending')
-                 ->get();                
-  if(count($wocheckdata) > 0) // if wo is started 
+                 ->get();
+  if(count($wocheckdata) > 0) // if wo is started
   {
-    $DisplayWorkOrders =  DB::table('rolling')    
+    $DisplayWorkOrders =  DB::table('rolling')
     ->orderBy('rolling_id' , 'DESC')
     ->take(3)
     ->get();
-   
+
     $existrollingid =  $wocheckdata[0]->rolling_id;
     $existwoid      =  $wocheckdata[0]->wo_id;
 
-   } 
+   }
   else
   {
     $DisplayWorkOrders = DB::table('rolling')
     ->where('status' , 'finished')
     ->orderBy('rolling_id' , 'DESC')
     ->take(3)
-    ->get();  
+    ->get();
 
     $existrollingid = 0;
-    $existwoid      = 0; 
-  }          
+    $existwoid      = 0;
+  }
 
 if ($request->isMethod('get'))
-  {   
-   return view('draw.rolling' , compact('record' , 'DisplayWorkOrders' , 'existrollingid','existwoid'));       
+  {
+   return view('draw.rolling' , compact('record' , 'DisplayWorkOrders' , 'existrollingid','existwoid'));
   }
 else
   {
@@ -149,19 +149,19 @@ else
         {
           $roll_4_width = 0;
         }
-        $weight           = $request->weight; 
+        $weight           = $request->weight;
         if( $weight=='')
         {
           $weight = 0;
         }
-       
+
     $datasubmitflag = 0;
     if(isset($request->Start))
-      {        
+      {
           DB::insert('insert into rolling (wo_id,draw_size,roll_1_thickness,roll_1_width,roll_2_thickness,roll_2_width,roll_3_thickness,	roll_3_width , roll_4_thickness , roll_4_width , weight , status)
                                                         values(?,?,?,?,?,?,?,?,?,?,?,?)',[$Wo_id,$draw_size,$roll_1_thickness,$roll_1_width,$roll_2_thickness,$roll_2_width,$roll_3_thickness,$roll_3_width,$roll_4_thickness,$roll_4_width,$weight, 'Started']);
-                                                             
-          $datasubmitflag  = 1;                                       
+
+          $datasubmitflag  = 1;
       }
       if(isset($request->Stop))
       {
@@ -169,18 +169,18 @@ else
         DB::table('rolling')
         ->where('rolling_id', $rollingid)
         ->update([
-                   'weight' =>  $weight,                   
+                   'weight' =>  $weight,
                    'status' => 'finished'
         ]);
 
-        $datasubmitflag  = 1;   
-      }  
-      
+        $datasubmitflag  = 1;
+      }
+
       if($datasubmitflag == 1)
       {
         echo "<script>window.location.replace('/Draw/Rolling');</script>";
       }
-  }  
+  }
 
 
 }
@@ -804,7 +804,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                   $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
                   date_default_timezone_set('Asia/Kolkata');
                 	//$Start = $date->format('h:i a');    // Commented by Anjali Omkar : Change time format from am pm to 24hrs format
-                  $Start   = date("H:i:s");
+                  $Start   = date("Y-m-d H:i:s");
                   $machine = $request->machine_no;
                 	$Start_Size = $request->Start_Size;
                 	$Die_Size = $request->Die_Size;
@@ -911,7 +911,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                             DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time,	planning_status)
                                                         values(?,?,?,?,?,?,?,?)',[$machine,$batch,$tempwoid,$Start_Size,$Die_Size,$WT,$Start, 'Started']);
                         }
-                             
+
                          //Anjali Omkar : 23-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
                         if($tempwoid > 0)
                         {
@@ -921,8 +921,8 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                                 'WO_process_status'=>'draw'
                               ]);
                         }
-                         
-                        
+
+
                         return \App::make('redirect')->back();
                       }
 
@@ -937,7 +937,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                 $date = new DateTime(null, new DateTimezone("Asia/Kolkata"));
                 date_default_timezone_set('Asia/Kolkata');
                 //$stop = $date->format('h:i a');   //Commented by Anjali Omkar to change time format from am pm to 24hrs format
-              	$stop    = date("H:i:s"); 
+              	$stop    =  date("Y-m-d H:i:s");;
                 $machine = $request->machine_no;
               	$Start_Size = $request->Start_Size;
               	$Die_Size = $request->Die_Size;
@@ -964,8 +964,8 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                    ->where('draw_id',$posteddrawID)
                    ->get();
 
-                  $tempwoid  =  $FetchWorkOrderID[0]->wo_no;                    
-                  
+                  $tempwoid  =  $FetchWorkOrderID[0]->wo_no;
+
                   if($tempwoid > 0)
                    {
                          DB::table('work_orders')
@@ -1168,7 +1168,7 @@ $dflag= 0;
                                     echo "</center>
                                    </td>";
                                   echo "<td style='padding-right:9px'><center>";
-                                  
+
 
                                   echo "<input class='form-control' type='text' id='batch_no' name='batch_no' required readonly='true' >";
 
@@ -1222,7 +1222,7 @@ $dflag= 0;
 			  //Anjali omkar :20-4-22: Changed step to any for both integer and decimal entry
         			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' name='Die_Size' id='Die_Size' step='any' value='".$array[$key]->Die_size."' readonly='true'  required></center></td>";
         			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='any' name='WT' id='WT' value='".$weight_of_wire."' ></center></td>";
-        		//Anjali omkar :20-4-22:Onclick of stop button added validation to restrict zero and blank entry in weight control	
+        		//Anjali omkar :20-4-22:Onclick of stop button added validation to restrict zero and blank entry in weight control
 					echo "<td style='padding-right:9px'><center><input class='btn btn-danger' type='submit' name='Stop' id='Stop' class='Stop'  onclick='return checkdrawweight();' value='Stop/ख़तम'  ></button></center></td>";
         			echo "</tr>";
         		}//end foreach
@@ -1297,7 +1297,7 @@ public function record(request $request)
         {
           echo "<script>window.location.replace('/Draw/record')</script>";
         }
-           
+
         $machine_no = $request->draw;
         $from       = $request->from;
         $to         = $request->to;
@@ -1305,28 +1305,28 @@ public function record(request $request)
         $n = 0;
 
         $qry_txt = "SELECT * FROM draw WHERE 1 ";
-       
+
         if($request->from == "" && $request->to != "" )
         {
           $qry_txt.= " AND date(Time) = '".$request->to."'";
         }
 
-        else if($request->from != "" && $request->to == "" )
+        if($request->from != "" && $request->to == "" )
         {
           $qry_txt.= " AND date(Time) = '".$request->from."'";
         }
 
-        else if($request->from != "" && $request->from != "" )
+        if($request->from != "" && $request->to != "" )
         {
           $qry_txt.= " AND date(Time) BETWEEN '".$request->from."' AND '".$request->to."' ";
         }
 
-        else 
+        if($machine_no != 'no')
         {
-          if($machine_no != 'no')
           $qry_txt.= " AND Machine_no = ".$machine_no;
         }
-       
+
+         $qry_txt.= " ORDER BY draw_id DESC";
 
         $record =  DB::select(DB::raw($qry_txt));
 
@@ -1368,7 +1368,7 @@ public function record(request $request)
                 {
                   $flag=1;
                 } */
-                 
+
             $from = $request->from;
             $to   = $request->to;
                  return view('Draw.record',compact('qry_txt','record','flag','n','from','to','access_pages','sub_type'));
