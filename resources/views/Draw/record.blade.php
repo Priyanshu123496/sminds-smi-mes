@@ -2,7 +2,7 @@
 @extends('layouts.dashboard')
 @section('section')
       <style>
-        
+
         input[type='number']
         {
           -moz-appearance:textfield;
@@ -14,7 +14,7 @@
           -webkit-appearance: none;
         }
 
-       
+
     label {
     font-weight: normal;
     font-size: 13px;
@@ -36,10 +36,10 @@
 <label for="from">From Date:</label>
 <input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'  >
 </div>
-  
+
 <div>
 <label for="from">To Date:</label>
-<input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'>&nbsp; 
+<input type="date" class="form-control input-sm" name="to" value='<?php echo $to;?>'>&nbsp;
 </div>
 
 <div>
@@ -57,7 +57,7 @@
 
 <div>
 <input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="OK">
- 
+
 <a href="{{url('/Draw/record')}}"><input type="button" name="submit" value="Clear Selection"  class="btn btn-primary" style='margin-top:0'></a>
 </div>
 
@@ -83,7 +83,7 @@
     </div>-->
       <?php
       //error_reporting(0);
-      // $year=date('Y'); 
+      // $year=date('Y');
 ?>
 <!-- <center>
 <h4>From : <input type="date" name="from" style="font-size:20px;height:6%;" " value='<?php //echo $from;?>'>
@@ -132,6 +132,7 @@
       								{
         									if($record[$key]->Machine_no == $i)
           									{
+
           										  echo "<tr class='normalRow'>";
           											echo "<td><center>".$record[$key]->Machine_no."</center></td>";
           											echo "<td><center>".date('d-m-Y:h:m',strtotime($record[$key]->Time))."</center></td>";
@@ -142,41 +143,60 @@
           											echo "<td><center>".$record[$key]->WT."</center></td>";
           											echo "<td><center>".$record[$key]->Start_Time."</center></td>";
           											echo "<td><center>".$record[$key]->End_Time."</center></td>";
-                              
-                                if($record[$key]->Start_Time == 0 &&  $record[$key]->End_Time ==0)
-                                {
-                                  $timespan_txt = 'Not Started yet';  
-                                }
-                                else if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !=0)
-                                {                             
 
-                                    $Fetched_Start_Time    = ($record[$key]->Start_Time);
+                                 if(($record[$key]->Start_Time) == '0' &&  ($record[$key]->End_Time) =='0')
+                                 {
+                                 $timespan_txt = 'Not Started yet';
+                                 }
+                                 else if(($record[$key]->Start_Time) != '0' &&  ($record[$key]->End_Time) =='0')
+                                 {
+                                 $timespan_txt = 'Not finished';
+                                 }
+                                 else if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !='0')
+                                 {
+                                   $Fetched_Start_Time  ='';
+                                   $Fetched_Stop_Time   ='';
+
+                                   $Fetched_Start_Time    = ($record[$key]->Start_Time); //echo '<br>';
                                     $Fetched_Stop_Time     = ($record[$key]->End_Time);
-                                    
+
                                      $position1 =  strpos($Fetched_Start_Time ,"am");
                                      $position2 =  strpos($Fetched_Start_Time ,"pm");
 
-                                    $old_time_format = 0;  
                                     if($position1 !='' || $position2 !='')
                                       {
                                         $old_time_format =  1;
                                       }
-       
-                                     
-                                    else if($old_time_format == 1)  // with am pm format
+                                    else {
+                                        $old_time_format = 0;
+                                    }
+
+                                    error_reporting(0);
+
+                                    if($old_time_format == 1)  // with am pm format
                                       {
-                                              $Start_Time_arr =  explode(":",$Fetched_Start_Time); 
+
+                                              $Start_Time_arr =  explode(":",$Fetched_Start_Time);
                                               if($Start_Time_arr[0] > 12)
                                                 {
-                                                  $Start_Time_arr[0]  = $Start_Time_arr[0]-12;                                     
+                                                  $Start_Time_arr[0]  = $Start_Time_arr[0]-12;
                                                 }
+                                              if($Start_Time_arr[0] ==0)
+                                                  {
+                                                    $Start_Time_arr[0]  = 12;
+                                                  }
                                               $Fetched_Start_Time = implode(":",$Start_Time_arr);
 
-                                              $Stop_Time_arr =  explode(":",$Fetched_Stop_Time ); 
+                                              $Stop_Time_arr =  explode(":",$Fetched_Stop_Time );
                                               if( $Stop_Time_arr[0] > 12)
                                                 {
-                                                  $Stop_Time_arr[0]  =  $Stop_Time_arr[0]-12;                                     
+                                                  $Stop_Time_arr[0]  =  $Stop_Time_arr[0]-12;
                                                 }
+                                              if($Stop_Time_arr[0] ==0)
+                                                    {
+                                                      $Stop_Time_arr[0]  = 12;
+                                                    }
+
                                               $Fetched_Stop_Time = implode(":", $Stop_Time_arr);
 
 
@@ -188,8 +208,8 @@
 
                                       }
                                       else // new format with H:m:s 24 hrs format
-                                      {    
-                                        
+                                      {
+
                                         $Fetched_Start_Time  = strtotime($record[$key]->Start_Time);
                                         $Fetched_Stop_Time   = strtotime($record[$key]->End_Time);
 
@@ -199,25 +219,22 @@
 
                                           if($position !='')
                                           {
-                                            $diffarr = explode(".",$difference);          
+                                            $diffarr = explode(".",$difference);
                                             $hour    = $diffarr[0];
                                             $minutes = $diffarr[1] - 2;
                                           }
                                           else {
                                             $hour = $difference;
                                             $minutes = '00';
-                                          }                                       
+                                          }
 
-                                        
+
 
                                           $timespan_txt = $hour. ' hour(s) '.$minutes.' minutes(s)';
                                       }
 
                                 }
-                                else
-                                {
-                                  $timespan_txt = 'Not finished';   
-                                }
+
 
                                 echo "<td>". $timespan_txt."</td>";
 

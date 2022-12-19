@@ -593,6 +593,7 @@ public function melting_data_process(request $request)
       $MELTING_ID_last = 0;
       $Batch_No = 0 ;
       $Grade = 0 ;
+      $CASTING_STATUS = 0;
       date_default_timezone_set('Asia/Calcutta');
 
       $sql_melting   =  DB::table('melting_batch_wt')         // actual melting table data
