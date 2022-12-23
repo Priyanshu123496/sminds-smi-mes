@@ -27,6 +27,119 @@ use Auth;
 class meltingController extends Controller
 {
     //======================================================================================
+    //Anjali  Omkar : 23:12:2022 batchwise melting data analysis
+    public function batch_melting_data_analysis(request $request)
+    {
+      $pending_mso  = 0;
+
+      $qry_txt  = "SELECT DISTINCT batch_no FROM melting_batch_wt ORDER BY melting_ba_wid DESC";
+
+      $batch_no =  DB::select(DB::raw($qry_txt));
+
+        if($request->isMethod('get'))
+          {
+            error_reporting(0);
+            $posted_batch_no = 0;       
+            return view('melting.batch_melting_data_analysis', compact('pending_mso', 'batch_no' ,  'posted_batch_no' ));
+          }  
+        else
+          {
+              //dd($request);
+              $posted_batch_no = $request->batchnocmb;
+
+             
+              $Qry_Txt  = "SELECT MAX(id) AS MAXID , MIN(id) AS MINID FROM `melting_temperature_data` WHERE `MELTING_BATCH_NO` =".$posted_batch_no;  
+
+              $MinMaxQry =  DB::select(DB::raw($Qry_Txt));
+
+              $MinRecID  = $MinMaxQry[0]->MINID;
+              $MaxRecID  = $MinMaxQry[0]->MAXID;
+
+              $StartTimeQryTxt = "SELECT TIME_MTD FROM melting_temperature_data WHERE id = ".$MinRecID;
+              $StartTime_data  =  DB::select(DB::raw($StartTimeQryTxt));
+              $StartTime       =  $StartTime_data[0]->TIME_MTD;
+
+
+              $EndTimeQryTxt   = "SELECT TIME_MTD FROM melting_temperature_data WHERE id = ".$MaxRecID;
+              $EndTime_data    =  DB::select(DB::raw($EndTimeQryTxt));
+              $EndTime         =  $EndTime_data[0]->TIME_MTD;
+
+
+              $datetime1       = new DateTime($StartTime);
+              $datetime2       = new DateTime($EndTime);
+              $interval        = $datetime1->diff($datetime2);
+              $timespan_txt    = $interval->format('%h hour(s) %i minute(s)');
+
+ 
+
+              $TimeStampQry =  DB::table('melting_temperature_data')
+              ->select('TIME_MTD' )
+              ->where('MELTING_BATCH_NO' , $posted_batch_no)
+              ->get();
+
+              $MOLTEN_PVQry =  DB::table('melting_temperature_data')
+              ->select('MOLTEN_PV' )
+              ->where('MELTING_BATCH_NO' , $posted_batch_no)
+              ->get(); 
+
+              $MOLTEN_SVQry =  DB::table('melting_temperature_data')
+              ->select('MOLTEN_SV' )
+              ->where('MELTING_BATCH_NO' , $posted_batch_no)
+              ->get();
+
+              $Status_Qry =  DB::table('melting_batch_wt')
+              ->select('status' )
+              ->where('batch_no' , $posted_batch_no)
+              ->get();
+
+
+
+              $MeltingStatus =  $Status_Qry[0]->status;
+
+              if($MeltingStatus =='started' || $MeltingStatus== 'Started')
+                 {
+                  $MeltingStatus = 1;
+                 }
+              else
+                 {
+                  $MeltingStatus = 0;
+                 }   
+
+              $temp_timeframearr    = [];
+              $tempmeltingvalsarr   = [];
+
+              $temp_sv_valsarr = [];
+
+              foreach($TimeStampQry as $key => $value) 
+                {
+                 // $splitarr = explode(" ", $value->TIME_MTD);
+                 // $temp_timeframearr[] =  $splitarr[1];
+                 $temp_timeframearr[] =  date('d-m-Y:h:m:s',strtotime($value->TIME_MTD));//$value->TIME_MTD;
+                }  
+
+                foreach($MOLTEN_PVQry as $key => $value)
+                {
+                 
+                  $tempmeltingvalsarr[] =   $value->MOLTEN_PV;
+                }  
+
+                $MoltenPvarr[$posted_batch_no] = $tempmeltingvalsarr;
+
+                foreach($MOLTEN_SVQry  as $key => $value)
+                {
+                 
+                  $temp_sv_valsarr[] =   $value->MOLTEN_SV;
+                }  
+
+                $MoltenSvarr[$posted_batch_no] =  $temp_sv_valsarr;
+
+              return view('melting.batch_melting_data_analysis', compact('MoltenSvarr','timespan_txt','MeltingStatus','temp_timeframearr' , 'MoltenPvarr' ,  'pending_mso', 'batch_no' ,  'TimeStampQry' , 'MOLTEN_PVQry' , 'posted_batch_no'));
+
+
+          }  
+    }
+
+    //========================================================================================================
     //Anjali Omkar:10-12-2022:melting_m_data_analysis screen
     public function melting_m_data_analysis(request $request)
     {

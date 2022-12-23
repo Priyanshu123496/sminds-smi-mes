@@ -136,8 +136,8 @@ for($i = 1;$i<9;$i++)
 </center>
 <br>
 
-<div  class='table-responsive' style='width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;padding:0px'>
-    <table id='example2' class='table table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
+
+    <table  id='example2' class='table table-bordered table-fixed-header table-hover table-responsive '>
 								<tr>
 									<td colspan='3'><?php echo $status;?><br>Melting Batch_No  <?php echo $batch_last; ?>(<?php echo $last_compo; ?>) has Total_Kg_Melted <?php echo $last_Total_Kg_Melted; ?> . </td>
 
@@ -157,7 +157,7 @@ for($i = 1;$i<9;$i++)
 									<!--<td><label>FT</label></td>-->
 								</tr>
 	</table>
-</div>
+
 <br>
 
 						<table id='example3' class='table table-bordered table-fixed-header table-hover table-responsive '  >
