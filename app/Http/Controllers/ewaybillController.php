@@ -1165,6 +1165,7 @@ class ewaybillController extends Controller
                     <DOCUMENTTYPE>Tax Invoice</DOCUMENTTYPE>
                     <CONSIGNEEPINCODE>'.$sun_data[0]->pincode.'</CONSIGNEEPINCODE>
                     <SUBTYPE>Supply</SUBTYPE>
+                    <CONSIGNORPLACE>AHMEDABAD</CONSIGNORPLACE>
                     <CONSIGNORPINCODE>382330</CONSIGNORPINCODE>
                     <CONSIGNEEPLACE>'.$sun_data[0]->city.'</CONSIGNEEPLACE>
                     <SHIPPEDFROMSTATE>Gujarat</SHIPPEDFROMSTATE>
@@ -1177,9 +1178,7 @@ class ewaybillController extends Controller
                     <TRANSPORTDETAILS.LIST>
                     <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
                         <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
-                        <TRANSPORTMODE>Road</TRANSPORTMODE>
-                        <VEHICLENUMBER>'.$veh_no.'</VEHICLENUMBER>
-                        <VEHICLETYPE>Regular</VEHICLETYPE>
+                        <TRANSPORTMODE>Road</TRANSPORTMODE>                       
                         <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
                         <ISTRANSIDPENDING>No</ISTRANSIDPENDING>
                         <ISTRANSIDUPDATED>Yes</ISTRANSIDUPDATED>
