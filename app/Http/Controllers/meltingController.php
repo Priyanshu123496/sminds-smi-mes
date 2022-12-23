@@ -27,7 +27,7 @@ use Auth;
 class meltingController extends Controller
 {
     //======================================================================================
-    //Anjali Omkar:10-12-2022:melting_m_data_analysis screen 
+    //Anjali Omkar:10-12-2022:melting_m_data_analysis screen
     public function melting_m_data_analysis(request $request)
     {
       $pending_mso  = 0;
@@ -38,10 +38,11 @@ class meltingController extends Controller
 
         if($request->isMethod('get'))
         {
-         
+
           $posted_batch_no = 0;
-          $weight_data     = '';    
-          $casting_data    = '';      
+          $weight_data     = '';
+          $casting_data    = '';
+          $all_metal_sum = '';
 
           return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'weight_data' , 'casting_data' , 'posted_batch_no'));
         }
@@ -51,18 +52,23 @@ class meltingController extends Controller
 
           $posted_batch_no = $request->batchnocmb;
 
+          $qry_melting_wt_data = "SELECT SUM(zinc_wt) AS TotalZinc ,SUM(brass_wt) AS TotalBrass, SUM(copper_wt) AS TotalCopper FROM `melting_wt_data` WHERE melting_batch_no = ".$posted_batch_no ;
+          $melting_wt_data     = DB::select(DB::raw($qry_melting_wt_data));
+          $all_metal_sum       = $melting_wt_data[0]->TotalZinc + $melting_wt_data[0]->TotalBrass + $melting_wt_data[0]->TotalCopper;
+
+          $all_metal_sum = round($all_metal_sum , 2);
           $weight_data  = DB::table('melting_batch_wt')
                          ->where('batch_no' , $posted_batch_no)
                          ->get();
 
           $qry_txt      =  "SELECT melting_no , SUM(coil_wt) AS casted_wt FROM casted_weight WHERE melting_no IN (SELECT id FROM melting WHERE Batch_No = ".$posted_batch_no." ) GROUP BY melting_no";
-          
+
           $casting_data = DB::select(DB::raw($qry_txt));
-                     
 
-          return view('melting.melting_m_data_analysis', compact('pending_mso', 'batch_no' , 'posted_batch_no' , 'weight_data' , 'casting_data'));
 
-        }  
+          return view('melting.melting_m_data_analysis', compact('all_metal_sum','pending_mso', 'batch_no' , 'posted_batch_no' , 'weight_data' , 'casting_data'));
+
+        }
     }
 
     //=======================================================================================
@@ -161,7 +167,7 @@ class meltingController extends Controller
               error_reporting(0);
               $main = $request->submit;
 
-              
+
 
               if($main == 'Save')
                   {
@@ -478,7 +484,7 @@ class meltingController extends Controller
                                 ]);
                       }
                       //insert record into melting_batch_wt table
-                      //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry 
+                      //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry
                       DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
                                                                 compo, total_kg, Cu_we1,
                                                                 Cu_we2, Cu_we3, Cu_we4,
@@ -514,8 +520,8 @@ class meltingController extends Controller
       $melting_wt_data = DB::table('melting_wt_data')
                          ->get();
 
-      $current_date = date('Y-m-d');                   
-      
+      $current_date = date('Y-m-d');
+
       if($request->isMethod('get'))
           {
             $fromdate = '';
@@ -524,7 +530,7 @@ class meltingController extends Controller
 
 
             $qry_txt.=" ORDER BY id DESC";
-    
+
             $sv_qry =  DB::select(DB::raw($qry_txt));
             return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry'));
           }
@@ -542,9 +548,9 @@ class meltingController extends Controller
             $qry_txt.= " ORDER BY id DESC";
 
             $sv_qry =  DB::select(DB::raw($qry_txt));
-            
+
             return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry'));
-          }                   
+          }
 
     }
     //===============================================================================================
@@ -1281,10 +1287,10 @@ class meltingController extends Controller
                         // 22-03-2020 Nagashree : coiler counters reset python
                         exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
                         //var_dump($output);
-                        if ($ret != 0) {         
-                          exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);              
-                                          
-                           }                        
+                        if ($ret != 0) {
+                          exec('C:\python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+
+                           }
                         return \App::make('redirect')->back();
                 } // stop button clicked code ends
              }   //4 end  post request else

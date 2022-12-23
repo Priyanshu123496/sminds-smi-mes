@@ -162,6 +162,8 @@
 
                                      $position1 =  strpos($Fetched_Start_Time ,"am");
                                      $position2 =  strpos($Fetched_Start_Time ,"pm");
+                                     $position3 =  strpos($Fetched_Stop_Time ,"am");
+                                     $position4 =  strpos($Fetched_Stop_Time ,"pm");
 
                                     if($position1 !='' || $position2 !='')
                                       {
@@ -175,6 +177,8 @@
 
                                     if($old_time_format == 1)  // with am pm format
                                       {
+
+
 
                                               $Start_Time_arr =  explode(":",$Fetched_Start_Time);
                                               if($Start_Time_arr[0] > 12)
@@ -199,38 +203,56 @@
 
                                               $Fetched_Stop_Time = implode(":", $Stop_Time_arr);
 
+                                            if($position3 > 0 && $position2 > 0)
+                                            {
+                                              $Fetched_Start_Time = str_replace("pm","am",$Fetched_Start_Time);
+                                              $Fetched_Stop_Time  = str_replace("am","pm",$Fetched_Stop_Time);
+                                              $datetime1 = new DateTime($Fetched_Stop_Time);
+                                              $datetime2 = new DateTime($Fetched_Start_Time);
+                                              $interval  = $datetime1->diff($datetime2);
+                                              $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
 
-                                            $datetime1 = new DateTime($Fetched_Start_Time);
-                                            $datetime2 = new DateTime($Fetched_Stop_Time);
-                                            $interval  = $datetime1->diff($datetime2);
-                                            $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+                                              //$timespan_txt  = 'odd time format';
+                                            }
+                                            else
+                                            {
+                                              $datetime1 = new DateTime($Fetched_Start_Time);
+                                              $datetime2 = new DateTime($Fetched_Stop_Time);
+                                              $interval  = $datetime1->diff($datetime2);
+                                              $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+                                            }
+
 
 
                                       }
                                       else // new format with H:m:s 24 hrs format
                                       {
+                                        $datetime1 = new DateTime($record[$key]->Start_Time);
+                                        $datetime2 = new DateTime($record[$key]->End_Time);
+                                        $interval  = $datetime1->diff($datetime2);
+                                        $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
 
-                                        $Fetched_Start_Time  = strtotime($record[$key]->Start_Time);
-                                        $Fetched_Stop_Time   = strtotime($record[$key]->End_Time);
-
-                                          $difference  = round(abs($Fetched_Stop_Time - $Fetched_Start_Time) / 3600,2);
-
-                                          $position =  strpos($difference ,".");
-
-                                          if($position !='')
-                                          {
-                                            $diffarr = explode(".",$difference);
-                                            $hour    = $diffarr[0];
-                                            $minutes = $diffarr[1] - 2;
-                                          }
-                                          else {
-                                            $hour = $difference;
-                                            $minutes = '00';
-                                          }
-
-
-
-                                          $timespan_txt = $hour. ' hour(s) '.$minutes.' minutes(s)';
+                                        // $Fetched_Start_Time  = strtotime($record[$key]->Start_Time);
+                                        // $Fetched_Stop_Time   = strtotime($record[$key]->End_Time);
+                                        //
+                                        //   $difference  = round(abs($Fetched_Stop_Time - $Fetched_Start_Time) / 3600,2);
+                                        //
+                                        //   $position =  strpos($difference ,".");
+                                        //
+                                        //   if($position !='')
+                                        //   {
+                                        //     $diffarr = explode(".",$difference);
+                                        //     $hour    = $diffarr[0];
+                                        //     $minutes = $diffarr[1] - 2;
+                                        //   }
+                                        //   else {
+                                        //     $hour = $difference;
+                                        //     $minutes = '00';
+                                        //   }
+                                        //
+                                        //
+                                        //
+                                        //   $timespan_txt = $hour. ' hour(s) '.$minutes.' minutes(s)';
                                       }
 
                                 }
