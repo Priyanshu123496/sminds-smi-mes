@@ -27,6 +27,28 @@ use Auth;
 class meltingController extends Controller
 {
     //======================================================================================
+    //Anjali Omkar:24-12-2022 molten sv pv alarm ack
+    public function svpv_alarm_setack(request $request)
+    {
+      $pending_mso  = 0;
+        if($request->isMethod('get'))
+        {
+            return view('melting.svpv_alarm_setack', compact('pending_mso'));
+        }  
+        else
+        {
+            $qry_text    = "SELECT MAX(id) AS Maxid FROM svpv_alarm_set";
+            $maxrec_data =  DB::select(DB::raw($qry_text));
+
+            DB::table('svpv_alarm_set')
+            ->where('id', $maxrec_data[0]->Maxid)
+            ->update(['ACK' => 1 ]);
+
+            return \App::make('redirect')->back();
+        }
+    }
+
+
     //Anjali  Omkar : 23:12:2022 batchwise melting data analysis
     public function batch_melting_data_analysis(request $request)
     {
