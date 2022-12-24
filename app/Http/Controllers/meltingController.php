@@ -69,7 +69,12 @@ class meltingController extends Controller
               //dd($request);
               $posted_batch_no = $request->batchnocmb;
 
-             
+              $check_m_data = DB::table('melting_temperature_data')
+                             ->where('MELTING_BATCH_NO',  $posted_batch_no)
+                             ->get();
+
+              if(count($check_m_data) > 1)
+              {
               $Qry_Txt  = "SELECT MAX(id) AS MAXID , MIN(id) AS MINID FROM `melting_temperature_data` WHERE `MELTING_BATCH_NO` =".$posted_batch_no;  
 
               $MinMaxQry =  DB::select(DB::raw($Qry_Txt));
@@ -154,9 +159,16 @@ class meltingController extends Controller
                 }  
 
                 $MoltenSvarr[$posted_batch_no] =  $temp_sv_valsarr;
+                $recordexistsFlag = 1;
 
-              return view('melting.batch_melting_data_analysis', compact('MoltenSvarr','timespan_txt','MeltingStatus','temp_timeframearr' , 'MoltenPvarr' ,  'pending_mso', 'batch_no' ,  'TimeStampQry' , 'MOLTEN_PVQry' , 'posted_batch_no'));
-
+              return view('melting.batch_melting_data_analysis', compact('recordexistsFlag' , 'MoltenSvarr','timespan_txt','MeltingStatus','temp_timeframearr' , 'MoltenPvarr' ,  'pending_mso', 'batch_no' ,  'TimeStampQry' , 'MOLTEN_PVQry' , 'posted_batch_no'));
+              }
+              else
+              {
+                error_reporting(0);
+                $recordexistsFlag = 0;
+                return view('melting.batch_melting_data_analysis', compact('recordexistsFlag' , 'MoltenSvarr','timespan_txt','MeltingStatus','temp_timeframearr' , 'MoltenPvarr' ,  'pending_mso', 'batch_no' ,  'TimeStampQry' , 'MOLTEN_PVQry' , 'posted_batch_no'));
+              }
 
           }  
     }
