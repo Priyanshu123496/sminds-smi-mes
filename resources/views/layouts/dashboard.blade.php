@@ -236,6 +236,7 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_data_analysis') }}"> Melting Data Analysis </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/batch_melting_data_analysis') }}"> Melting Data Graph </a></li>
+              <li><a class="dropdown-item"   href="{{ url ('/melting/svpv_alarm_setack') }}"> Casting SVPV Alarm Ack </a></li>
             </ul>
         </li>
         @endif

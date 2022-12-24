@@ -16,11 +16,11 @@
   font-size: 30px;
   text-align: center;
   padding-top:0px;
-  margin:0px 
+  margin:0px
 }
 
 .flex-item-left {
- 
+
   flex:36%;
   overflow:auto;
   margin-top:1%;
@@ -28,7 +28,7 @@
 }
 
 .flex-item-right {
- 
+
   flex:63%;
   overflow:auto;
   margin-top:1%;
@@ -40,7 +40,7 @@
     flex: 100%;
   }
   .flex-item-left {
-	margin-right:0px  
+	margin-right:0px
   }
 }
 
@@ -87,15 +87,24 @@
 </div>
 
 <br><br>
-<div class="container-fluid" >
-<canvas id="myChart" ></canvas>
-</div> 
+<?php
+//echo 'recflag'.$recordexistsFlag;
+ if($recordexistsFlag <= 0) { ?>
+<div class="alert alert-danger" style="text-align:center;font-size:14px">
+  No Records Found!
+</div>
+<?php } ?>
 
+
+<canvas id="myChart" style="margin:0px;padding:0px"></canvas>
+
+
+</div>
 </form>
 <script>
  let TimeStampArr      =   JSON.parse('<?php echo json_encode($TimeStampQry); ?>');
- let MoltenPVArr       =   JSON.parse('<?php echo json_encode($MoltenPvarr); ?>');   
- let MoltenSVarr       =   JSON.parse('<?php echo json_encode($MoltenSvarr); ?>');   
+ let MoltenPVArr       =   JSON.parse('<?php echo json_encode($MoltenPvarr); ?>');
+ let MoltenSVarr       =   JSON.parse('<?php echo json_encode($MoltenSvarr); ?>');
  let temp_timeframearr =   JSON.parse('<?php echo json_encode($temp_timeframearr); ?>');
  let MeltingStatus     =   JSON.parse(<?php echo $MeltingStatus; ?>);
  let batchno           =   JSON.parse(<?php echo $posted_batch_no; ?>);
@@ -105,7 +114,7 @@
  var txtbatchno        = 'Batch No. ' + batchno + ' - ' + timespan_txt;
 
  console.log(MeltingStatus);
- 
+
 var vborderColor = '';
 var textStatus = '';
  if(MeltingStatus == 1)
@@ -117,17 +126,17 @@ else
 {
 vborderColor = 'red';
 textStatus   = 'Completed';
-} 
+}
 
  console.log(TimeStampArr);
  console.log(MoltenPVArr);
 
- 
+
 var y = [];
 var k = [];
 var sv =[];
 var sv2 = [];
- 
+
 var  labels = [];
 Object.keys(MoltenPVArr).forEach(function(key) {
   labels.push(key); // copy all annealing numbers
@@ -167,53 +176,50 @@ Object.keys(MoltenSVarr).forEach(function(key) {
 
 
  //===================================================================================
- 
- ctx = document.getElementById("myChart").getContext("2d"); 
 
- 
+ ctx = document.getElementById("myChart").getContext("2d");
+
+
 var myLineChart = new Chart(ctx,{                         // draw the graph
     type: 'line',
     data: {
-    labels: temp_timeframearr,
-    datasets: [{           
-      borderColor: "red",  
-      label:txtbatchno,
-      data: k,     
-      fill: true
-    },
-    {
-      data: [1600,1700,1700,1900,2000,2700,4000,5000,6000,7000],
-      data: sv2, 
-      borderColor: "green",
-      fill: false
-    }
+            labels: temp_timeframearr,
+            datasets: [{
+                          data: k,
+                          borderColor: "red",
+                          label:txtbatchno,      
+                          fill: true
+                       },
+                      {      
+                        data: sv2,
+                        borderColor: "green",
+                        label:'Molten SV',
+                        fill: false
+                      }]
 
-]
-  },
+          },
   options: {
-    legend: {display: true 
-    
-    },
-    tooltips: {
+    legend: {display: true
+            },
+    /* tooltips: {
         callbacks: {
             label: function(tooltipItem) {
                 console.log(tooltipItem);
                 return "Molten PV : " + Number(tooltipItem.yLabel);
             }
         }
-    },
-    
+    }, */
+
     scales: {
-                   
                     yAxes: [{
                             display: true,
                             ticks: {
-                                                          
+
                                // max: 600
                             }
                         }]
-                }
-              
+            }
+
   }
 });
 

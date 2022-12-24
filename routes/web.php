@@ -201,6 +201,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list')->middleware('Permission');
           Route::match(['get', 'post'], 'melting_m_data_analysis', 'meltingController@melting_m_data_analysis')->middleware('Analyst');
           Route::match(['get', 'post'], 'batch_melting_data_analysis', 'meltingController@batch_melting_data_analysis')->middleware('Analyst');
+          Route::match(['get', 'post'], 'svpv_alarm_setack', 'meltingController@svpv_alarm_setack')->middleware('Analyst');
         });
 
           //Anjali omkar 20-04-22 :SMI-128 : Route for servo programs screen
