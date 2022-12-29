@@ -10,39 +10,6 @@
   box-sizing: border-box;
 }
 
-.flex-container {
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 30px;
-  text-align: center;
-  padding-top:0px;
-  margin:0px
-}
-
-.flex-item-left {
-
-  flex:36%;
-  overflow:auto;
-  margin-top:1%;
-  margin-right:1%;
-}
-
-.flex-item-right {
-
-  flex:63%;
-  overflow:auto;
-  margin-top:1%;
-}
-
-/* Responsive layout - makes a one column-layout instead of a two-column layout */
-@media (max-width: 800px) {
-  .flex-item-right, .flex-item-left {
-    flex: 100%;
-  }
-  .flex-item-left {
-	margin-right:0px
-  }
-}
 
 </style>
 
@@ -59,15 +26,37 @@
 <div  class='container-fluid' >
 
 <div class="userflex-container">
-    <div style='margin-top:5px'>
+        <div>
+            <label for="from">From Date:</label>
+            <input type="date" class="form-control input-sm" name="from" id="from" value='{{ $fromdate }}'  >
+        </div>
+
+        <div>
+            <label for="from">Time (Hr:Min ).:</label>
+            <input type="time" class="form-control input-sm" name="fromtime" id="fromtime" value='<?php echo $fromtime;?>'  >
+        </div>
+
+       
+    
+        <div>
+            <label for="from">To Date:</label>
+            <input type="date" class="form-control input-sm" name="to" id='to' value='{{ $todate }}'   >
+        </div>
+
+        <div>
+            <label for="from">Time (Hr:Min ).:</label>
+            <input type="time" class="form-control input-sm" name="totime" id="totime" value='<?php echo $totime;?>'  >
+        </div>
+
+    <div >
             <label for="batchnocmb">Batch No :</label>
-            <select name="batchnocmb" id="batchnocmb"  class="form-control input-sm"   >
+            <select name="batchnocmb" id="batchnocmb"  class="form-control input-sm"  required  >
                 <option value=''>Select</option>
                 <?php
                 foreach ($batch_no as $key => $value)
                     {
                    ?>
-                    <option value='<?php echo $batch_no[$key]->batch_no; ?>' <?php if($posted_batch_no == $batch_no[$key]->batch_no)  { ?> selected<?php } ?> ><?php echo $batch_no[$key]->batch_no; ?></option>
+                    <option value='<?php echo $batch_no[$key]->MELTING_ID; ?>' <?php if($posted_batch_no == $batch_no[$key]->MELTING_ID)  { ?> selected<?php } ?> ><?php echo $batch_no[$key]->MELTING_ID; ?></option>
                     <?php
                     }
                 ?>
@@ -76,12 +65,12 @@
 
 
 
-      <div>
-      <input type="submit" id="submit" name="submit" class="btn btn-primary" value="Display">
+      <div style="padding:0px">
+      <input type="submit" id="submit" name="submit" class="btn btn-primary" value="Display" style="margin-top:0px">
       </div>
 
-      <div>
-      <a href="{{url('/melting/batch_melting_data_analysis')}}"><input type="button" name="submit" value="Clear Selection"  class="btn btn-primary" ></a>
+      <div style="margin-left:0px">
+      <a href="{{url('/melting/batch_melting_data_analysis')}}" ><input type="button" name="submit" value="Clear Selection"  class="btn btn-primary" style="margin:0px"></a>
       </div>
 
 </div>
@@ -111,7 +100,7 @@
 
  var timespan_txt      =  <?php echo json_encode($timespan_txt);?>
 
- var txtbatchno        = 'Batch No. ' + batchno + ' - ' + timespan_txt;
+ var txtbatchno        = 'Casting ID ' + batchno + ' - ' + timespan_txt;
 
  console.log(MeltingStatus);
 
@@ -214,8 +203,7 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
                     yAxes: [{
                             display: true,
                             ticks: {
-
-                               // max: 600
+                                     
                             }
                         }]
             }

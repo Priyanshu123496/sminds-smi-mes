@@ -251,7 +251,7 @@ Route::group(['middleware' => ['auth']], function ()
 
 
 
-           Route::get('delete/{id}', 'DrawController@deldraw');
+          // Route::post('delete/{id}', 'DrawController@deldraw');
 
            Route::match(['get','post'],'data', 'DrawController@data');
            Route::match(['get', 'post'], 'record', 'DrawController@record')->middleware('Permission');

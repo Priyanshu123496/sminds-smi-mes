@@ -189,7 +189,8 @@ else
 //added by Anjali Omkar:21/12/2021: Draw Planning : jira task  SMI-36
 
 public function planning (request $request)  {
-
+    
+  
     error_reporting(0);
     $flag=0;
 
@@ -437,6 +438,26 @@ $WOsForMachine7 = DB::table('draw')
                           echo "<script>window.location.replace('/Draw/planning');</script>";
                           }
                   }
+                  else
+                  {
+                      // dd($request);      
+                        //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh             
+                        $delArr = $request->drawarr;
+                        foreach($delArr as  $value) 
+                        {
+                          $del_id =  $value;
+                        }
+
+                        DB::table('draw')->where('draw_id','=',$del_id)->delete();
+
+                        $draw_data = DB::table('draw')
+                                                ->where('End_Time' , '0' )             // added by Anjali Omkar:25/12/2021:jira task:SMI-36
+                                                ->orderBy("Machine_No",'asc')
+                                                ->get();
+
+                        return \App::make('redirect')->back();                        
+                   
+                  }
 
 
         }//else1
@@ -467,6 +488,8 @@ $WOsForMachine7 = DB::table('draw')
   echo $FetchSizeVal[0]->Size;
 
  }
+
+ 
 
  function getDieSize(request $request)
  {
@@ -564,8 +587,8 @@ $WOsForMachine7 = DB::table('draw')
                             echo "<input type = 'hidden' id=drawarr['".$WOsForMachine[$key]->draw_id."'] name=drawarr['".$WOsForMachine[$key]->draw_id."'] value='".$WOsForMachine[$key]->draw_id."' />";
                             if($WOsForMachine[$key]->planning_status == 'Planned' || $WOsForMachine[$key]->planning_status == 'planned')
                             {
-                              echo "<a class='btn btn-danger' title='Delete' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$WOsForMachine[$key]->draw_id." , $q );'>
-                                    <i class='fa fa-trash-o'></i></a> ";
+                              echo "<button type='submit' class='btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$WOsForMachine[$key]->draw_id." , $q );'>
+                                    <i class='fa fa-trash-o'></i></button> ";
                             }
                             echo "</td>";
 
@@ -591,16 +614,18 @@ $WOsForMachine7 = DB::table('draw')
 
 
 //===============================================================================================
-function deldraw(Request $request, $id)
+ //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh       
+/* function deldraw(Request $request, $id)
 {
   //dd($request);
    DB::table('draw')->where('draw_id','=',$id)->delete();
 
-  echo $draw_data = DB::table('draw')
+   $draw_data = DB::table('draw')
                             ->where('End_Time' , '0' )             // added by Anjali Omkar:25/12/2021:jira task:SMI-36
                             ->orderBy("Machine_No",'asc')
                             ->get();
-}
+                            
+} */
 
 //01/12/2021 added by Anjali : the functionality for draw planning
 

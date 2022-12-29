@@ -433,25 +433,22 @@ function confirmdel(id , drawid)
   //alert(drawid);
   if (confirm("Are you sure!"))
   {
-
-    var xhttp = new XMLHttpRequest();
+    return true;
+    //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh       
+    /* var xhttp = new XMLHttpRequest();
         var url = '/Draw/delete/'+ id ;
-        xhttp.open('GET', url);
+        xhttp.open('POST', url);
         xhttp.setRequestHeader('X-CSRF-TOKEN',   $('meta[name="csrf-token"]').attr('content'));
         xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
         xhttp.onreadystatechange = function() {//Call a function when the state changes.
-        if(xhttp.readyState == 4 && xhttp.status == 200)
-        {
-          //alert(xhttp.responseText);
-          //location.reload();
-          //alert(drawid+1);
-          //document.getElementById("draw").selectedIndex = drawid ;
+        /* if(xhttp.readyState == 4 && xhttp.status == 200)
+        {         
+          
           document.getElementById("txtHint").innerHTML="";
-          showUser(drawid);
-
+          showUser(drawid);    
+        } 
         }
-        }
-        xhttp.send();
+        xhttp.send(); */
   }
   else
   {
@@ -877,7 +874,7 @@ function showsize(wonum, index)
                                       markup += "<option value='"+ WOarray[i].id+"'>"+ $round_wo +"</option>";
                                   }
 
-                        markup += "</select>";
+                        markup += "</select><input type='hidden' name='WO_diesize["+index+"]' id='WO_diesize["+index+"]'/>";
                         markup += "</td>";
 
                         markup += "<td style='width:70px'>";
@@ -900,11 +897,11 @@ function showsize(wonum, index)
 
 
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='inletwiresize form-control input-sm '   name='inletwiresize["+index+"]' id='inletwiresize["+index+"]' step='0.01'  /></td>";
+                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='inletwiresize form-control input-sm '   name='inletwiresize["+index+"]' id='inletwiresize"+index+"'   /></td>";
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='diesize form-control input-sm '  name='diesize["+index+"]' id='diesize["+index+"]' step='0.01'/></td>";
+                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='diesize form-control input-sm '  name='diesize["+index+"]'  id='diesize"+index+"' onchange='compare_wofinalsize(this, "+index+");'/></td>";
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='WT form-control input-sm '  name='WT["+index+"]' id='WT["+index+"]' step='0.01' /></td>";
+                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='WT form-control input-sm '  name='WT["+index+"]' id='WT["+index+"]'  /></td>";
 
                         markup += "<td style='width:50px'></td>";
 
@@ -919,6 +916,43 @@ function showsize(wonum, index)
      }
 
  //===================================================================================//
+
+function compare_wofinalsize(diesize , indexval) //this, "+index+"
+{
+  var diesizeval    = diesize.value;
+
+  if(diesizeval == '')
+  {
+    diesizeval = 0;
+  }
+
+  var sizetxtval    = "size" + indexval;
+
+  var finalsizeval = document.getElementById(sizetxtval).value;
+
+  if(finalsizeval =='')
+  {
+    finalsizeval = 0;
+  }
+
+  diesizeTxt = "diesize" + indexval;
+  
+  //alert(diesizeval);
+
+  if((parseFloat(diesizeval) >= 0 &&  parseFloat(finalsizeval) > 0) && ((parseFloat(diesizeval) < parseFloat(finalsizeval))))
+  {
+    //alert('in');
+    alert('Die Size value must be equal to or larger than work order final size (' + finalsizeval + ') value');
+    document.getElementById(diesizeTxt).value = '';
+    document.getElementById(diesizeTxt).focus();
+    return false;
+  }
+
+
+//passcode PW9D0U
+} 
+
+//======================================================================================
 function printDiv()
 {
 
