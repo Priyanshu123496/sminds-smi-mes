@@ -33,16 +33,24 @@ class meltingController extends Controller
       $pending_mso  = 0;
         if($request->isMethod('get'))
         {
-            return view('melting.svpv_alarm_setack', compact('pending_mso'));
+          $svpvdata   =  DB::table('svpv_alarm_set')      
+          ->orderBy('id' , 'DESC')
+          ->take(1)
+          ->get();
+
+            return view('melting.svpv_alarm_setack', compact('pending_mso' , 'svpvdata'));
         }  
         else
         {
             $qry_text    = "SELECT MAX(id) AS Maxid FROM svpv_alarm_set";
-            $maxrec_data =  DB::select(DB::raw($qry_text));
+            $maxrec_data =  DB::select(DB::raw($qry_text));     
+
+            date_default_timezone_set('Asia/Kolkata');
+            $ack_time = date("Y-m-d H:m:s");
 
             DB::table('svpv_alarm_set')
             ->where('id', $maxrec_data[0]->Maxid)
-            ->update(['ACK' => 1 ]);
+            ->update(['alarm_ackd_timestamp' => $ack_time , 'status' => 'alarm_acknowledged' ]);
 
             return \App::make('redirect')->back();
         }
@@ -238,13 +246,13 @@ class meltingController extends Controller
               ->get();
 
              
-              /* $Status_Qry =  DB::table('melting')
+              $Status_Qry =  DB::table('melting')
               ->select('status')
               ->where('id' , $posted_batch_no)
-              ->get(); */
+              ->get();
 
 
-              $MeltingStatus = 'completted'; // $Status_Qry[0]->status;
+              $MeltingStatus = $Status_Qry[0]->status;
 
               if($MeltingStatus =='started' || $MeltingStatus== 'Started')
                  {

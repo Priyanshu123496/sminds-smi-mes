@@ -1428,6 +1428,12 @@ class ewaybillController extends Controller
 
                      //$file_name    = 'C:\Users\Dell\Downloads\invoice_'.$inv.'.xml';
                      file_put_contents($file_name, $request_xml);
+
+                     
+                      header('Content-Type: application/octet-stream');
+                      header("Content-Transfer-Encoding: Binary"); 
+                      header("Content-disposition: attachment; filename=\"" . basename($file_name) . "\""); 
+                      readfile($file_name); 
                        //=======================================================================
                    //xml ends here
 
