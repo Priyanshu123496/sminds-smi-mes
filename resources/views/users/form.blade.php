@@ -83,7 +83,7 @@
                                       'user'=>'user',
                                       'customer'=>'customer',
                                       'ShopFloor'=>'ShopFloor',
-                                      'Analyst'=>'Analyst'
+                                      'Analyst'=>'Analyst', 'MES' => 'MES'
                                       ],null,["class"=>"form-control",'required']) !!}
         </div>
     </div>

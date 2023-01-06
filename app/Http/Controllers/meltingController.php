@@ -27,26 +27,83 @@ use Auth;
 class meltingController extends Controller
 {
     //======================================================================================
+    public function getBatchNos(request $request)
+    {
+ 
+		$vfromdate =  $request->vfromdate;  
+    $vfromtime =  $request->vfromtime;
+
+    $vtodate   =  $request->vtodate;
+    $vtotime   =  $request->vtotime;    
+
+    
+     if($vfromtime == '-1' ||  $vfromtime ==-1)
+     {
+      $vfromtime = '00:00:00';
+     }
+     else
+     {
+      $vfromtime = $vfromtime.':00';
+     }
+
+     if($vtotime == '-1' ||  $vtotime ==-1)
+     {
+      $vtotime   = '23:59:59';
+     }
+     else
+     {
+      $vtotime   = $vtotime.':59';
+     }
+
+     $qry_txt = DB::table('melting_temperature_data');
+     $qry_txt->select(DB::raw('MELTING_ID as MELTING_ID'));
+     $qry_txt->where('MELTING_ID','!=', 0);
+
+            if($vfromdate == "" && $vtodate !='')
+            {
+              $qry_txt->whereBetween('TIME_MTD', array($vtodate." ".$vfromtime , $vtodate." ".$vtotime));
+            }
+
+            if($vfromdate != "" && $vtodate =='')
+            {
+              $qry_txt->whereBetween('TIME_MTD', array($vfromdate." ".$vfromtime , $vfromdate." ".$vtotime));
+            }
+            
+            if($vfromdate != "" && $vtodate !='')
+            {
+              $qry_txt->whereBetween('TIME_MTD', array($vfromdate." ".$vfromtime , $vtodate." ".$vtotime));
+            }
+
+            $qry_txt->groupBy('MELTING_ID');
+            $qry_txt->orderBy('MELTING_ID');
+
+   
+            $batch_no_data = $qry_txt->get(); 
+
+            echo $batch_no_data;
+
+    }
+    //======================================================================================
     //Anjali Omkar:24-12-2022 molten sv pv alarm ack
     public function svpv_alarm_setack(request $request)
     {
       $pending_mso  = 0;
         if($request->isMethod('get'))
         {
-          $svpvdata   =  DB::table('svpv_alarm_set')      
+          $svpvdata   =  DB::table('svpv_alarm_set')
           ->orderBy('id' , 'DESC')
           ->take(1)
           ->get();
 
             return view('melting.svpv_alarm_setack', compact('pending_mso' , 'svpvdata'));
-        }  
+        }
         else
         {
             $qry_text    = "SELECT MAX(id) AS Maxid FROM svpv_alarm_set";
-            $maxrec_data =  DB::select(DB::raw($qry_text));     
+            $maxrec_data =  DB::select(DB::raw($qry_text));
 
             date_default_timezone_set('Asia/Kolkata');
-            $ack_time = date("Y-m-d H:m:s");
+            $ack_time = date("Y-m-d H:i:s");
 
             DB::table('svpv_alarm_set')
             ->where('id', $maxrec_data[0]->Maxid)
@@ -62,7 +119,7 @@ class meltingController extends Controller
     {
       $pending_mso  = 0;
 
-      $qry_txt  = "SELECT DISTINCT MELTING_ID FROM melting_temperature_data ORDER BY MELTING_ID DESC";
+      $qry_txt  = "SELECT DISTINCT MELTING_ID FROM melting_temperature_data WHERE MELTING_ID > 0 ORDER BY MELTING_ID DESC";
 
       $batch_no =  DB::select(DB::raw($qry_txt));
 
@@ -71,13 +128,13 @@ class meltingController extends Controller
             error_reporting(0);
             $posted_batch_no = 0;
             $fromdate = '';
-            $todate   = '';           
+            $todate   = '';
             $flag = '';
             $fromtime = '';
             $totime = '';
-  
+
             return view('melting.batch_melting_data_analysis', compact('fromdate' , 'todate' , 'fromtime' , 'totime', 'pending_mso', 'batch_no' ,  'posted_batch_no' ));
-          }  
+          }
         else
           {
              // dd($request);
@@ -88,62 +145,83 @@ class meltingController extends Controller
 
              $fromdate   = $request->from;
              $todate     = $request->to;
-              
+
              $fromtime   = $request->fromtime;
 
              $totime     = $request->totime;
-                  
-           
+
+
              if($fromdate == '' &&  $todate == '')
                 {
-                  $qtxt = "SELECT MIN(date(TIME_MTD)) AS mindate ,  MAX(date(TIME_MTD)) AS maxdate , MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) as 'MAXFROMTIME'  FROM melting_temperature_data WHERE MELTING_ID =".$posted_batch_no;
-                  $fromdateqry =  DB::select(DB::raw($qtxt));              
-                 
-                 
-                  $mindate  = $fromdateqry[0]->mindate; // fetch date from time_mtd
-                  $maxdate  = $fromdateqry[0]->maxdate;
+                      $qtxt = "SELECT MIN(date(TIME_MTD)) AS mindate ,  MAX(date(TIME_MTD)) AS maxdate , MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) as 'MAXFROMTIME'  FROM melting_temperature_data WHERE 1 ";
+                      if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $qtxt.= " AND MELTING_ID =".$posted_batch_no;
+                      }
+                    
 
-                  if($fromtime == '') 
-                    {
-                      $FROMTIME    = $fromdateqry[0]->MINFROMTIME;
-                    }
-                  else
-                    {
-                      $FROMTIME    = $mindate.' '.$fromtime.':'.'00';  
-                    }
-                  if($totime == '') 
-                    {
-                      $TOTIME      = $fromdateqry[0]->MAXFROMTIME;
-                    }
-                  else
-                    {
-                     $TOTIME   = $maxdate.' '.$totime.':'.'59';       // 59 - seconds
-                    }
+                      $fromdateqry =  DB::select(DB::raw($qtxt));
+
+                      $mindate  = $fromdateqry[0]->mindate; // fetch date from time_mtd
+                      $maxdate  = $fromdateqry[0]->maxdate;
+
+                      if($fromdateqry[0]->MINFROMTIME)
+                      {
+                        if($fromtime == '')
+                          {
+                            $FROMTIME    = $fromdateqry[0]->MINFROMTIME;
+                          }
+                        else
+                          {
+                            $FROMTIME    = $mindate.' '.$fromtime.':'.'00';
+                          }
+                        if($totime == '')
+                          {
+                            $TOTIME      = $fromdateqry[0]->MAXFROMTIME;
+                          }
+                        else
+                          {
+                            $TOTIME   = $maxdate.' '.$totime.':'.'59';       // 59 - seconds
+                          }
+                          $recordexistsFlag = 1;
+                      }
+                      else 
+                      {
+                          $recordexistsFlag = 0;
+                      }
+
+
                 }
             else if(($fromdate == '' &&  $todate != '') || ($fromdate != '' &&  $todate == ''))
                 {
-                                          if($fromdate == '' &&  $todate != '') {$temp_fdate = $todate ;} 
+                 // echo 'in';
+                                          if($fromdate == '' &&  $todate != '') {$temp_fdate = $todate ;}
 
-                                          if($fromdate != '' &&  $todate == '') {$temp_fdate = $fromdate ;} 
+                                          if($fromdate != '' &&  $todate == '') {$temp_fdate = $fromdate ;}
 
-                                         
 
-                                          $fromdateqry    =  DB::select(DB::raw("SELECT  MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) AS 'MAXTOTIME' FROM `melting_temperature_data` WHERE `MELTING_ID`=".$posted_batch_no." AND date(`TIME_MTD`) ='".$temp_fdate."'"));              
+                                          $qry_text = "SELECT  MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) AS 'MAXTOTIME' FROM `melting_temperature_data` WHERE 1 AND date(`TIME_MTD`) ='".$temp_fdate."'";
+                                          if($posted_batch_no !='' && $posted_batch_no > 0)
+                                          {
+                                            $qry_text.= " AND MELTING_ID =".$posted_batch_no.""; 
+                                          }                                           
+
+                                          $fromdateqry    =  DB::select(DB::raw($qry_text));
                                           $time_mtd_date  =  $temp_fdate;
 
                                          //echo "SELECT  MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) AS 'MAXTOTIME' FROM `melting_temperature_data` WHERE `MELTING_ID`=".$posted_batch_no." AND date(`TIME_MTD`) ='".$temp_fdate."'";
-                                         
+
                                          if($fromdateqry[0]->MINFROMTIME)
                                           {
-                                            if($fromtime == '') 
+                                            if($fromtime == '')
                                             {
                                               $FROMTIME    = $fromdateqry[0]->MINFROMTIME;
                                             }
                                             else
                                             {
-                                              $FROMTIME    = $temp_fdate.' '.$fromtime.':'.'00';  
+                                              $FROMTIME    = $temp_fdate.' '.$fromtime.':'.'00';
                                             }
-  
+
                                             if($totime == '')
                                             {
                                               $TOTIME = $fromdateqry[0]->MAXTOTIME;
@@ -151,108 +229,152 @@ class meltingController extends Controller
                                             else
                                             {
                                               $TOTIME = $temp_fdate.' '.$totime.':'.'59';
-                                            }   
+                                            }
 
-                                            $recordexistsFlag = 1;   
+                                            $recordexistsFlag = 1;
                                           }
                                           else
                                           {
                                             $recordexistsFlag = 0;
                                           }
 
-                                         // echo 'fqry'.$recordexistsFlag;
-                                          
-                                        
+                                        //  echo 'fqry'.$recordexistsFlag; 
+                                        // exit;
+
+
                 }
            else if($fromdate != '' &&  $todate != '')
                 {
-                                          $FROMTIME = $fromdate.' '.$fromtime.':'.'00';   // 00 - seconds
-                                          $TOTIME   = $todate.' '.$totime.':'.'59';       // 59 - seconds  
-                }    
-           
+                    if($fromtime == '')          // if user didnt select then use this fromtime
+                        {
+                          $fromtime = '00:00';       // hours/minutes
+                        }
+                    if($totime == '')            // if user didnt select then use this totime
+                        {
+                          $totime = '23:59';         // hours/minutes
+                        }
 
-             // echo 'FROMTIME'.$FROMTIME; echo '<br>';
-             // echo 'TOTIME'.$TOTIME; echo '<br>';
-             // echo '$recordexistsFlag'.$recordexistsFlag ; exit;
-             
-              if($recordexistsFlag >= 1)
+                    $FROMTIME = $fromdate.' '.$fromtime.':'.'00';   // 00 - seconds
+                    $TOTIME   = $todate.' '.$totime.':'.'59';       // 59 - seconds
+
+                    $qry_txt = "SELECT  MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) AS 'MAXTOTIME'
+                                FROM `melting_temperature_data` WHERE 1 
+                                AND (TIME_MTD) BETWEEN '".$FROMTIME."' AND '".$TOTIME."'";
+
+                    if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $qry_txt.= " AND MELTING_ID =".$posted_batch_no.""; 
+                      }               
+
+                    $fromdateqry  =  DB::select(DB::raw($qry_txt));
+
+                    if($fromdateqry[0]->MINFROMTIME)
+                          {
+                            $recordexistsFlag = 1;
+                          }
+                    else {
+                           $recordexistsFlag = 0;
+                         }
+                }
+
+
+
+
+
+              if($recordexistsFlag)
               {
                 $check_m_data_rs = DB::table('melting_temperature_data');
-
-                $check_m_data_rs->where('MELTING_ID' , $posted_batch_no);
-                $check_m_data_rs->where('TIME_MTD' , '>=', $FROMTIME ) ; 
-                $check_m_data_rs->where('TIME_MTD' , '<=', $TOTIME ) ;      
+                if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $check_m_data_rs->where('MELTING_ID' , $posted_batch_no);
+                      }  
+                $check_m_data_rs->where('TIME_MTD' , '>=', $FROMTIME ) ;
+                $check_m_data_rs->where('TIME_MTD' , '<=', $TOTIME ) ;
                 $check_m_data_rs->orderBy('TIME_MTD','ASC');
-                $check_m_data =  $check_m_data_rs->get(); 
+                $check_m_data =  $check_m_data_rs->get();
                 $flag = 1;
-              } 
+              }
               else
               {
                 $flag = 0;
               }
-                    
-              
-                 
+
+
+
 
               if($flag > 0)
               {
-              /* $Qry_Txt  = "SELECT MAX(id) AS MAXID , MIN(id) AS MINID FROM `melting_temperature_data` WHERE `MELTING_ID` =".$posted_batch_no." ";  
-                       
-              $MinMaxQry =  DB::select(DB::raw($Qry_Txt));
-
-              $MinRecID  = $MinMaxQry[0]->MINID;
-              $MaxRecID  = $MinMaxQry[0]->MAXID; //exit;
-
-              $StartTimeQryTxt = "SELECT TIME_MTD FROM melting_temperature_data WHERE id = ".$MinRecID;
-              $StartTime_data  =  DB::select(DB::raw($StartTimeQryTxt));
-              $StartTime       =  $StartTime_data[0]->TIME_MTD;
-
-
-              $EndTimeQryTxt   = "SELECT TIME_MTD FROM melting_temperature_data WHERE id = ".$MaxRecID;
-              $EndTime_data    =  DB::select(DB::raw($EndTimeQryTxt));
-              $EndTime         =  $EndTime_data[0]->TIME_MTD; */
-
-             
-
+             // echo 'flag>0';
+             // echo $FROMTIME; echo '<br>'; echo $TOTIME; echo '<br>';
               $datetime1       = new DateTime($FROMTIME);
               $datetime2       = new DateTime($TOTIME);
               $interval        = $datetime1->diff($datetime2);
-              $timespan_txt    = $interval->format('%h hour(s) %i minute(s)');
-
- 
-
-              $TimeStampQry =  DB::table('melting_temperature_data')
-              ->select('TIME_MTD' )
-              ->where('MELTING_ID' , $posted_batch_no)
-              ->where('TIME_MTD' , '>=', $FROMTIME ) 
-              ->where('TIME_MTD' , '<=', $TOTIME ) 
-              ->orderBy('TIME_MTD','ASC')
-              ->get();
-
-              $MOLTEN_PVQry =  DB::table('melting_temperature_data')
-              ->select('MOLTEN_PV' )
-              ->where('MELTING_ID' , $posted_batch_no)
-              ->where('TIME_MTD' , '>=', $FROMTIME ) 
-              ->where('TIME_MTD' , '<=', $TOTIME ) 
-              ->orderBy('TIME_MTD','ASC')
-              ->get(); 
-
-              $MOLTEN_SVQry =  DB::table('melting_temperature_data')
-              ->select('MOLTEN_SV' )
-              ->where('MELTING_ID' , $posted_batch_no)
-              ->where('TIME_MTD' , '>=', $FROMTIME ) 
-              ->where('TIME_MTD' , '<=', $TOTIME ) 
-              ->orderBy('TIME_MTD','ASC')
-              ->get();
-
+              
+              //print_r($interval);
+                $days =  $interval->d;
+                $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+                $mins =  $interval->i;
+                if($days > 0)
+                {
+                  $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
+                }
+                else
+                {
+                  $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
+                }
+                
+              
              
-              $Status_Qry =  DB::table('melting')
-              ->select('status')
-              ->where('id' , $posted_batch_no)
-              ->get();
+               // $interval->format('%h hour(s) %i minute(s)');
 
 
-              $MeltingStatus = $Status_Qry[0]->status;
+
+              $TimeStampQry =  DB::table('melting_temperature_data');
+              //$TimeStampQry->select('TIME_MTD');
+              if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $TimeStampQry->where('MELTING_ID' , $posted_batch_no);
+                      }
+                      $TimeStampQry->where('TIME_MTD' , '>=', $FROMTIME );
+                      $TimeStampQry->where('TIME_MTD' , '<=', $TOTIME );
+                      $TimeStampQry->orderBy('TIME_MTD','ASC');
+                      $TimeStampQry =  $TimeStampQry->get();
+
+                   
+
+              $MOLTEN_PVQry =  DB::table('melting_temperature_data');
+              //$MOLTEN_PVQry->select('MOLTEN_PV' );
+              if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $MOLTEN_PVQry->where('MELTING_ID' , $posted_batch_no);
+                      }
+                      $MOLTEN_PVQry->where('TIME_MTD' , '>=', $FROMTIME );
+                      $MOLTEN_PVQry->where('TIME_MTD' , '<=', $TOTIME );
+                      $MOLTEN_PVQry->orderBy('TIME_MTD','ASC');
+                      $MOLTEN_PVQry = $MOLTEN_PVQry->get();
+
+              $MOLTEN_SVQry =  DB::table('melting_temperature_data');
+              //$MOLTEN_SVQry->select('MOLTEN_SV');
+              if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $MOLTEN_SVQry->where('MELTING_ID' , $posted_batch_no);
+                      }
+                      $MOLTEN_SVQry->where('TIME_MTD' , '>=', $FROMTIME );
+                      $MOLTEN_SVQry->where('TIME_MTD' , '<=', $TOTIME );
+                      $MOLTEN_SVQry->orderBy('TIME_MTD','ASC');
+              $MOLTEN_SVQry = $MOLTEN_SVQry->get();
+
+
+              $Status_Qry =  DB::table('melting');
+              //$Status_Qry->select('status');
+              if($posted_batch_no !='' && $posted_batch_no > 0)
+                      {
+                        $Status_Qry->where('id' , $posted_batch_no);
+                      }  
+              $Status_Qry = $Status_Qry->get();
+
+
+              $MeltingStatus = 'started';//$Status_Qry[0]->status;
 
               if($MeltingStatus =='started' || $MeltingStatus== 'Started')
                  {
@@ -261,31 +383,36 @@ class meltingController extends Controller
               else
                  {
                   $MeltingStatus = 0;
-                 }   
+                 }
 
               $temp_timeframearr    = [];
               $tempmeltingvalsarr   = [];
 
               $temp_sv_valsarr = [];
-              
 
-              foreach($TimeStampQry as $key => $value) 
-                {                 
-                 $temp_timeframearr[] =  $value->TIME_MTD;                
-                }  
-                  
+             // print_r($TimeStampQry );exit;
+
+
+              foreach($TimeStampQry as $key => $value)
+                {
+                 $temp_timeframearr[] =  $value->TIME_MTD;
+                }
+            
               foreach($MOLTEN_PVQry as $key => $value)
-                {               
+                {
                   $tempmeltingvalsarr[] =   $value->MOLTEN_PV;
-                }  
-
+                 // $MoltenPvarr[$value->MELTING_BATCH_NO] = $tempmeltingvalsarr;
+                }
+                
+                
                 $MoltenPvarr[$posted_batch_no] = $tempmeltingvalsarr;
 
                 foreach($MOLTEN_SVQry  as $key => $value)
                 {
-                 
+
                   $temp_sv_valsarr[] =   $value->MOLTEN_SV;
-                }  
+                //  $MoltenSvarr[$value->MELTING_BATCH_NO] =  $temp_sv_valsarr;
+                }
 
                 $MoltenSvarr[$posted_batch_no] =  $temp_sv_valsarr;
                 $recordexistsFlag = 1;
@@ -297,9 +424,9 @@ class meltingController extends Controller
                 error_reporting(0);
                 $recordexistsFlag = 0;
                return view('melting.batch_melting_data_analysis', compact('fromdate' , 'todate' , 'fromtime' , 'totime','recordexistsFlag' , 'MoltenSvarr','timespan_txt','MeltingStatus','temp_timeframearr' , 'MoltenPvarr' ,  'pending_mso', 'batch_no' ,  'TimeStampQry' , 'MOLTEN_PVQry' , 'posted_batch_no'));
-              } 
+              }
 
-          }  
+          }
     }
 
     //========================================================================================================
@@ -1412,7 +1539,7 @@ class meltingController extends Controller
                         //dd($request);
 
                         $newsize  = $request->newsizetext;
-                                     
+
                         $min_temp = 37;
                         $max_temp = 47;
                         $sw1 = 0;
@@ -1531,8 +1658,8 @@ class meltingController extends Controller
                                   'D_C_No_8'=>$dia8,'New_Die_added_8'=>$new8,'Pulley_dia'=>$pulley,
                                   'Density'=>$density
                                   ]);
-                       exec("C:\Python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);	
-         
+                       exec("C:\Python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+
 
                           return \App::make('redirect')->back();
 
@@ -1722,6 +1849,7 @@ public function record(request $request)
   $user_party = DB::table('users')
               ->where('name',Auth::user()->name)
             ->pluck('company_name');
+
   $party_package = DB::table('party_packages')
                   ->where('party_name',$user_party[0])
                   ->pluck('package');
@@ -1745,19 +1873,26 @@ public function record(request $request)
     // code...
     $sub_type[]=$access_pages[$key]->sub_type;
   }
-    $melting=DB::table('melting')
-            ->get();
+    $melting = DB::table('melting')
+                ->orderBy('Batch_No','desc')
+               ->get();
 
-            $crucible[] ='';
+    $crucible[] ='';
+
     foreach($melting AS $key => $value)
   	{
   		$crucible[] = $melting[$key]->Crucible_No;
   	}
 
     $crucible_uni = array_unique($crucible);
+
+    $qry_txt  = "SELECT DISTINCT MELTING_ID FROM melting_temperature_data WHERE MELTING_ID > 0 ORDER BY MELTING_ID DESC";
+
+    $batchno_data =  DB::select(DB::raw($qry_txt));
+
     if($request->isMethod('get'))
     {
-      return view('melting.record',compact('sub_type','crucible_uni','access_pages'));
+      return view('melting.record',compact('sub_type','crucible_uni','access_pages','batchno_data'));
     }
     else
     {
@@ -1768,84 +1903,56 @@ public function record(request $request)
         }
                   $flag=0;
                   $n=1;
-                  $cruci =$request->crucible;
+                  
+                 // dd($request);
+
+                 // $cruci =$request->crucible;
                   $batch =$request->batch;
-                  if ($request->from != null ||$request->to  != null && $cruci == "no" && $batch == "")
-                  {
-                          if($request->from == "")
-                          {
 
-                            $record=DB::table('melting')
-                                    ->where('TIME_M','like',$request->to.'%')
-                                    ->get();
-                              $n=0;
-                                    //print_r($record);
-                          }
-                          elseif($_POST['to'] == "")
-                          {
+                  $record = DB::table('melting');
 
-                            $record=DB::table('melting')
-                                    ->where('TIME_M','like',$request->from.'%')
-                                    ->get();
-                              $n=0;
+                   if($request->from == "" && $request->to !='')
+                     {
+                      $record->whereBetween('TIME_M', array("$request->to 00:00:00","$request->to 23:59:59"));
+                     }
+                   if($request->from != "" && $request->to =='')
+                     {
+                      $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->from 23:59:59"));
+                     }  
+                  if($request->from != "" && $request->to !='')
+                     {
+                      $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->to 23:59:59"));
+                     }
+                  if($batch !='')   
+                     {
+                      $record->where('id', $batch) ;  
+                     }
+                  /* if($cruci !='')   
+                     {
+                      $record->where('Crucible_No',$cruci);
+                     }  */
+                     
+                  $record->orderBy('Batch_No','desc');
 
-                          }
-                          elseif($request->from != "" && $request->to != "")
-                          {
-                              if($request->from < $request->to)
-                              {
+                  $record = $record->get();
 
-                                $record=DB::table('melting')
-                                         ->whereBetween('TIME_M', array("$request->from 00:00:00","$request->to 23:59:59"))
-                                        ->get();
-                                  $n=0;
-                              }
-                              else
-                              {
-                                echo "<script>alert('To Date થી From Date ઓછી હોવી જોઈએ');
-                                      window.location.replace('/melting/record');
-                                </script>";
-                              }
-                          }//endelseif
-
-                  } //end if
+                  $n=0;
+                  
+                  if(count($record) > 0)
+                   {
+                      $flag = 1;
+                   }
                   else
-                  {
-                    $f_flag = 0;
-                    if($cruci != "no" && $batch != "")
-                    {
+                   {
+                     $flag = 0;
+                   }  
 
-                      $record=DB::table('melting')
-                              ->where('Crucible_No',$cruci)
-                              ->where('Batch_No',$batch)
-                              ->get();
-                        $n=0;
-                    }
-                    elseif($cruci != "no" && $batch == "")
-                    {
-                      $record=DB::table('melting')
-                              ->where('Crucible_No',$cruci)
-                              ->get();
-                        $n=0;
-                    }
-                    elseif($cruci == "no" && $batch != "")
-                    {
-                      $record[]=DB::table('melting')
-                              ->where('Batch_No',$batch)
-                              ->orderBy('Batch_No','desc')
-                              ->first();
-                              $n=0;
-                    }
-                    else
-                    {
-                      $flag=1;
-                    }
-                  }
+                
                   $from = $request->from;
                   $to = $request->to;
-                  $cruci=$request->crucible;
+                 // $cruci=$request->crucible;
                   $batch_no=$request->batch;
-                 return view('melting.record',compact('sub_type','record','crucible_uni','flag','n','from','to','cruci','batch','access_pages'));
+                 return view('melting.record',compact('batchno_data','sub_type','record','crucible_uni','flag','n','from','to','batch_no','access_pages'));
     }
 }//ending record function
 }//end controller

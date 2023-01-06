@@ -16,12 +16,25 @@ else
    $flag = 0;
 }
 
+if($status == 'alarm_raised')
+{
+  $btnclass = "btn btn-danger";
+}
+else if($status == 'alarm_solved')
+{
+  $btnclass = "btn btn-success"; 
+}
+else
+{
+   $btnclass = "btn btn-primary";
+}
+
 
 ?>
-<center><font size='5px'>SV-PV Alarm Acknowledgement</font></center>
+<center><font size='5px'>Melting Alarm Ackowledgment</font></center>
 <hr>
 <div>
-<button type="submit" id="submit" name="submit" class="btn btn-primary" <?php if($status != 'alarm_raised' || $status ='' ) { ?> disabled <?php } ?>   onclick="return confirm('Are you sure?')" style="font-size:16px">ACK SVPV  <i class="material-icons">alarm</i> </button>
+<button type="submit" id="submit" name="submit"  class="<?php echo $btnclass ;?>" <?php if($status != 'alarm_raised' || $status ='' ) { ?> disabled <?php } ?>   onclick="return confirm('Are you sure?')" style="font-size:16px"> SVPV15 Alarm  <i class="material-icons">alarm</i> </button>
      <!--  <input type="submit" id="submit" name="submit" class="btn btn-primary" <?php //if($status != 'alarm_raised' || $status ='' ) { ?> disabled <?php //} ?>  value="Acknowledge Alarm" onclick="return confirm('Are you sure?')" > -->
 </div>
 

@@ -35,7 +35,7 @@
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
       <ul class="navbar-nav">
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle"  id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Master Records
@@ -54,7 +54,7 @@
         </li>
         @endif
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
           Sales
@@ -74,7 +74,7 @@
         @endif
 
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Quality
@@ -93,7 +93,7 @@
         @endif
 
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
           Dispatch
@@ -114,7 +114,7 @@
         </li>
         @endif
         
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin'  || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin'  || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Purchase
@@ -132,14 +132,14 @@
         @endif
          
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Reports
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-            <li><a class="dropdown-item" href="{{ url ('/melting/record') }}">Melting Record</a></li>
-            <li><a class="dropdown-item" href="{{ url ('/melting/gasrecord') }}"> Melting Gas Record</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/melting/record') }}">Casting Record</a></li>
+           <!--  <li><a class="dropdown-item" href="{{ url ('/melting/gasrecord') }}"> Melting Gas Record</a></li> -->
             <li><a class="dropdown-item" href="{{ url ('/Annealing/record') }}"> Annealing Record</a></li>
              <li><a class="dropdown-item"  href="{{ url ('/Draw/record') }}"> Draw Record</a></li>
 
@@ -159,19 +159,30 @@
             <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load_report') }}">Servo Load List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
-            <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_tlist') }}">Melting SV Update List</a> </li>
             
-            <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
-             <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
-           
-              <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
-              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Melting Index List</a> </li>
           </ul>
         </li>
         @endif
+       
+        @if(Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES')
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+           MES
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+          <li><a class="dropdown-item"   href="{{ url ('/melting/svpv_alarm_setack') }}"> Melting Alarm Ackowledgment </a></li>
+          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_tlist') }}">Melting SV Update List</a> </li>
+          <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
+          <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
+          <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
+          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
+          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Melting Index List</a> </li> 
+        
+        </ul>
+        </li>
+        @endif    
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type =='ShopFloor' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type == 'Admin' || Auth::user()->type =='ShopFloor' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES')
          <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Shop Floor
@@ -201,7 +212,7 @@
         </li>
         @endif
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Inventory
@@ -236,12 +247,12 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_data_analysis') }}"> Melting Data Analysis </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/batch_melting_data_analysis') }}"> Melting Data Graph </a></li>
-              <li><a class="dropdown-item"   href="{{ url ('/melting/svpv_alarm_setack') }}"> Casting SVPV Alarm Ack </a></li>
+            
             </ul>
         </li>
         @endif
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item">
           <a class="nav-link"  href="{{ url ('/user') }}">Users</a>
          </li>

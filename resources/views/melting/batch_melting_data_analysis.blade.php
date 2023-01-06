@@ -11,15 +11,13 @@
 }
 
 
+
 </style>
 
 <center><h2>Melting Data Analysis Graph</h2></center><br>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chance/1.0.18/chance.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
-<link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.css" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+
+
 
 <form method="post" action="{{action('meltingController@batch_melting_data_analysis')}}" class="form form-inline" >
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -28,7 +26,7 @@
 <div class="userflex-container">
         <div>
             <label for="from">From Date:</label>
-            <input type="date" class="form-control input-sm" name="from" id="from" value='{{ $fromdate }}'  >
+            <input type="date" class="form-control input-sm" name="from" id="from" value='{{ $fromdate }}'  onchange='getBatchNos();'>
         </div>
 
         <div>
@@ -40,7 +38,7 @@
     
         <div>
             <label for="from">To Date:</label>
-            <input type="date" class="form-control input-sm" name="to" id='to' value='{{ $todate }}'   >
+            <input type="date" class="form-control input-sm" name="to" id='to' value='{{ $todate }}' onchange='getBatchNos();'  >
         </div>
 
         <div>
@@ -50,7 +48,7 @@
 
     <div >
             <label for="batchnocmb">Batch No :</label>
-            <select name="batchnocmb" id="batchnocmb"  class="form-control input-sm"  required  >
+            <select name="batchnocmb" id="batchnocmb"  class="form-control input-sm" required >
                 <option value=''>Select</option>
                 <?php
                 foreach ($batch_no as $key => $value)
@@ -82,16 +80,100 @@
 <div class="alert alert-danger" style="text-align:center;font-size:14px">
   No Records Found!
 </div>
-<?php } ?>
+<?php } 
 
 
-<canvas id="myChart" style="margin:0px;padding:0px"></canvas>
+else
+{
+  ?>
+  <canvas id="canvas"></canvas>
+  <?php
+}
+?>
 
 
-</div>
-</form>
 <script>
- let TimeStampArr      =   JSON.parse('<?php echo json_encode($TimeStampQry); ?>');
+//====================================================================================================== 
+$(document).ready(function(){
+  getBatchNos();
+});
+//======================================================================================================
+function getBatchNos()
+{
+
+var vfromdate = document.getElementById('from').value;
+var vtodate   = document.getElementById('to').value; //fromtime totime
+var vfromtime = document.getElementById('fromtime').value;
+var vtotime   = document.getElementById('totime').value;
+
+if(vfromtime == '')
+{
+  vfromtime = '-1';
+}
+if(vtotime == '')
+{
+  vtotime = '-1';
+}
+
+
+if (vfromdate == "" && vtodate == '')
+	 {
+      return;
+   }
+if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+		} else { // code for IE6, IE5
+			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+		}
+
+if(vfromdate !='' || vtodate !='')
+   {
+   
+        xmlhttp.onreadystatechange=function() {
+              if (this.readyState == 4 && this.status == 200) 
+              {
+                // alert(this.responseText);
+                 var temp       = this.responseText;
+                 var tempobject = JSON.parse(temp);
+				         var x = document.getElementById('batchnocmb');
+
+                 while(x.length != 0) // remove old
+                 {
+                  x.remove(x.length-1);
+                 }
+
+                 var tempoption       = document.createElement('option');
+                 tempoption.innerHTML = 'Select';
+                 tempoption.value     = '';
+                 x.appendChild(tempoption);
+
+                // alert(tempobject.length);
+
+                 for(var ancounter = 0 ; ancounter < tempobject.length ; ancounter++)
+					      { 
+                  var MELTING_ID  =  tempobject[ancounter].MELTING_ID ; //convertDate(po_data[ancounter].date);
+                                    var option = document.createElement('option');
+                                      option.innerHTML = tempobject[ancounter].MELTING_ID ;
+                                      option.value = tempobject[ancounter].MELTING_ID ;
+									  x.appendChild(option);
+                }
+
+
+
+              }
+        }
+
+   }
+     
+	 
+		xmlhttp.open("GET","/melting/getBatchNos/?vfromdate=" + vfromdate + "&vtodate=" + vtodate + "&vfromtime=" + vfromtime + "&vtotime=" + vtotime ,true);
+		xmlhttp.send();
+
+}
+
+
+let TimeStampArr      =   JSON.parse('<?php echo json_encode($TimeStampQry); ?>');
  let MoltenPVArr       =   JSON.parse('<?php echo json_encode($MoltenPvarr); ?>');
  let MoltenSVarr       =   JSON.parse('<?php echo json_encode($MoltenSvarr); ?>');
  let temp_timeframearr =   JSON.parse('<?php echo json_encode($temp_timeframearr); ?>');
@@ -163,55 +245,71 @@ Object.keys(MoltenSVarr).forEach(function(key) {
     sv2.push(sv[0][j]);
   }
 
-
- //===================================================================================
-
- ctx = document.getElementById("myChart").getContext("2d");
+  //===========================================================================================
+ 
 
 
-var myLineChart = new Chart(ctx,{                         // draw the graph
-    type: 'line',
-    data: {
-            labels: temp_timeframearr,
+</script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.min.js"></script>
+<script src='https://npmcdn.com/Chart.Zoom.js@0.3.0/Chart.Zoom.min.js'></script>
+<script>
+ var ctx = document.getElementById("canvas").getContext('2d');
+var myChart = new Chart(ctx, {
+   type: 'line',
+   data: {
+      /*  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept'],
+      datasets: [{
+         label: '# of Votes',
+         data: [12, 19, 3, 5, 2, 5, 9, 4, 11]
+      }]  */
+       labels: temp_timeframearr,
             datasets: [{
                           data: k,
-                          borderColor: "red",
-                          label:txtbatchno,      
-                          fill: true
+                          borderColor: "red",                         
+                          label:txtbatchno 
                        },
                       {      
                         data: sv2,
-                        borderColor: "green",
-                        label:'Molten SV',
-                        fill: false
-                      }]
-
-          },
-  options: {
-    legend: {display: true
-            },
-    /* tooltips: {
-        callbacks: {
-            label: function(tooltipItem) {
-                console.log(tooltipItem);
-                return "Molten PV : " + Number(tooltipItem.yLabel);
-            }
-        }
-    }, */
-
+                        borderColor: "green",                        
+                        label:txtbatchno 
+                        
+                      }] 
+   },
+   options: {
+      
     scales: {
-                    yAxes: [{
-                            display: true,
-                            ticks: {
-                                     
-                            }
-                        }]
-            }
-
-  }
+                   
+                   yAxes: [{
+                           display: true,
+                           ticks: {
+                               beginAtZero: true,
+                               stepSize: 25                        
+                               //max: 2000
+                           }
+                       }]
+               },
+      
+      pan: {
+         enabled: true,
+         mode: 'xy',
+      },
+      zoom: {
+         enabled: true,
+         mode: 'xy',
+      }
+   }
 });
 
 </script>
+
+
+</div>
+</form>
+
+
 @stop
 @section('js')
 
