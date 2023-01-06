@@ -152,7 +152,7 @@ for(var i = 0 ; i< labels.length ; i++) // annealing numbers array length checki
   dataset = lineChartData.datasets[i];             // create dataset object 
   if(timeelement != 'NA')
   {
-    dataset.label = 'Annealing No.' + temp + ' : ' + timeelement + " minutes";    // make label for relevent an no and assign it to obj property
+    dataset.label = 'Annealing No.' + temp + ' : ' + timeelement ;    // make label for relevent an no and assign it to obj property
   }
   else
   {

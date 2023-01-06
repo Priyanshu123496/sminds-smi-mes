@@ -154,15 +154,31 @@ class AnnealingController extends Controller
         {
           $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
         }
-        $Heat_on_Time    = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
+
+        $datetime1       = new DateTime($AllAnnealingNosArray[0]->Heat_on_Time);
+        $datetime2       = new DateTime($AllAnnealingNosArray[0]->Heat_off_Time);
+        $interval        = $datetime1->diff($datetime2);
+        
+        //print_r($interval);
+          $days =  $interval->d;
+          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+          $mins =  $interval->i;
+          if($days > 0)
+          {
+            $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
+          }
+          else
+          {
+            $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
+          }  
+
+          $difference =  $timespan_txt ;
+
+        /* $Heat_on_Time    = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
         $Heat_off_Time   = strtotime($AllAnnealingNosArray[0]->Heat_off_Time);
         $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
 
-       /*  $diffarr = explode(".",$difference);
-        $hour    = $diffarr[0];
-        $minutes = $diffarr[1]; */
-
-        $position =  strpos($difference ,".");
+         $position =  strpos($difference ,".");
 
         if($position !='')
         {
@@ -187,7 +203,7 @@ class AnnealingController extends Controller
         $hour    = $diffarr[0];
         $minutes = $diffarr[1];
 
-        $difference = implode(" hrs ",$diffarr);
+        $difference = implode(" hrs ",$diffarr); */
     }
     else
     {
@@ -205,7 +221,26 @@ class AnnealingController extends Controller
       $Heat_on_Time     = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
       $Current_Rec_Time = strtotime($MaxRecTime);
 
-      $difference       = round(abs($Current_Rec_Time - $Heat_on_Time) / 3600,2);
+        $datetime1       = new DateTime($Heat_on_Time);
+        $datetime2       = new DateTime($Current_Rec_Time);
+        $interval        = $datetime1->diff($datetime2);
+        
+        //print_r($interval);
+          $days =  $interval->d;
+          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+          $mins =  $interval->i;
+          if($days > 0)
+          {
+            $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
+          }
+          else
+          {
+            $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
+          }  
+
+          $difference =  $timespan_txt ;
+
+     /*  $difference       = round(abs($Current_Rec_Time - $Heat_on_Time) / 3600,2);
 
       $position =  strpos($difference ,".");
 
@@ -219,12 +254,9 @@ class AnnealingController extends Controller
       {
         $hour = $difference;
         $minutes = '00';
-      }
+      } *
 
 
-      /* $diffarr = explode(".",$difference);
-      $hour    = $diffarr[0];
-      $minutes = $diffarr[1]; */
 
       $minutes = (int)($minutes * 60);
 
@@ -238,9 +270,9 @@ class AnnealingController extends Controller
       $hour    = $diffarr[0];
       $minutes = $diffarr[1];
 
-      $difference = implode(" hrs ",$diffarr);
+      $difference = implode(" hrs ",$diffarr); */
 
-      //$difference = 'NA';
+     
     }
 
     $TimeStampQry =  DB::table('melting_temperature_data')
@@ -955,7 +987,7 @@ public function tgraph(request $request)
                             $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
                           }
                        // $AllAnnealingNosArray[$key]->Heat_on_Time = $AllAnnealingNosArray[$key]->Heat_on_Time.":00";
-                        $Heat_on_Time    = strtotime($AllAnnealingNosArray[$key]->Heat_on_Time);
+                        /* $Heat_on_Time    = strtotime($AllAnnealingNosArray[$key]->Heat_on_Time);
                         $Heat_off_Time   = strtotime($AllAnnealingNosArray[$key]->Heat_off_Time);
                         $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
 
@@ -973,11 +1005,28 @@ public function tgraph(request $request)
 
                         $diffarr = explode(".",$difference);
                         $hour    = $diffarr[0];
-                        $minutes = $diffarr[1];
+                        $minutes = $diffarr[1]; 
 
-                        $difference = implode(" hrs ",$diffarr);
+                        $difference = implode(" hrs ",$diffarr);*/
+                        $datetime1       = new DateTime($AllAnnealingNosArray[$key]->Heat_on_Time);
+                        $datetime2       = new DateTime($AllAnnealingNosArray[$key]->Heat_off_Time);
+                        $interval        = $datetime1->diff($datetime2);
+                        
+                        //print_r($interval);
+                          $days =  $interval->d;
+                          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+                          $mins =  $interval->i;
+                        
+                          if($days > 0)
+                          {
+                            $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
+                          }
+                          else
+                          {
+                            $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
+                          }
 
-
+                          $difference = $timespan_txt;
                         }
                         else
                         {

@@ -485,11 +485,11 @@ Object.keys(AnnealingPvarr).forEach(function(key) {
   
 if(difference != 'NA')
   {
-    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' minutes , Status : ' + textStatus  ;    // make label for relevent an no and assign it to obj property
+    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' Status : ' + textStatus  ;    // make label for relevent an no and assign it to obj property
   }
   else
   {
-    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' minutes , Status : ' + textStatus  ; 
+    var differencelabel = 'Annealing No.' + labels[0] + ' : ' + difference + ' Status : ' + textStatus  ; 
   }
 
 
