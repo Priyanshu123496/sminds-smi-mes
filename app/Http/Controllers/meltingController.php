@@ -710,6 +710,51 @@ class meltingController extends Controller
           //on submit code start
           else
           {
+           //  dd($request);
+           //12-01-2023 : Added By Anjali Omkar 
+            $new_copper_percentage = $request->txtcompo;
+
+            if($new_copper_percentage == '')
+            {
+              $temp_per = $request->compo;
+
+              if($temp_per == "CuZn40")
+                {
+                  $new_copper_percentage = 60;
+                }
+                elseif($temp_per == "CuZn37")
+                {
+                  $new_copper_percentage = 63;
+                }
+                elseif($temp_per == "CuZn35")
+                {
+                  $new_copper_percentage = 65;
+                }
+                elseif($temp_per == "CuZn30")
+                {
+                  $new_copper_percentage = 70;
+                }
+                elseif($temp_per == "CuZn25")
+                {
+                  $new_copper_percentage = 75;
+                }
+                elseif($temp_per == "CuZn20")
+                {
+                  $new_copper_percentage = 80;
+                }
+                elseif($temp_per == "CuZn15")
+                {
+                  $new_copper_percentage = 85;
+                }
+                elseif($temp_per == "CuZn10")
+                {
+                  $new_copper_percentage = 90;
+                }
+                elseif($$temp_per == "Cu")
+                {
+                  $new_copper_percentage = 100;
+                }
+            }
 
             $melting_status = "started";
             $melting_row = DB::table('melting_batch_wt')
@@ -720,6 +765,7 @@ class meltingController extends Controller
                    //fetching data
                    //  $crucible_no = $request->txtcruce;
                    //   $batch = $request->txtbatch;
+
 
                      $compo = $request->compo;
                      $c1 = $request->txtc1;
@@ -892,12 +938,12 @@ class meltingController extends Controller
                                                                 compo, total_kg, Cu_we1,
                                                                 Cu_we2, Cu_we3, Cu_we4,
                                                                 Zn_we1, Zn_we2, Zn_we3, Zn_we4,
-                                                                status , Initial_melting_batch_wt)
-                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                status , Initial_melting_batch_wt , copper_percentage)
+                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                             [$crucible_no,$batch,$compo,$totalmela,
                                                             $c1,$c2,$c3,$c4,
                                                             $z1,$z2,$z3,$z4,
-                                                            $melting_status ,$totalmela ]);
+                                                            $melting_status ,$totalmela , $new_copper_percentage ]);
                      return \App::make('redirect')->back();
            }
               else{
@@ -975,10 +1021,11 @@ class meltingController extends Controller
                 $Batch_No = $melting->batch_no;
                 $Grade = $melting->compo;
                 $Total_Kg_Melted = $melting->total_kg;
+                $copper_percentage = $melting->copper_percentage;
                 //print_r($melting);
         if($request->isMethod('get'))
         {
-             return view('melting.m_index',compact('Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
+             return view('melting.m_index',compact('copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
         }
         else {
 
@@ -994,7 +1041,10 @@ class meltingController extends Controller
             // 13-03-2020 Nagashree Priyanshu : Melting Batch No.
             $melting_batch_no =$request->galai_no;
             // 13-03-2020 Nagashree Priyanshu : Compostion of current Melting
-            $composition =$request->compo;
+            //12-01-2023 Added by Anjali Omkar : Copper percentage new control 
+            $composition = $request->melting_compo; //$request->compo;
+            $new_copper_percentage = $request->compo;
+
             // 13-03-2020 Nagashree Priyanshu : Total quantity of current melting batch
             $prev_qty =$request->total_qty;
             // 13-03-2020 Nagashree Priyanshu : Brass scrap qty
@@ -1028,16 +1078,16 @@ class meltingController extends Controller
           // 13-03-2020 Nagashree Priyanshu : Inserting to DB
             DB::insert('insert into melting_wt_data (crucible_no,melting_batch_no,
                                                     melting_compo,brass_wt,brass_compo,
-                                                    zinc_wt,copper_wt)
-                                                    values(?,?,?,?,?,?,?)',
+                                                    zinc_wt,copper_wt ,copper_percentage)
+                                                    values(?,?,?,?,?,?,?,?)',
                                                 [$crucible_no,$melting_batch_no,$composition,
-                                                $brass_qty,$added_composition,$zinc_wt,$copper_wt ]);
+                                                $brass_qty,$added_composition,$zinc_wt,$copper_wt,$new_copper_percentage ]);
 
             DB::table('melting_batch_wt')
                     ->where('crucible_no',$crucible_no)
                     ->where('batch_no',$melting_batch_no)
                     ->update([
-                            'total_kg' => $total_wt_final,
+                            'total_kg' => $total_wt_final, 'copper_percentage' =>$new_copper_percentage
                             ]);
 
             //return \App::make('redirect')->back(); //commented by Anjali Omkar

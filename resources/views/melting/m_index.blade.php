@@ -97,16 +97,17 @@
         <div class="flex-container">
            <div><font style="text-align:left">भट्ठी न.(Furnace No.)</font></div>
            <div><font style="text-align:left">गलाइ न.(Galai No.)</font></div>
-           <div><font style="text-align:left">गलाइ रेश्यो(Compo)</font></div>
+           <div><font style="text-align:left">गलाइ रेश्यो(Melting Compo)</font></div>
+           <div><font style="text-align:left">मेले में तांबा की मात्रा (Melting Compo)</font></div>
            <div><font style="text-align:left">टोटल वजन(Total QTY) </font></div>
 
         </div>
 
         <div class="flex-container">
-                <div><input class="form-control input-sm" type="number" name="crucible_no" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"   required></div>
-                <div><input class="form-control input-sm" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off"  required></div>
-                <div><select class="form-control input-sm" name="compo" id="compo"  required onchange="admSelectCheck(this);" readonly>
-                      <option value="<?php  echo $com;?>"><?php echo $com;?></option>
+                <div><input class="form-control input-sm" type="number" name="crucible_no" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  readOnly required></div>
+                <div><input class="form-control input-sm" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" readOnly  required></div>
+                <!-- <div><select class="form-control input-sm" name="compo" id="compo"  required onchange="admSelectCheck(this);" readonly>
+                      <option value="<?php //  echo $com;?>"><?php // echo $com;?></option>
                       <option value="60">60</option>
                       <option value="63">63</option>
                       <option value="65">65</option>
@@ -117,6 +118,13 @@
                       <option value="90">90</option>
                       <option value="100">100</option>
                       </select>
+                </div>   -->
+
+                <div>
+                  <input type="text" readOnly  class="form-control input-sm"  name="melting_compo" id="melting_compo" value="<?php echo $com;?>" />
+                </div> 
+                <div><select class="form-control input-sm" name="compo" id="compo"  required > <!-- onchange="admSelectCheck(this);" -->
+                     </select>
                 </div>  
                 <div>
                                            <?php
@@ -214,13 +222,85 @@
 
       }
       ?>
-           
+        <input type="hidden" name="hidden_copper_percentage" id="hidden_copper_percentage" value="<?php echo $copper_percentage;?>"/>
   		</center>
   	</form>
     @endsection
 </div>
 <script>
+//Added By Anjali Omkar
+window.onload = function() { fillup_CuCombo();};
+  
+//========================================================================
+//Added By Anjali Omkar fill up copper percentage in compo dropdown
+function fillup_CuCombo()
+{
+  var vhidden_copper_percentage = document.getElementById('hidden_copper_percentage').value; 
+  var init_counter = document.getElementById('melting_compo').value; 
+     
+  var counter      = document.getElementById('melting_compo').value; 
 
+ // alert(vhidden_copper_percentage);
+
+  var limit   = parseFloat(counter) + 1;
+  limit       = limit.toFixed(1);
+  var x = document.getElementById('compo');
+
+while(x.length != 0) // remove old
+{
+ x.remove(x.length-1);
+}
+
+var tempoption   = document.createElement('option');
+                 tempoption.innerHTML = 'Select';
+                 tempoption.value     = '';
+                 x.appendChild(tempoption);
+                 
+var temp = 0;
+
+var option = document.createElement('option');
+                  option.innerHTML = parseFloat(init_counter) ;
+                  option.value =  parseFloat(init_counter) ;
+									x.appendChild(option);
+                  
+                  if(parseFloat(vhidden_copper_percentage) == parseFloat(init_counter))
+                  {
+                    document.getElementById('compo').value = parseFloat(init_counter);
+                  }
+
+for(var ancounter = 0 ; ancounter < 9 ; ancounter++)
+	{ 
+                  var temp  =  parseFloat(counter) + parseFloat(0.1);
+                  temp      = temp.toFixed(1);
+                  var option = document.createElement('option');
+                  option.innerHTML = parseFloat(temp) ;
+                  option.value = parseFloat(temp) ;
+									x.appendChild(option);
+                 
+
+                  if(parseFloat(vhidden_copper_percentage) == parseFloat(temp))
+                  {
+                    document.getElementById('compo').value = parseFloat(temp);
+                  }
+
+                  counter = parseFloat(temp);
+  }           
+
+  var option = document.createElement('option');
+                  option.innerHTML = parseFloat(limit) ;
+                  option.value =  parseFloat(limit) ;
+									x.appendChild(option);
+                  counter = parseFloat(temp);
+
+                  if(parseFloat(vhidden_copper_percentage) == parseFloat(temp))
+                  {
+                    document.getElementById('compo').value = parseFloat(temp);
+                  }
+
+} 
+
+
+//========================================================================
 	function admSelectCheck(nameSelect)
 {
     console.log(nameSelect);
@@ -308,15 +388,16 @@ function comtextfun()
   //10-03-2020 Priyanshu : Batch No.
   var batch = document.getElementById("galai_no").value;
   //10-03-2020 Priyanshu : Basic composition from the list
-  var compo = parseFloat(document.getElementById("compo").value)+0.5;
-  if (compo == 60.5)
+  var compo = parseFloat(document.getElementById("compo").value) ; //+0.5;  // 12-01-2023 :Commented by Anjali Omkar
+  // 12-01-2023 :Commented by Anjali Omkar
+  /* if (compo == 60.5)
   {
     compo = 61.5;
   }
   else if (compo == 63.5)
   {
     compo = 63;
-  }
+  } */
   //10-03-2020 Priyanshu : Brass scrap composition in Cu percentage
   var brcompo = parseFloat(document.getElementById("txtcomp2").value);
   //10-03-2020 Priyanshu : Brass scrap weight
