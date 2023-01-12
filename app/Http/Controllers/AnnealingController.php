@@ -110,7 +110,7 @@ class AnnealingController extends Controller
     //===============================graph code starts here=======================================================
      //Anjali Omkar:SMI-132: Fetch an_id column  from db.annealing table instead of An_no
     $AllAnnealingNosArray = DB::table('annealing')
-                     ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time' , 'status')
+                     ->select('An_no','an_id' , 'date' , 'Heat_on_Time' , 'Heat_off_Time' , 'status' )
                      ->where('an_id', '>' , '0' )
                      ->whereIn('an_id', function ($query) {
                       $query->select('ANNEALING_ID')->from('melting_temperature_data');
@@ -124,13 +124,21 @@ class AnnealingController extends Controller
     $numsarr =array();
     $Timearr = array();
 
+   
     $tempAnNo  =   $AllAnnealingNosArray[0]->An_no;
     $tempan_id =   $AllAnnealingNosArray[0]->an_id;
 
     $AnnealingStatus = $AllAnnealingNosArray[0]->status;
 
-    $MaxRecID        = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' FROM `melting_temperature_data` WHERE ANNEALING_ID =".$tempan_id.""));
+    $MaxRecID        = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' , MIN(id) AS 'MINID' FROM `melting_temperature_data` WHERE ANNEALING_ID =".$tempan_id.""));
     $fetched_maxid   = $MaxRecID[0]->MAXID;
+    $fetched_minid   = $MaxRecID[0]->MINID;
+
+    $FetchMINRecTime = DB::table('melting_temperature_data')
+                       ->where('id', $fetched_minid)
+                       ->get();
+
+    $MinRecTime      =  $FetchMINRecTime[0]->TIME_MTD;            
 
     $FetchMaxRecTime = DB::table('melting_temperature_data')
                        ->where('id', $fetched_maxid)
@@ -140,8 +148,28 @@ class AnnealingController extends Controller
     $MaxRecTime      =  $MaxRecTimeARR[1];
 
 
+        $datetime1       = new DateTime($MinRecTime);
+        $datetime2       = new DateTime($FetchMaxRecTime[0]->TIME_MTD);
+        $interval        = $datetime1->diff($datetime2);
+        
+        //print_r($interval);
+          $days =  $interval->d;
+          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+          $mins =  $interval->i;
+          if($days > 0)
+          {
+            $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
+          }
+          else
+          {
+            $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
+          }  
 
-    if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
+          $difference =  $timespan_txt ;
+
+
+
+    /* if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
     {
        
         $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
@@ -174,36 +202,7 @@ class AnnealingController extends Controller
 
           $difference =  $timespan_txt ;
 
-        /* $Heat_on_Time    = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
-        $Heat_off_Time   = strtotime($AllAnnealingNosArray[0]->Heat_off_Time);
-        $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
-
-         $position =  strpos($difference ,".");
-
-        if($position !='')
-        {
-          $diffarr = explode(".",$difference);          
-          $hour    = $diffarr[0];
-          $minutes = $diffarr[1];
-        }
-        else {
-          $hour = $difference;
-          $minutes = '00';
-        }
-
-        $minutes = (int)($minutes * 60);
-
-        $diffarr[0] = $hour ;
-        $diffarr[1] = $minutes;
-
-        $difference = implode(".",$diffarr);
-        $difference = round($difference , 2);
-
-        $diffarr = explode(".",$difference);
-        $hour    = $diffarr[0];
-        $minutes = $diffarr[1];
-
-        $difference = implode(" hrs ",$diffarr); */
+        
     }
     else
     {
@@ -218,8 +217,8 @@ class AnnealingController extends Controller
         $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
       }
 
-      $Heat_on_Time     = strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
-      $Current_Rec_Time = strtotime($MaxRecTime);
+      $Heat_on_Time     = $AllAnnealingNosArray[0]->Heat_on_Time ; //strtotime($AllAnnealingNosArray[0]->Heat_on_Time);
+      $Current_Rec_Time = $MaxRecTime; //strtotime($MaxRecTime);
 
         $datetime1       = new DateTime($Heat_on_Time);
         $datetime2       = new DateTime($Current_Rec_Time);
@@ -240,40 +239,10 @@ class AnnealingController extends Controller
 
           $difference =  $timespan_txt ;
 
-     /*  $difference       = round(abs($Current_Rec_Time - $Heat_on_Time) / 3600,2);
-
-      $position =  strpos($difference ,".");
-
-      if($position !='')
-      {
-        $diffarr = explode(".",$difference);
-        $hour    = $diffarr[0];
-        $minutes = $diffarr[1];
-      }
-      else
-      {
-        $hour = $difference;
-        $minutes = '00';
-      } *
-
-
-
-      $minutes = (int)($minutes * 60);
-
-      $diffarr[0] = $hour ;
-      $diffarr[1] = $minutes;
-
-      $difference = implode(".",$diffarr);
-      $difference = round($difference , 2);
-
-      $diffarr = explode(".",$difference);
-      $hour    = $diffarr[0];
-      $minutes = $diffarr[1];
-
-      $difference = implode(" hrs ",$diffarr); */
+    
 
      
-    }
+    } */
 
     $TimeStampQry =  DB::table('melting_temperature_data')
     ->select('TIME_MTD' )
@@ -332,7 +301,7 @@ class AnnealingController extends Controller
 
     //===============================graph code ends here=================================
 
-    return view('Annealing.cannealing' , compact('fetch_annealing_profile','AnnealingStatus','temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
+    return view('Annealing.cannealing' , compact('FetchMaxRecTime','fetch_annealing_profile','AnnealingStatus','temp_timeframearr','AnnealingSVQry','TimeStampQry','total_casted_wt','sql_melting','Grade','Batch_No','pending_mso' , 'sql_melting' , 'sql3' , 'sql6' , 'annealing_bit_data','annealing_data','flag' , 'AnnealingPvarr' , 'xaxisvals' , 'difference'));
  }
 
 //function added by anjali omkar:17/3/2022:overall process meaningful messages : SMI-31
@@ -975,7 +944,7 @@ public function tgraph(request $request)
                        {
                         $DisplayAnNo =  $AllAnnealingNosArray[$key]->An_no;
                         $tempAnNo    =  $AllAnnealingNosArray[$key]->an_id; //$AllAnnealingNosArray[$key]->An_no;
-                        if($AllAnnealingNosArray[$key]->Heat_on_Time !='' &&  $AllAnnealingNosArray[$key]->Heat_off_Time !='')
+                       // if($AllAnnealingNosArray[$key]->Heat_on_Time !='' &&  $AllAnnealingNosArray[$key]->Heat_off_Time !='')
                         {
                           $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
                          if($coloncounter > 1)
@@ -986,29 +955,48 @@ public function tgraph(request $request)
                           {
                             $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time.":00";
                           }
-                       // $AllAnnealingNosArray[$key]->Heat_on_Time = $AllAnnealingNosArray[$key]->Heat_on_Time.":00";
-                        /* $Heat_on_Time    = strtotime($AllAnnealingNosArray[$key]->Heat_on_Time);
-                        $Heat_off_Time   = strtotime($AllAnnealingNosArray[$key]->Heat_off_Time);
-                        $difference      = round(abs($Heat_off_Time - $Heat_on_Time) / 3600,2);
 
-                        $diffarr = explode(".",$difference);
-                        $hour    = $diffarr[0];
-                        $minutes = $diffarr[1];
-
-                        $minutes = (int)($minutes * 60);
-
-                        $diffarr[0] = $hour ;
-                        $diffarr[1] = $minutes;
-
-                        $difference = implode(".",$diffarr);
-                        $difference = round($difference , 2);
-
-                        $diffarr = explode(".",$difference);
-                        $hour    = $diffarr[0];
-                        $minutes = $diffarr[1]; 
-
-                        $difference = implode(" hrs ",$diffarr);*/
-                        $datetime1       = new DateTime($AllAnnealingNosArray[$key]->Heat_on_Time);
+                        ///timespan calc code starts here
+                        $MaxRecID        = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' , MIN(id) AS 'MINID' FROM `melting_temperature_data` WHERE ANNEALING_ID =".$tempAnNo.""));
+                        $fetched_maxid   = $MaxRecID[0]->MAXID;
+                        $fetched_minid   = $MaxRecID[0]->MINID;
+                    
+                        $FetchMINRecTime = DB::table('melting_temperature_data')
+                                           ->where('id', $fetched_minid)
+                                           ->get();
+                    
+                        $MinRecTime      =  $FetchMINRecTime[0]->TIME_MTD;            
+                    
+                        $FetchMaxRecTime = DB::table('melting_temperature_data')
+                                           ->where('id', $fetched_maxid)
+                                           ->get();
+                        
+                    
+                    
+                            $datetime1       = new DateTime($MinRecTime);
+                            $datetime2       = new DateTime($FetchMaxRecTime[0]->TIME_MTD);
+                            $interval        = $datetime1->diff($datetime2);
+                            
+                            //print_r($interval);
+                              $days =  $interval->d;
+                              $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+                              $mins =  $interval->i;
+                              if($days > 0)
+                              {
+                                $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
+                              }
+                              else
+                              {
+                                $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
+                              }  
+                    
+                              $difference =  $timespan_txt ;
+                    
+                    
+                        
+                        ///t c c ends here
+                       
+                        /* $datetime1       = new DateTime($AllAnnealingNosArray[$key]->Heat_on_Time);
                         $datetime2       = new DateTime($AllAnnealingNosArray[$key]->Heat_off_Time);
                         $interval        = $datetime1->diff($datetime2);
                         
@@ -1026,12 +1014,12 @@ public function tgraph(request $request)
                             $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
                           }
 
-                          $difference = $timespan_txt;
+                          $difference = $timespan_txt; */
                         }
-                        else
+                        /*  else
                         {
                           $difference = 'NA';
-                        }
+                        }  */
 
                         $Timearr[$tempAnNo] = $difference; 
 

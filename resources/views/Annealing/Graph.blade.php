@@ -7,7 +7,8 @@
 }
 
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script> -->
+
 <form method="post"  name="myform" class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -113,6 +114,10 @@
         <canvas  id="myChart" style='width:700px'></canvas>
 
 
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.min.js"></script>
+<script src='https://npmcdn.com/Chart.Zoom.js@0.3.0/Chart.Zoom.min.js'></script>
+
 <script>
  
 <?php if($flag > 0){ ?> 
@@ -206,8 +211,18 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
                                // max: 600
                             }
                         }]
-                }
+                },
+    pan: {
+         enabled: true,
+         mode: 'xy',
+      },
+    zoom: {
+         enabled: true,
+         mode: 'xy',
+      }     
+
               },
+        
     
 })
 

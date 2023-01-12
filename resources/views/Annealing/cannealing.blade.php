@@ -46,11 +46,16 @@
 
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.min.js"></script>
+<script src='https://npmcdn.com/Chart.Zoom.js@0.3.0/Chart.Zoom.min.js'></script>
+
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chance/1.0.18/chance.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.css" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script> -->
 <?php
  
   $last_Total_Kg_Melted =  $sql_melting[0]->total_kg;               
@@ -272,7 +277,7 @@
     <table id='example2' class='table-condensed table-bordered table-fixed-header table-hover table-responsive ' style="border:1px solid #ddd;">
 								<tr>
 									
-									<td colspan="2">An_no - <?php echo $annealing_data[0]->An_no ; ?> &nbsp;&nbsp; Time - <?php echo $annealing_data[0]->Time ;?>  &nbsp;&nbsp; ANNEALING PROFILE - <?php echo $ANNEALING_PROFILE;?></td>
+									<td colspan="2">An_no - <?php echo $annealing_data[0]->An_no ; ?> &nbsp;&nbsp; Time - <?php echo $FetchMaxRecTime[0]->TIME_MTD ;?>  &nbsp;&nbsp; ANNEALING PROFILE - <?php echo $ANNEALING_PROFILE;?></td>
 								</tr>
 								<tr>
 								
@@ -531,7 +536,16 @@ var myLineChart = new Chart(ctx,{                         // draw the graph
                                // max: 600
                             }
                         }]
-                }
+                },
+          pan: {
+         enabled: true,
+         mode: 'xy',
+      },
+      zoom: {
+         enabled: true,
+         mode: 'xy',
+      }
+
               
   }
 });
