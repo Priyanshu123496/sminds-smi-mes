@@ -64,7 +64,7 @@
 
       <div>
           <label style='font-weight: normal;font-size: 13px;'>नया मेला: <br>(कम्पोझीशन)</label> 
-          <select name="compo" id="compo"  required=""  class="form-control input-sm" >
+          <select name="compo" id="compo"  required=""  class="form-control input-sm" onchange="fillup_CuCombo(this);">
                 <option value="">Compo</option>
                 <option value="CuZn40">60</option>
                 <option value="CuZn37">63</option>
@@ -79,7 +79,10 @@
 
       <div>
           <label style='font-weight: normal;font-size: 13px;'>नए मेले में <br> तांबा की मात्रा :&nbsp;</label>  
-          <input type="number" id="txtcompo" name="txtcompo" class="form-control input-sm" step="any" >    
+          <!-- <input type="number" id="txtcompo" name="txtcompo" class="form-control input-sm" step="any" > -->
+          <select name="txtcompo" id="txtcompo"  class="form-control input-sm" > 
+            <option value="">Select</option> 
+          </select>   
       </div>
 
 </div> 
@@ -194,7 +197,50 @@
 </div>
 
 @endsection  
+<script language="JavaScript" type="text/javascript" src="/js/jquery-1.2.6.min.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/jquery-ui-personalized-1.5.2.packed.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/sprinkle.js"></script>
 <script>
+function fillup_CuCombo(selTag)
+{
+  var counter = selTag.options[selTag.selectedIndex].text; 
+  //alert(counter);
+  var limit   = parseFloat(counter) + 1;
+  limit       = limit.toFixed(1);
+  var x = document.getElementById('txtcompo');
+
+while(x.length != 0) // remove old
+{
+ x.remove(x.length-1);
+}
+
+var tempoption   = document.createElement('option');
+                 tempoption.innerHTML = 'Select';
+                 tempoption.value     = '';
+                 x.appendChild(tempoption);
+                 
+var temp = 0;
+
+for(var ancounter = 0 ; ancounter < 9 ; ancounter++)
+	{ 
+                  var temp  =  parseFloat(counter) + parseFloat(0.1);
+                  temp      = temp.toFixed(1);
+                  var option = document.createElement('option');
+                  option.innerHTML = parseFloat(temp) ;
+                  option.value = parseFloat(temp) ;
+									x.appendChild(option);
+                  counter = parseFloat(temp);
+  }           
+
+  var option = document.createElement('option');
+                  option.innerHTML = parseFloat(limit) ;
+                  option.value =  parseFloat(limit) ;
+									x.appendChild(option);
+                  counter = parseFloat(temp);
+
+} 
+
+//=======================================================================================
 function validate_meltingwt()
 {
   ////

@@ -91,6 +91,9 @@ else
 }
 ?>
 
+<script language="JavaScript" type="text/javascript" src="/js/jquery-1.2.6.min.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/jquery-ui-personalized-1.5.2.packed.js"></script>
+<script language="JavaScript" type="text/javascript" src="/js/sprinkle.js"></script>
 
 <script>
 //====================================================================================================== 
@@ -286,8 +289,8 @@ var myChart = new Chart(ctx, {
                            display: true,
                            ticks: {
                                beginAtZero: true,
-                               stepSize: 25                        
-                               //max: 2000
+                               stepSize: 25                           
+                               //max: 600
                            }
                        }]
                },
