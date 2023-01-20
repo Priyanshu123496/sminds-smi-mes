@@ -1287,6 +1287,11 @@ class meltingController extends Controller
               			      $New_Die_added_6 = $melting->New_Die_added_6;
               			      $New_Die_added_7 = $melting->New_Die_added_7;
               			      $New_Die_added_8 = $melting->New_Die_added_8;
+
+                           //Anjali Omkar : 20-04-23 : SMI-170-2023 : added water line numbers code
+                          $water_line_no_1 = $melting->water_line_no_1;
+                          $water_line_no_2 = $melting->water_line_no_2;
+
                           $DisplayStartbutton = 0; // 28/3/2022 : Anjali Omkar : hide start button
 
           							 //Anjali omkar 20-04-2022: SMI-125  :Added 4 new controls switch1 , switch 2 , composition and size to melting screen and submit only on start.
@@ -1390,6 +1395,10 @@ class meltingController extends Controller
           							 $New_switch1 = 1;
           							 $New_switch2 = 3;
                          $status = "started";
+
+                         //Anjali Omkar : 20-04-23 : SMI-170-2023 : added water line numbers code
+                        $water_line_no_1 = '';
+                        $water_line_no_2 = '';
               		}//2
 
             $melting_wt = DB::table('melting_batch_wt')
@@ -1405,12 +1414,13 @@ class meltingController extends Controller
                  return view('melting.index',compact('Total_Kg_Casted_Sensor', 'Total_Kg_Casted_Manual' ,'casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
                 'D_C_die_Size_1','D_C_die_Size_2','D_C_die_Size_3','D_C_die_Size_4','D_C_No_1','D_C_No_2','D_C_No_3','D_C_No_4',
                 'New_Die_added_1','New_Die_added_2','New_Die_added_3','New_Die_added_4','D_C_die_Size_5','D_C_die_Size_6','D_C_die_Size_7',
-                'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type', 'DisplayStartbutton','newcompo', 'newsize' ,  'New_switch1' ,'New_switch2' )); //Anjali Omkar :20-04-22 : SMI-125 :added new controls code onclick of start
+                'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type', 'DisplayStartbutton','newcompo', 'newsize' ,  'New_switch1' ,'New_switch2' , 'water_line_no_1' , 'water_line_no_2' )); //Anjali Omkar :20-04-22 : SMI-125 :added new controls code onclick of start
              }//3
             // 15-03-2020 Priyanshu : on click of submit
             else
              {   //4 start post request else
                 $main=$request->submit;
+               
                 if($main == 'Start')
                 { // start button clicked code starts
                       $gas_read_start = $machine_gas_start=0;
@@ -1437,6 +1447,10 @@ class meltingController extends Controller
 
                      $total_qty        = $coiler->TOTAL_WEIGHT;
                      $total_qty_Manual = $request->total_qty_manual;
+
+                      //Anjali Omkar : 20-04-23 : SMI-170-2023 : added water line numbers code
+                     $water_line_no_1 =  $request->water_line_no_1;
+                     $water_line_no_2 =  $request->water_line_no_2;
 
 
                       $rod1 = $request->rod1;
@@ -1558,15 +1572,16 @@ class meltingController extends Controller
                                                                                New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
                                                                                D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
                                                                                die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
-                                                                                 die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program)
-                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                                 die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program , water_line_no_1 , water_line_no_2 )
+                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                                            [$crucible_no,$galai_no,$start_time,$gas_read_start,
                                                                            $Grade,$machine_start,$machine_gas_start,$machine_stop,
                                                                            $machine_gas_stop, $rod1,$dia1,$new1,
                                                                            $rod2,$dia2,$new2,$rod3,$dia3,$new3,
                                                                            $rod4,$dia4,$new4,$rod5,$dia5,$new5,
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
-                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID]);
+                                                                           $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2]);
+                                                                            
 
                  exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
 					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
@@ -1640,6 +1655,12 @@ class meltingController extends Controller
                         $new7 = $request->new7;
                         $new8 = $request->new8;
 
+                        $water_line_no_1 = $request->water_line_no_1;
+                        $water_line_no_2 = $request->water_line_no_2;
+
+
+                       // water_line_no_1 , water_line_no_2
+
                         if($compo == "CuZn40")
                         {
                           $density = "8.40";
@@ -1706,7 +1727,7 @@ class meltingController extends Controller
                                 'D_C_No_6'=>$dia6,'New_Die_added_6'=>$new6,'die_Size_7'=>$rod7,
                                   'D_C_No_7'=>$dia7,'New_Die_added_7'=>$new7,'die_Size_8'=>$rod8,
                                   'D_C_No_8'=>$dia8,'New_Die_added_8'=>$new8,'Pulley_dia'=>$pulley,
-                                  'Density'=>$density
+                                  'Density'=>$density , 'water_line_no_1' => $water_line_no_1 , 'water_line_no_2' => $water_line_no_2
                                   ]);
                        exec("C:\Python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
 
