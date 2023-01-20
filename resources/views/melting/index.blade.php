@@ -219,6 +219,24 @@ if ($DisplayStartbutton == 1){
 
   			</tr>
 
+			  <tr>
+  				<td>पानी का लाइन नं.<br>(Water Line No.)</td>
+  				<td>
+				<select class="form-control" name="water_line_no_1" id="water_line_no_1" style="width:110px; height:50px; font-size:20;">
+					<option value="">Select</option>
+				    <option  <?php if($water_line_no_1 == 'lineA') { ?>selected <?php } ?>  value="lineA" >lineA</option>
+					<option  <?php if($water_line_no_1 == 'line1') { ?>selected <?php } ?> value="line1">line1</option>
+					<option  <?php if($water_line_no_1 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
+					<option <?php if($water_line_no_1 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
+					<option <?php if($water_line_no_1 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
+				</select>
+				</td>
+  				<td></td>
+  				<td></td>
+  				<td></td>
+
+  			</tr>
+
   			<tr>
   				<td>नया डाई<br>(New Die)</td>
   				<td><input type="number" class="form-control" name="new1" id="new1" value="<?php echo $New_Die_added_1;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
@@ -253,6 +271,25 @@ if ($DisplayStartbutton == 1){
   				<td><input type="number" class="form-control" name="dia7" id="dia7" value="<?php echo $D_C_No_7;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
   				<td><input type="number" class="form-control" name="dia8" id="dia8" value="<?php echo $D_C_No_8;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
   			</tr>
+
+			<tr>
+  				<td>पानी का लाइन नं.<br>(Water Line No.)</td>
+  				<td>
+				<select class="form-control" name="water_line_no_2" id="water_line_no_2" style="width:110px; height:50px; font-size:20;">
+					<option value="">Select</option>
+				    <option  <?php if($water_line_no_2 == 'line5') { ?>selected <?php } ?> value="line5">line5</option>
+					<option  <?php if($water_line_no_2 == 'line6') { ?>selected <?php } ?>  value="line6">line6</option>
+					<option  <?php if($water_line_no_2 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
+					<option  <?php if($water_line_no_2 == 'line8') { ?>selected <?php } ?> value="line8">line8</option>
+					<option  <?php if($water_line_no_2 == 'lineB') { ?>selected <?php } ?> value="lineB">lineB</option>
+				</select>
+				</td>
+  				<td></td>
+  				<td></td>
+  				<td></td>
+
+  			</tr>
+
   			<tr>
   				<td>नया डाई<br>(New Die)</td>
   				<td><input type="number" class="form-control" name="new5" id="new5" value="<?php echo $New_Die_added_5;?>" autocomplete="off"  style="width:110px; height:50px; font-size:20;"></td>
