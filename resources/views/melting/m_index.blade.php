@@ -236,6 +236,12 @@ window.onload = function() { fillup_CuCombo();};
 function fillup_CuCombo()
 {
   var vhidden_copper_percentage = document.getElementById('hidden_copper_percentage').value; 
+  
+  if(vhidden_copper_percentage <=0)
+  {
+    vhidden_copper_percentage = document.getElementById('melting_compo').value;
+  }
+
   var init_counter = document.getElementById('melting_compo').value; 
      
   var counter      = document.getElementById('melting_compo').value; 
