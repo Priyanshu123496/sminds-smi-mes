@@ -196,7 +196,7 @@
             <li><a class="dropdown-item"  href="{{ url ('/Draw/Rolling') }}"> Rolling Record</a></li>
             <li><a class="dropdown-item" href="{{ url ('/casted_weight') }}">Casted Weight </a>
             <li><a class="dropdown-item" href="{{ url ('/melting') }}">Casting </a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
-      </li>
+            
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
             <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Mela </a></li>
@@ -206,7 +206,7 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
             
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
-
+              <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li>
 
           </ul>
         </li>
@@ -247,7 +247,7 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_data_analysis') }}"> Melting Data Analysis </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/batch_melting_data_analysis') }}"> Melting Data Graph </a></li>
-            
+              <li><a class="dropdown-item" href="{{ url ('/process_alarms/process_alarms_m') }}">Process Alarms</a></li>
             </ul>
         </li>
         @endif
