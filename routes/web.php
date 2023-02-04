@@ -216,6 +216,14 @@ Route::group(['middleware' => ['auth']], function ()
                   Route::match(['get', 'post'],'servo_load_report', 'servoprogramsController@servo_load_report');
           });
 
+          //Anjali omkar 03-02-23:SMI-alarms-01 : Route for all process alarms trs 
+          Route::group(['prefix' =>'process_alarms'], function () {
+            Route::match(['get', 'post'],'/', 'process_alarmsController@index');
+             //Anjali omkar : 08-06-22 :SMI-143 : Route for all process alarms masters      
+            Route::match(['get', 'post'],'process_alarms_m', 'process_alarmsController@process_alarms_m');
+           
+    });
+
 
           //Anjali omkar 24-04-22:SMI-129 : Route for Melting energy meter Screen
           Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
