@@ -16,29 +16,38 @@ class process_alarmsController extends Controller
 {
    public function index(request $request)
    {
-    $pending_mso = 0;
-   /*  $alarms_trs_data = DB::table('allprocess_alarms_trs')  
-                        ->leftjoin('allprocess_alarms_m', 'allprocess_alarms_trs.alarm_id' , '=' , 'allprocess_alarms_m.id')                     
-                        ->groupBy('alarm_id')                       
-                        ->get(); */
+    $pending_mso = 0;       
+     
 
-     $qry_txt = "SELECT allprocess_alarms_trs.* , allprocess_alarms_m.id AS MasterID , allprocess_alarms_m.process_name ,
-                 allprocess_alarms_m.process_alarm_name , allprocess_alarms_m.alarm_msg , allprocess_alarms_m.shopfloor_msg
-                 FROM allprocess_alarms_trs
-                 LEFT JOIN allprocess_alarms_m ON allprocess_alarms_trs.alarm_id = allprocess_alarms_m.id 
-                 WHERE alarm_status = 'alarm_raised' "  ;                 
-     $alarms_trs_data =  DB::select(DB::raw($qry_txt));
-
-    $alarms_mrs_data = DB::table('allprocess_alarms_m')  
-                        ->whereIn('id', function ($query) {
-                            $query->select('alarm_id')->from('allprocess_alarms_trs');
-                            })                        
+     $alarms_process_data = DB::table('allprocess_alarms_m')                                              
                         ->groupBy('process_name')
-                        ->get();      
+                        ->WHERE('process_name', 'Melting') 
+                        ->get();   
+                        
+                        
+     $annealing_status_data = DB::table('annealing')    
+                               ->orderBy('an_id' , 'DESC')
+                               ->take(1)
+                               ->get();
+     $annealing_status     = $annealing_status_data[0]->status;
+     $current_annealing_id = $annealing_status_data[0]->an_id;
+
+        
+      
+      $QRY_TXT = "SELECT allprocess_alarms_m.hindi_process_name , allprocess_alarms_m.id  as mid , allprocess_alarms_m.process_name as mprocess ,
+                  allprocess_alarms_m.process_alarm_name as malarm ,  allprocess_alarms_m.param1 as mparam1 ,
+                  allprocess_alarms_m.param2 as mparam2 , allprocess_alarms_trs.* , CASE WHEN alarm_status = 'alarm_raised' THEN 'red' 
+                  WHEN alarm_status = 'alarm_acknowledged' THEN 'orange' ELSE 'green' END AS COLORCODE 
+                  FROM allprocess_alarms_m 
+                  LEFT JOIN `allprocess_alarms_trs` ON allprocess_alarms_trs.`alarm_id` = allprocess_alarms_m.id
+                  WHERE allprocess_alarms_m.process_name = 'Melting'";
+    
+      $alarms_mrs_data =  DB::select(DB::raw($QRY_TXT));
+                        
 
     if ($request->isMethod('get'))
      {                    
-        return view('process_alarms.index',compact('pending_mso' , 'alarms_trs_data' , 'alarms_mrs_data'));
+        return view('process_alarms.index',compact('alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
      }   
     else
     {
@@ -55,8 +64,15 @@ class process_alarmsController extends Controller
             ->update(['alarm_ack_time' => $ack_time , 'alarm_status' => 'alarm_acknowledged' ]);
 
             
-       } 
-       return \App::make('redirect')->back();
+       }       
+
+       echo"<script>
+                   alert('अलार्म  पता चल गया ' );
+                   window.location.replace('/process_alarms');
+      </script>";
+
+      
+       //return \App::make('redirect')->back();
      
     } 
    }
