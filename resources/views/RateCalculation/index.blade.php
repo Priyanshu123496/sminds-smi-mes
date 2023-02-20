@@ -1,15 +1,15 @@
 @extends('layouts.dashboard')
 @section('section')
 <style>
- 
+
 
 
  /* styles for browsers larger than and equal to 768px; */
-@media (min-width: 768px) 
+@media (min-width: 768px)
  {
       form {
                text-align:left;
-               margin: 0 auto; 
+               margin: 0 auto;
                width:610px;
                min-height:2000px;
 
@@ -20,18 +20,18 @@
                }
 
       input[type="text"]{
-         
+
          margin-top:10px;
       }
 
 }
 
 /* styles for browsers less than 768px; */
-@media (max-width: 767px) 
+@media (max-width: 767px)
 {
   form {
       text-align:left;
-      margin: 0 auto; 
+      margin: 0 auto;
       width:auto;
       min-height:2000px;
 
@@ -57,20 +57,20 @@
 <font size='5px'><b>Rate Calculation</b></font>
 </center>
 <br><br>
-<?php //echo sizeof($compoarr);?>
+<p><?php //echo Auth::user()->type; ?></p>
 
-
+<?php if(Auth::user()->type == 'Analyst') { ?>
 <div class="form-group" style="text-align:left">
 <label >Alloy<font style='color:red'>*</font></label>&nbsp;&nbsp;&nbsp;
-       
-       
+
+
                <select name='alloytypecmb' id='alloytypecmb' class='form-control input-sm' onchange='displayalloycontrols(this.value);' >
                         <option value=''>Select</option>
                         <option value='1'  <?php if($alloytype == 1){ ?> selected='selected'  <?php } ?> >Brass</option>
                         <option value='2'  <?php if($alloytype == 2){ ?> selected='selected'  <?php } ?> >Pbronze</option>
-                        <option value='3'  <?php if($alloytype == 3){ ?> selected='selected'  <?php } ?> >Sbronze</option> 
+                        <option value='3'  <?php if($alloytype == 3){ ?> selected='selected'  <?php } ?> >Sbronze</option>
                </select>
-        
+
 
 </div><br>
 
@@ -84,17 +84,17 @@
         <input type='text' class='form-control input-sm decimal'  name='zincrate' id='zincrate'  value="<?php echo $zincrate ; ?>"  />
 </div>
 
-<div class='form-group' id='tindiv'> 
+<div class='form-group' id='tindiv'>
         <label>Tin&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
         <input type='text' class='form-control input-sm decimal' name='tinrate' id='tinrate'  value="<?php echo $tinrate ; ?>"  />
 </div>
 
-<div class='form-group' id='Pcopperdiv'>  
+<div class='form-group' id='Pcopperdiv'>
          <label> Pcopper</label>
          <input type='text' class='form-control input-sm decimal' name='pcopperate' id='pcopperate'  value="<?php echo $pcopperate ; ?>"   />
 </div>
 
-<div class='form-group' id='Sidiv'> 
+<div class='form-group' id='Sidiv'>
          <label>Si&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
           <input type="text" class='form-control input-sm decimal' value="<?php echo $sirate; ; ?>" name='sirate' id='sirate'   />
 </div>
@@ -103,34 +103,40 @@
           <label>Mn&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
           <input type="text" class='form-control input-sm decimal' value="<?php echo $mnrate; ; ?>" name='mnrate' id='mnrate'   />
 </div>
- 
-       
+
+
 <br>
 <div class='form-group' id='Fabrication1div'>
          <label>Fabri.1&nbsp;</label>
            <input type="text" class='form-control input-sm decimal' value="<?php echo $fabrication1; ; ?>"  name="fabrication1" id="fabrication1"   />
 </div>
 
- 
+
 <div class='form-group' id='Fabrication2div'>
 <label>Fabri.2&nbsp;</label>
            <input type="text" class='form-control input-sm decimal' value="<?php echo $fabrication2; ; ?>"  name="fabrication2" id="fabrication2"   >
-        
+
 </div>
 
 <br><br>
 <div class="form-group" >
-        
-       
-      
+
+
+
            <input type='submit'  name='submit' id='submit' value='Calculate' class='btn btn-primary' onclick='return validate_rateCalculation();' style='display:inline' >
            <input type='button'  name='clear' id='clear' value='Clear' class='btn btn-primary' onclick='resetform();' style='display:inline' >
-       
+
 </div>
+<br><br><br>
+<?php
+}
+ ?>
 
 
 
-<br><br>
+ <h5>Updated On : <?php echo date('d-m-Y H:i:s' , strtotime($created_at) ); ?></h5>
+
+<br>
 
 <?php if( sizeof($compoarr) > 0) { ?>
 <div class="tableFixHead" style='padding:0;margin:0' id='mytable' >
@@ -139,19 +145,32 @@
   			 <tr>
                 <th>Composition</th>
                 <th>Rate</th>
-          </tr>  
+          </tr>
           <?php
              foreach($compoarr as $key => $value)
                 {
                      ?>
                      <tr>
                            <td><?php echo $key ; ?></td>
-                           <td><?php echo $value ; ?></td>
+                           <td>
+                           <?php
+                            if(Auth::user()->type == 'Analyst')
+                              {
+                                echo $value ;
+                              }
+                            else
+                              {
+                                 $splitarr = explode(" = ", $value);
+                                 echo $splitarr[1];
+                              }
+
+                           ?>
+                           </td>
                      </tr>
                      <?php
                 }
           ?>
-   
+
    </table>
 
 </div>
@@ -162,7 +181,7 @@
 
 <script>
 
- //Anjali Omkar : 28-4-2022: smi-130: validation to allow only numbers and restrict only one number after decimal point in textbox  
+ //Anjali Omkar : 28-4-2022: smi-130: validation to allow only numbers and restrict only one number after decimal point in textbox
 $('.decimal').keypress(function (e) {
   // alert('in1');
     var character = String.fromCharCode(e.keyCode)
@@ -176,8 +195,8 @@ $('.decimal').keypress(function (e) {
 $(document).ready(function(){
       var valloytype = <?php echo $alloytype;?>;
       displayalloycontrols(valloytype);
-      
-});   
+
+});
 
 function hasDecimalPlace(value, x) {
     var pointIndex = value.indexOf('.');
@@ -186,7 +205,7 @@ function hasDecimalPlace(value, x) {
 
 function resetform()
 {
-       document.getElementById('alloytypecmb').value = ''; 
+       document.getElementById('alloytypecmb').value = '';
        document.getElementById('copperrate').value = '0';
        document.getElementById('zincrate').value = '0';
        document.getElementById('tinrate').value = '0';
@@ -200,7 +219,7 @@ function resetform()
 function displayalloycontrols(comboval)
 {
    //alert(comboval);
-   
+
 
    if(comboval == '' || comboval == 0)
    {
@@ -208,7 +227,7 @@ function displayalloycontrols(comboval)
       document.getElementById('tindiv').style.display = 'none';
       document.getElementById('Pcopperdiv').style.display = 'none';
       document.getElementById('Mndiv').style.display = 'none';
-      document.getElementById('Sidiv').style.display = 'none'; 
+      document.getElementById('Sidiv').style.display = 'none';
       document.getElementById('submit').style.display = 'none';
       document.getElementById('fabrication1').value = 0;
       document.getElementById('fabrication2').value = 0;
@@ -232,9 +251,9 @@ function displayalloycontrols(comboval)
       document.getElementById('tindiv').style.display = 'none';
       document.getElementById('Pcopperdiv').style.display = 'none';
       document.getElementById('Mndiv').style.display = 'none';
-      document.getElementById('Sidiv').style.display = 'none'; 
+      document.getElementById('Sidiv').style.display = 'none';
       document.getElementById('submit').style.display = 'inline';
-      
+
       document.getElementById('Fabrication1div').style.display = 'inline';
       document.getElementById('Fabrication2div').style.display = 'inline';
 
@@ -276,7 +295,7 @@ function displayalloycontrols(comboval)
       document.getElementById('tinrate').value = '0';
       document.getElementById('pcopperate').value = '0';
    }
-   
+
 }
 
 
@@ -304,14 +323,14 @@ function validate_rateCalculation()
                 document.getElementById('copperrate').focus();
                 return false;
              }
-           else if(valloytypecmb == 1 &&   (zincrate == ''  || zincrate <=0 ))  
+           else if(valloytypecmb == 1 &&   (zincrate == ''  || zincrate <=0 ))
              {
                 alert('Please enter zinc rate');
                 document.getElementById('zincrate').value = '';
                 document.getElementById('zincrate').focus();
                 return false;
              }
-           else if(valloytypecmb == 2 )  
+           else if(valloytypecmb == 2 )
              {
                   if(tinrate == 0 ||  tinrate == '')
                         {
@@ -326,9 +345,9 @@ function validate_rateCalculation()
                            document.getElementById('pcopperate').value = '';
                            document.getElementById('pcopperate').focus();
                            return false;
-                        }    
-             }  
-            else if(valloytypecmb == 3 )  
+                        }
+             }
+            else if(valloytypecmb == 3 )
              {
                   if(sirate == 0 ||  sirate == '')
                         {
@@ -343,13 +362,13 @@ function validate_rateCalculation()
                            document.getElementById('mnrate').value = '';
                            document.getElementById('mnrate').focus();
                            return false;
-                        }    
-             }            
+                        }
+             }
           else
              {
                 return true;
-             }   
-          
+             }
+
 }
 </script>
 @stop

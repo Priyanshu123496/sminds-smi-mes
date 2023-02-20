@@ -16,43 +16,61 @@ class process_alarmsController extends Controller
 {
    public function index(request $request)
    {
-    $pending_mso = 0;       
-     
+    $pending_mso = 0;
 
-     $alarms_process_data = DB::table('allprocess_alarms_m')                                              
+    $sql_casting_water_parameters =  DB::table('melting_water_data_5sec')
+                                      ->orderBy('TIME_WD' , 'DESC')
+                                      ->take(1)
+                                      ->get();
+    $sql3 = DB::table('melting_temperature_data_5sec')
+            ->orderBy('TIME_MTD' , 'DESC')
+            ->take(1)
+            ->get();
+
+
+
+     $alarms_process_data = DB::table('allprocess_alarms_m')
                         ->groupBy('process_name')
-                        ->WHERE('process_name', 'Melting') 
-                        ->get();   
-                        
-                        
-     $annealing_status_data = DB::table('annealing')    
+                        ->orderBy('process_name' , 'DESC')
+                        ->get();
+
+
+     $annealing_status_data = DB::table('annealing')
                                ->orderBy('an_id' , 'DESC')
                                ->take(1)
                                ->get();
      $annealing_status     = $annealing_status_data[0]->status;
      $current_annealing_id = $annealing_status_data[0]->an_id;
 
-        
-      
-      $QRY_TXT = "SELECT allprocess_alarms_m.hindi_process_name , allprocess_alarms_m.id  as mid , allprocess_alarms_m.process_name as mprocess ,
-                  allprocess_alarms_m.process_alarm_name as malarm ,  allprocess_alarms_m.param1 as mparam1 ,
-                  allprocess_alarms_m.param2 as mparam2 , allprocess_alarms_trs.* , CASE WHEN alarm_status = 'alarm_raised' THEN 'red' 
-                  WHEN alarm_status = 'alarm_acknowledged' THEN 'orange' ELSE 'green' END AS COLORCODE 
-                  FROM allprocess_alarms_m 
-                  LEFT JOIN `allprocess_alarms_trs` ON allprocess_alarms_trs.`alarm_id` = allprocess_alarms_m.id
-                  WHERE allprocess_alarms_m.process_name = 'Melting'";
-    
+
+    $QRY_TXT = "Select b.hindi_process_name , b.mid ,mprocess ,b.malarm , b.mparam1,b.mparam2, b.mid1,alarm_status,program_input
+    From
+    (
+    SELECT  m.hindi_process_name , m.id  as mid ,
+                    m.process_name as mprocess ,
+                    m.process_alarm_name as malarm ,  m.param1 as mparam1,  m.param2 as mparam2, max(T.id) as mid1
+                    FROM allprocess_alarms_m AS m
+                    LEFT JOIN allprocess_alarms_trs  AS T  ON T.alarm_id = m.id
+                    GROUP BY m.hindi_process_name , m.id,
+                    m.process_name  ,
+                    m.process_alarm_name ,  m.param1,
+                    m.param2
+     ) as b left outer join allprocess_alarms_trs  AS Ts on Ts.alarm_id= b.mid and b.mid1=Ts.id
+     Group by b.hindi_process_name , b.mid ,mprocess ,b.malarm , b.mparam1, b.mparam2, b.mid1,alarm_status,program_input
+     ORDER BY b.mid";
+
+
       $alarms_mrs_data =  DB::select(DB::raw($QRY_TXT));
-                        
+
 
     if ($request->isMethod('get'))
-     {                    
-        return view('process_alarms.index',compact('alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
-     }   
+     {
+        return view('process_alarms.index',compact('sql3', 'sql_casting_water_parameters' ,'alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
+     }
     else
     {
-     
-    
+
+
       foreach ($request->submit AS $value)
        {
          $Posted_trs_id = $value;
@@ -63,18 +81,18 @@ class process_alarmsController extends Controller
             ->where('id', $Posted_trs_id)
             ->update(['alarm_ack_time' => $ack_time , 'alarm_status' => 'alarm_acknowledged' ]);
 
-            
-       }       
+
+       }
 
        echo"<script>
                    alert('अलार्म  पता चल गया ' );
                    window.location.replace('/process_alarms');
       </script>";
 
-      
+
        //return \App::make('redirect')->back();
-     
-    } 
+
+    }
    }
 
    //======================== Anjali Omkar : 04-02-2022 : Display all Alarms Master screen =====================================================================
@@ -82,20 +100,20 @@ class process_alarmsController extends Controller
    {
       $pending_mso = 0;
 
-      
-      $qry_txt      = "SELECT DISTINCT process_name FROM allprocess_alarms_m WHERE 1";    
-      $process_data =  DB::select(DB::raw($qry_txt));      
+
+      $qry_txt      = "SELECT DISTINCT process_name FROM allprocess_alarms_m WHERE 1";
+      $process_data =  DB::select(DB::raw($qry_txt));
 
 
       if($request->isMethod('get'))
-         {   
+         {
             $list_data = DB::table('allprocess_alarms_m')
             ->get();
 
             $Process_Name = '';
-            
+
            return view('process_alarms.process_alarms_m',compact('process_data' , 'pending_mso' , 'list_data' ,'Process_Name'));
-         }   
+         }
       else
          {
            // dd($request);
@@ -103,9 +121,9 @@ class process_alarmsController extends Controller
            $list_data = DB::table('allprocess_alarms_m')
                            ->where('process_name', $Process_Name)
                            ->get();
-           return view('process_alarms.process_alarms_m',compact('process_data' , 'pending_mso' , 'list_data','Process_Name'));                
+           return view('process_alarms.process_alarms_m',compact('process_data' , 'pending_mso' , 'list_data','Process_Name'));
 
-         }               
+         }
 
-   } 
-}    
+   }
+}

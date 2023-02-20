@@ -2046,6 +2046,15 @@ public function EMappingdata(request $request)
                   'status'=>'completed', 'Heat_off_Time'=>$stop_time,
                 ]);
 
+                //Anjali Omkar : 09-02-2023 : Update all annealing process alarms status to 'alarm_solved' when process is completted
+                        
+                date_default_timezone_set('Asia/Kolkata');
+                $solved_time = date("Y-m-d H:i:s");
+                DB::table('allprocess_alarms_trs')
+                   ->where('process_trs_id', '!=' , $tapai_no)
+                   ->where('process_name', 'Annealing')
+                   ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);   
+
 
 
                 //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code starts here
@@ -2149,6 +2158,16 @@ public function EMappingdata(request $request)
                      ->update([
                         'Heat_off_Time'=>$stop_time,'status'=>'completed'
                        ]);
+                 
+                //Anjali Omkar : 09-02-2023 : Update all annealing process alarms status to 'alarm_solved' when process is completted
+                        
+                date_default_timezone_set('Asia/Kolkata');
+                $solved_time = date("Y-m-d H:i:s");
+                DB::table('allprocess_alarms_trs')
+                   ->where('process_trs_id', $value)
+                   ->where('process_name', 'Annealing')
+                   ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);     
+
               }//2
 
 
@@ -2282,6 +2301,16 @@ public function EMappingdata(request $request)
           ->update([
             'status'=>'completed'
           ]);
+
+           //Anjali Omkar : 09-02-2023 : Update all annealing process alarms status to 'alarm_solved' when process is completted
+                        
+           date_default_timezone_set('Asia/Kolkata');
+           $solved_time = date("Y-m-d H:i:s");
+           DB::table('allprocess_alarms_trs')
+              ->where('process_trs_id', '!=' , $tapai_no)
+              ->where('process_name', 'Annealing')
+              ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);     
+
 
           //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code starts here
 

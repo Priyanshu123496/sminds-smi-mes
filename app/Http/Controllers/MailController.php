@@ -714,12 +714,12 @@ class MailController extends Controller
         return view('DispatchMail.Quotation',compact('size_list','sundry','compo','access_pages','sub_type'));
     else
      {
-            //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name . 
+            //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name .
             $CurrentYrRef = date('Y');
             $NextYrRef    = date('Y' , strtotime('+1  year'));
             $MonthNo      = date('n');
             $PrevYrRef    = date('Y' , strtotime('-1  year'));
-            
+
             if($MonthNo >= 4)
               {
                  $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
@@ -727,7 +727,7 @@ class MailController extends Controller
             else
               {
                 $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
-              }  
+              }
 
              $main = $request->submit;
              //error_reporting(0);
@@ -857,13 +857,13 @@ class MailController extends Controller
                    // $pro_code[$i]= "740821";
                         if (strpos($Size1[$i], 'X' ) !== false)
                         {
-                          //$Composition1 = 'Brass strip';  
-                          $pro[$i]         = 'Brass strip';       
-                          $pro_code[$i]     = "740921";                            
+                          //$Composition1 = 'Brass strip';
+                          $pro[$i]         = 'Brass strip';
+                          $pro_code[$i]     = "740921";
                         }
                        if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuZn') !== false)
                         {
-                          //$Composition1 = 'Brass wire';    
+                          //$Composition1 = 'Brass wire';
                           $pro[$i]         = "Brass Wire";
                           $pro_code[$i]    = "740821";
                         }
@@ -874,13 +874,13 @@ class MailController extends Controller
                     //$pro_code[$i]= "740829";
                       if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1, 'CuSn') !== false)
                       {
-                        //$Composition1 = 'Tin Bronze strip';  
-                        $pro[$i]          = 'Tin Bronze strip';       
-                        $pro_code     = "740929";                            
+                        //$Composition1 = 'Tin Bronze strip';
+                        $pro[$i]          = 'Tin Bronze strip';
+                        $pro_code     = "740929";
                       }
                       if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSn') !== false)
                       {
-                        //$Composition1 = 'Tin Bronze wire';    
+                        //$Composition1 = 'Tin Bronze wire';
                         $pro[$i]         = "Tin Bronze Wire";
                         $pro_code[$i]    = "740829";
                       }
@@ -891,13 +891,13 @@ class MailController extends Controller
                     //$pro_code[$i]= "740819";
                     if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1, 'Cu') !== false)
                     {
-                      //$Composition1 = 'Copper strip';  
-                      $pro[$i]          = 'Copper strip';       
-                      $pro_code[$i]    = "740919";                            
+                      //$Composition1 = 'Copper strip';
+                      $pro[$i]          = 'Copper strip';
+                      $pro_code[$i]    = "740919";
                     }
                     if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'Cu') !== false)
                     {
-                      //$Composition1 = 'Copper wire';    
+                      //$Composition1 = 'Copper wire';
                       $pro[$i]          = "Copper Wire";
                       $pro_code[$i]    = "740819";
                     }
@@ -908,13 +908,13 @@ class MailController extends Controller
                     //$pro_code[$i]= "740829";
                       if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1, 'CuSi1') !== false)
                       {
-                        //$Composition1 = 'Silicon Bronze strip';  
-                        $pro[$i]         = 'Silicon Bronze strip';       
-                        $pro_code[$i]    = "740929";                            
+                        //$Composition1 = 'Silicon Bronze strip';
+                        $pro[$i]         = 'Silicon Bronze strip';
+                        $pro_code[$i]    = "740929";
                       }
                       if (strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSi1') !== false)
                       {
-                        //$Composition1 = 'Silicon Bronze wire';    
+                        //$Composition1 = 'Silicon Bronze wire';
                         $pro[$i]         = "Silicon Bronze Wire";
                         $pro_code[$i]   = "740829";
                       } // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) ends here
@@ -930,11 +930,11 @@ class MailController extends Controller
                       {
                         $pro[$i]  = $Composition1[$i]. ' wire';
                         $pro_code[$i]    = '11';
-                      }  
-                      
+                      }
+
                   }
                 }
-                
+
                 $date1=date_create($date);
                 date_add($date1,date_interval_create_from_date_string("1 days"));
                  $temppath = \Config::get('globals.public_path');
@@ -1057,22 +1057,22 @@ class MailController extends Controller
               $m->addRaw($pdf->stream());
               ob_start();
               ob_clean();
-             
+
               $public_path = public_path();
-             
-              
+
+
 
 
 
               $filepath    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.$q_no.'.pdf';
 
-              
 
 
-              
+
+
               // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf', $m->merge());
               file_put_contents($filepath, $m->merge());
-           
+
               //getting file
               // $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf');
               $content = file_get_contents($filepath);
@@ -1097,7 +1097,7 @@ class MailController extends Controller
       <br>CRM Team";
         $public_path = public_path();
         $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
-        //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name 
+        //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name
         //Anjali Omkar : 26-05-2020 : SMI-142 : Add relative path to quotation code
         $file    = $public_path.'\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
        // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
@@ -1173,7 +1173,7 @@ class MailController extends Controller
         $NextYrRef    = date('Y' , strtotime('+1  year'));
         $MonthNo      = date('n');
         $PrevYrRef    = date('Y' , strtotime('-1  year'));
-        
+
         if($MonthNo >= 4)
           {
              $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
@@ -1181,7 +1181,7 @@ class MailController extends Controller
         else
           {
             $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
-          }  
+          }
 
 
 
@@ -1412,13 +1412,13 @@ class MailController extends Controller
               			//$pro_code= "740821";
                     if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1[$i], 'CuZn') !== false)
                       {
-                        $Composition1[$i] = 'Brass strip';  
-                        $pro[$i]          = 'Brass strip';       
-                        $pro_code     = "740921";                            
+                        $Composition1[$i] = 'Brass strip';
+                        $pro[$i]          = 'Brass strip';
+                        $pro_code     = "740921";
                       }
                     if (strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'CuZn') !== false)
                       {
-                        $Composition1[$i] = 'Brass wire';    
+                        $Composition1[$i] = 'Brass wire';
                         $pro[$i]          = "Brass Wire";
                         $pro_code     = "740821";
                       }
@@ -1429,13 +1429,13 @@ class MailController extends Controller
               			//$pro_code= "740829";
                     if(strpos($Size1[$i], 'X') !== false && strpos($Composition1, 'CuSn') !== false)
                     {
-                      $Composition1[$i] = 'Tin Bronze strip';  
-                      $pro[$i] = 'Tin Bronze strip';       
-                      $pro_code= "740829";                            
+                      $Composition1[$i] = 'Tin Bronze strip';
+                      $pro[$i] = 'Tin Bronze strip';
+                      $pro_code= "740829";
                     }
                     if(strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSn') !== false)
                     {
-                      $Composition1[$i] = 'Tin Bronze wire';    
+                      $Composition1[$i] = 'Tin Bronze wire';
                       $pro[$i]= "Tin Bronze Wire";
                       $pro_code= "740829";
                     }
@@ -1448,13 +1448,13 @@ class MailController extends Controller
               			//$pro_code= "740829";
                     if(strpos($Size1[$i], 'X') !== false && strpos($Composition1[$i], 'CuSi1') !== false)
                     {
-                      $Composition1[$i] = 'Silicon Bronze strip';  
-                      $pro[$i] = 'Silicon Bronze strip';       
-                      $pro_code= "740829";                            
+                      $Composition1[$i] = 'Silicon Bronze strip';
+                      $pro[$i] = 'Silicon Bronze strip';
+                      $pro_code= "740829";
                     }
                     if(strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'CuSi1') !== false)
                     {
-                      $Composition1[$i] = 'Silicon Bronze wire';    
+                      $Composition1[$i] = 'Silicon Bronze wire';
                       $pro[$i] = "Silicon Bronze Wire";
                       $pro_code= "740829";
                     }
@@ -1465,13 +1465,13 @@ class MailController extends Controller
               			//$pro_code= "740819";
                     if(strpos($Size1[$i], 'X') !== false && strpos($Composition1[$i], 'Cu') !== false)
                     {
-                      $Composition1[$i] = 'Copper strip';  
-                      $pro[$i] = 'Copper strip';       
-                      $pro_code= "740819";                            
+                      $Composition1[$i] = 'Copper strip';
+                      $pro[$i] = 'Copper strip';
+                      $pro_code= "740819";
                     }
                     if(strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'Cu') !== false)
                     {
-                      $Composition1[$i] = 'Copper wire';    
+                      $Composition1[$i] = 'Copper wire';
                       $pro[$i] = "Copper Wire";
                       $pro_code= "740819";
                     } // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) ends here
@@ -1480,16 +1480,16 @@ class MailController extends Controller
                   {
                     if(strpos($Size1[$i], 'X') !== false)
                        {
-                        $Composition1[$i] = $Composition1[$i]." strip"; 
+                        $Composition1[$i] = $Composition1[$i]." strip";
                         $pro[$i] = $Composition1[$i];
                         $pro_code= "22"; //temp dummy val
                        }
                        if(strpos($Size1[$i], 'X') == false)
                        {
-                        $Composition1[$i] = $Composition1[$i]." Wire";  
+                        $Composition1[$i] = $Composition1[$i]." Wire";
                         $pro[$i] = $Composition1[$i];
                         $pro_code= "22"; //temp dummy vals
-                       }   
+                       }
                   }
               		if($Size1[$i] > 12)
               			{
@@ -1797,7 +1797,7 @@ class MailController extends Controller
                 $profo_inv.= "<td colspan='2'>".$t_space."Bank Name".$f_space.": &nbsp;&nbsp;<b>HDFC BANK LTD</b></td>";
                 $profo_inv.= "</tr>";
                 $profo_inv.= "<tr>";
-                $profo_inv.= "<td colspan='2'>".$t_space."A/c No.".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<b>50200046841206</b></td>";
+                $profo_inv.= "<td colspan='2'>".$t_space."A/c No.".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<b>50200043607180</b></td>";
                 $profo_inv.= "</tr>";
                 $profo_inv.= "<tr>";
                 $profo_inv.= "<td colspan='2'>Company's PAN ".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;:<b>&nbsp;&nbsp;ADZFS2704B</b>".$f_space."".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Branch & IFS Code&nbsp;&nbsp;:&nbsp;&nbsp;<b>NARODA & HDFC0000958</b></td>";
@@ -1823,10 +1823,10 @@ class MailController extends Controller
                 ob_clean();
                 $public_path = public_path();
 
-                
-  
-  
-  
+
+
+
+
                 $filepath    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$p_no.'.pdf';
 
                // $filepath    = $public_path.'\Upload\proforma\proforma_'.$p_no.'.pdf';
@@ -2075,7 +2075,7 @@ class MailController extends Controller
       $NextYrRef    = date('Y' , strtotime('+1  year'));
       $MonthNo      = date('n');
       $PrevYrRef    = date('Y' , strtotime('-1  year'));
-      
+
       if($MonthNo >= 4)
         {
            $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
@@ -2083,7 +2083,7 @@ class MailController extends Controller
       else
         {
           $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
-        }  
+        }
 
         $filename    = $public_path.'\public\Upload\Quote\Quote_'.$YrRef.'_'.$id.'.pdf';
 
@@ -2097,8 +2097,8 @@ class MailController extends Controller
           $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
           $content     = file_get_contents($filename);
         }
-      
-      
+
+
       //$content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$id.'.pdf');
       return Response::make($content, 200, array('content-type'=>'application/pdf'));
   }//end quote_pdf
@@ -2111,7 +2111,7 @@ class MailController extends Controller
         $NextYrRef    = date('Y' , strtotime('+1  year'));
         $MonthNo      = date('n');
         $PrevYrRef    = date('Y' , strtotime('-1  year'));
-        
+
         if($MonthNo >= 4)
           {
              $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
@@ -2119,7 +2119,7 @@ class MailController extends Controller
         else
           {
             $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
-          }  
+          }
 
     $public_path = public_path();
     $filename        = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$id.'.pdf';
@@ -2142,7 +2142,7 @@ class MailController extends Controller
       return Response::make($content, 200, array('content-type'=>'application/pdf'));
   }//end proforma_pdf
 
-  
+
   //pre dispatch mail list
   public function pre_list(Request $request)
   {

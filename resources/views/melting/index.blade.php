@@ -39,21 +39,21 @@
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
   <div class="table-responsive" style='overflow:auto'>
-  
+
    <!--Anjali Omkar : 20-04-2022 : SMI-125 : added new controls composition , size , switch1 , switch2   -->
   &nbsp;&nbsp;  <font size='5px'><b>Casting-ढलाई</b></font>&nbsp;&nbsp;
-  
+
 <!--<button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>-->
 <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Update' style="font-size:15px">
 &nbsp;
 <?php if ($DisplayStartbutton == 0)
-   {    
-	?>	
+   {
+	?>
 	<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' style="font-size:15px" >&nbsp;&nbsp;&nbsp;&nbsp;
 	<label>Composition</label><input type="text" id="newcompotext" name="newcompotext" readOnly  class='form-control input-sm' value="<?php echo $newcompo;?>"/> &nbsp;
 	<label>Size</label><input type="text" id="newsizetext" name="newsizetext" readOnly class='form-control input-sm' value="<?php echo $newsize; ?>"/>
 	<?php
-   } 
+   }
 if ($DisplayStartbutton == 1){
 ?>
 
@@ -80,7 +80,7 @@ if ($DisplayStartbutton == 1){
 		<option> 10 </option>
 		<option> 12 </option>
 		</select>
-	
+
 
 <?php } ?>
 
@@ -223,43 +223,46 @@ if ($DisplayStartbutton == 1){
   				<td>पानी का लाइन नं.<br>(Water Line No.)</td>
   				<td>
 				<select class="form-control" name="water_line_no_1" id="water_line_no_1" style="width:110px; height:50px; font-size:20;">
-					
+
 				    <option  <?php if($water_line_no_1 == 'lineA') { ?>selected <?php } ?>  value="lineA" >lineA</option>
 					<option  <?php if($water_line_no_1 == 'line1' || $water_line_no_1 == '') { ?>selected <?php } ?> value="line1">line1</option>
 					<option  <?php if($water_line_no_1 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_1 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_1 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
+          <option value="0">Off</option>
 				</select>
 				</td>
   				<td>
 				  <select class="form-control" name="water_line_no_2" id="water_line_no_2" style="width:110px; height:50px; font-size:20;">
-					
+
 				    <option  <?php if($water_line_no_2 == 'lineA') { ?>selected <?php } ?>  value="lineA" >lineA</option>
 					<option  <?php if($water_line_no_2 == 'line1') { ?>selected <?php } ?> value="line1">line1</option>
 					<option  <?php if($water_line_no_2 == 'line2' || $water_line_no_2 == '') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_2 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_2 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
+          <option value="0">Off</option>
 				</select>
 				</td>
   				<td>
 				  <select class="form-control" name="water_line_no_3" id="water_line_no_3" style="width:110px; height:50px; font-size:20;">
-				
+
 				    <option  <?php if($water_line_no_3 == 'lineA') { ?>selected <?php } ?>  value="lineA" >lineA</option>
 					<option  <?php if($water_line_no_3 == 'line1') { ?>selected <?php } ?> value="line1">line1</option>
 					<option  <?php if($water_line_no_3 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_3 == 'line3' || $water_line_no_3 == '') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_3 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
+          <option value="0" >Off</option>
 				</select>
 				</td>
   				<td>
 				  <select class="form-control" name="water_line_no_4" id="water_line_no_4" style="width:110px; height:50px; font-size:20;">
-					
-				    <option  <?php if($water_line_no_4 == 'lineA') { ?>selected <?php } ?>  value="lineA" >lineA</option>
+				  <option  <?php if($water_line_no_4 == 'lineA') { ?>selected <?php } ?>  value="lineA" >lineA</option>
 					<option  <?php if($water_line_no_4 == 'line1') { ?>selected <?php } ?> value="line1">line1</option>
 					<option  <?php if($water_line_no_4 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_4 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_4 == 'line4' || $water_line_no_4 == '') { ?>selected <?php } ?> value="line4">line4</option>
-				</select>
+          <option value="0">Off</option>
+      	</select>
 				</td>
 
   			</tr>
@@ -302,7 +305,7 @@ if ($DisplayStartbutton == 1){
 						<option <?php if($coiler_no4 == 6) { ?>selected <?php } ?> value="6">6</option>
 					</select>
 				</td>
-			</tr>		
+			</tr>
 
   			<tr>
   				<td>नया डाई<br>(New Die)</td>
@@ -343,7 +346,7 @@ if ($DisplayStartbutton == 1){
   				<td>पानी का लाइन नं.<br>(Water Line No.)</td>
   				<td>
 				<select class="form-control" name="water_line_no_5" id="water_line_no_5" style="width:110px; height:50px; font-size:20;">
-					
+
 				    <option  <?php if($water_line_no_5 == 'line5' || $water_line_no_5 == '') { ?>selected <?php } ?> value="line5">line5</option>
 					<option  <?php if($water_line_no_5 == 'line6') { ?>selected <?php } ?>  value="line6">line6</option>
 					<option  <?php if($water_line_no_5 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
@@ -353,7 +356,7 @@ if ($DisplayStartbutton == 1){
 				</td>
   				<td>
 				  <select class="form-control" name="water_line_no_6" id="water_line_no_6" style="width:110px; height:50px; font-size:20;">
-					
+
 				    <option  <?php if($water_line_no_6 == 'line5') { ?>selected <?php } ?> value="line5">line5</option>
 					<option  <?php if($water_line_no_6 == 'line6' || $water_line_no_6 == '') { ?>selected <?php } ?>  value="line6">line6</option>
 					<option  <?php if($water_line_no_6 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
@@ -363,7 +366,7 @@ if ($DisplayStartbutton == 1){
 				</td>
   				<td>
 				  <select class="form-control" name="water_line_no_7" id="water_line_no_7" style="width:110px; height:50px; font-size:20;">
-					
+
 				    <option  <?php if($water_line_no_7 == 'line5') { ?>selected <?php } ?> value="line5">line5</option>
 					<option  <?php if($water_line_no_7 == 'line6') { ?>selected <?php } ?>  value="line6">line6</option>
 					<option  <?php if($water_line_no_7 == 'line7' || $water_line_no_7 == '') { ?>selected <?php } ?> value="line7">line7</option>
@@ -373,7 +376,7 @@ if ($DisplayStartbutton == 1){
 				</td>
   				<td>
 				  <select class="form-control" name="water_line_no_8" id="water_line_no_8" style="width:110px; height:50px; font-size:20;">
-					
+
 				    <option  <?php if($water_line_no_8 == 'line5') { ?>selected <?php } ?> value="line5">line5</option>
 					<option  <?php if($water_line_no_8 == 'line6') { ?>selected <?php } ?>  value="line6">line6</option>
 					<option  <?php if($water_line_no_8 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
@@ -422,7 +425,7 @@ if ($DisplayStartbutton == 1){
 						<option value="8" <?php if($coiler_no8 == 8) { ?>selected <?php } ?>>8</option>
 				    </select>
 				</td>
-			</tr>		
+			</tr>
 
   			<tr>
   				<td>नया डाई<br>(New Die)</td>

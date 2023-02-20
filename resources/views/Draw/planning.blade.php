@@ -434,7 +434,7 @@ function confirmdel(id , drawid)
   if (confirm("Are you sure!"))
   {
     return true;
-    //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh       
+    //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh
     /* var xhttp = new XMLHttpRequest();
         var url = '/Draw/delete/'+ id ;
         xhttp.open('POST', url);
@@ -442,11 +442,11 @@ function confirmdel(id , drawid)
         xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
         xhttp.onreadystatechange = function() {//Call a function when the state changes.
         /* if(xhttp.readyState == 4 && xhttp.status == 200)
-        {         
-          
+        {
+
           document.getElementById("txtHint").innerHTML="";
-          showUser(drawid);    
-        } 
+          showUser(drawid);
+        }
         }
         xhttp.send(); */
   }
@@ -897,11 +897,11 @@ function showsize(wonum, index)
 
 
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='inletwiresize form-control input-sm '   name='inletwiresize["+index+"]' id='inletwiresize"+index+"'   /></td>";
+                        markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='inletwiresize form-control input-sm '   name='inletwiresize["+index+"]' id='inletwiresize"+index+"'   /></td>";
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='diesize form-control input-sm '  name='diesize["+index+"]'  id='diesize"+index+"' onchange='compare_wofinalsize(this, "+index+");'/></td>";
+                        markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='diesize form-control input-sm '  name='diesize["+index+"]'  id='diesize"+index+"' onchange='compare_wofinalsize(this, "+index+");'/></td>";
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' class='WT form-control input-sm '  name='WT["+index+"]' id='WT["+index+"]'  /></td>";
+                        markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='WT form-control input-sm '  name='WT["+index+"]' id='WT["+index+"]'  /></td>";
 
                         markup += "<td style='width:50px'></td>";
 
@@ -936,7 +936,7 @@ function compare_wofinalsize(diesize , indexval) //this, "+index+"
   }
 
   diesizeTxt = "diesize" + indexval;
-  
+
   //alert(diesizeval);
 
   if((parseFloat(diesizeval) >= 0 &&  parseFloat(finalsizeval) > 0) && ((parseFloat(diesizeval) < parseFloat(finalsizeval))))
@@ -950,7 +950,7 @@ function compare_wofinalsize(diesize , indexval) //this, "+index+"
 
 
 //passcode PW9D0U
-} 
+}
 
 //======================================================================================
 function printDiv()
