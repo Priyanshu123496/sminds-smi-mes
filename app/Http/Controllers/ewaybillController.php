@@ -43,37 +43,37 @@ class ewaybillController extends Controller
 
       if ($request->isMethod('get'))
       {
-        
+
         $pname = '';
         $sales_data ='';
-        
+
 
          return view('invoice.cu_invoice' , compact('sales_data' , 'pending_mso', 'sundry_data' ,  'pname'));
       }
       else
       {
-            
+
              $pname  = $request->p_name;
 
-             $qry_txt = "SELECT * FROM  customer_cumulative_invoice 
+             $qry_txt = "SELECT * FROM  customer_cumulative_invoice
                          LEFT JOIN sundry_debtors ON customer_cumulative_invoice.id = sundry_debtors.id
                          WHERE 1 ";
 
-             
-               if($pname !='') 
+
+               if($pname !='')
                {
                 $qry_txt.= " AND party_name ='".$pname."'";
-               }  
+               }
 
                $qry_txt.= " ORDER BY customer_cumulative_invoice.id DESC";
-      
+
                $sales_data = DB::select(DB::raw($qry_txt));
 
                return view('invoice.cu_invoice' , compact('qry_txt','sales_data','pending_mso', 'sundry_data' , 'pname'));
-           
-      }  
 
-    }  
+      }
+
+    }
     //------------------------------------------------------------------------------------------------------
 
     //display ewaybill data function start
@@ -1005,7 +1005,7 @@ class ewaybillController extends Controller
                               }
                               //echo $year; // 2015-2016
                               $r_id = dechex($inv)."-".$year_wo_hyphen;
-                  
+
                               $request_xml='<ENVELOPE><HEADER>
                    <TALLYREQUEST>Import Data</TALLYREQUEST>
                    </HEADER><BODY>
@@ -1050,7 +1050,7 @@ class ewaybillController extends Controller
                     <PARTYLEDGERNAME>'.$sun_data[0]->party_name.'</PARTYLEDGERNAME>
                     <REFERENCE>SMI/'.$inv.'/'.$year.'</REFERENCE>
                     <PARTYMAILINGNAME>'.$sun_data[0]->party_name.'</PARTYMAILINGNAME>
-                    <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>                    
+                    <PARTYPINCODE>'.$sun_data[0]->pincode.'</PARTYPINCODE>
                     <BILLTOPLACE>AHMEDABAD</BILLTOPLACE>
                     <DISPATCHFROMNAME>Super Metal Industries</DISPATCHFROMNAME>
                     <DISPATCHFROMSTATENAME>Gujarat</DISPATCHFROMSTATENAME>
@@ -1066,7 +1066,7 @@ class ewaybillController extends Controller
                     <CSTFORMISSUETYPE/>
                     <CSTFORMRECVTYPE/>
                     <FBTPAYMENTTYPE>Default</FBTPAYMENTTYPE>
-                    <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>                    
+                    <PERSISTEDVIEW>Invoice Voucher View</PERSISTEDVIEW>
                     <BASICSHIPPEDBY>'.$transport.'</BASICSHIPPEDBY>
                     <BASICBUYERNAME>'.$sun_data[0]->party_name.'</BASICBUYERNAME>
                     <BASICFINALDESTINATION>'.$booking.'</BASICFINALDESTINATION>
@@ -1075,7 +1075,7 @@ class ewaybillController extends Controller
                     <VCHGSTCLASS/>
                     <BUYERPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</BUYERPINNUMBER>
                     <CONSIGNEEPINNUMBER>'.substr($sun_data[0]->GST,2,11).'</CONSIGNEEPINNUMBER>
-                   
+
                     <VCHENTRYMODE>Item Invoice</VCHENTRYMODE>
                     <VOUCHERTYPEORIGNAME>Sale - GST</VOUCHERTYPEORIGNAME>
                     <DIFFACTUALQTY>No</DIFFACTUALQTY>
@@ -1153,7 +1153,7 @@ class ewaybillController extends Controller
                     <ISDISPATCHSAMEASCONSIGNOR>No</ISDISPATCHSAMEASCONSIGNOR>
                     <ISDELETEDVCHRETAINED>No</ISDELETEDVCHRETAINED>
                     <CHANGEVCHMODE>No</CHANGEVCHMODE>
-                    <RESETIRNQRCODE>No</RESETIRNQRCODE>                    
+                    <RESETIRNQRCODE>No</RESETIRNQRCODE>
                     <EWAYBILLDETAILS.LIST>
                     <CONSIGNORADDRESS.LIST TYPE="String">
                     <CONSIGNORADDRESS>B-114/115, Akshar Industrial Park,Vasna Charcharvadi, Sarkhej-Bavla Rd,opp. Zydus Cadila, Ahmedabad, Gujarat - 382213</CONSIGNORADDRESS>
@@ -1174,11 +1174,11 @@ class ewaybillController extends Controller
                     <ISCANCELLED>No</ISCANCELLED>
                     <ISCANCELPENDING>No</ISCANCELPENDING>
                     <IGNOREGENERATIONVALIDATION>No</IGNOREGENERATIONVALIDATION>
-                    <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>                   
+                    <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
                     <TRANSPORTDETAILS.LIST>
                     <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
                         <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
-                        <TRANSPORTMODE>Road</TRANSPORTMODE>                       
+                        <TRANSPORTMODE>Road</TRANSPORTMODE>
                         <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
                         <ISTRANSIDPENDING>No</ISTRANSIDPENDING>
                         <ISTRANSIDUPDATED>Yes</ISTRANSIDUPDATED>
@@ -1188,9 +1188,9 @@ class ewaybillController extends Controller
                         <ISPARTBUPDATED>No</ISPARTBUPDATED>
                         <IGNOREPARTBVALIDATION>No</IGNOREPARTBVALIDATION>
                         <ISEXPORTEDFORPARTB>No</ISEXPORTEDFORPARTB>
-                        <DISTANCE>'.$sun_data[0]->distance.'</DISTANCE> 
-                    </TRANSPORTDETAILS.LIST>    
-                    </EWAYBILLDETAILS.LIST>                   
+                        <DISTANCE>'.$sun_data[0]->distance.'</DISTANCE>
+                    </TRANSPORTDETAILS.LIST>
+                    </EWAYBILLDETAILS.LIST>
                     ';
 
 
@@ -1215,7 +1215,7 @@ class ewaybillController extends Controller
                           <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
                         </BILLALLOCATIONS.LIST>
                         </LEDGERENTRIES.LIST>';
-                        
+
                         // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
                         if($paid > 0)
                         {
@@ -1298,8 +1298,8 @@ class ewaybillController extends Controller
                                <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                <AMOUNT>'.$tcs_value.'</AMOUNT>
-                               <VATEXPAMOUNT>'.$tcs_value.'</VATEXPAMOUNT>                             
-                              </LEDGERENTRIES.LIST>'; 
+                               <VATEXPAMOUNT>'.$tcs_value.'</VATEXPAMOUNT>
+                              </LEDGERENTRIES.LIST>';
                         }
                        //=======================================================================
                          $CO_count = count($COMPOArr);
@@ -1429,11 +1429,11 @@ class ewaybillController extends Controller
                      //$file_name    = 'C:\Users\Dell\Downloads\invoice_'.$inv.'.xml';
                      file_put_contents($file_name, $request_xml);
 
-                     
+
                       header('Content-Type: application/octet-stream');
-                      header("Content-Transfer-Encoding: Binary"); 
-                      header("Content-disposition: attachment; filename=\"" . basename($file_name) . "\""); 
-                      readfile($file_name); 
+                      header("Content-Transfer-Encoding: Binary");
+                      header("Content-disposition: attachment; filename=\"" . basename($file_name) . "\"");
+                      readfile($file_name);
                        //=======================================================================
                    //xml ends here
 
@@ -1555,8 +1555,8 @@ class ewaybillController extends Controller
                                                                    ->get();
 
 
-                                          
-                                                                
+
+
 
                                    //$compo_uni = array_unique($Composition1);
                                    $Size1=$Composition1=$Rate1=$Quantity1=$Sub_total1="";
@@ -1572,7 +1572,7 @@ class ewaybillController extends Controller
                                   //$compo_uni = array_unique($Composition1);
                                   $pieces = explode(" & ", $wo_id);//getting workorder number invoice wise
 
-                                 
+
                                   $salesorders_id = $array[0]->so_id;
                                   $fetch_freightType =  DB::table('sales_orders')
                                                         ->where('id',$salesorders_id)
@@ -1619,11 +1619,11 @@ class ewaybillController extends Controller
                                      $size2 = $store_size[$i];
                                      $wo2 = $swkey;
 
-                                     //Anjali Omkar : 22-06-2022 : SMI-152 : Take count of no.of blundles for relevant invoice no.  
+                                     //Anjali Omkar : 22-06-2022 : SMI-152 : Take count of no.of blundles for relevant invoice no.
                                       //   $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
-                                     
+
                                       $bundle_no = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
-                                     
+
                                       //   $bundle_no = DB::select(DB::raw("SELECT MAX(`bundle_no`) as 'count' FROM `bun_data` WHERE `inv_no`=".$value." and`wo_id`=".$wo2));
                                          //print_r($bundle_no[0]->count
                                          $bun  = $bun + $bundle_no[0]->count;
@@ -1716,7 +1716,7 @@ class ewaybillController extends Controller
                                     $year = date('y')."-".(date('y') +1);
                                     $year_wo_hyphen = date('y').(date('y') +1);
 								                   }
-                                 else 
+                                 else
                                   {
                                     $year = (date('y')-1)."-".date('y');
                                     $year_wo_hyphen = (date('y')-1).date('y');
@@ -2018,8 +2018,8 @@ class ewaybillController extends Controller
 
                                   if($fr_paid > 0)
                                       {
-                                        if($fetched_PaidType != 'Paid_Inclusive') 
-                                        { 
+                                        if($fetched_PaidType != 'Paid_Inclusive')
+                                        {
                                             $t1.= "";
                                             $t2.= "";
                                             $t3.= "<br><b><i>S Freight Outward aa</i></b>";
@@ -2028,7 +2028,7 @@ class ewaybillController extends Controller
                                             $t6.= "";
                                             $t7.= "";
                                             $t8.= "<b>".$fr_paid.".00<b><br>";
-                                        }   
+                                        }
                                       }
                                   $space_t = "";
                                   for($i=0; $i<75;$i++)
@@ -2054,7 +2054,7 @@ class ewaybillController extends Controller
 
                                   ////Display $tcs_value here
                                   ///Anjali Omkar : 07/09/2022 : Display TCS amount if sell for non 10 crore party is more than 50lacs
-                                  
+
                                   if($tcs_value !='' && $tcs_value > 0)
                                   {
                                   $t1.= "<br>";
@@ -2066,11 +2066,11 @@ class ewaybillController extends Controller
                                   $t7.= "<br> ";
                                   $t8.= "<b>".$tcs_value.".00</b><br>";
                                   }
-                                  
 
-                                  
 
-                                  
+
+
+
 
                                   $t1.= "</td>";
                                   $t2.= "</td>";
@@ -2080,7 +2080,7 @@ class ewaybillController extends Controller
                                   $t6.= "</td>";
                                   $t7.= "</td>";
                                   $t8.= "</td>";
-                                  
+
                                   $test_inv.= $t1;
                                   $test_inv.= $t2;
                                   $test_inv.= $t3;
@@ -2092,7 +2092,7 @@ class ewaybillController extends Controller
 
                                   $test_inv.= "</tr>";
 
-                                  
+
                                   //$test_inv.= "</tr>";
                                   $test_inv.= "</table>";
                                   $test_inv.= "<table width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;' width='100%'>";
@@ -2185,7 +2185,7 @@ class ewaybillController extends Controller
                                   $test_inv.= "<td colspan='2'>".$t_space."Bank Name".$f_space.": &nbsp;&nbsp;<b>HDFC BANK LTD</b></td>";
                                   $test_inv.= "</tr>";
                                   $test_inv.= "<tr>";
-                                  $test_inv.= "<td colspan='2'>".$t_space."A/c No. & Type&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<b>50200046841206 & CC</b></td>";
+                                  $test_inv.= "<td colspan='2'>".$t_space."A/c No. & Type&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<b>50200043607180 & CC</b></td>";
                                   $test_inv.= "</tr>";
                                   $test_inv.= "<tr>";
                                   $test_inv.= "<td colspan='2'>Company's PAN ".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;:<b>&nbsp;&nbsp;ADZFS2704B</b>".$f_space."".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Branch & IFS Code&nbsp;&nbsp;:&nbsp;&nbsp;<b>NARODA & HDFC0000958</b></td>";
@@ -2748,7 +2748,7 @@ class ewaybillController extends Controller
                                 //packing list data formatting
                                 $pack_hed1 = "";
                                 $pack_hed1 = "<table style='font-size: 10.5pt;' width='100%'>";
-                                
+
                                 $pack_hed1.= "<tr>";
                                 $pack_hed1.= "<td>";
                                 $pack_hed1.= "</td>";

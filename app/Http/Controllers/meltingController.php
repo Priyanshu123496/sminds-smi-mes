@@ -1134,6 +1134,18 @@ class meltingController extends Controller
                     ->update([
                             'status' => $melting_status,
                             ]);
+          
+          //Anjali Omkar : 09-02-2023 : Update all melting process alarms status to 'alarm_solved' when process is completted
+          
+          date_default_timezone_set('Asia/Kolkata');
+          $solved_time = date("Y-m-d H:i:s");
+
+          DB::table('allprocess_alarms_trs')
+              ->where('process_trs_id', $melting_id)
+              ->where('process_name', 'Melting')
+              ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+
+
           }
        // return \App::make('redirect')->back();
        echo "<script>
@@ -1834,7 +1846,18 @@ class meltingController extends Controller
                                   'Total_Kg_Casted' => $total_kg_casted,
                                   'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                                   'status' => "completed" , 'M_C_Stop_time' => now()]);
-                        // 22-03-2020 Nagashree : coiler counters reset python
+                        
+                        //Anjali Omkar : 09-02-2023 : Update all casting process alarms status to 'alarm_solved' when process is completted
+                        
+                        date_default_timezone_set('Asia/Kolkata');
+                        $solved_time = date("Y-m-d H:i:s");
+                        DB::table('allprocess_alarms_trs')
+                           ->where('process_trs_id', $casting_id)
+                           ->where('process_name', 'Casting')
+                           ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);          
+                        
+                        
+                           // 22-03-2020 Nagashree : coiler counters reset python
                         exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
                         //var_dump($output);
                         if ($ret != 0) {
