@@ -116,13 +116,42 @@ class process_alarmsController extends Controller
          }
       else
          {
-           // dd($request);
-           $Process_Name = $request->processcmb;
-           $list_data = DB::table('allprocess_alarms_m')
-                           ->where('process_name', $Process_Name)
-                           ->get();
-           return view('process_alarms.process_alarms_m',compact('process_data' , 'pending_mso' , 'list_data','Process_Name'));
+           //dd($request);
+           if($request->submit == 'Save')
+           {
+             $counter = count($request->param1);
+             for($i = 1 ; $i <= $counter ; $i++)
+                {
+                     $temp_alarmid = $request->alarmidArr[$i];
+                     $param1 = $request->param1[$i];
+                     if($param1 != 'NA')
+                     {
+                        DB::table('allprocess_alarms_m')
+                                 ->where('id',$temp_alarmid)
+                                 ->update(['param1' => $param1 ]);
+                     }
+                     $param2 = $request->param2[$i];
+                     if($param2 != 'NA')
+                     {
+                        DB::table('allprocess_alarms_m')
+                                 ->where('id',$temp_alarmid)
+                                 ->update(['param2' => $param2 ]);
+                     }
 
+                }      
+                return \App::make('redirect')->back();
+
+           }
+           else
+           {
+            $Process_Name = $request->processcmb;
+            $list_data = DB::table('allprocess_alarms_m')
+                            ->where('process_name', $Process_Name)
+                            ->get();
+            return view('process_alarms.process_alarms_m',compact('process_data' , 'pending_mso' , 'list_data','Process_Name'));
+ 
+           }
+          
          }
 
    }

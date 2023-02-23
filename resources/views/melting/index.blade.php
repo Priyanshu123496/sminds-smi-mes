@@ -229,7 +229,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_1 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_1 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_1 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
-          <option value="0">Off</option>
+          			<option <?php if($water_line_no_1 == '0') { ?>selected <?php } ?> value="0">Off</option>
 				</select>
 				</td>
   				<td>
@@ -240,7 +240,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_2 == 'line2' || $water_line_no_2 == '') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_2 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_2 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
-          <option value="0">Off</option>
+          			<option <?php if($water_line_no_2 == '0') { ?>selected <?php } ?> value="0">Off</option>
 				</select>
 				</td>
   				<td>
@@ -251,7 +251,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_3 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_3 == 'line3' || $water_line_no_3 == '') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_3 == 'line4') { ?>selected <?php } ?> value="line4">line4</option>
-          <option value="0" >Off</option>
+          		 <option <?php if($water_line_no_3 == '0') { ?>selected <?php } ?> value="0" >Off</option>
 				</select>
 				</td>
   				<td>
@@ -261,7 +261,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_4 == 'line2') { ?>selected <?php } ?>  value="line2">line2</option>
 					<option <?php if($water_line_no_4 == 'line3') { ?>selected <?php } ?> value="line3">line3</option>
 					<option <?php if($water_line_no_4 == 'line4' || $water_line_no_4 == '') { ?>selected <?php } ?> value="line4">line4</option>
-          <option value="0">Off</option>
+          			<option value="0" <?php if($water_line_no_4 == '0') { ?>selected <?php } ?> >Off</option>
       	</select>
 				</td>
 
@@ -352,6 +352,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_5 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
 					<option  <?php if($water_line_no_5 == 'line8') { ?>selected <?php } ?> value="line8">line8</option>
 					<option  <?php if($water_line_no_5 == 'lineB') { ?>selected <?php } ?> value="lineB">lineB</option>
+					<option value="0" <?php if($water_line_no_5 == '0') { ?>selected <?php } ?> >Off</option>
 				</select>
 				</td>
   				<td>
@@ -362,6 +363,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_6 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
 					<option  <?php if($water_line_no_6 == 'line8') { ?>selected <?php } ?> value="line8">line8</option>
 					<option  <?php if($water_line_no_6 == 'lineB') { ?>selected <?php } ?> value="lineB">lineB</option>
+					<option value="0" <?php if($water_line_no_6 == '0') { ?>selected <?php } ?> >Off</option>
 				</select>
 				</td>
   				<td>
@@ -372,6 +374,7 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_7 == 'line7' || $water_line_no_7 == '') { ?>selected <?php } ?> value="line7">line7</option>
 					<option  <?php if($water_line_no_7 == 'line8') { ?>selected <?php } ?> value="line8">line8</option>
 					<option  <?php if($water_line_no_7 == 'lineB') { ?>selected <?php } ?> value="lineB">lineB</option>
+					<option value="0" <?php if($water_line_no_7 == '0') { ?>selected <?php } ?> >Off</option>
 				</select>
 				</td>
   				<td>
@@ -382,7 +385,8 @@ if ($DisplayStartbutton == 1){
 					<option  <?php if($water_line_no_8 == 'line7') { ?>selected <?php } ?> value="line7">line7</option>
 					<option  <?php if($water_line_no_8 == 'line8' || $water_line_no_8 == '') { ?>selected <?php } ?> value="line8">line8</option>
 					<option  <?php if($water_line_no_8 == 'lineB' ) { ?>selected <?php } ?> value="lineB">lineB</option>
-				  </select>
+				    <option value="0" <?php if($water_line_no_8 == '0') { ?>selected <?php } ?> >Off</option>
+				</select>
 				</td>
 
   			</tr>

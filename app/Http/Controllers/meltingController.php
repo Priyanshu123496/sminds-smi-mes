@@ -1459,6 +1459,7 @@ class meltingController extends Controller
                
                 if($main == 'Start')
                 { // start button clicked code starts
+                     // dd($request);
                       $gas_read_start = $machine_gas_start=0;
                       $machine_start = $start_time = $machine_stop ="00:00:00";
                       $machine_gas_stop = $total_qty = $rod1 = $rod2 =$rod3 = $rod4 = 0;
