@@ -50,31 +50,51 @@
                 <th>Alarm Name</th>
                 <th>Param 1</th>
                 <th>Param 2</th>
-                <th>Alarm Message</th>
+                
                 </tr>
                 
         </thead>
         <tbody>
-        <?php foreach($list_data AS $key => $value){
+        <?php 
+        $index  = 0;
+        foreach($list_data AS $key => $value)
+        {
+               $index = $index +1; 
                $fetched_alarmid             = $list_data[$key]->id;
                $fetched_process_name        = $list_data[$key]->process_name;
                $fetched_process_alarm_name  = $list_data[$key]->process_alarm_name;
                $fetched_param1              = $list_data[$key]->param1;
+               if($fetched_param1 == '')
+               {
+                $fetched_param1 = 'NA';
+               }
                $fetched_param2              = $list_data[$key]->param2; //
+               if($fetched_param2 == '')
+               {
+                $fetched_param2 = 'NA';
+               }
                $fetched_alarm_msg           = $list_data[$key]->alarm_msg;
               ?>
                 <tr>
                     <td><?php echo $fetched_alarmid; ?></td>
                     <td><?php echo $fetched_process_name; ?></td>
                     <td><?php echo $fetched_process_alarm_name; ?></td>
-                    <td><?php echo $fetched_param1; ?></td>
-                    <td><?php echo $fetched_param2; ?></td>
-                    <td><?php echo $fetched_alarm_msg; ?></td>
+                    <td>
+                        <input type='hidden' name='alarmidArr[<?php echo $index;?>]' value='<?php echo $fetched_alarmid; ?>' />
+                        <input type='text' name="param1[<?php echo $index;?>]" id='param1<?php echo $index;?>' <?php if ($fetched_param1 == 'NA') { ?>readOnly <?php } ?> <?php if ($fetched_param1 != 'NA') { ?>required <?php } ?> value='<?php echo $fetched_param1; ?>' class='form-control input-sm' />
+                    </td>
+                    <td><input type='text' name="param2[<?php echo $index;?>]" id='param2<?php echo $index;?>' <?php if ($fetched_param2 == 'NA') { ?>readOnly <?php } ?> <?php if ($fetched_param1 != 'NA') { ?>required <?php } ?> value='<?php echo $fetched_param2; ?>' class='form-control input-sm' /></td>
+                    
                 </tr>
 
         <?php } ?>    
         </tbody>
-        </table>  
+        </table> 
+        
+</div>
+<div>
+<input type="submit" id="submit" name='submit' class="btn btn-primary save"  value='Save'  onclick="return validateSetVal();">
+</div>      
 
 </center>
 </form>
