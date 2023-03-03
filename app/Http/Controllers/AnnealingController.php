@@ -3341,3 +3341,5 @@ public function profile_data(request $request)
       //end display data format
  }//end profile data function
 }//end controller
+
+?>

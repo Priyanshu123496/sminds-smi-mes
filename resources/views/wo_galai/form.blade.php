@@ -36,7 +36,7 @@
 							 </datalist>
 						 </td>
 							 <td>
-			 					<input list="compo<?php echo $index;?>" name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo form-control input-sm" onchange="getautobatch(this)" style="width:100%;" required>
+			 					<input list="compo<?php echo $index;?>" name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo form-control input-sm" onchange="getautobatch(this)" style="width:100%;" required readOnly>
 			 					<datalist name='compo<?php echo $index;?>' id='compo<?php echo$index;?>'>
 			 					@foreach($work_order_composition as $work_order)
 			 					<option value='{{$work_order->Composition}}'>{{$work_order->Composition}}</option>

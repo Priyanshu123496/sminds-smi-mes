@@ -122,17 +122,18 @@
                                 }
 
                             }
-                      elseif($al_id >=17 && $al_id <=24)
+                      /* elseif($al_id >=17 && $al_id <=24)
                             {
                                $alarm_msg_str = "जावक (लाइन ". $lineno.") पानी का टेम्प्रेचर ".$al_param2." से ज्यादा है। ";
-                            }
+                            } */
                       elseif($al_id == 25)
                             {
                               $alarm_msg_str = "आवक पानी का पानी के टेम्प्रेचर  रेंज (".$al_param1." और ".$al_param2.") से बाहर है। ";
                             }
                       elseif($al_id == 26)
                                   {
-                                      $alarm_msg_str =  "गलाइ के सेट टेम्प्रेचर की एंट्री गलत है ";
+                                    $trs_program_input = (float)$trs_program_input +  (float) $melting_sv_set_m_data[0]->set_value;
+                                    $alarm_msg_str =  "गलाइ के सेट टेम्प्रेचर की एंट्री गलत है ";
                                   }
                       elseif($al_id == 27)
                                   {
@@ -192,7 +193,7 @@
                       <td style="font-size:13px; text-align:left;vertical-align:top;background:<?php echo $COLORCODE; ?>"  <?php if($COLORCODE == 'red') { ?>  title="<?php echo $alarm_msg_str;?>" <?php } ?> >
 
                         <?php
-                        echo $al_id; echo '&nbsp;&nbsp;';
+                        echo $al_id; echo '<br>';
 
 
                         if($COLORCODE == 'red' || $COLORCODE == 'orange') { ?>

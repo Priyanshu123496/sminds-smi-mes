@@ -124,9 +124,9 @@ error_reporting(0);
   @endphp
         @foreach($users as $user)
             <tr>
-
+                 <!-- {{ $sundry_debtor_data[$user->company_name - 1]->party_name }} -->
                 <td style="vertical-align: middle">{{ $user->name }}</td>
-                <td style="vertical-align: middle">{{ $sundry_debtor_data[$user->company_name - 1]->party_name }}</td>
+                <td style="vertical-align: middle">{{ $user->party_name }}</td>
                 <td style="vertical-align: middle">{{ $user->email }}</td>
                 <td style="vertical-align: middle">{{ $user->type }}</td>
                 <td style="vertical-align: middle;text-align:center;">
