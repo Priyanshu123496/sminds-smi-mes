@@ -27,6 +27,17 @@ class process_alarmsController extends Controller
             ->take(1)
             ->get();
 
+    $compo_data = DB::table('melting_batch_wt')
+            ->orderBy('melting_ba_wid' , 'DESC')
+            ->take(1)
+            ->get();
+
+   $melting_composition = $compo_data[0]->compo;
+
+   $melting_sv_set_m_data  =  DB::table('melting_sv_set_m')
+                     ->where('composition' , $melting_composition)
+                     ->get();       
+
 
 
      $alarms_process_data = DB::table('allprocess_alarms_m')
@@ -56,6 +67,7 @@ class process_alarmsController extends Controller
                     m.process_alarm_name ,  m.param1,
                     m.param2
      ) as b left outer join allprocess_alarms_trs  AS Ts on Ts.alarm_id= b.mid and b.mid1=Ts.id
+     where b.mid < 17 OR b.mid > 24
      Group by b.hindi_process_name , b.mid ,mprocess ,b.malarm , b.mparam1, b.mparam2, b.mid1,alarm_status,program_input
      ORDER BY b.mid";
 
@@ -64,9 +76,9 @@ class process_alarmsController extends Controller
 
 
     if ($request->isMethod('get'))
-     {
-        return view('process_alarms.index',compact('sql3', 'sql_casting_water_parameters' ,'alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
-     }
+     {        
+      return view('process_alarms.index',compact('melting_sv_set_m_data','sql3', 'sql_casting_water_parameters' ,'alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
+    }
     else
     {
 

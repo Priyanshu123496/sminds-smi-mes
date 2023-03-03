@@ -89,6 +89,10 @@
         <a class="nav-link"   href="{{ url ('/servo_programs/servo_load') }}">सर्वो लोड  (Servo Load)</a>
       </li>
 
+      <li class="nav-item">
+        <a class="nav-link"   href="{{ url ('/process_alarms/process_alarms_m') }}">अलार्म जानकारी   (Process Alarms)</a>
+      </li>
+
      
 
       <li class="nav-item dropdown">

@@ -88,6 +88,8 @@ class RegisterController extends Controller
         $User->type = $request->type;
         $User->company_name = $request->partyid;
         $User->save();
+
+
         if($request->type == 'customer')
         {
           DB::insert('insert into customerlogin (users_tbl_id,companyname,name,email,password)
@@ -99,7 +101,9 @@ class RegisterController extends Controller
 
     public function index(Request $request)
     {
-      $users = DB::table('users');
+      $users = DB::table('users')
+              ->leftjoin('sundry_debtors', 'sundry_debtors.id', '=', 'users.company_name')
+              ->select('users.*', 'sundry_debtors.party_name');
       $name = $request->searchname;
       $email = $request->searchemail;
       $type = $request->searchtype;
@@ -126,7 +130,7 @@ class RegisterController extends Controller
 
                   //print_r($user_data);
       $u_name = $request->searchtname;
-      $sundry_debtor_data = DB::table('sundry_debtors')
+      $sundry_debtor_data = DB::table('sundry_debtors')                          
                           ->orderBy('id')
                           ->get();
 
@@ -147,13 +151,18 @@ class RegisterController extends Controller
 
     public function update(Request $request, $id)//update records
     {
-      $user_data = DB::table('users')
+      $user_data = DB::table('users')                  
                   ->get();
+                  
       $sundry_debtor_data = DB::table('sundry_debtors')
                         ->orderBy('id')
                          ->get();
+      $party_qry_txt = "SELECT party_name FROM sundry_debtors WHERE id = (SELECT company_name FROM users WHERE id = ".$id.")";                 
+      $party_qry =  DB::select(DB::raw($party_qry_txt)); 
+      $fetched_party_name = $party_qry[0]->party_name; 
+                  
       if ($request->isMethod('get'))
-          return view('users.form',compact('sundry_debtor_data','user_data'),['user' =>User::find($id)]);
+          return view('users.form',compact('fetched_party_name','sundry_debtor_data','user_data'),['user' =>User::find($id)]);
       else {
           $User = User::find($id);
           $User->name = $request->name;
@@ -161,6 +170,7 @@ class RegisterController extends Controller
           $User->password = Hash::make($request->password);
           $User->type = $request->type;
           $User->company_name = $request->partyid;
+          $User->save();
         //  print_r($sundry_debtor_data);
           for($i= 0;$i < count($sundry_debtor_data); $i++)
           {
@@ -174,11 +184,11 @@ class RegisterController extends Controller
              $party_flag = 0;
             }
           }
-          if($party_flag == 0 && $request->companyname != '')
+           if($party_flag == 0 && $request->companyname != '')
           {
            return redirect()->back()->with('alert', 'Deleted!');
           }
-          else
+          else 
           {
             $User->save();
             DB::table('customerlogin')

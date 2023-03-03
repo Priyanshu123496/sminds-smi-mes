@@ -21,10 +21,10 @@ $(document).on('submit', 'form#frm', function (event) {
                     $('input[name=' + control + ']').addClass('is-invalid');
                     $('#error-' + control).html(data.errors[control]);
                 }
-            } else {
-                $('#modalForm').modal('hide');
+            } else {               
                 ajaxLoad(data.redirect_url);
                 location. reload(true);
+                $('#modalForm').modal('hide');
             }
         },
         error: function (xhr, textStatus, errorThrown) {
@@ -55,14 +55,18 @@ function ajaxDelete(filename, token, content) {
         data: {_method: 'DELETE', _token: token},
         url: filename,
         success: function (data) {
-            $('#modalDelete').modal('hide');            
+            //$('#modalDelete').modal('hide');            
             $("#" + content).html(data);
-            $('#modalForm').modal('hide');
-            //ajaxLoad(data.redirect_url);
+            //$('#modalForm').modal('hide');
+            ajaxLoad(data.redirect_url);   
             location.reload(true);
+            $('#modalDelete').modal('hide');
+            $('#modalForm').modal('hide'); 
+           
+           
         },
         error: function (xhr, status, error) {
-           // alert(xhr.responseText);
+            alert(xhr.responseText);
         }
     });
 }
