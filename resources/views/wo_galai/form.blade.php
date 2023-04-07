@@ -52,7 +52,7 @@
 							</td>
 							<td>
 							<!--  old code commented by anjali omkar:24/01/2021: jira task 46 -->
-	            <!--   <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''> --> 
+	            <!--   <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''> -->
 	            </td>
 						 </tr>
 	          </tbody>
@@ -60,7 +60,7 @@
 						<!-- // code added by anjali omkar:24/01/2021: jira task 46 starts here  -->
 						<input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
 						<!-- // code added by anjali omkar:24/01/2021: jira task 46 ends here  -->
-					
+
 
 						<div class="form-group">
 						  <label class="col-md-4 control-label"></label>
@@ -83,7 +83,7 @@
 	function validatewo_galai()
 	{
 	  var index = document.getElementById("myTable").rows.length;
-           
+
 	  var temp =  $(".post_row_count").val(index);
 
 	  //alert(index);
@@ -116,14 +116,14 @@
 
     var item_array = <?php echo $work_order_composition;?>;
 	var wo_array   = <?php echo $work_orders;?>;
-	
+
 	function insertRow()
     {
       flag_sub = 0;
       var index = document.getElementById("myTable").rows.length;
       var x     = document.getElementById("myTable").rows[index - 1].cells;
       var row   = $(x).closest('tr');
-      
+
 	  $(".post_row_count").val(index);
 			if(index > 1 && (row.find('.w_id').val() == ''))
       {
@@ -143,7 +143,7 @@
      else
      {
       	var markup = "<tr class='success'><td><input onfocus='this.select();' list='w_id"+index+"' name='w_id"+index+"' id='work_id"+index+"' style='width:100%' class='w_id form-control input-sm' onchange='validwo(this);' autofocus required><datalist id='w_id"+index+"' name='w_id"+index+"'>";
-        
+
 		  for(i = 0; i < wo_array.length; i++)
          {
 		  var wo = wo_array[i].id;
@@ -250,6 +250,8 @@ function validwo(woobject)
 
 	}
 }
+
+
 </script>
 <script>
 var validation_batch_array = [];
@@ -270,16 +272,18 @@ function getautobatch(compoobject)
 	var duplibatch = 0;//flag for duplicate batch number not allow
 	var markup = '';
 	document.getElementById("sample_no"+current_row_no+"").innerHTML = '';
+  alert(lastbatcharray.length);
 	for(var i = 0; i < lastbatcharray.length; i++)
 	{
 			//batchlength is a total number of value in batch datalist
 			var batchlength = document.getElementById("sample_no"+current_row_no+"").options.length;
-			if(composition_name == lastbatcharray[i].compo)//matching current composition to all melting record's composition
+			//if(composition_name == lastbatcharray[i].compo)//matching current composition to all melting record's composition
+        if(composition_name == lastbatcharray[i].Grade)
 				{
 				//for loop for not allow duplicate batch number in option value
 				for(var dupli = 0; dupli < batchlength; dupli++)
 				{
-					if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].batch_no)
+					if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].id)
 					{
 						duplibatch = 1;//flag became 1 if batch number already present in previously
 						break;
@@ -295,8 +299,8 @@ function getautobatch(compoobject)
 					{
             //alert(lastbatcharray[i].Batch_No);
             //alert(lastbatcharray[i].Grade);
-						validation_batch_array.push(lastbatcharray[i].batch_no);
-						markup +=  '<option value="'+lastbatcharray[i].batch_no+'" />'; //combined option values
+						validation_batch_array.push(lastbatcharray[i].id); // change batch no to casting id.
+						markup +=  '<option value="'+lastbatcharray[i].id+'" />'; //combined option values
 						var my_list=document.getElementById("sample_no"+current_row_no+"");//finding id of batch
 						 my_list.innerHTML = markup;//APPENDING DATA INTO DATALIST OGF BATCH
 					}

@@ -64,10 +64,16 @@ class spectro_reportController extends Controller
                   ->where('batch_no',0)
                   ->groupBy('Composition')
                   ->get();
-      $batch_array  = DB::table('spectro_report')
-                    ->orderBy('Spectro_id', 'desc')
-                    ->select('batch_no','compo')
-                    ->get();
+      // $batch_array  = DB::table('spectro_report')
+      //               ->orderBy('Spectro_id', 'desc')
+      //               ->select('batch_no','compo')
+      //               ->get();
+
+      $batch_array =  DB::table('melting')
+                      ->orderBy('id','DESC')
+                      ->select('id','Grade')
+                      ->get();
+
     //print_r($key);
 
 
@@ -96,31 +102,49 @@ class spectro_reportController extends Controller
                       $batchid="sample_no";
                       $batchid.= $i;
 
+                      $fetch_batch_no = DB::table('melting')
+                                        ->where('id', $request->$batchid)
+                                        ->get();
+
                       $spectro = DB::table('spectro_report')
-                      ->where('batch_no', $request->$batchid)
+                      //->where('batch_no', $request->$batchid)
+                      ->where('batch_no', $fetch_batch_no[0]->Batch_No)
                       ->where('compo',$request->$compoid)
                       ->orderBy('Spectro_id', 'desc')
                       ->get();
-                       
-                       
+
+
                         if(count($spectro) > 0 )
                         {
-                          $spectro_id = $spectro[0]->Spectro_id;
+                            $spectro_id = $spectro[0]->Spectro_id;
+
+                            DB::table('work_orders')
+                              ->where('id',$request->$woid)
+                              ->update([
+                                    'batch_no' => $spectro_id
+                                   ]);
                         }
-                        DB::table('work_orders')
-                          ->where('id',$request->$woid)
-                          ->update([
-                                'batch_no' => $spectro_id
-                               ]);
-                               /*if($nwo[$i] == "")
-                               {
-                                 break;
-                               }*/
-                     
-     
+                        else
+                        {
+                                $max_spectro_data = DB::table('spectro_report')
+                                ->where('compo',$request->$compoid)
+                                ->orderBy('Spectro_id', 'desc')
+                                ->take(1)
+                                ->get();
+                                $spectro_id = $max_spectro_data[0]->Spectro_id;
+
+                                DB::table('work_orders')
+                                  ->where('id',$request->$woid)
+                                  ->update([
+                                        'batch_no' => $spectro_id
+                                       ]);
+                        }
+                               
+
+
 
                  } // code ends here
-              
+
               /* $i=1;  // old code commented by anjali omkar:24/01/2021: jira task 46
                while(1)
                {

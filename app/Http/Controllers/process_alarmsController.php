@@ -17,6 +17,12 @@ class process_alarmsController extends Controller
    public function index(request $request)
    {
     $pending_mso = 0;
+    header("refresh: 60");
+
+    $Melting_SV_max_data = DB::table('melting_temperature_data')
+                            ->orderBy('id', 'DESC')
+                            ->take(1)
+                            ->get();
 
     $sql_casting_water_parameters =  DB::table('melting_water_data_5sec')
                                       ->orderBy('TIME_WD' , 'DESC')
@@ -36,7 +42,7 @@ class process_alarmsController extends Controller
 
    $melting_sv_set_m_data  =  DB::table('melting_sv_set_m')
                      ->where('composition' , $melting_composition)
-                     ->get();       
+                     ->get();
 
 
 
@@ -76,8 +82,8 @@ class process_alarmsController extends Controller
 
 
     if ($request->isMethod('get'))
-     {        
-      return view('process_alarms.index',compact('melting_sv_set_m_data','sql3', 'sql_casting_water_parameters' ,'alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
+     {
+      return view('process_alarms.index',compact('Melting_SV_max_data','melting_sv_set_m_data','sql3', 'sql_casting_water_parameters' ,'alarms_process_data','pending_mso'  , 'alarms_mrs_data'));
     }
     else
     {
@@ -150,7 +156,7 @@ class process_alarmsController extends Controller
                                  ->update(['param2' => $param2 ]);
                      }
 
-                }      
+                }
                 return \App::make('redirect')->back();
 
            }
@@ -161,9 +167,9 @@ class process_alarmsController extends Controller
                             ->where('process_name', $Process_Name)
                             ->get();
             return view('process_alarms.process_alarms_m',compact('process_data' , 'pending_mso' , 'list_data','Process_Name'));
- 
+
            }
-          
+
          }
 
    }

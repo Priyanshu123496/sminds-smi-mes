@@ -520,6 +520,21 @@ function consolidate(){
 
                   }
 
+                  else if(row.find('.newWOSizetype').val() == '' || row.find('.newWOSizetype').val() <=0)
+                       {
+                         var newLine = "\r\n";
+                         var message = "Please enter work order size type";
+                         message += newLine;
+                         message += " कृपया वर्क आर्डर साइज टाइप एंटर करे";
+                         alert(message);
+
+                         row.find('.newWOSizetype').focus();
+                         row.find('.newWOSizetype').val('');
+                         invalidata++;
+                         return false;
+                       }
+
+
 
               else if(row.find('.inletwiresize').val() == '' || row.find('.inletwiresize').val() <=0)
                         {
@@ -535,6 +550,21 @@ function consolidate(){
                           invalidata++;
                           return false;
                         }
+
+              else if(row.find('.diesizetype').val() == '' || row.find('.diesizetype').val() <=0)
+                             {
+                               var newLine = "\r\n";
+                               var message = "Please enter die size type";
+                               message += newLine;
+                               message += " कृपया  डाई साइज  टाइप एंटर करे";
+                               alert(message);
+
+                               row.find('.diesizetype').focus();
+                               row.find('.diesizetype').val('');
+                               invalidata++;
+                               return false;
+                             }
+
               else if(row.find('.diesize').val() == 0 || row.find('.diesize').val() == 0.00 || row.find('.diesize').val() == '')
                               {
                                   //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
@@ -800,6 +830,21 @@ function showsize(wonum, index)
                    invalidata = 1;
 
                  }
+
+            else if(row.find('.newWOSizetype').val() == '' || row.find('.newWOSizetype').val() <=0)
+                      {
+                        var newLine = "\r\n";
+                        var message = "Please enter work order size type";
+                        message += newLine;
+                        message += " कृपया वर्क आर्डर साइज टाइप एंटर करे";
+                        alert(message);
+
+                        row.find('.newWOSizetype').focus();
+                        row.find('.newWOSizetype').val('');
+                        invalidata++;
+                        return false;
+                      }
+
              else if (row.find('.inletwiresize').val() == '' || row.find('.inletwiresize').val() <=0)
                         {
                           //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
@@ -815,6 +860,22 @@ function showsize(wonum, index)
                                  row.find('.inletwiresize').val('');
                                  invalidata = 1;
                         }
+
+            else if(row.find('.diesizetype').val() == '' || row.find('.diesizetype').val() <=0)
+                            {
+                                         var newLine = "\r\n";
+                                         var message = "Please enter die size type";
+                                         message += newLine;
+                                         message += " कृपया  डाई साइज  टाइप एंटर करे";
+                                         alert(message);
+
+                                         row.find('.diesizetype').focus();
+                                         row.find('.diesizetype').val('');
+                                         invalidata++;
+                                         return false;
+                              }
+
+
              else if(row.find('.diesize').val() == 0 || row.find('.diesize').val() == 0.00 || row.find('.diesize').val() == '')
                               {
                                   //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
@@ -875,6 +936,7 @@ function showsize(wonum, index)
                                   }
 
                         markup += "</select><input type='hidden' name='WO_diesize["+index+"]' id='WO_diesize["+index+"]'/>";
+
                         markup += "</td>";
 
                         markup += "<td style='width:70px'>";
@@ -893,13 +955,30 @@ function showsize(wonum, index)
                         markup += "<input type='text' readonly='true' style='width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm'  id='composition"+index+"' name='composition["+index+"]' />";
                         markup += "</td>";
 
-                        markup += "<td style='width:70px'><input type='text' readonly='true' style='width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  /></td>";
+                        markup += "<td style='width:70px;'><input type='text' readonly='true' style='display:inline;width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  />";
+
+                        markup += "&nbsp;&nbsp;&nbsp;&nbsp;<select style='width:70px;display:inline;' class='newWOSizetype form-control input-sm' name='newWOSizetype["+index+"]' id='newWOSizetype["+index+"]'  >";
+                        markup += "<option value=''>Select</option>";
+                        markup += "<option value='TH'>TH</option>";
+                        markup += "<option value='MM'>MM</option>";
+                        markup += "</select>";
+
+                        markup +="</td>";
 
 
 
                         markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='inletwiresize form-control input-sm '   name='inletwiresize["+index+"]' id='inletwiresize"+index+"'   /></td>";
 
-                        markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='diesize form-control input-sm '  name='diesize["+index+"]'  id='diesize"+index+"' onchange='compare_wofinalsize(this, "+index+");'/></td>";
+                        markup += "<td style='width:70px'>";
+
+                        markup += "<select style='width:70px;display:inline;' class='diesizetype form-control input-sm' name='diesizetype["+index+"]' id='diesizetype["+index+"]'  >";
+                        markup += "<option value=''>Select</option>";
+                        markup += "<option value='TH'>TH</option>";
+                        markup += "<option value='MM'>MM</option>";
+                        markup += "</select>";
+
+
+                        markup +="&nbsp;&nbsp;<input type='number' style='width:70px;display:inline;' step='any' class='diesize form-control input-sm '  name='diesize["+index+"]'  id='diesize"+index+"' onchange='compare_wofinalsize(this, "+index+");'/></td>";
 
                         markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='WT form-control input-sm '  name='WT["+index+"]' id='WT["+index+"]'  /></td>";
 
@@ -919,7 +998,10 @@ function showsize(wonum, index)
 
 function compare_wofinalsize(diesize , indexval) //this, "+index+"
 {
-  var diesizeval    = diesize.value;
+  var diesizeval          = diesize.value;
+
+
+
 
   if(diesizeval == '')
   {
@@ -938,8 +1020,36 @@ function compare_wofinalsize(diesize , indexval) //this, "+index+"
   diesizeTxt = "diesize" + indexval;
 
   //alert(diesizeval);
+  var diesizetypectrlid   = "diesizetype" + indexval;
+  var wosizetypectrlid    = "newWOSizetype" + indexval ;
 
-  if((parseFloat(diesizeval) >= 0 &&  parseFloat(finalsizeval) > 0) && ((parseFloat(diesizeval) < parseFloat(finalsizeval))))
+  var diesizetype = document.getElementById(diesizetypectrlid).value;
+  var wosizetype  = document.getElementById(wosizetypectrlid).value;
+
+  if(wosizetype == 'MM')
+  {
+    var vSIZEMM =  finalsizeval;
+    var vSIZETH =  vSIZEMM * 39.3700787402;
+    vSIZETH  =  round(vSIZETH , 2);
+  }
+  else
+  {
+    vSIZETH  =  finalsizeval;
+  }
+  if(diesizetype == 'MM')
+  {
+    var dSIZEMM =  diesizeval;
+    var dSIZETH =  dSIZEMM * 39.3700787402;
+    dSIZETH  =  round(dSIZETH , 2);
+  }
+  else
+  {
+    dSIZETH =  diesizeval;
+  }
+
+
+  if((parseFloat(dSIZETH) >= 0 &&  parseFloat(vSIZETH) > 0) && ((parseFloat(dSIZETH) < parseFloat(vSIZETH))))
+  //if((parseFloat(diesizeval) >= 0 &&  parseFloat(finalsizeval) > 0) && ((parseFloat(diesizeval) < parseFloat(finalsizeval))))
   {
     //alert('in');
     alert('Die Size value must be equal to or larger than work order final size (' + finalsizeval + ') value');

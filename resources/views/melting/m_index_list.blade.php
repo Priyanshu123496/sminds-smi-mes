@@ -52,7 +52,7 @@ th{
 
         <thead>
                 <th>Date</th>
-               
+
                 <th>Melting Batch No</th>
                 <th>Melting Composition</th>
                 <th>Brass Weight</th>
@@ -64,20 +64,36 @@ th{
         <tbody>
         <?php
                if(count($sv_qry) > 0) {
+                  $copper_total = 0 ; $zinc_total = 0; $ftotal = 0;
                foreach($sv_qry as  $key => $value) { ?>
                <tr>
                    <td><?php echo date('d-m-Y H:i:s' , strtotime($sv_qry[$key]->time_m)); ?></td>
-                  
+
                    <td><?php echo $sv_qry[$key]->melting_batch_no; ?></td>
                    <td><?php echo $sv_qry[$key]->melting_compo ;?></td>
-                   <td><?php echo $sv_qry[$key]->brass_wt; ?></td>	
+                   <td><?php echo $sv_qry[$key]->brass_wt; ?></td>
                    <td><?php echo $sv_qry[$key]->brass_compo; ?></td>
+
                    <td><?php echo $sv_qry[$key]->zinc_wt; ?></td>
                    <td><?php echo $sv_qry[$key]->copper_wt; ?></td>
                    <td><?php echo $sv_qry[$key]->brass_wt + $sv_qry[$key]->zinc_wt + $sv_qry[$key]->copper_wt; ?></td>
 
                </tr>
-               <?php }
+
+               <?php
+                $zinc_total   = $zinc_total + $sv_qry[$key]->zinc_wt ;
+                $copper_total = $copper_total + $sv_qry[$key]->copper_wt;
+                $ftotal       = $ftotal +  $sv_qry[$key]->brass_wt + $sv_qry[$key]->zinc_wt + $sv_qry[$key]->copper_wt;
+
+               }
+               ?>
+               <tr>
+                 <td colspan="5" style='text-align:left'>Total</td>
+                 <td><?php echo $zinc_total ; ?></td>
+                 <td><?php echo $copper_total ;?></td>
+                 <td><?php echo $ftotal ; ?></td>
+               </tr>
+               <?php
                }
                else
                {
@@ -86,7 +102,7 @@ th{
                         <td colspan='7' style='text-align:center'><font style='color:red'>No Records found!</font></td>
                     </tr>
                    <?php
-               } 
+               }
 
                ?>
 

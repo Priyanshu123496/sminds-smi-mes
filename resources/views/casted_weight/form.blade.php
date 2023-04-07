@@ -22,31 +22,42 @@ body{
 <div style="float:left;width:200px; height:100%;backgrund:pink;border:0">
 	<form method="post" action="{{action('uts_testController@casted_create')}}" name="myForm" id="myForm" >
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
-	
+
 	<table style="width:90%; height:80%; font-size:80%;border:0">
-	
+
 	<tr>
 	<td><p style="width:200px; font-size:30;">Casting No धलाई </p></td>
 	<td><select name="melting_id" id="melting_id" style="width:150px; font-size:24; height:100px;" onclick="showUser(this);" onchange="showUser(this);getcoilnumber(this.value);" required >
-    <?php 
+    <?php
 	       foreach($melting_batch_last as $key => $value) /* Added by Anjali Omkar : 5/5/2022 :SMI-134 : display records using loop */
 		         {  ?>
 		   				<option value="<?php echo $melting_batch_last[$key]->id; ?>"   ><?php echo $melting_batch_last[$key]->id ?></option>
            <?php } ?>
-    
+
 
 
     </select><br><br></td>
 	</tr>
-	
+
 	<tr>
-	<td><p style="width:200px; font-size:30;">Dc No. <br>डाइ कुलर</p></td>
-	<td><select name="dc_id" style="width:150px; font-size:24; height:100px;" required >
+	<td><p style="width:200px; font-size:30;">Coiler No. <br>कॉयलर नं.</p></td>
+	<!-- <td><select name="dc_id" style="width:150px; font-size:24; height:100px;" required >
 	<option value="">Select DC</option>
 		@foreach($dc_data_list as $die_cooler)
 		<option value="{{ $die_cooler->dc_no}}">{{ $die_cooler->dc_no }}</option>
 		@endforeach
-	</select><br><br></td>
+	</select><br><br></td> -->
+	<td><select name="coiler_no" id="coiler_no" style="width:150px; font-size:24; height:100px;" required>
+  <option value="">Select Coiler No.</option>
+	<option value="1">1</option>
+	<option value="2">2</option>
+	<option value="3">3</option>
+	<option value="4">4</option>
+	<option value="5">5</option>
+	<option value="6">6</option>
+	<option value="7">7</option>
+	<option value="8">8</option>
+	</select></td>
 	</tr>
 
 	<tr>
@@ -64,7 +75,7 @@ body{
                             <option value='2'>2</option>
                             <option value='4'>4</option>
                             <option value='5'>5</option>
-    </select>    
+    </select>
 	</td>
 	</tr>
 
@@ -105,7 +116,7 @@ showUser(document.getElementById('melting_id'));
 getcoilnumber(document.getElementById('melting_id').value);
 }); */
 
-//Anjali Omkar : 13/09/2022 :SMI-134 - display coil number of selected casting number 
+//Anjali Omkar : 13/09/2022 :SMI-134 - display coil number of selected casting number
 //jquery code not working changed to js code
 
 window.addEventListener('load', (event) => {
@@ -135,12 +146,12 @@ function getcoilnumber(CastingNo)
 		if (this.readyState==4 && this.status==200) {
 			//alert(this.responseText);
 		document.getElementById("coil_id").value = this.responseText;
-		document.getElementById("coil_id").max = this.responseText;   
+		document.getElementById("coil_id").max = this.responseText;
 		}
 	}
 	xmlhttp.open("GET", "casted_weight/getcoilnumber?q=" + CastingNo ,true);
 	xmlhttp.send();
-}	
+}
 
 //==============================================================================================
 
@@ -174,7 +185,7 @@ function getcoilnumber(CastingNo)
 <script type="text/javascript">
 function weight(x , deviceid)
 {
-	//05/04/2022 Anjali Omkar: SMI-134 : commented old weight feyching code 
+	//05/04/2022 Anjali Omkar: SMI-134 : commented old weight feyching code
 
 						/* $.get('casted_weight/pytn_wht', function(data)
 							{
@@ -226,7 +237,7 @@ if(deviceid == 2) //uts_testController - pytnweight_2 function
 						x.value = data ;
 
 						}
-                });                                 
+                });
 
 
      }
@@ -258,7 +269,7 @@ if(deviceid == 2) //uts_testController - pytnweight_2 function
 															 }
 
                           });
-     }   
+     }
   if(deviceid == 5) //uts_testController - pytnweight function
      {
         $.get('melting/m_index/pytn_wht', function(data)
@@ -280,6 +291,6 @@ if(deviceid == 2) //uts_testController - pytnweight_2 function
 								  x.value = data ;
 								}
                           });
-     }   
+     }
 }
 </script>

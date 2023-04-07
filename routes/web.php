@@ -54,6 +54,11 @@ Route::group(['middleware' => ['auth']], function ()
           Route::delete('delete/{id}', 'size_listController@delete')->middleware(['AdminAnalyst']);
          });
 
+         //Anjali Omkar 31-02-23 : Route for cctv footage Screen
+        Route::group(['prefix' =>'cctv_footages'],function () {
+            Route::match(['get', 'post'],'/', 'cctv_footagesController@index');
+        });
+
           Route::group(['prefix' =>'composition'], function () {
           Route::get('/', 'compositionController@index')->middleware(['AdminAnalyst']);
           Route::match(['get', 'post'], 'create', 'compositionController@create')->middleware(['AdminAnalyst']);
@@ -134,7 +139,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'net_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@create')->middleware('Permission');
           Route::get('pytn_wht', 'uts_testController@pytnweight_2')->middleware('Permission');
-          Route::get('net_wht', 'uts_testController@netwt')->middleware('Permission'); 
+          Route::get('net_wht', 'uts_testController@netwt')->middleware('Permission');
           Route::get('getbundlenumber', 'uts_testController@getbundlenumber')->middleware('Permission');
 
           });
@@ -142,7 +147,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'casted_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@casted_create');
           Route::get('pytn_wht', 'uts_testController@casted_pytnweight_4');
-          Route::get('net_wht', 'uts_testController@casted_netwt'); 
+          Route::get('net_wht', 'uts_testController@casted_netwt');
           Route::get('getcoilnumber', 'uts_testController@getcoilnumber');
           });
 
@@ -203,39 +208,39 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'batch_melting_data_analysis', 'meltingController@batch_melting_data_analysis')->middleware('Analyst');
           Route::match(['get', 'post'], 'svpv_alarm_setack', 'meltingController@svpv_alarm_setack')->middleware('Analyst');
           Route::get('getBatchNos','meltingController@getBatchNos')->middleware('Permission')->middleware('Permission');
-        
-       
+
+
         });
 
           //Anjali omkar 20-04-22 :SMI-128 : Route for servo programs screen
           Route::group(['prefix' =>'servo_programs'], function () {
 		              Route::match(['get', 'post'],'/', 'servoprogramsController@servo_programs');
-                   //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen      
+                   //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen
                   Route::match(['get', 'post'],'servo_load', 'servoprogramsController@servo_load');
-                  //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load report screen 
+                  //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load report screen
                   Route::match(['get', 'post'],'servo_load_report', 'servoprogramsController@servo_load_report');
           });
 
-          //Anjali omkar 03-02-23:SMI-alarms-01 : Route for all process alarms trs 
+          //Anjali omkar 03-02-23:SMI-alarms-01 : Route for all process alarms trs
           Route::group(['prefix' =>'process_alarms'], function () {
             Route::match(['get', 'post'],'/', 'process_alarmsController@index');
-             //Anjali omkar : 08-06-22 :SMI-143 : Route for all process alarms masters      
+             //Anjali omkar : 08-06-22 :SMI-143 : Route for all process alarms masters
             Route::match(['get', 'post'],'process_alarms_m', 'process_alarmsController@process_alarms_m');
-           
+
     });
 
 
           //Anjali omkar 24-04-22:SMI-129 : Route for Melting energy meter Screen
           Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
-          
+
           //Anjali omkar 24-04-22:SMI-130 : Route for rate calculation Screen
           Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index')->middleware('Permission');
 
           //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen
           Route::group(['prefix' =>'weight_calibration'], function () {
             Route::match(['get', 'post'],'/', 'WeightCalibrationController@index');
-            
-            //Anjali omkar : 08-06-22 :SMI-144 : Route for weight_calibration report screen 
+
+            //Anjali omkar : 08-06-22 :SMI-144 : Route for weight_calibration report screen
             Route::match(['get', 'post'],'weight_calibration_report', 'WeightCalibrationController@weight_calibration_report');
           });
           //  Route::match(['get', 'post'], 'weight_calibration', 'WeightCalibrationController@index');
@@ -246,6 +251,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'],'/', 'DrawController@index');
           Route::match(['get','post'], 'Rolling', 'DrawController@rolling');
           Route::match(['get','post'],'Rollingdata', 'DrawController@getRollingdata');
+
           // commented by Anjali:21/12/2021:Draw Planning task:jira task:SMI ERP SMI-36
           // Route::match(['get', 'post'],'planning', 'DrawController@drawplanning');
 
@@ -258,7 +264,9 @@ Route::group(['middleware' => ['auth']], function ()
            Route::match(['get','post'],'GetDrawcomposition', 'DrawController@getdrawComposition');
            Route::match(['get','post'],'GetDrawinletwiresize', 'DrawController@getdrawinletwiresize');
            Route::match(['get','post'],'GetDrawDieSize', 'DrawController@getdrawdiesize');
-          
+           Route::match(['get','post'],'Castingid_data', 'DrawController@Castingid_data');
+           Route::match(['get','post'],'Coilno_data', 'DrawController@Coilno_data');
+
 
 
 
@@ -355,18 +363,18 @@ Route::group(['middleware' => ['auth']], function ()
         Route::match(['get','post'],'purchase_orders_update/{id}' , 'InwardController@purchase_orders_update')->middleware('Permission');
         Route::match(['get','post'],'GetPartyPurchaseOrders', 'InwardController@get_PartyPurchaseOrders');
         Route::match(['get','post'],'GetInwardGrossweight', 'InwardController@get_InwardGrossWeight');
-        Route::match(['get','post'],'getInwardSerialNo', 'InwardController@get_InwardSerialNo'); 
+        Route::match(['get','post'],'getInwardSerialNo', 'InwardController@get_InwardSerialNo');
         Route::get('NetWtdata', 'InwardController@netwtdata')->middleware('Permission')->middleware('Permission');
         Route::get('get_inv_porders','InwardController@get_inv_porders')->middleware('Permission')->middleware('Permission');
-        
-        Route::match(['get','post'],'getInwardNetWtSerialNo', 'InwardController@get_InwardNetwtSerialNo'); 
-        Route::match(['get','post'],'getctualGrossWt', 'InwardController@getctualGrossWt'); 
+
+        Route::match(['get','post'],'getInwardNetWtSerialNo', 'InwardController@get_InwardNetwtSerialNo');
+        Route::match(['get','post'],'getctualGrossWt', 'InwardController@getctualGrossWt');
         Route::get('get_InwardSerialNoWt', 'InwardController@get_InwardSerialNoWt')->middleware('Permission')->middleware('Permission');
         Route::match(['get','post'],'inwardlist', 'InwardController@inwardlist')->middleware('Permission');
         Route::match(['get','post'],'inwardupdate/{id}' , 'InwardController@inwardupdate')->middleware('Permission');
         Route::get('get_inpacklistdata','InwardController@netwtdone')->middleware('Permission')->middleware('Permission');
-        
-      
+
+
       });
       Route::group(['prefix' =>'party_package'], function () {
       Route::match(['get', 'post','delete'],'/', 'party_packageController@index')->middleware('Permission');
