@@ -142,19 +142,19 @@ class uts_testController extends Controller
                                           DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status)
                                                                         values(?,?,?,?)',[$w_id,$bundle_no,$wt,'no']);
                                            //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
-                                          
-                                           $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));  
+
+                                           $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
                                            $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
-                                           
+
                                            if($NoOfBundles == 1)
                                            {
                                                 DB::table('work_orders')
                                                 ->where('id', $w_id)
                                                 ->update([
                                                   'WO_process_status'=>'ready'
-                                                ]);  
+                                                ]);
                                            }
-                                             
+
 
                                         }
                                       }
@@ -167,19 +167,19 @@ class uts_testController extends Controller
                                             ->update([
                                                         'net_weight' => 'yes'
                                                     ]);
-                                                    
+
                                         //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
-                                          
-                                        $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));  
+
+                                        $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
                                         $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
-                                        
+
                                         if($NoOfBundles == 1)
                                         {
                                              DB::table('work_orders')
                                              ->where('id', $w_id)
                                              ->update([
                                                'WO_process_status'=>'ready'
-                                             ]);  
+                                             ]);
                                         }
 
 
@@ -188,7 +188,7 @@ class uts_testController extends Controller
 
                                      }
                                }
-                               else 
+                               else
                                {
                                foreach($uts_tests AS $nkey => $nvalue)
                                {
@@ -208,11 +208,11 @@ class uts_testController extends Controller
                                    echo "<script>alert('Net WT cannot be changed since invoice has been made');</script>";
                                    $flag1=0;
                                  }
-                                 
+
                                }
 
-                               
-                               
+
+
 
                                $uts_tests=NULL;
                                if($flag1 != 0)
@@ -246,7 +246,7 @@ class uts_testController extends Controller
                                  }
                                }
                                 //Anjali Omkar : 28-05-2022 : SMI-140 :if no bundles are present for relevant wo then change its status to draw
-                                $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));  
+                                $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
                                 $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
                                 if($NoOfBundles <= 0)
                                 {
@@ -254,7 +254,7 @@ class uts_testController extends Controller
                                       ->where('id', $w_id)
                                       ->update([
                                         'WO_process_status'=>'draw'
-                                      ]);  
+                                      ]);
                                 }
 
 
@@ -279,8 +279,8 @@ class uts_testController extends Controller
                         ->get();
 
         echo $temp = count($uts_tests) + 1 ;
-        	
-    }    
+
+    }
 
     public function netwt(Request $request)// display all net weights records at right side
     {
@@ -406,10 +406,10 @@ public function getutsvalues(Request $request)//getting weight data from to weig
           		}
 
           	}
-          	$value1 = $j / 100;      
+          	$value1 = $j / 100;
 
            // $value1 = 622;
-            
+
           	echo $value1;
         }
 // weight functionality code end
@@ -449,7 +449,7 @@ public function pytnweight_2(Request $request)//getting weight data from to weig
       }
 
     }
-    $value1 = $j / 100;   
+    $value1 = $j / 100;
 
     //$value1 = 644;
     echo $value1;
@@ -496,10 +496,10 @@ public function casted_pytnweight_4(Request $request)//getting weight data from 
       $j = 0 ;
     }
 
-    $value1 = $j / 100;  
+    $value1 = $j / 100;
 
    // $value1 = 64199;
-    
+
     echo $value1;
 }
 // net weight functionality code end
@@ -1221,7 +1221,7 @@ public function grosswt(request $request)// display gross weight record after wo
       return redirect('/MasterRecord');
   }
 
-  
+
   //update master record
   public function mrupdate(Request $request,$id) // for updating the record
     {
@@ -1230,7 +1230,7 @@ public function grosswt(request $request)// display gross weight record after wo
       ->select('party_name', 'composition' , 'size')
       ->where('id','!=',$id)
       ->get();
-     
+
       $compo=DB::table('compositions')
              ->get();
       $p_name=DB::table('sundry_debtors')
@@ -1258,7 +1258,7 @@ public function grosswt(request $request)// display gross weight record after wo
             ->where('id','!=',$id)
             ->get();
 
-            if(count($chequduplicateqry) <= 0)   
+            if(count($chequduplicateqry) <= 0)
             {
                 $mst_rcd_uts = mst_rcd_uts::find($id);
                 $mst_rcd_uts->party_name = $request->party_name;
@@ -1275,12 +1275,12 @@ public function grosswt(request $request)// display gross weight record after wo
                     'redirect_url' => url('MasterRecord')
                 ]);
             }
-           
+
 
         }//end else
     }//end update master record
 
-    
+
 
 
     //add new record in master records
@@ -1304,13 +1304,13 @@ public function grosswt(request $request)// display gross weight record after wo
             return view('uts.master_form',compact('compo','sizelist','p_name','exi_data'));
         else
           {
-             //Anjali Omkar:16/12/2021:Added code for restricting duplicate combination of party, composition, size 
+             //Anjali Omkar:16/12/2021:Added code for restricting duplicate combination of party, composition, size
             $chequduplicateqry = DB::table('mst_rcd_uts')
                                   ->where('party_name',$request->party_name)
                                   ->where('composition', $request->composition)
                                   ->where('size', $request->size)
                                   ->get();
-            if(count($chequduplicateqry) <= 0)   
+            if(count($chequduplicateqry) <= 0)
             {
                     $mst_rcd_uts = new mst_rcd_uts();
                     $mst_rcd_uts->party_name = $request->party_name;
@@ -1404,7 +1404,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
     }//end uts record function
 
-    //Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number 
+    //Anjali Omkar : 5/5/2022 :SMI-134 - display coil number of selected casting number
     public function getcoilnumber(Request $request)
     {
       $q = intval($request->q);
@@ -1416,7 +1416,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
       echo $latest_coil_no = count($casted_weight_data) + 1;
 
-      
+
     }
 
     // 22042021 Priyanshu : creating following function for Casted material weighing through weighing scale
@@ -1469,14 +1469,14 @@ public function grosswt(request $request)// display gross weight record after wo
                               //  ->where('status', '=', 'started')
                               ->orderBy('id','dsc')
                               ->LIMIT(5)
-                              ->get();           
+                              ->get();
 
 
         //05/04/2022 Anjali Omkar: SMI-134 : check column melting.id instead of batch no
       /* $casted_weight_data = DB::table('casted_weight')
                     ->where('Melting_no', '=', $melting_batch_last[0]->batch_no )
                     ->get(); */
-                    
+
           $casted_weight_data = DB::table('casted_weight')
                     ->where('Melting_no', '=', $melting_batch_last[0]->id )
                     ->get();
@@ -1495,13 +1495,16 @@ public function grosswt(request $request)// display gross weight record after wo
         else {
                       $flag  = 1;
                       $flag1 = 1;
-                      
+
                       $melting_id = $request->melting_id;
-                      $dc_id      = $request->dc_id;
+                    //  $dc_id      = $request->dc_id;
                       $coil_id    = $request->coil_id;
                       $wt         = $request->wt;
 
                       $deviceid   = $request->deviceid; //05/04/2022 Anjali Omkar: SMI-134 : post value of Weighing Scale No
+
+                      $coiler_no = $request->coiler_no;
+
 
                      // $casted_wt_latest = '';
                       if($melting_id == 'no')
@@ -1517,7 +1520,7 @@ public function grosswt(request $request)// display gross weight record after wo
                                if(count($casted_wt_latest) > 0  )
                                {
 
-                               $flag=0;  
+                               $flag=0;
 
                                }
                                if($wt != 0)
@@ -1552,14 +1555,14 @@ public function grosswt(request $request)// display gross weight record after wo
 
                                \Artisan::call('cache:clear');
                                    return redirect()->back()->with('status','Cache Cleared!'); */
-                                   
-                                 
+
+
                                     //05/04/2022 Anjali Omkar: SMI-134 : if combination of Casting No & coil_no exists then update record else insert new.
                                    $casted_wt_latest = DB::table('casted_weight')
                                    ->where('melting_no', $melting_id)
                                    ->where('coil_no', $coil_id)
-                                   ->get();  
-                                   
+                                   ->get();
+
                                    $flag = 1;
 
                                    if(count($casted_wt_latest) > 0  )
@@ -1581,7 +1584,7 @@ public function grosswt(request $request)// display gross weight record after wo
                                         ->where('id', $melting_id)
                                         ->update([
                                               'Total_Kg_Casted'=> $Total_Kg_Casted
-                                              ]); */ 
+                                              ]); */
 
                                               DB::table('melting')
                                               ->where('id', $melting_id)
@@ -1590,8 +1593,8 @@ public function grosswt(request $request)// display gross weight record after wo
                                                     ]);
 
 
-                                    $flag=0;  
-                                    }  
+                                    $flag=0;
+                                    }
 
                                     if($flag == 0) // if record exists flag
                                     {
@@ -1599,45 +1602,45 @@ public function grosswt(request $request)// display gross weight record after wo
                                       ->where('melting_no', $melting_id)
                                       ->where('coil_no',$casted_wt_latest[0]->coil_no)
                                       ->update([
-                                               'coil_wt' => $wt , 'deviceid' => $deviceid
+                                               'coil_wt' => $wt , 'deviceid' => $deviceid , 'coiler_number' => $coiler_no
                                               ]);
                                     }
                                     else
                                     {
-                                      DB::insert('insert into casted_weight (melting_no,dc_no,coil_no, deviceid , coil_wt)
-                                                               values(?,?,?,?,?)',[$melting_id,$dc_id,$coil_id, $deviceid , $wt]);
-                                      
-                                       //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for new coil weight for relevant melting(casting) record                         
+                                      DB::insert('insert into casted_weight (melting_no,coiler_number,coil_no, deviceid , coil_wt)
+                                                               values(?,?,?,?,?)',[$melting_id,$coiler_no,$coil_id, $deviceid , $wt]);
+
+                                       //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for new coil weight for relevant melting(casting) record
                                       $sql_melting  = DB::table('melting')
                                                       ->where('id', $melting_id)
                                                       ->get();
-       
+
                                                $temp_Total_Kg_Casted =  $sql_melting[0]->Total_Kg_Casted;
-       
+
                                                $Total_Kg_Casted = $temp_Total_Kg_Casted  + $wt ;
-       
-       
+
+
                                                /* DB::table('melting')
                                                ->where('id', $melting_id)
                                                ->update([
                                                      'Total_Kg_Casted'=> $Total_Kg_Casted
-                                                     ]);    */     
-                                            
-                                            
+                                                     ]);    */
+
+
                                                DB::table('melting')
                                                ->where('id', $melting_id)
                                                ->update([
                                                         'Total_Kg_Casted_Manual'=> $Total_Kg_Casted
-                                                        ]);        
-                                                     
+                                                        ]);
+
                                     }
 
-                                    //return view('casted_weight.form', compact('casted_wt_latest' , 'sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no')); 
+                                    //return view('casted_weight.form', compact('casted_wt_latest' , 'sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no'));
 
                                     \Artisan::call('cache:clear');
                                      return redirect()->back()->with('status','Cache Cleared!');
-                           
-                           
+
+
                        }//end if
 
                     }//end else

@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('shopfloor.shopfloorhome')
 @section('section')
 <style>
   .order-card {
@@ -27,9 +27,10 @@
     -webkit-box-shadow: 0 1px 2.94px 0.06px rgba(4,26,55,0.16);
     box-shadow: 0 1px 2.94px 0.06px rgba(4,26,55,0.16);
     border: none;
-    height:120px;
+    height:140px;
     -webkit-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
+
 }
 
 .card .card-block {
@@ -67,7 +68,7 @@
 
 .button {
         animation: glowing 1300ms infinite;
-      }      
+      }
 </style>
 
 <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
@@ -83,9 +84,9 @@
 <center>
 
 <div class="container-fluid">
-<center><h1 style="font-size:2.5rem;margin:0px;padding:0px">Process Alarms </h1></center> 
-<table class="table-responsive table-bordered table-condensed" cellpadding="5" style="color:white;word-wrap:break-word;table-layout:fixed;padding:0px;margin:0px;vertical-align:top">
-    
+<center><h1 style="font-size:2.5rem;margin:0px;padding:0px">Process Alarms </h1></center>
+<table class="table-responsive table-bordered table-condensed" cellpadding="1" style="color:white;word-wrap:break-word;overflow-x:scroll; overflow-y: scroll ;padding:0px;margin:0px;vertical-align:top" cellspacing="1">
+
     <tbody>
 
     <?php foreach($alarms_process_data AS $key => $value){
@@ -198,7 +199,7 @@
                             }
                       elseif($al_id == 26)
                                   {
-                                    $trs_program_input = (float)$trs_program_input +  (float) $melting_sv_set_m_data[0]->set_value;
+                                    $trs_program_input = $Melting_SV_max_data[0]->MOLTEN_SV ;  //(float)$trs_program_input +  (float) $melting_sv_set_m_data[0]->set_value;
                                     $alarm_msg_str =  "गलाइ के सेट टेम्प्रेचर की एंट्री गलत है ";
                                   }
                       elseif($al_id == 27)
@@ -208,14 +209,17 @@
                       elseif($al_id == 28)
                                   {
                                   $alarm_msg_str =  "गलाइ नहीं हो रही है । ";
+                                  $trs_program_input = '';
                                   }
                       elseif($al_id == 29)
                                   {
                                   $alarm_msg_str =  "ढलाइ की एंट्री नहीं की है  । ";
+                                  $trs_program_input = '';
                                   }
                       elseif($al_id == 30)
                          {
                            $alarm_msg_str =  " ढलाइ की एंट्री बंद करना बाकी है  । ";
+                           $trs_program_input = '';
                          }
                       elseif($al_id == 31)
                             {
@@ -262,13 +266,13 @@
  -->
                       <td>
                       <div style="vertical-align:top">
-                                  <?php 
+                                  <?php
                                   if($COLORCODE == 'green'){
                                   ?>
                                   <div class="card bg-success order-card">
                                   <?php
                                    }
-                                  
+
                                   elseif($COLORCODE == 'orange'){
                                   ?>
                                   <div class="card bg-warning order-card">
@@ -313,17 +317,17 @@
                                          {
                                           $WATER_OUTLET_TEMPERATURE = $sql_casting_water_parameters[0]->WATER_OUTLET_TEMPERATURE_8;
                                          }
-                                     
+
 
 
                                     ?>
-                                  
+
 
 
                                       <div class="card-block" style="padding-bottom:0px;margin-bottom:0px">
                                           <h5 class="m-b-20 text-center">अलार्म न.<?php echo $al_id; ?></h5>
-                                          <h5 class="m-b-20">
-                                          <?php echo  $hindi_process_name; 
+                                          <h5 class="m-b-20" style="height:40px">
+                                          <?php echo  $hindi_process_name;
                                           if($al_id <= 8)
                                           {
                                             echo ':&nbsp;&nbsp; '.$WATER_OUTLET_TEMPERATURE;
@@ -332,19 +336,19 @@
                                           {
                                               echo ':&nbsp;&nbsp; '.$WATER_INLET_TEMPERATURE = $sql3[0]->WATER_INLET_TEMP_PV;
                                           }
-                                          
+
                                           ?>
-                                          </h6>
-                                          <h2 class="text-left">
-                                          <?php if($COLORCODE == 'red') { ?>  
-                                          <button class="btn-xs btn-danger button" style="border:white"><i class='fas fa-exclamation-triangle' style='font-size:20px;color:white'></i></button>
-                                          <?php } 
+                                        </h5>
+                                          <h3 class="text-left">
+                                          <?php if($COLORCODE == 'red') { ?>
+                                          <button class="btn-xs btn-danger button" type="submit" value='<?php echo $temp_trs_id; ?>'   name='submit[<?php echo $temp_trs_id; ?>]' id='submit<?php echo $temp_trs_id; ?>' onclick="return confirm('<?php echo $alarm_msg_str;?>')"  style="border:white"><i class='fas fa-exclamation-triangle' style='font-size:20px;color:white'></i></button>
+                                          <?php }
                                           else {
                                           ?>
                                           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                           <?php } ?>
                                           <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<?php if($COLORCODE == 'red' || $COLORCODE == 'orange') { echo $trs_program_input; }   else { echo 'Off' ; } ?></span></h2>
-                                          <?php 
+                                          <?php
                                           if($al_param1 == '')
                                           {
                                             $al_param1 = 'NA';
@@ -352,10 +356,10 @@
                                           if($al_param2 == '')
                                           {
                                             $al_param2 = 'NA';
-                                          }         
-                                          
+                                          }
+
                                           ?>
-                                          <h6 class="m-b-0"><?php 
+                                          <h6 class="m-b-0"><?php
                                           if($COLORCODE == 'red' || $COLORCODE == 'orange' ){
                                             echo 'ON' ;
                                           }
@@ -368,9 +372,9 @@
                                       </div>
                                   </div>
                               </div>
-                       
-                      
-                       
+
+
+
 
                     </td>
                         <?php

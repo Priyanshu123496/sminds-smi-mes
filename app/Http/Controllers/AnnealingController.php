@@ -85,13 +85,13 @@ class AnnealingController extends Controller
     //  $ANNEALING_PROFILE = $sql6[0]->ANNEALING_PROFILE;
 
      $new_annealing_profile_id = $annealing_data[0]->profile_id;
-     
+
 
      $fetch_annealing_profile = DB::table('annealing_profile_map')
-                                ->where('profile_id', $new_annealing_profile_id )  
+                                ->where('profile_id', $new_annealing_profile_id )
                                 ->get();
 
-     $ANNEALING_PROFILE  =  $fetch_annealing_profile[0]->hardness;                       
+     $ANNEALING_PROFILE  =  $fetch_annealing_profile[0]->hardness;
 
 
 
@@ -124,7 +124,7 @@ class AnnealingController extends Controller
     $numsarr =array();
     $Timearr = array();
 
-   
+
     $tempAnNo  =   $AllAnnealingNosArray[0]->An_no;
     $tempan_id =   $AllAnnealingNosArray[0]->an_id;
 
@@ -138,23 +138,23 @@ class AnnealingController extends Controller
                        ->where('id', $fetched_minid)
                        ->get();
 
-    $MinRecTime      =  $FetchMINRecTime[0]->TIME_MTD;            
+    $MinRecTime      =  $FetchMINRecTime[0]->TIME_MTD;
 
     $FetchMaxRecTime = DB::table('melting_temperature_data')
                        ->where('id', $fetched_maxid)
                        ->get();
-    $MaxRecTimeARR   =  $splitarr = explode(" ", $FetchMaxRecTime[0]->TIME_MTD); 
-    
+    $MaxRecTimeARR   =  $splitarr = explode(" ", $FetchMaxRecTime[0]->TIME_MTD);
+
     $MaxRecTime      =  $MaxRecTimeARR[1];
 
 
         $datetime1       = new DateTime($MinRecTime);
         $datetime2       = new DateTime($FetchMaxRecTime[0]->TIME_MTD);
         $interval        = $datetime1->diff($datetime2);
-        
+
         //print_r($interval);
           $days =  $interval->d;
-          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h;
           $mins =  $interval->i;
           if($days > 0)
           {
@@ -163,7 +163,7 @@ class AnnealingController extends Controller
           else
           {
             $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
-          }  
+          }
 
           $difference =  $timespan_txt ;
 
@@ -171,9 +171,9 @@ class AnnealingController extends Controller
 
     /* if($AllAnnealingNosArray[0]->Heat_on_Time !='' &&  $AllAnnealingNosArray[0]->Heat_off_Time !='')
     {
-       
+
         $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
-      
+
         if($coloncounter > 1)
         {
           $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time;
@@ -186,10 +186,10 @@ class AnnealingController extends Controller
         $datetime1       = new DateTime($AllAnnealingNosArray[0]->Heat_on_Time);
         $datetime2       = new DateTime($AllAnnealingNosArray[0]->Heat_off_Time);
         $interval        = $datetime1->diff($datetime2);
-        
+
         //print_r($interval);
           $days =  $interval->d;
-          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h;
           $mins =  $interval->i;
           if($days > 0)
           {
@@ -198,16 +198,16 @@ class AnnealingController extends Controller
           else
           {
             $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
-          }  
+          }
 
           $difference =  $timespan_txt ;
 
-        
+
     }
     else
     {
       $coloncounter = substr_count($AllAnnealingNosArray[0]->Heat_on_Time, ":");
-      
+
       if($coloncounter > 1)
       {
         $AllAnnealingNosArray[0]->Heat_on_Time = $AllAnnealingNosArray[0]->Heat_on_Time;
@@ -223,10 +223,10 @@ class AnnealingController extends Controller
         $datetime1       = new DateTime($Heat_on_Time);
         $datetime2       = new DateTime($Current_Rec_Time);
         $interval        = $datetime1->diff($datetime2);
-        
+
         //print_r($interval);
           $days =  $interval->d;
-          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h;
           $mins =  $interval->i;
           if($days > 0)
           {
@@ -235,13 +235,13 @@ class AnnealingController extends Controller
           else
           {
             $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
-          }  
+          }
 
           $difference =  $timespan_txt ;
 
-    
 
-     
+
+
     } */
 
     $TimeStampQry =  DB::table('melting_temperature_data')
@@ -273,15 +273,15 @@ class AnnealingController extends Controller
 
     foreach($AnnealingPVQry as $key => $value)
        {
-        
+
          $tempannealingvalsarr[] =   $value->ANNEALING_PV;
        }
 
-    foreach($TimeStampQry as $key => $value) 
+    foreach($TimeStampQry as $key => $value)
       {
         $splitarr = explode(" ", $value->TIME_MTD);
         $temp_timeframearr[] =  $splitarr[1];
-      }  
+      }
 
     $AnnealingPvarr[$tempAnNo] =  $tempannealingvalsarr;
 
@@ -294,7 +294,7 @@ class AnnealingController extends Controller
             else
             {
               $xaxisvals[] = $i;
-            }  
+            }
           }
 
 
@@ -609,11 +609,11 @@ public function melting_data_process(request $request)
 
       $Batch_No =  $sql_batchno[0]->id ;
       $textstatus = $sql_batchno[0]->status;
-      
+
       if($textstatus == 'started' || $textstatus == 'Started')
       {
          $CASTING_STATUS    =1;
-      } 
+      }
 
       $manual_casted_weight =  DB::table('casted_weight')
                               ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual'))
@@ -898,7 +898,7 @@ public function tgraph(request $request)
                         ->take(10)
                         ->get();
 
-                        
+
                       }
 
                       else if($fromdate =='' && $todate !='')
@@ -935,7 +935,7 @@ public function tgraph(request $request)
                      $i = 0;
                      $AnnealingPvarr = array();
                      $AnnealingSvarr = array();
-                    
+
 
                      $numsarr =array();
 
@@ -961,26 +961,26 @@ public function tgraph(request $request)
                         $MaxRecID        = DB::select(DB::raw("SELECT MAX(`id`) as 'MAXID' , MIN(id) AS 'MINID' FROM `melting_temperature_data` WHERE ANNEALING_ID =".$tempAnNo.""));
                         $fetched_maxid   = $MaxRecID[0]->MAXID;
                         $fetched_minid   = $MaxRecID[0]->MINID;
-                    
+
                         $FetchMINRecTime = DB::table('melting_temperature_data')
                                            ->where('id', $fetched_minid)
                                            ->get();
-                    
-                        $MinRecTime      =  $FetchMINRecTime[0]->TIME_MTD;            
-                    
+
+                        $MinRecTime      =  $FetchMINRecTime[0]->TIME_MTD;
+
                         $FetchMaxRecTime = DB::table('melting_temperature_data')
                                            ->where('id', $fetched_maxid)
                                            ->get();
-                        
-                    
-                    
+
+
+
                             $datetime1       = new DateTime($MinRecTime);
                             $datetime2       = new DateTime($FetchMaxRecTime[0]->TIME_MTD);
                             $interval        = $datetime1->diff($datetime2);
-                            
+
                             //print_r($interval);
                               $days =  $interval->d;
-                              $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+                              $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h;
                               $mins =  $interval->i;
                               if($days > 0)
                               {
@@ -989,23 +989,23 @@ public function tgraph(request $request)
                               else
                               {
                                 $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
-                              }  
-                    
+                              }
+
                               $difference =  $timespan_txt ;
-                    
-                    
-                        
+
+
+
                         ///t c c ends here
-                       
+
                         /* $datetime1       = new DateTime($AllAnnealingNosArray[$key]->Heat_on_Time);
                         $datetime2       = new DateTime($AllAnnealingNosArray[$key]->Heat_off_Time);
                         $interval        = $datetime1->diff($datetime2);
-                        
+
                         //print_r($interval);
                           $days =  $interval->d;
-                          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+                          $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h;
                           $mins =  $interval->i;
-                        
+
                           if($days > 0)
                           {
                             $timespan_txt    = $days.' day(s) '.$hrs.' hour(s) '.$mins.' minute(s)';
@@ -1022,7 +1022,7 @@ public function tgraph(request $request)
                           $difference = 'NA';
                         }  */
 
-                        $Timearr[$tempAnNo] = $difference; 
+                        $Timearr[$tempAnNo] = $difference;
 
                         $AnnealingPVQry =  DB::table('melting_temperature_data')
                                             ->select('ANNEALING_PV' )
@@ -1031,11 +1031,11 @@ public function tgraph(request $request)
                        $AnnealingSVQry =  DB::table('melting_temperature_data')
                                             ->select('ANNEALING_SV' )
                                             ->where('ANNEALING_ID' , $tempAnNo)
-                                            ->get();     
+                                            ->get();
                        $TIME_MTDQry =  DB::table('melting_temperature_data')
                                             ->select('TIME_MTD' )
                                             ->where('ANNEALING_ID' , $tempAnNo)
-                                            ->get();                                    
+                                            ->get();
 
                         $AnnealingPVQry2    = DB::table('melting_temperature_data')
                                               ->where('ANNEALING_ID' , $tempAnNo)
@@ -1058,7 +1058,7 @@ public function tgraph(request $request)
                            foreach($AnnealingSVQry as $key => $value)
                            {
                              $tempannealing_svvalsarr[] =   $value->ANNEALING_SV;
-                           }   
+                           }
 
                         $AnnealingPvarr[$DisplayAnNo] =  $tempannealingvalsarr;
                         $AnnealingSvarr[$DisplayAnNo] = $tempannealing_svvalsarr;
@@ -1080,7 +1080,7 @@ public function tgraph(request $request)
                             else
                             {
                               $xaxisvals[] = $i;
-                            }  
+                            }
                          }
 
 
@@ -1696,7 +1696,7 @@ public function EMappingdata(request $request)
           else
           {
             //form Data
-           // dd($request);
+            //dd($request);
             error_reporting(0);
 
             if($request->submit == 'submit')
@@ -2048,13 +2048,13 @@ public function EMappingdata(request $request)
                 ]);
 
                 //Anjali Omkar : 09-02-2023 : Update all annealing process alarms status to 'alarm_solved' when process is completted
-                        
+
                 date_default_timezone_set('Asia/Kolkata');
                 $solved_time = date("Y-m-d H:i:s");
                 DB::table('allprocess_alarms_trs')
                    ->where('process_trs_id', '!=' , $tapai_no)
                    ->where('process_name', 'Annealing')
-                   ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);   
+                   ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
 
 
 
@@ -2159,15 +2159,52 @@ public function EMappingdata(request $request)
                      ->update([
                         'Heat_off_Time'=>$stop_time,'status'=>'completed'
                        ]);
-                 
+
                 //Anjali Omkar : 09-02-2023 : Update all annealing process alarms status to 'alarm_solved' when process is completted
-                        
+
                 date_default_timezone_set('Asia/Kolkata');
                 $solved_time = date("Y-m-d H:i:s");
                 DB::table('allprocess_alarms_trs')
                    ->where('process_trs_id', $value)
                    ->where('process_name', 'Annealing')
-                   ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);     
+                   ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+
+
+                $qry_txt = "SELECT  TIMESTAMPDIFF(MINUTE, min(TIME_MTD), max(TIME_MTD)) AS TSPAN FROM melting_temperature_data WHERE ANNEALING_ID = ".$value;
+                $timediff_data =  DB::select(DB::raw($qry_txt));
+                $time_span     = $timediff_data[0]->TSPAN ;
+
+                //20-03-2023 : Added by Anjali Omkar: Send mail if annealing is finished in less than 90 minutes 
+                if((float)$time_span < 90)
+                   {
+                         $subject = "Annealing time ";
+                         $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                         $comment = "Annealing finished in less than 90 minutes";
+                         $email = "sfapps.smi@gmail.com";
+                         $data=array(
+                           'to_email'=>$email,
+                           'messages'=>$comment,
+                           'subject'=>$subject,
+                           'a_file'=>$file_name
+                         );
+                         try
+                         {
+                             Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+                             {
+
+                               $message->to($data['to_email']);
+                               $message->subject($data['subject']);
+                               $message->from('crmteam.smi@gmail.com');
+
+                             });
+                         }
+                         catch(Exception $e){
+                           // do nothing
+                         }
+
+                   }
+
+
 
               }//2
 
@@ -2304,13 +2341,13 @@ public function EMappingdata(request $request)
           ]);
 
            //Anjali Omkar : 09-02-2023 : Update all annealing process alarms status to 'alarm_solved' when process is completted
-                        
+
            date_default_timezone_set('Asia/Kolkata');
            $solved_time = date("Y-m-d H:i:s");
            DB::table('allprocess_alarms_trs')
               ->where('process_trs_id', '!=' , $tapai_no)
               ->where('process_name', 'Annealing')
-              ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);     
+              ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
 
 
           //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code starts here

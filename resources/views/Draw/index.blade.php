@@ -1,7 +1,7 @@
 @include ('shopfloor.shopfloorhome')
 
  <style>
-       
+
 @media (min-width: 400px) {
 
 input[type="number"],
@@ -67,7 +67,7 @@ input[type="submit"],
                         </center>
         	<br><br>
         	<div id="txtHint" style="color:#0000FF"></div>
-  		  
+
 
 </div>
 </form>
@@ -179,6 +179,9 @@ function showdrawcompo(drawid)
         xmlhttp.onreadystatechange=function() {
           if (this.readyState==4 && this.status==200) {
             document.getElementById('batch_no').value=this.responseText;
+            temp = this.responseText;
+            getCastingIds(temp);
+
             //alert(this.responseText);
           }
         }
@@ -237,8 +240,102 @@ function showdrawdiesize(drawid)
   xmlhttp.open("GET","Draw/GetDrawDieSize?q="+drawid.value,true);
   xmlhttp.send();
 }
-  ///====================================================================================
+///========================================================================================
+function getCoilNo(casting_id)
+{
+  if(casting_id == '') {
+  //  document.getElementById("coil_no_cmb").innerHTML="";
+    return;
+  }
 
+  if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+  } else { // code for IE6, IE5
+    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+  }
+  xmlhttp.onreadystatechange=function() {
+    if (this.readyState==4 && this.status==200) {
+        //alert(this.responseText);
+        var temp       = this.responseText;
+        var tempobject = JSON.parse(temp);
+        var x = document.getElementById('coil_no_cmb');
+        if(this.responseText != '0')
+              {
+                  while(x.length != 0) // remove old
+                                      {
+                                        x.remove(x.length-1);
+                                      }
+                  var tempoption = document.createElement('option');
+                  tempoption.innerHTML = 'Select';
+                  tempoption.value     = '';
+                  x.appendChild(tempoption);
+
+                  for(var i = 0 ; i < tempobject.length ; i++)
+                     {
+                          var option = document.createElement('option');
+                          option.innerHTML = tempobject[i].coil_no + '_' + tempobject[i].coil_wt;
+                          option.value =tempobject[i].coil_no;
+                          x.appendChild(option);
+                     }
+              }
+
+
+
+
+    }
+  }
+  xmlhttp.open("GET","Draw/Coilno_data?q="+casting_id,true);
+  xmlhttp.send();
+}
+
+//============================================================================
+
+function getCastingIds(componamestr)
+{
+    if(componamestr == '') {
+      //document.getElementById("castingno_cmb").innerHTML="";
+      return;
+    }
+
+    if (window.XMLHttpRequest) {
+      // code for IE7+, Firefox, Chrome, Opera, Safari
+      xmlhttp=new XMLHttpRequest();
+    } else { // code for IE6, IE5
+      xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+    }
+    xmlhttp.onreadystatechange=function() {
+      if (this.readyState==4 && this.status==200) {
+          //alert(this.responseText);
+          var temp       = this.responseText;
+          var tempobject = JSON.parse(temp);
+          var x = document.getElementById('castingno_cmb');
+          if(this.responseText != '0')
+                {
+                    while(x.length != 0) // remove old
+                                        {
+                                          x.remove(x.length-1);
+                                        }
+                    var tempoption = document.createElement('option');
+                    tempoption.innerHTML = 'Select';
+                    tempoption.value     = '';
+                    x.appendChild(tempoption);
+
+                    for(var i = 0 ; i < tempobject.length ; i++)
+                       {
+                            var option = document.createElement('option');
+                            option.innerHTML = tempobject[i].id;
+                            option.value =tempobject[i].id;
+                            x.appendChild(option);
+                       }
+                }
+      }
+    }
+    xmlhttp.open("GET","Draw/Castingid_data?q="+componamestr,true);
+    xmlhttp.send();
+}
+
+//=========================================================================================
 
 function showUser(str) {
   if (str.value=="" && str.value=="no") {

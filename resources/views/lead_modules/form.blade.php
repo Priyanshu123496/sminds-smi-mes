@@ -1,4 +1,4 @@
-  @csrf
+@csrf
 @if(isset($lead_module))
     {!! Form::model($lead_module,['method'=>'put','id'=>'frm']) !!}
 @else
@@ -60,7 +60,7 @@
     <div class="form-group row">
         {!! Form::label("address","Address",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
-            {!! Form::textarea("address",null,["class"=>"form-control".($errors->has('address')?" is-invalid":""),'placeholder'=>'Address','onfocus'=>'this.select()']) !!}
+            {!! Form::textarea("address",null,["class"=>"form-control".($errors->has('address')?" is-invalid":""),'placeholder'=>'Address', 'rows'=>'3' ,'onfocus'=>'this.select()']) !!}
             <span id="error-email" class="invalid-feedback"></span>
         </div>
     </div>
@@ -153,7 +153,7 @@
 <div class="modal-footer">
 {!! Form::submit("Save",["class"=>"btn btn-primary"])!!}
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
-   
+
 </div>
 {!! Form::close() !!}
 

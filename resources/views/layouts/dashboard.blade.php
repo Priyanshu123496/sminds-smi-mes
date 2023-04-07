@@ -113,7 +113,7 @@
           </ul>
         </li>
         @endif
-        
+
         @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin'  || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -122,15 +122,15 @@
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
           <li><a class="dropdown-item" href="{{ url ('/Inward/main_purchase_orders_list') }}"> Main Purchase Order List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/Inward/purchase_orders_list') }}"> Purchase Order List</a></li>
-   
+
             <li><a class="dropdown-item" href="{{ url ('/Inward') }}"> Purchase Invoice Entry</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/entry') }}">Purchase Material Entry (Gross Wt.)</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/inward_net_wt') }}">Purchase Material Entry (Net Wt.)</a></li>
 
           </ul>
-        </li>  
+        </li>
         @endif
-         
+
 
         @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
         <li class="nav-item dropdown">
@@ -155,15 +155,15 @@
             <li><a class="dropdown-item"   href="{{ url ('/work_order/status') }}">Wo Status</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Spectro/list') }}">Spectro Details</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/sales_order/status') }}">Client Order History</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/menergy') }}">Melting Energy</a></li> 
+            <li><a class="dropdown-item"   href="{{ url ('/menergy') }}">Melting Energy</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load_report') }}">Servo Load List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
-            
+
           </ul>
         </li>
         @endif
-       
+
         @if(Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -176,11 +176,11 @@
           <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
           <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
-          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Melting Index List</a> </li> 
-        
+          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Melting Index List</a> </li>
+
         </ul>
         </li>
-        @endif    
+        @endif
 
         @if(Auth::user()->type == 'Admin' || Auth::user()->type =='ShopFloor' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES')
          <li class="nav-item dropdown">
@@ -196,17 +196,18 @@
             <li><a class="dropdown-item"  href="{{ url ('/Draw/Rolling') }}"> Rolling Record</a></li>
             <li><a class="dropdown-item" href="{{ url ('/casted_weight') }}">Casted Weight </a>
             <li><a class="dropdown-item" href="{{ url ('/melting') }}">Casting </a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
-            
+
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
             <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Mela </a></li>
             <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
-              <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       --> 
+              <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
-            
+
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
               <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li>
+              <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">CCTV Footage</a></li>
 
           </ul>
         </li>
@@ -219,7 +220,7 @@
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             <li><a class="dropdown-item" href="{{ url ('/die/history') }}">Die History</a></li>
-            
+
             <li><a class="dropdown-item" href="{{ url ('/page') }}"> Page</a></li>
             <li><a class="dropdown-item" href="{{ url ('/party_package') }}">Party Package </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/die') }}">Die Entry</a></li>
@@ -239,7 +240,7 @@
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/Profileset') }}"> Annealing Profileset</a></li>
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : changed position of sub menu for screen Annealing map -->
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/mapping') }}"> Annealing map</a></li>
-             
+
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/overall_process') }}"> Overall Production Data </a></li>
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/melting_data_process') }}"> Melting Production Data </a></li>
              <!-- <li><a class="dropdown-item"   href="{{ url ('/Annealing/annealing_data_process') }}"> Annealing Production Data </a></li> -->
