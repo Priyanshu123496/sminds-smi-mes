@@ -957,7 +957,7 @@ function showsize(wonum, index)
 
                         markup += "<td style='width:70px;'><input type='text' readonly='true' style='display:inline;width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  />";
 
-                        markup += "&nbsp;&nbsp;&nbsp;&nbsp;<select style='width:70px;display:inline;' class='newWOSizetype form-control input-sm' name='newWOSizetype["+index+"]' id='newWOSizetype["+index+"]'  >";
+                        markup += "&nbsp;&nbsp;&nbsp;&nbsp;<select style='width:70px;display:inline;' class='newWOSizetype form-control input-sm' name='newWOSizetype["+index+"]' id='newWOSizetype"+index+"'  >";
                         markup += "<option value=''>Select</option>";
                         markup += "<option value='TH'>TH</option>";
                         markup += "<option value='MM'>MM</option>";
@@ -971,7 +971,7 @@ function showsize(wonum, index)
 
                         markup += "<td style='width:70px'>";
 
-                        markup += "<select style='width:70px;display:inline;' class='diesizetype form-control input-sm' name='diesizetype["+index+"]' id='diesizetype["+index+"]'  >";
+                        markup += "<select style='width:70px;display:inline;' class='diesizetype form-control input-sm' name='diesizetype["+index+"]' id='diesizetype"+index+"'  >";
                         markup += "<option value=''>Select</option>";
                         markup += "<option value='TH'>TH</option>";
                         markup += "<option value='MM'>MM</option>";
@@ -1030,7 +1030,7 @@ function compare_wofinalsize(diesize , indexval) //this, "+index+"
   {
     var vSIZEMM =  finalsizeval;
     var vSIZETH =  vSIZEMM * 39.3700787402;
-    vSIZETH  =  round(vSIZETH , 2);
+    vSIZETH  =  Math.round(vSIZETH , 2);
   }
   else
   {
@@ -1040,7 +1040,7 @@ function compare_wofinalsize(diesize , indexval) //this, "+index+"
   {
     var dSIZEMM =  diesizeval;
     var dSIZETH =  dSIZEMM * 39.3700787402;
-    dSIZETH  =  round(dSIZETH , 2);
+    dSIZETH  =  Math.round(dSIZETH , 2);
   }
   else
   {
