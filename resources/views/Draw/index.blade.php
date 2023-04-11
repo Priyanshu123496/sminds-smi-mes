@@ -243,7 +243,7 @@ function showdrawdiesize(drawid)
 ///========================================================================================
 function getCoilNo(casting_id)
 {
-  alert('casting id = '+ casting_id );
+  //alert('casting id = '+ casting_id );
   if(casting_id == '') {
   //  document.getElementById("coil_no_cmb").innerHTML="";
     return;
@@ -257,7 +257,7 @@ function getCoilNo(casting_id)
   }
   xmlhttp.onreadystatechange=function() {
     if (this.readyState==4 && this.status==200) {
-        alert(this.responseText);
+        //alert(this.responseText);
         var temp       = this.responseText;
         var tempobject = JSON.parse(temp);
         var x = document.getElementById('coil_no_cmb');
