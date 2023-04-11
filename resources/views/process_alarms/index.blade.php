@@ -69,6 +69,21 @@
 .button {
         animation: glowing 1300ms infinite;
       }
+
+
+      * {
+  box-sizing: border-box;
+}
+.table .row {
+  display: flex;
+  flex-wrap: wrap;
+  list-style:none
+}
+
+.table .row li {  
+  flex: calc(100% / 8);
+ 
+}     
 </style>
 
 <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
@@ -83,11 +98,10 @@
 </div>
 <center>
 
-<div class="container-fluid">
-<center><h1 style="font-size:2.5rem;margin:0px;padding:0px">Process Alarms </h1></center>
-<table class="table-responsive table-bordered table-condensed" cellpadding="1" style="color:white;word-wrap:break-word;overflow-x:scroll; overflow-y: scroll ;padding:0px;margin:0px;vertical-align:top" cellspacing="1">
 
-    <tbody>
+<center><h1 style="font-size:2.5rem;margin:0px;padding:0px;">Process Alarms </h1></center><br>
+<div class="table">
+
 
     <?php foreach($alarms_process_data AS $key => $value){
                 $temp                     =  $alarms_process_data[$key]->id;
@@ -95,14 +109,14 @@
                 $temp_process_alarm_name  =  $alarms_process_data[$key]->process_alarm_name;
 
                 ?>
-                <tr>
-                <td colspan="8" style="text-align:center;color:#000"><?php echo $alarms_process_data[$key]->process_name;?></td>
-                </tr>
-                <tr>
+                <h4 style="text-align:center;border-top-color:#ccc;"><?php echo $alarms_process_data[$key]->process_name;?>
+                </h4>
+                <ul class="row" style="border-top-color:#ccc">
                 <?php
-                 $counter = 0; $alarm_msg_str = ''; $lineno = 0;
+                 $alarm_msg_str = ''; $lineno = 0;
                 foreach($alarms_mrs_data as $adata => $avalue)
                 {
+                  $counter = 0; 
                     $al_id                  =  $alarms_mrs_data[$adata]->mid;
                     $al_process             =  $alarms_mrs_data[$adata]->mprocess;
                     $al_process_alarm_name  =  $alarms_mrs_data[$adata]->malarm;
@@ -264,7 +278,7 @@
                       ?>
                       <!-- <td style="font-size:13px; text-align:left;vertical-align:top;background:<?php //echo $COLORCODE; ?>"  <?php //if($COLORCODE == 'red') { ?>  title="<?php //echo $alarm_msg_str;?>" <?php //} ?> >
  -->
-                      <td>
+                      <li>
                       <div style="vertical-align:top">
                                   <?php
                                   if($COLORCODE == 'green'){
@@ -376,14 +390,14 @@
 
 
 
-                    </td>
+                                        </li>
                         <?php
                     }
                     if($counter == 8)
                     {
                          $counter = 0;
                         ?>
-                        </tr>
+                        </ul>
                     <?php
                     }
                 }
@@ -391,19 +405,16 @@
                 for($l=0 ; $l <$remaining_columns ; $l++ )
                  {
                     ?>
-                    <td></td>
+                    <li></li>
                     <?php
                   }
 
          ?>
-        </tr>
+        </ul>
 <?php
 
 }
 ?>
-
-</tbody>
-</table>
 </div>
 </center>
 </div>
