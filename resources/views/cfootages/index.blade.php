@@ -54,7 +54,7 @@
 
 <div class='form-group' >
         <label style="display:inline">Upload Video *</label>&nbsp;&nbsp;&nbsp;&nbsp;
-        <input type="file" id="file" name="file" accept="video/*" style="display:inline" required>
+        <input type="file" id="file" name="file1" accept="video/*" style="display:inline" required>
 </div>
 
 <br><br>

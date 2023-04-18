@@ -1,12 +1,42 @@
 <!-- Anjali Omkar : 23-06-2022 : SMI-149 : List Main purchase order -->
 @extends ('layouts.dashboard')
 @section('section')
+<style>
+   .file {
+  position: relative;
+  height: 30px;
+  width: 100px;
+}
 
-<form method="post" action="{{action('InwardController@purchase_orders_list')}}"  class="form-inline">
+.file > input[type="file"] {
+  position: absoulte;
+  opacity: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0
+}
+
+.file > label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  background-color: #666;
+  color: #fff;
+  border-radius: 5px;
+  line-height: 30px;
+  text-align: center;
+  cursor: pointer
+}
+</style>
+
+<form method="post" enctype="multipart/form-data" action="{{action('InwardController@purchase_orders_list')}}"  class="form-inline">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<center><font size='5%'><b>Purchase Order List &nbsp;&nbsp;</b></font></center><br>
+<center><font size='5%'><b>Purchase Order List  &nbsp;&nbsp;</b></font></center><br>
 
 
 
@@ -52,6 +82,10 @@
       <div>
       <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Delete' onclick="return validate_del();">
       </div>
+
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Upload Video' onclick='return validate_files();'>
+      </div>
       
       <div>
       <button type="submit" id="login-button" class="btn btn-primary" onclick='return validateform();'>Submit (OK)</button>
@@ -74,7 +108,7 @@
       <tr>
            
              <th style='vertical-align:top;width:45px;' >
-                <div style='text-align:left;vertical-align:top'> मेन प.आ.न.</div>
+                <div style='text-align:left;vertical-align:top'> प.आ.न.</div>
               </th>
 
              <th style='vertical-align:top;width:85px;' >
@@ -104,8 +138,12 @@
             <th style='vertical-align:top;width:45px;'  class='numericvalcol'>
             <div style='vertical-align:top' > पेंडिंग आर्डर क्वांटिटी </div> 
             </th>
-           
 
+            <th style='vertical-align:top;width:45px;' >
+            <div style='vertical-align:top;width:90px' > विडियो </div> 
+            </th>
+
+ 
              <th style='vertical-align:top;width:45px;'  style='vertical-align:top'><div style='width:40px;text-align:center'>डिलीट</div></th>
 
         </tr>
@@ -132,7 +170,9 @@
                   <td></td><td></td><td></td><td></td><td></td><td></td>
                   </tr>
 
-                  <?php foreach($purchase_orders as $mp_order)  {?>
+                  <?php 
+                  $i = 1;
+                  foreach($purchase_orders as $mp_order)  {?>
                   <tr>
                       
                        @php
@@ -163,6 +203,18 @@
                       
                        <td class='numericvalcol'>{{ $mp_order->Received_qty }}</td>
                        <td class='numericvalcol'>{{ $mp_order->Pending_qty }} </td>
+
+                        <td> <div style='width:90px;' class="file"> 
+                        <?php if($mp_order->footage_path == '') {?>  
+                        <label for="file-input">Pick a file</label>
+                        <?php }
+                        else { ?>      
+                        <label for="file-input">Change file</label>  
+                        <?php } ?>           
+                        <input type='file' name='file[<?php echo $mp_order->poid;?>]' id='file<?php echo $i;?>' class='videofile' accept="video/*" />
+                       
+                     </div>
+                        </td>                    
                       
                        
                        <td>
@@ -172,7 +224,9 @@
                        </td>
 
                   </tr>
-                  <?php } ?>
+                  <?php 
+               $i++;
+               } ?>
        </tbody>   
 
 </table>    
@@ -187,13 +241,16 @@
           <th style="vertical-align: middle">आयटम</th>
           <th style="vertical-align: middle">रेट</th>
           <th style="vertical-align: middle">टोटल आर्डर(Kg) क्वांटिटी</th>
-          <th style="vertical-align: middle">टोटल रिसिव्हड(Kg) क्वांटिटी</th>
+          <th style="vertical-align: middle">टोटल रिसिव्हड(Kg) क्वांटिटी</th>         
           <th style="vertical-align: middle">पेंडिंग आर्डर क्वांटिटी</th>
+         
           
      </tr>
     </thead> 
     <tbody>
-             <?php foreach($purchase_orders as $mp_order)  { ?>
+             <?php
+             
+             foreach($purchase_orders as $mp_order)  { ?>
               <tr>
                   <td>{{ $mp_order->poid  }}</td>
                   <td>{{ date('d-m-Y',strtotime($mp_order->date)) }} </td>
@@ -202,16 +259,72 @@
                   <td style='text-align:right'>{{ $mp_order->item_rate}}</td>
                   <td style='text-align:right'>{{ $mp_order->item_qty }}</td>
                   <td style='text-align:right'>{{ $mp_order->Received_qty }}</td>
-                  <td style='text-align:right'>{{ $mp_order->Pending_qty }} </td>                      
+                  <td style='text-align:right'>{{ $mp_order->Pending_qty }} </td>  
+                  
               </tr>
              
-             <?php } ?>
+             <?php 
+              
+            } ?>
    </tbody>  
     </table>
 </div>       
 
 
 <script>
+//===============================================================================================   
+function validate_files()
+{
+   var videofiles =document.getElementsByClassName("videofile");
+   var noofvideofiles = videofiles.length;
+   //alert(noofvideofiles);
+   if(noofvideofiles > 0)
+   {
+      let text = "Are you sure you want to upload ?";
+      fileType  = '';
+      if (confirm(text) == true) 
+            { 
+               var counter = 0;
+               var invalid_filetype_counter = 0;
+
+               for(var i=0; i< noofvideofiles; i++)
+                  {
+                     if(videofiles[i].value == '')
+                      {
+                        counter++;
+                       // alert(counter);
+                      }
+                      else
+                      {
+                        const validVideoTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm'];
+                       
+                        const selectedFile = videofiles[i].files[0];
+                        const fileType = selectedFile.type;
+                        if (!validVideoTypes.includes(fileType))
+                         {
+                           invalid_filetype_counter++;
+                         }
+                      }
+                  }
+                  if(counter ==  noofvideofiles)
+                     {
+                        alert('Please upload at least one file ');
+                        return false;
+                     }
+                  else if(invalid_filetype_counter > 0)
+                     {
+                        alert('Please select only video files');
+                        return false;
+                     }   
+                  else
+                     {
+                        return true;
+                     }   
+                    
+            }   
+   }
+}  
+//===============================================================================================
 function validate_del()
 {
    var chkcountern1 = 0;
@@ -229,7 +342,7 @@ function validate_del()
             let text = "Are you sure you want to delete ?";
             if (confirm(text) == true) 
             {     
-                        for(var i=0,l=checkboxs.length;i<l;i++)
+                        for(var i=0, i=checkboxs.length;i<l;i++)
                            {
                                              if(checkboxs[i].checked)
                                              {

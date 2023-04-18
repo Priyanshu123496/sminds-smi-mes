@@ -5,6 +5,10 @@ use DB;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Redirect;
+#use App\Post;
+use Illuminate\Support\Facades\Input;
+use Illuminate\Http\File;
+use Illuminate\Support\Facades\Storage;
 use Auth;
 use Mail;
 /*
@@ -38,6 +42,7 @@ class InwardController extends Controller
           }
        else
           {
+           // dd($request);
             $main  =$request->submit;
             $from  =$request->from;
             $to    =$request->to;
@@ -992,13 +997,78 @@ class InwardController extends Controller
         }      
         else
         {
-            // dd($request);
+            //dd($request);
+
+             
 
              $main       = $request->submit; 
              $status     = $request->searchstatus;
              $fromdate   = $request->fromdate ;
              $todate     = $request->todate;
              $party_id   = $request->post_partyid;
+
+             if($main == 'Upload Video')
+             {
+               //dd($request->all());
+               /*foreach($request->file('file') as $file)
+                     {     
+                         $name = $file->getClientOriginalName();            
+                         $file->move('D:\cfootages', $name);
+                                   
+                         $path = 'D:/cfootages/'.$name ;
+                         DB::insert('insert into cctv_footages (footage_path)
+                               values(?)',[$path]);                        
+                     }    */
+
+                     $files = Input::file('file');
+
+                     $current_year = date("Y");
+                     $current_month = date("F");
+                     $current_date = date('d_m_Y');
+
+                     if(!file_exists('D:/cfootages/purchase/'.$current_year))
+                     {
+                       mkdir('D:/cfootages/purchase/'.$current_year, 0777, true);
+                     }
+                     else if(!file_exists('D:/cfootages/purchase/'.$current_year.'/'.$current_month))
+                     {
+                       mkdir('D:/cfootages/purchase/'.$current_year.'/'.$current_month,  0777, true);
+                     }
+                     else if(!file_exists('D:/cfootages/purchase/'.$current_year.'/'.$current_month.'/'.$current_date))
+                     {
+                       mkdir('D:/cfootages/purchase/'.$current_year.'/'.$current_month.'/'.$current_date,  0777, true);
+                     }
+                    
+                     foreach($files as $file) {
+                       $keyArr = array_keys($files,$file);
+                       $key    = $keyArr[0];
+                       $invoice_no_data = DB::table('purchase_orders')
+                                          ->where('id', $key)
+                                          ->get();
+                       $fetched_invoice_no   =  $invoice_no_data[0]->inw_inv_id;   
+                       $fetched_footage_path =  $invoice_no_data[0]->footage_path;
+                       
+                       if($fetched_footage_path !='')
+                       {
+                        unlink($fetched_footage_path);
+                       }
+
+                       $name = $file->getClientOriginalName();
+                       $file->move('D:/cfootages/purchase/'.$current_year.'/'.$current_month.'/'.$current_date, $name);
+                      // rename('D:/cfootages/'.$name, 'D:/cfootages/purchase_'.$key.'_'.$name)  ;     
+                      rename('D:/cfootages/purchase/'.$current_year.'/'.$current_month.'/'.$current_date.'/'.$name , 'D:/cfootages/purchase/'.$current_year.'/'.$current_month.'/'.$current_date.'/Purchase_'.$key.'_'.$name) ;               
+                      $path = 'D:/cfootages/purchase/'.$current_year.'/'.$current_month.'/'.$current_date.'/Purchase_'.$key.'_'.$name ; 
+                    
+                      DB::table('purchase_orders')
+                      ->where('id', $key)
+                      ->update([
+                                'footage_path' => $path
+                              ]);
+                   
+                    }
+                     return \App::make('redirect')->back();
+                    
+             }
 
              if($main == 'Delete')
                {

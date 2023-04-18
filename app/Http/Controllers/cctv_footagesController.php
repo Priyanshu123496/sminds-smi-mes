@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
-use App\Post;
+#use App\Post;
 use Illuminate\Support\Facades\Input;
 use DB;
 use App\Http\Requests;
@@ -26,28 +26,23 @@ class cctv_footagesController extends Controller
         }
         else
         {
-          //dd($request);
+          dd($request->all());
           $input = $request->all();
-          if($file = $request->file('file'))
+          if($file = $request->file('file1')) 
           {
-
-            $name = $file->getClientOriginalName();
-            //$file->move('images', $name);
+            echo $file; exit;  
+            $name = $file->getClientOriginalName();            
             $file->move('D:\cfootages', $name);
-            $input['path'] = $name;
-            Post::create($input);
+            $input['path'] = $name;           
             $path = 'D:/cfootages/'.$name ;
+            DB::insert('insert into cctv_footages (footage_path)
+                values(?)',[$path]);
 
-
-            DB::table('cctv_footages')->insert([
-                 'footage_path' => $path
-
-               ]);
           }
 
 
 
-        //return back()->with('success', 'Video uploaded successfully.');
+        return back()->with('success', 'Video uploaded successfully.');
 
 
 
