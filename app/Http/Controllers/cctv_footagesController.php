@@ -134,7 +134,7 @@ class cctv_footagesController extends Controller
                          $file->move('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no, $name);
                          rename('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.$name , 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension) ;               
                                                   
-                         $path.= 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purchase_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
+                         $path.= 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
                          
                          $i++;
                      } 

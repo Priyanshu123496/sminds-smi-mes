@@ -55,6 +55,7 @@ if($invoice_data[0]->footage_path != '')
     $no_of_imgvdos  = count($split_path_arr); 
 
     $public_path = public_path(); 
+    $k = 1;
     for($i = 0 ; $i < $no_of_imgvdos ; $i++)
     {
         
@@ -66,9 +67,9 @@ if($invoice_data[0]->footage_path != '')
        
         $filepath    = $public_path.'\Upload\cfootage'.'\\'.$file; 
 
-        move_uploaded_file($temp_path, $filepath);
+        //move_uploaded_file($temp_path, $filepath);
       
-        //copy($temp_path, $filepath);
+        copy($temp_path, $filepath);
 
         $finalpath = '..\..\..\Upload\cfootage\\'.$file;
 
@@ -96,6 +97,7 @@ if($invoice_data[0]->footage_path != '')
             
           <?php  
         }
+        $k++;
     }
 }
 else
