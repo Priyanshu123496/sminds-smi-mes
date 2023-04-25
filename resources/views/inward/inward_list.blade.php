@@ -1,6 +1,9 @@
 @extends('layouts.dashboard')
 @section('section')
 <style>label{font-weight: normal;font-size: 13px;}</style>
+
+  
+
 <form method="post" action="{{url('/Inward/inwardlist')}}" class="form-inline" name="form" enctype="multipart/form-data" style='width:300px'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -27,6 +30,8 @@
       <input type="submit" id="submit" name="submit" class="btn btn-primary"   value="Email">
       </div>
 
+      
+
       <?php
       //if($eflag == 0)
       {
@@ -44,6 +49,7 @@
       <?php
       }
       ?>
+
 </div>     
 <br> 
 
@@ -123,6 +129,7 @@
       
     <tbody>
             <?php if(count($list_inw_data) > 0) { 
+               $i = 1;
                 foreach($list_inw_data as $key => $value) {
                 ?>
                         <tr>
@@ -153,8 +160,11 @@
                             <td>{{ $list_inw_data[$key]->returned_wt}}</td>
                             <td>{{ $list_inw_data[$key]->actual_no_pcs}}</td>
                             <td align="center"><input type='checkbox' name='textallxml[]' readonly id='xml' class='textallxml' value="{{$list_inw_data[$key]->id}}"></td>
-                        </tr>    
-            <?php } }
+                            
+                          </tr>    
+            <?php 
+                 $i++;
+                } }
             else {
             ?> 
             <tr> 
@@ -170,6 +180,63 @@
 
 </form>
 
+<!--=======================================================================================================================================================================================================------>
+
+
+<script>
+function validate_files()
+{
+   var videofiles =document.getElementsByClassName("videofile");
+   var noofvideofiles = videofiles.length;
+   //alert(noofvideofiles);
+   if(noofvideofiles > 0)
+   {
+      let text = "Are you sure you want to upload ?";
+      fileType  = '';
+      if (confirm(text) == true) 
+            { 
+               var counter = 0;
+               var invalid_filetype_counter = 0;
+
+               for(var i=0; i< noofvideofiles; i++)
+                  {
+                     if(videofiles[i].value == '')
+                      {
+                        counter++;
+                       // alert(counter);
+                      }
+                      else
+                      {
+                        const validVideoTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm' , 'image/jpg', 'image/JPG' , 'image/jpeg' , 'image/JPEG' , 'image/png' , 'image/PNG'];
+                       
+                        const selectedFile = videofiles[i].files[0];
+                        const fileType = selectedFile.type;
+                        if (!validVideoTypes.includes(fileType))
+                         {
+                           invalid_filetype_counter++;
+                         }
+                      }
+                  }
+                  if(counter ==  noofvideofiles)
+                     {
+                        alert('Please upload at least one file ');
+                        return false;
+                     }
+                  else if(invalid_filetype_counter > 0)
+                     {
+                        alert('Please select only video files');
+                        return false;
+                     }   
+                  else
+                     {
+                        return true;
+                     }   
+                    
+            }   
+   }
+}  
+
+</script>
 
 @stop
 

@@ -207,8 +207,8 @@
 
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
               <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li>
-              <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">CCTV Footage</a></li>
-
+              <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">Upload Purchase CCTV Footage</a></li>
+              <li><a class="dropdown-item" href="{{ url ('/cctv_footages/display_footages') }}"> Purchase CCTV Footage</a></li>
           </ul>
         </li>
         @endif

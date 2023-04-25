@@ -42,12 +42,16 @@ class InwardController extends Controller
           }
        else
           {
-           // dd($request);
+           
             $main  =$request->submit;
             $from  =$request->from;
             $to    =$request->to;
             $inv   =$request->invno;
             $pname =$request->p_name;
+
+           
+
+            //===================================================================================
 
             if($main == 'Display')
               {
@@ -987,7 +991,7 @@ class InwardController extends Controller
           $purchase_orders = DB::table('purchase_orders')
                                   ->leftJoin('sundry_debtors', 'purchase_orders.party_id','=','sundry_debtors.id')
                                   ->select('purchase_orders.*', 'purchase_orders.id as poid' ,'sundry_debtors.party_name')
-                                  ->where('purchase_orders.status','pending')
+                                  //->where('purchase_orders.status','pending')
                                   ->get();
           $fromdate = $todate = '';
 
@@ -998,9 +1002,6 @@ class InwardController extends Controller
         else
         {
             //dd($request);
-
-             
-
              $main       = $request->submit; 
              $status     = $request->searchstatus;
              $fromdate   = $request->fromdate ;
@@ -2157,8 +2158,8 @@ public function netwtdata(Request $request)
            ->update([
                      'Received_qty' =>  $new_received_qty ,                                           
                      'Pending_qty' => $new_pending_qty,
-                     'status' => 'netwtdone'
-                     
+                     'actual_net_wt' => $new_received_qty,
+                     'status' => 'netwtdone'                     
                     ]);
             //////////////////////////////////////////////////////////////////
             
@@ -2984,6 +2985,7 @@ public function netwtdata(Request $request)
                 ->update([
                           'Received_qty' =>  $new_received_qty ,                                           
                           'Pending_qty' => $new_pending_qty,
+                          'actual_net_wt' => $new_received_qty,
                           'status' => 'netwtdone'
                         ]);
 

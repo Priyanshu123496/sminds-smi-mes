@@ -94,6 +94,80 @@
          ?>
         <div class="container" ><!--container starts here  -->
 
+        <div class="flex-container" >
+              <div>
+              <label style='font-weight: normal;font-size: 13px;'>तांबा प.आ.न :</label>
+              <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" >
+              <option value="">Select</option>
+              <?php if(count($purchase_orders_Copper_meltingStarted) > 0) {
+                      ?>
+                    <option value='<?php echo $purchase_orders_Copper_meltingStarted[0]->id;?>'><?php echo $purchase_orders_Copper_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper_meltingStarted[0]->date)).'-'.$purchase_orders_Copper_meltingStarted[0]->item.'-'.$purchase_orders_Copper_meltingStarted[0]->item_qty.'-'.$purchase_orders_Copper_meltingStarted[0]->item_rate;?></option>
+              <?php  } 
+                    else
+                    {
+              ?>  
+              <?php foreach($purchase_orders_Copper as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $purchase_orders_Copper[$key]->id;?>'><?php echo $purchase_orders_Copper[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper[$key]->date)).'-'.$purchase_orders_Copper[$key]->item.'-'.$purchase_orders_Copper[$key]->item_qty.'-'.$purchase_orders_Copper[$key]->item_rate;?></option>
+              <?php }
+                   } ?>  
+              </select>  
+
+              </div>
+
+
+              <div>
+              <label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.आ.न :</label>    
+              <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" >
+              <option value="">Select</option>
+              <?php if(count($purchase_orders_Zinc_meltingStarted) > 0) {
+                      ?>
+                    <option value='<?php echo $purchase_orders_Zinc_meltingStarted[0]->id;?>'><?php echo $purchase_orders_Zinc_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc_meltingStarted[0]->date)).'-'.$purchase_orders_Zinc_meltingStarted[0]->item.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_qty.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_rate;?></option>
+              <?php  } 
+                    else
+                    {
+              ?>  
+              <?php foreach($purchase_orders_Zinc as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
+              <?php }
+                    } ?>  
+              </select>    
+              </div>
+              
+             
+              <div>
+              <label style='font-weight: normal;font-size: 13px;'>bras प.आ.न :</label>    
+              <select required name='brass_pocmb' id='brass_pocmb' required class="form-control input-sm" >
+              <option value="">Select</option>
+              <?php if(count($purchase_orders_brass_meltingStarted) > 0) {
+                      ?>
+                    <option value='<?php echo $purchase_orders_brass_meltingStarted[0]->id;?>'><?php echo $purchase_orders_brass_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass_meltingStarted[0]->date)).'-'.$purchase_orders_brass_meltingStarted[0]->item.'-'.$purchase_orders_brass_meltingStarted[0]->item_qty.'-'.$purchase_orders_brass_meltingStarted[0]->item_rate;?></option>
+              <?php  } 
+                    else
+                    {
+              ?>  
+             
+              <?php foreach($purchase_orders_brass as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $purchase_orders_brass[$key]->id;?>'><?php echo $purchase_orders_brass[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass[$key]->date)).'-'.$purchase_orders_brass[$key]->item.'-'.$purchase_orders_brass[$key]->item_qty.'-'.$purchase_orders_brass[$key]->item_rate;?></option>
+              <?php }
+                    } ?>  
+              </select>      
+
+              </div>
+              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
+        </div>  
+
+        <br><br><br>
         <div class="flex-container">
            <div><font style="text-align:left">भट्ठी न.(Furnace No.)</font></div>
            <div><font style="text-align:left">गलाइ न.(Galai No.)</font></div>

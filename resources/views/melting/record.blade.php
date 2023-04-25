@@ -417,7 +417,7 @@ if(vfromdate !='' || vtodate !='')
 
                  for(var ancounter = 0 ; ancounter < tempobject.length ; ancounter++)
                   { 
-                    var MELTING_ID  =  tempobject[ancounter].MELTING_ID ; //convertDate(po_data[ancounter].date);
+                      var MELTING_ID  =  tempobject[ancounter].MELTING_ID ; //convertDate(po_data[ancounter].date);
                                       var option = document.createElement('option');
                                         option.innerHTML = tempobject[ancounter].MELTING_ID ;
                                         option.value = tempobject[ancounter].MELTING_ID ;
