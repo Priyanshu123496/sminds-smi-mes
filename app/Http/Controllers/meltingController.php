@@ -693,6 +693,43 @@ class meltingController extends Controller
                       ->pluck('package');
 
       $access_pages = DB::table('pages');
+
+
+      $purchase_orders_data1 = DB::table('purchase_orders')
+                              ->where('inventory_status', 'melting_started')
+                              ->get();
+
+      $purchase_orders_data2 = DB::table('purchase_orders')
+                                ->where('inventory_status', '!=' ,'over')
+                                ->get();
+
+
+      $purchase_orders_Copper =  DB::table('purchase_orders')
+                                 ->where('inventory_status', '!=' ,'over')
+                                 ->where('item','like', '%Copper%')
+                                 ->get();
+
+      $purchase_orders_Copper_meltingStarted = DB::table('purchase_orders')
+                                 ->where('inventory_status', 'melting_started')
+                                 ->where('item','like', '%Copper%')
+                                 ->get();
+
+      $purchase_orders_Zinc   =  DB::table('purchase_orders')
+                                 ->where('inventory_status', '!=' ,'over')
+                                 ->where('item','like', '%Zinc%')
+                                 ->orwhere('item','like', '%Tin%')
+                                 ->get();     
+                                 
+      $purchase_orders_Zinc_meltingStarted = DB::table('purchase_orders')
+                                 ->where('inventory_status', 'melting_started')
+                                 ->where('item','like', '%Zinc%')
+                                 ->get();                           
+
+
+
+
+
+
       if($party_package[0] == 'Basic')
       {
         $access_pages->where('Basic','yes');
@@ -712,17 +749,23 @@ class meltingController extends Controller
         // code...
         $sub_type[]=$access_pages[$key]->sub_type;
       }
-          if ($request->isMethod('get'))
+          if($request->isMethod('get'))
           {
-              return view('melting.weight',compact('access_pages','sub_type'));
+              return view('melting.weight',compact('purchase_orders_Zinc_meltingStarted' , 'purchase_orders_Copper_meltingStarted', 'purchase_orders_Zinc','purchase_orders_Copper','access_pages','sub_type' , 'purchase_orders_data1', 'purchase_orders_data2'));
           }
 
           //on submit code start
           else
           {
-           //  dd($request);
+           // dd($request);
            //12-01-2023 : Added By Anjali Omkar 
             $new_copper_percentage = $request->txtcompo;
+
+            $posted_purchase_order_id = $request->pocmb;
+
+            $posted_copper_poid = $request->Cu_pocmb;
+
+            $posted_zinc_poid = $request->Zn_pocmb;
 
             if($new_copper_percentage == '')
             {
@@ -942,19 +985,91 @@ class meltingController extends Controller
                                 'total_kg' => $prev_kg_melted
                                 ]);
                       }
+                      $posted_copper_poid = $request->Cu_pocmb;
+
+                      $posted_zinc_poid = $request->Zn_pocmb;
                       //insert record into melting_batch_wt table
                       //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry
                       DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
                                                                 compo, total_kg, Cu_we1,
                                                                 Cu_we2, Cu_we3, Cu_we4,
                                                                 Zn_we1, Zn_we2, Zn_we3, Zn_we4,
-                                                                status , Initial_melting_batch_wt , copper_percentage)
-                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                status , Initial_melting_batch_wt , copper_percentage,copper_purchase_order_id , zinc_purchase_order_id)
+                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                             [$crucible_no,$batch,$compo,$totalmela,
                                                             $c1,$c2,$c3,$c4,
                                                             $z1,$z2,$z3,$z4,
-                                                            $melting_status ,$totalmela , $new_copper_percentage ]);
-                     return \App::make('redirect')->back();
+                                                            $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
+                    
+
+                     $copper_tobe_melted = $request->txttotal;
+                     if($copper_tobe_melted =='') {$copper_tobe_melted = 0; }
+
+                     $zinc_tobe_melted   = $request->totalz;
+                     if( $zinc_tobe_melted =='') { $zinc_tobe_melted = 0; }
+
+                     $wt_tobe_melted = $copper_tobe_melted +  $zinc_tobe_melted;
+
+                     $existing_copper_melted =  DB::table('purchase_orders')
+                                                ->where('id',$posted_copper_poid)
+                                                ->get();
+
+                    //print_r($existing_copper_melted) ;                         
+
+                     $existing_zinc_melted =  DB::table('purchase_orders')
+                                                ->where('id',$posted_zinc_poid)
+                                                ->get();
+                    //print_r($existing_zinc_melted) ;     
+                    
+                    $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
+                    $final_copper_wt = $copper_tobe_melted  + $existing_copper_melted[0]->melted_weight;
+                   
+                    $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
+                    $final_zinc_wt    =   $zinc_tobe_melted  + $existing_zinc_melted[0]->melted_weight ; 
+
+                     DB::table('purchase_orders')
+                    ->where('id',$posted_copper_poid)
+                    ->update([
+                              'melted_weight' =>  $final_copper_wt
+                              ]);
+
+                    
+
+                     if((float)$final_copper_wt >= (float)$copper_actual_netwt)
+                        {
+                           DB::table('purchase_orders')
+                          ->where('id',$posted_copper_poid)
+                          ->update([
+                                    'inventory_status' => 'over'
+                                  ]); 
+
+                          
+                        }
+                     
+
+                      DB::table('purchase_orders')
+                              ->where('id',$posted_zinc_poid)
+                              ->update([
+                                  'melted_weight' => $final_zinc_wt
+                                ]);   
+                       
+                     
+                      if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
+                        {
+                          DB::table('purchase_orders')
+                          ->where('id',$posted_copper_poid)
+                          ->update([
+                                    'inventory_status' => 'over'
+                                  ]); 
+
+                                  
+                        }
+
+                        //exit;
+
+                   return \App::make('redirect')->back();
+
+
            }
               else{
                   $crucible_no = 1;
@@ -1032,10 +1147,42 @@ class meltingController extends Controller
                 $Grade = $melting->compo;
                 $Total_Kg_Melted = $melting->total_kg;
                 $copper_percentage = $melting->copper_percentage;
+
+                $purchase_orders_Copper =  DB::table('purchase_orders')
+                ->where('inventory_status', '!=' ,'over')
+                ->where('item','like', '%Copper%')
+                ->get();
+
+                $purchase_orders_Copper_meltingStarted = DB::table('purchase_orders')
+                                ->where('inventory_status', 'melting_started')
+                                ->where('item','like', '%Copper%')
+                                ->get();
+
+                $purchase_orders_Zinc   =  DB::table('purchase_orders')
+                                ->where('inventory_status', '!=' ,'over')
+                                ->where('item','like', '%Zinc%')
+                                ->orwhere('item','like', '%Tin%')
+                                ->get();     
+                                
+                $purchase_orders_Zinc_meltingStarted = DB::table('purchase_orders')
+                                ->where('inventory_status', 'melting_started')
+                                ->where('item','like', '%Zinc%')
+                                ->get();          
+                                
+                $purchase_orders_brass   =  DB::table('purchase_orders')
+                                ->where('inventory_status', '!=' ,'over')
+                                ->where('item','like', '%brass%')
+                                ->orwhere('item','like', '%brass%')
+                                ->get();     
+                                
+                $purchase_orders_brass_meltingStarted = DB::table('purchase_orders')
+                                ->where('inventory_status', 'melting_started')
+                                ->where('item','like', '%brass%')
+                                ->get();                    
                 //print_r($melting);
         if($request->isMethod('get'))
         {
-             return view('melting.m_index',compact('copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
+             return view('melting.m_index',compact('purchase_orders_brass', 'purchase_orders_brass_meltingStarted','purchase_orders_Zinc', 'purchase_orders_Zinc_meltingStarted','purchase_orders_Copper', 'purchase_orders_Copper_meltingStarted' , 'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
         }
         else {
 
@@ -1046,6 +1193,7 @@ class meltingController extends Controller
           $main=$request->submit;
           if($main == 'Add')
           {
+            
             // 13-03-2020 Nagashree Priyanshu : Furnace No.
             $crucible_no = $request->crucible_no;
             // 13-03-2020 Nagashree Priyanshu : Melting Batch No.
@@ -1085,14 +1233,75 @@ class meltingController extends Controller
             // 13-03-2020 Nagashree Priyanshu : Final Total in kgs
             $total_wt_final = $prev_qty + $brass_qty + $zinc_wt + $copper_wt ;
 
+            $posted_copper_poid =   $request->Cu_pocmb;
+            $posted_zinc_poid   =   $request->Zn_pocmb;
+            $posted_brass_poid  =   $request->brass_pocmb;
+            if($posted_brass_poid == '')
+            {
+              $posted_brass_poid = 0;
+            }
+
           // 13-03-2020 Nagashree Priyanshu : Inserting to DB
             DB::insert('insert into melting_wt_data (crucible_no,melting_batch_no,
                                                     melting_compo,brass_wt,brass_compo,
-                                                    zinc_wt,copper_wt ,copper_percentage)
-                                                    values(?,?,?,?,?,?,?,?)',
+                                                    zinc_wt,copper_wt ,copper_percentage , copper_purchase_order_id,  zinc_purchase_order_id , brass_purchase_order_id)
+                                                    values(?,?,?,?,?,?,?,?,?,?,?)',
                                                 [$crucible_no,$melting_batch_no,$composition,
-                                                $brass_qty,$added_composition,$zinc_wt,$copper_wt,$new_copper_percentage ]);
+                                                $brass_qty,$added_composition,$zinc_wt,$copper_wt,$new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , $posted_brass_poid  ]);
+            //new code starts here  
+            $existing_copper_melted =  DB::table('purchase_orders')
+            ->where('id',$posted_copper_poid)
+            ->get();
 
+            $existing_zinc_melted =  DB::table('purchase_orders')
+                        ->where('id',$posted_zinc_poid)
+                        ->get();
+
+
+            $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
+            $final_copper_wt = $copper_wt  + $existing_copper_melted[0]->melted_weight;
+
+            $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
+            $final_zinc_wt    =   $zinc_wt + $existing_zinc_melted[0]->melted_weight ; 
+
+              DB::table('purchase_orders')
+              ->where('id',$posted_copper_poid)
+              ->update([
+              'melted_weight' =>  $final_copper_wt
+              ]);
+
+
+
+              if((float)$final_copper_wt >= (float)$copper_actual_netwt)
+              {
+              DB::table('purchase_orders')
+              ->where('id',$posted_copper_poid)
+              ->update([
+              'inventory_status' => 'over'
+              ]); 
+              }
+
+
+              DB::table('purchase_orders')
+              ->where('id',$posted_zinc_poid)
+              ->update([
+              'melted_weight' => $final_zinc_wt
+              ]);   
+
+
+              if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
+              {
+              DB::table('purchase_orders')
+              ->where('id',$posted_copper_poid)
+              ->update([
+              'inventory_status' => 'over'
+              ]); 
+              }
+
+           
+           
+           
+           //new code ends here
             DB::table('melting_batch_wt')
                     ->where('crucible_no',$crucible_no)
                     ->where('batch_no',$melting_batch_no)

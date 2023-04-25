@@ -57,6 +57,8 @@ Route::group(['middleware' => ['auth']], function ()
          //Anjali Omkar 31-02-23 : Route for cctv footage Screen
         Route::group(['prefix' =>'cctv_footages'],function () {
             Route::match(['get', 'post'],'/', 'cctv_footagesController@index');
+            Route::match(['get', 'post'],'display_footages', 'cctv_footagesController@display_footages');
+            Route::match(['get', 'post'], 'getInvNos', 'cctv_footagesController@getInvNos');
         });
 
           Route::group(['prefix' =>'composition'], function () {

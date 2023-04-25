@@ -96,6 +96,44 @@
 
 <br><br>
 
+<?php //echo count($purchase_orders_data1) ;
+
+//echo count($purchase_orders_Zinc_meltingStarted); 
+//echo count($purchase_orders_Copper_meltingStarted); 
+//echo count($purchase_orders_Zinc); 
+//echo count($purchase_orders_Copper); 
+?>
+
+
+
+<div class='userflex-container2'>
+        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>तांबा प.आ.न :</label>
+             
+              <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" style="margin-left:20px">
+              <option value="">Select</option>
+              <?php foreach($purchase_orders_Copper as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $purchase_orders_Copper[$key]->id;?>'><?php echo $purchase_orders_Copper[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper[$key]->date)).'-'.$purchase_orders_Copper[$key]->item.'-'.$purchase_orders_Copper[$key]->item_qty.'-'.$purchase_orders_Copper[$key]->item_rate;?></option>
+              <?php } ?>  
+              </select>  
+             
+        </div>
+        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.आ.न :</label>
+        
+             
+              <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" style="margin-left:22px">
+              <option value="">Select</option>
+              <?php foreach($purchase_orders_Zinc as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
+              <?php } ?>  
+              </select>  
+             
+        </div>
+</div>
+
 <div class='userflex-container2'>
            
       <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'> तांबा :</label>
@@ -107,6 +145,7 @@
       </div>
 
 </div> 
+
 
 <div class='userflex-container2' >
       <div ><label style='font-weight: normal;font-size: 13px;'>1) :</label>

@@ -332,6 +332,7 @@ function changeStopbtnStatus(inwid)
 		}
 		xmlhttp.onreadystatechange=function() {
 			if (this.readyState==4 && this.status==200) {
+				console.log(this.responseText);
 				var temp       = this.responseText;
                 var tempobject = JSON.parse(temp);
  
@@ -343,13 +344,15 @@ function changeStopbtnStatus(inwid)
 
 				for(var iterator = 0 ; iterator < actual_gross_wt_array.length ; iterator++)
 			       {
-					 if(parseFloat(actual_gross_wt_array[iterator]) > parseFloat(0))
+					 if(parseFloat(actual_gross_wt_array[iterator]) > 0)
 					   {
 						temp_nonzero_counter++;
 					   }
 				   }
-				if(temp_nonzero_counter == actual_gross_wt_array.length) 
+				console.log(temp_nonzero_counter);   
+				if(parseFloat(temp_nonzero_counter) == actual_gross_wt_array.length) 
 				   {
+					//alert('in');
 					document.getElementById("stopsubmit").disabled = false;
 				   }  
 			}
@@ -408,8 +411,9 @@ function get_inv_porders(str)
 					  {
 						//alert('in1');
 			 		     if((parseFloat(poid_array[counter]) == parseFloat(po_data[ancounter].id)) )
-						    { 								
-								if(status_array[counter] == 'pending')
+						    { 		
+														
+								if(status_array[counter] == 'pending' || status_array[counter] == 'running')
 								{
                                     var vdate  = convertDate(po_data[ancounter].date);
                                     var option = document.createElement('option');
