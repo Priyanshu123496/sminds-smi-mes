@@ -111,6 +111,7 @@
              
               <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" style="margin-left:20px">
               <option value="">Select</option>
+              <option value="-1">Old Stock</option>
               <?php foreach($purchase_orders_Copper as $key => $value)
                     {                
                         ?>
@@ -124,6 +125,7 @@
              
               <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" style="margin-left:22px">
               <option value="">Select</option>
+              <option value="-1">Old Stock</option>
               <?php foreach($purchase_orders_Zinc as $key => $value)
                     {                
                         ?>

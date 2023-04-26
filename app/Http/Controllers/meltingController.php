@@ -1001,71 +1001,79 @@ class meltingController extends Controller
                                                             $z1,$z2,$z3,$z4,
                                                             $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
                     
-
                      $copper_tobe_melted = $request->txttotal;
-                     if($copper_tobe_melted =='') {$copper_tobe_melted = 0; }
-
                      $zinc_tobe_melted   = $request->totalz;
+
+
+                     if($copper_tobe_melted =='')
+                      {
+                        $copper_tobe_melted = 0; 
+                      }
+                     
+                     if($posted_copper_poid > 0)
+                     {
+                       
+                      
+                        $existing_copper_melted =  DB::table('purchase_orders')
+                                                  ->where('id',$posted_copper_poid)
+                                                  ->get();
+                        $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
+                        $final_copper_wt = $copper_tobe_melted  + $existing_copper_melted[0]->melted_weight;
+                               
+                        DB::table('purchase_orders')
+                        ->where('id',$posted_copper_poid)
+                        ->update([
+                                  'melted_weight' =>  $final_copper_wt
+                                  ]);
+    
+                        
+    
+                         if((float)$final_copper_wt >= (float)$copper_actual_netwt)
+                            {
+                               DB::table('purchase_orders')
+                              ->where('id',$posted_copper_poid)
+                              ->update([
+                                        'inventory_status' => 'over'
+                                      ]); 
+    
+                              
+                            }
+
+                     }
+
                      if( $zinc_tobe_melted =='') { $zinc_tobe_melted = 0; }
 
-                     $wt_tobe_melted = $copper_tobe_melted +  $zinc_tobe_melted;
+                     if($posted_zinc_poid > 0)
+                     {
+                      
+                           
+                            $existing_zinc_melted =  DB::table('purchase_orders')
+                            ->where('id',$posted_zinc_poid)
+                            ->get();
 
-                     $existing_copper_melted =  DB::table('purchase_orders')
-                                                ->where('id',$posted_copper_poid)
-                                                ->get();
+                            $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
+                            $final_zinc_wt    =   $zinc_tobe_melted  + $existing_zinc_melted[0]->melted_weight ; 
 
-                    //print_r($existing_copper_melted) ;                         
 
-                     $existing_zinc_melted =  DB::table('purchase_orders')
-                                                ->where('id',$posted_zinc_poid)
-                                                ->get();
-                    //print_r($existing_zinc_melted) ;     
-                    
-                    $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
-                    $final_copper_wt = $copper_tobe_melted  + $existing_copper_melted[0]->melted_weight;
-                   
-                    $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
-                    $final_zinc_wt    =   $zinc_tobe_melted  + $existing_zinc_melted[0]->melted_weight ; 
+                              DB::table('purchase_orders')
+                                  ->where('id',$posted_zinc_poid)
+                                  ->update([
+                                      'melted_weight' => $final_zinc_wt
+                                    ]);   
 
-                     DB::table('purchase_orders')
-                    ->where('id',$posted_copper_poid)
-                    ->update([
-                              'melted_weight' =>  $final_copper_wt
-                              ]);
 
-                    
-
-                     if((float)$final_copper_wt >= (float)$copper_actual_netwt)
-                        {
-                           DB::table('purchase_orders')
-                          ->where('id',$posted_copper_poid)
-                          ->update([
-                                    'inventory_status' => 'over'
-                                  ]); 
-
-                          
-                        }
-                     
-
-                      DB::table('purchase_orders')
-                              ->where('id',$posted_zinc_poid)
+                              if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
+                              {
+                              DB::table('purchase_orders')
+                              ->where('id', $posted_zinc_poid)
                               ->update([
-                                  'melted_weight' => $final_zinc_wt
-                                ]);   
-                       
-                     
-                      if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
-                        {
-                          DB::table('purchase_orders')
-                          ->where('id',$posted_copper_poid)
-                          ->update([
-                                    'inventory_status' => 'over'
-                                  ]); 
+                                        'inventory_status' => 'over'
+                                      ]); 
 
-                                  
-                        }
+                              }
 
-                        //exit;
+                     }
+
 
                    return \App::make('redirect')->back();
 
@@ -1249,55 +1257,86 @@ class meltingController extends Controller
                                                 [$crucible_no,$melting_batch_no,$composition,
                                                 $brass_qty,$added_composition,$zinc_wt,$copper_wt,$new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , $posted_brass_poid  ]);
             //new code starts here  
-            $existing_copper_melted =  DB::table('purchase_orders')
-            ->where('id',$posted_copper_poid)
-            ->get();
+            if($posted_copper_poid > 0)
+            {
+                  $existing_copper_melted =  DB::table('purchase_orders')
+                  ->where('id',$posted_copper_poid)
+                  ->get();
+      
+                  $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;            
+                  $final_copper_wt = $copper_wt  + $existing_copper_melted[0]->melted_weight;
+      
+                  if((float)$final_copper_wt >= (float)$copper_actual_netwt)
+                  {
+                  DB::table('purchase_orders')
+                  ->where('id',$posted_copper_poid)
+                  ->update([
+                  'inventory_status' => 'over'
+                  ]); 
+                  }
+      
+                  DB::table('purchase_orders')
+                  ->where('id',$posted_copper_poid)
+                  ->update([
+                  'melted_weight' =>  $final_copper_wt
+                  ]);
+            }
+            
 
-            $existing_zinc_melted =  DB::table('purchase_orders')
-                        ->where('id',$posted_zinc_poid)
-                        ->get();
-
-
-            $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
-            $final_copper_wt = $copper_wt  + $existing_copper_melted[0]->melted_weight;
-
-            $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
-            $final_zinc_wt    =   $zinc_wt + $existing_zinc_melted[0]->melted_weight ; 
-
-              DB::table('purchase_orders')
-              ->where('id',$posted_copper_poid)
-              ->update([
-              'melted_weight' =>  $final_copper_wt
-              ]);
-
-
-
-              if((float)$final_copper_wt >= (float)$copper_actual_netwt)
+            if($posted_zinc_poid > 0)
               {
-              DB::table('purchase_orders')
-              ->where('id',$posted_copper_poid)
-              ->update([
-              'inventory_status' => 'over'
-              ]); 
+                $existing_zinc_melted =  DB::table('purchase_orders')
+                ->where('id',$posted_zinc_poid)
+                ->get();
+  
+                $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
+                $final_zinc_wt    =   $zinc_wt + $existing_zinc_melted[0]->melted_weight ;        
+
+                  DB::table('purchase_orders')
+                  ->where('id',$posted_zinc_poid)
+                  ->update([
+                  'melted_weight' => $final_zinc_wt
+                  ]);   
+
+
+                  if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
+                  {
+                  DB::table('purchase_orders')
+                  ->where('id',$posted_copper_poid)
+                  ->update([
+                  'inventory_status' => 'over'
+                  ]); 
+                  }
+
               }
 
-
-              DB::table('purchase_orders')
-              ->where('id',$posted_zinc_poid)
-              ->update([
-              'melted_weight' => $final_zinc_wt
-              ]);   
-
-
-              if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
+              if($posted_brass_poid  > 0)
               {
-              DB::table('purchase_orders')
-              ->where('id',$posted_copper_poid)
-              ->update([
-              'inventory_status' => 'over'
-              ]); 
-              }
+                $existing_zinc_melted =  DB::table('purchase_orders')
+                ->where('id',$posted_brass_poid )
+                ->get();
+  
+                $brass_actual_net_wt =   $existing_brass_melted[0]->actual_net_wt;   
+                $final_brass_wt      =   $brass_wt + $existing_brass_melted[0]->melted_weight ;        
 
+                  DB::table('purchase_orders')
+                  ->where('id',$posted_brass_poid)
+                  ->update([
+                  'melted_weight' => $final_brass_wt
+                  ]);   
+
+
+                  if((float)$final_brass_wt >= (float)$brass_actual_net_wt)
+                  {
+                  DB::table('purchase_orders')
+                  ->where('id', $posted_brass_poid)
+                  ->update([
+                  'inventory_status' => 'over'
+                  ]); 
+                  }
+
+              }
+                
            
            
            
