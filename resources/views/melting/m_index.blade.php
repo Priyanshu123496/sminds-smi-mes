@@ -97,8 +97,9 @@
         <div class="flex-container" >
               <div>
               <label style='font-weight: normal;font-size: 13px;'>तांबा प.आ.न :</label>
-              <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" >
+              <select name='Cu_pocmb' id='Cu_pocmb'  class="form-control input-sm" >
               <option value="">Select</option>
+              <option value="-1">Old Stock</option>
               <?php if(count($purchase_orders_Copper_meltingStarted) > 0) {
                       ?>
                     <option value='<?php echo $purchase_orders_Copper_meltingStarted[0]->id;?>'><?php echo $purchase_orders_Copper_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper_meltingStarted[0]->date)).'-'.$purchase_orders_Copper_meltingStarted[0]->item.'-'.$purchase_orders_Copper_meltingStarted[0]->item_qty.'-'.$purchase_orders_Copper_meltingStarted[0]->item_rate;?></option>
@@ -119,8 +120,9 @@
 
               <div>
               <label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.आ.न :</label>    
-              <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" >
+              <select  name='Zn_pocmb' id='Zn_pocmb'  class="form-control input-sm" >
               <option value="">Select</option>
+              <option value="-1">Old Stock</option>
               <?php if(count($purchase_orders_Zinc_meltingStarted) > 0) {
                       ?>
                     <option value='<?php echo $purchase_orders_Zinc_meltingStarted[0]->id;?>'><?php echo $purchase_orders_Zinc_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc_meltingStarted[0]->date)).'-'.$purchase_orders_Zinc_meltingStarted[0]->item.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_qty.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_rate;?></option>
@@ -140,8 +142,9 @@
              
               <div>
               <label style='font-weight: normal;font-size: 13px;'>bras प.आ.न :</label>    
-              <select required name='brass_pocmb' id='brass_pocmb' required class="form-control input-sm" >
+              <select  name='brass_pocmb' id='brass_pocmb'  class="form-control input-sm" >
               <option value="">Select</option>
+              <option value="-1">Old Stock</option>
               <?php if(count($purchase_orders_brass_meltingStarted) > 0) {
                       ?>
                     <option value='<?php echo $purchase_orders_brass_meltingStarted[0]->id;?>'><?php echo $purchase_orders_brass_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass_meltingStarted[0]->date)).'-'.$purchase_orders_brass_meltingStarted[0]->item.'-'.$purchase_orders_brass_meltingStarted[0]->item_qty.'-'.$purchase_orders_brass_meltingStarted[0]->item_rate;?></option>
