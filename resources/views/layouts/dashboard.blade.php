@@ -126,7 +126,8 @@
             <li><a class="dropdown-item" href="{{ url ('/Inward') }}"> Purchase Invoice Entry</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/entry') }}">Purchase Material Entry (Gross Wt.)</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/inward_net_wt') }}">Purchase Material Entry (Net Wt.)</a></li>
-
+            <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">Upload Purchase CCTV Footage</a></li>
+            
           </ul>
         </li>
         @endif
@@ -159,6 +160,7 @@
             <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load_report') }}">Servo Load List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
+            <li><a class="dropdown-item" href="{{ url ('/cctv_footages/display_footages') }}"> Purchase CCTV Footage List</a></li>
 
           </ul>
         </li>
@@ -207,8 +209,7 @@
 
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
               <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li>
-              <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">Upload Purchase CCTV Footage</a></li>
-              <li><a class="dropdown-item" href="{{ url ('/cctv_footages/display_footages') }}"> Purchase CCTV Footage</a></li>
+            
           </ul>
         </li>
         @endif

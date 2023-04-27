@@ -90,7 +90,7 @@
       </li>
 
       <li class="nav-item">
-        <a class="nav-link"   href="{{ url ('/process_alarms/process_alarms_m') }}">अलार्म जानकारी   (Process Alarms)</a>
+        <a class="nav-link"   href="{{ url ('/process_alarms') }}">अलार्म जानकारी   (Process Alarms)</a>
       </li>
 
      

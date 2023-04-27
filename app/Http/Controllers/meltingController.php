@@ -988,6 +988,15 @@ class meltingController extends Controller
                       $posted_copper_poid = $request->Cu_pocmb;
 
                       $posted_zinc_poid = $request->Zn_pocmb;
+
+                      if($posted_copper_poid  == '')
+                      {
+                        $posted_copper_poid  = 0;
+                      }
+                      if($posted_zinc_poid == '')
+                      {
+                        $posted_zinc_poid = 0;
+                      }
                       //insert record into melting_batch_wt table
                       //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry
                       DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
@@ -1023,7 +1032,7 @@ class meltingController extends Controller
                         DB::table('purchase_orders')
                         ->where('id',$posted_copper_poid)
                         ->update([
-                                  'melted_weight' =>  $final_copper_wt
+                                  'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
                                   ]);
     
                         
@@ -1058,7 +1067,7 @@ class meltingController extends Controller
                               DB::table('purchase_orders')
                                   ->where('id',$posted_zinc_poid)
                                   ->update([
-                                      'melted_weight' => $final_zinc_wt
+                                      'melted_weight' => $final_zinc_wt , 'inventory_status' => 'melting_started'
                                     ]);   
 
 
@@ -1147,6 +1156,7 @@ class meltingController extends Controller
         $melting = DB::table('melting_batch_wt')
                 ->orderBy('melting_ba_wid','desc')
                 ->first();
+       
         $flag=0;
                 error_reporting(0);
                 //fetching data
@@ -1155,6 +1165,14 @@ class meltingController extends Controller
                 $Grade = $melting->compo;
                 $Total_Kg_Melted = $melting->total_kg;
                 $copper_percentage = $melting->copper_percentage;
+
+                $max_melting_wt_data =  DB::table('melting_wt_data')
+                                        ->where('melting_batch_no' , $melting->batch_no)
+                                        ->orderBy('id','desc')
+                                        ->take(1)
+                                        ->get();
+
+                //print_r(count($max_melting_wt_data));   exit;                     
 
                 $purchase_orders_Copper =  DB::table('purchase_orders')
                 ->where('inventory_status', '!=' ,'over')
@@ -1190,7 +1208,7 @@ class meltingController extends Controller
                 //print_r($melting);
         if($request->isMethod('get'))
         {
-             return view('melting.m_index',compact('purchase_orders_brass', 'purchase_orders_brass_meltingStarted','purchase_orders_Zinc', 'purchase_orders_Zinc_meltingStarted','purchase_orders_Copper', 'purchase_orders_Copper_meltingStarted' , 'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
+             return view('melting.m_index',compact('melting','max_melting_wt_data' , 'purchase_orders_brass', 'purchase_orders_brass_meltingStarted','purchase_orders_Zinc', 'purchase_orders_Zinc_meltingStarted','purchase_orders_Copper', 'purchase_orders_Copper_meltingStarted' , 'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
         }
         else {
 
@@ -1244,9 +1262,18 @@ class meltingController extends Controller
             $posted_copper_poid =   $request->Cu_pocmb;
             $posted_zinc_poid   =   $request->Zn_pocmb;
             $posted_brass_poid  =   $request->brass_pocmb;
+
             if($posted_brass_poid == '')
             {
               $posted_brass_poid = 0;
+            }
+            if($posted_copper_poid  == '')
+            {
+              $posted_copper_poid  = 0;
+            }
+            if($posted_zinc_poid == '')
+            {
+              $posted_zinc_poid = 0;
             }
 
           // 13-03-2020 Nagashree Priyanshu : Inserting to DB
@@ -1265,6 +1292,12 @@ class meltingController extends Controller
       
                   $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;            
                   $final_copper_wt = $copper_wt  + $existing_copper_melted[0]->melted_weight;
+
+                  DB::table('purchase_orders')
+                  ->where('id',$posted_copper_poid)
+                  ->update([
+                  'melted_weight' =>  $final_copper_wt , 'inventory_status' => 'melting_started'
+                  ]);
       
                   if((float)$final_copper_wt >= (float)$copper_actual_netwt)
                   {
@@ -1275,11 +1308,7 @@ class meltingController extends Controller
                   ]); 
                   }
       
-                  DB::table('purchase_orders')
-                  ->where('id',$posted_copper_poid)
-                  ->update([
-                  'melted_weight' =>  $final_copper_wt
-                  ]);
+                 
             }
             
 
@@ -1295,7 +1324,7 @@ class meltingController extends Controller
                   DB::table('purchase_orders')
                   ->where('id',$posted_zinc_poid)
                   ->update([
-                  'melted_weight' => $final_zinc_wt
+                  'melted_weight' => $final_zinc_wt ,  'inventory_status' => 'melting_started'
                   ]);   
 
 
@@ -1312,20 +1341,24 @@ class meltingController extends Controller
 
               if($posted_brass_poid  > 0)
               {
-                $existing_zinc_melted =  DB::table('purchase_orders')
+                $existing_brass_melted =  DB::table('purchase_orders')
                 ->where('id',$posted_brass_poid )
                 ->get();
+
+                //print_r($existing_zinc_melted);
   
                 $brass_actual_net_wt =   $existing_brass_melted[0]->actual_net_wt;   
-                $final_brass_wt      =   $brass_wt + $existing_brass_melted[0]->melted_weight ;        
+                $final_brass_wt      =  $brass_qty + $existing_brass_melted[0]->melted_weight ;        
 
-                  DB::table('purchase_orders')
+                   DB::table('purchase_orders')
                   ->where('id',$posted_brass_poid)
                   ->update([
-                  'melted_weight' => $final_brass_wt
+                  'melted_weight' => $final_brass_wt ,  'inventory_status' => 'melting_started'
                   ]);   
 
+                 
 
+                  
                   if((float)$final_brass_wt >= (float)$brass_actual_net_wt)
                   {
                   DB::table('purchase_orders')
@@ -1333,7 +1366,7 @@ class meltingController extends Controller
                   ->update([
                   'inventory_status' => 'over'
                   ]); 
-                  }
+                  } 
 
               }
                 
