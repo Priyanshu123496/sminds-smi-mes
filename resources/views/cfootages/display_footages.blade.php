@@ -1,9 +1,9 @@
-@extends('shopfloor.shopfloorhome')
+@extends('layouts.dashboard')
 @section('section')
 <form method="post" action="{{action('cctv_footagesController@display_footages')}}" class="form-horizontal" enctype="multipart/form-data" >
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<center><h1 style="font-size:2.5rem;margin:0px;padding:0px">CCTV Footages List</h1></center>
+<center><h1 style="font-size:2.5rem;margin:0px;padding:0px">Purchase - CCTV Footages List</h1></center>
 <hr>
 <div class="userflex-container">
  
@@ -56,6 +56,19 @@ if($invoice_data[0]->footage_path != '')
 
     $public_path = public_path(); 
     $k = 1;
+    
+    $created_at     = $invoice_data[0]->created_at ;
+    $fetched_inv_no = $invoice_data[0]->inv_no;
+    //Calculate financial year
+    $format = 'y';
+    $date   = date_create(date($created_at));
+    
+    if (date_format($date,"m") >= 4) {
+        $fin_year = (date_format($date,$format)).(date_format($date,$format)+1);
+    } else {
+        $fin_year = (date_format($date,$format)-1).date_format($date,$format);
+    }
+
     for($i = 0 ; $i < $no_of_imgvdos ; $i++)
     {
         
@@ -68,6 +81,8 @@ if($invoice_data[0]->footage_path != '')
         $filepath    = $public_path.'\Upload\cfootage'.'\\'.$file; 
 
         //move_uploaded_file($temp_path, $filepath);
+
+        $temp_path = 'D:/cfootages/purchase/'.$fin_year.'/'.$fetched_inv_no.'/'.$temp_path;
       
         copy($temp_path, $filepath);
 
@@ -102,7 +117,7 @@ if($invoice_data[0]->footage_path != '')
 }
 else
 {
-    ?><p>No videos/images uploaded ! </p><?php
+    ?><h3>No videos/images uploaded ! </h3><?php
 }
 ?>
 

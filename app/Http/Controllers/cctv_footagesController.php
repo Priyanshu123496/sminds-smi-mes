@@ -86,30 +86,36 @@ class cctv_footagesController extends Controller
    public function index(request $request)
      {
         $pending_mso = 0;
+        $list_inw_data = DB::table('inw_inv')
+        ->orderby('id', 'desc')
+        ->take(10)
+        ->get();
+
         if($request->isMethod('get'))
-        {
-          $list_inw_data = DB::table('inw_inv')
-                           ->orderby('id', 'desc')
-                           ->take(10)
-                           ->get();
+        {         
           return view('cfootages.index', compact('pending_mso' , 'list_inw_data'));
         }
         else
         {
+          $list_inw_data_inv = DB::table('inw_inv')
+          ->where('id', $request->invno)
+          ->get();
+
+          $fetched_inv_no = $list_inw_data_inv[0]->inv_no ;  
+          $created_at     = $list_inw_data_inv[0]->created_at ;
+
+
           //Calculate financial year
           $format = 'y';
-          $date =date_create(date('Y-m-d'));
+          $date   = date_create(date($created_at));
+
           if (date_format($date,"m") >= 4) {
               $current_fyear = (date_format($date,$format)).(date_format($date,$format)+1);
           } else {
               $current_fyear = (date_format($date,$format)-1).date_format($date,$format);
           }
 
-          $list_inw_data_inv = DB::table('inw_inv')
-                           ->where('id', $request->invno)
-                           ->get();
-
-          $fetched_inv_no = $list_inw_data_inv[0]->inv_no ;   
+         
           
           if(!file_exists('D:/cfootages/purchase/'.$current_fyear))
           {
@@ -120,21 +126,31 @@ class cctv_footagesController extends Controller
             mkdir('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no ,  0777, true);
           }
          
-          $current_date = date('d_m_Y');
+          $current_date = date('dmY');
 
          // dd($request->all());
           $files = Input::file('file');
           $path = $list_inw_data_inv[0]->footage_path;
 
-          $i = 1;
+          if($path == '')
+          {
+            $i = 1;
+          }
+          else
+          {
+            $temp_path_arr  =  explode("|",  $path);
+            $i              =  count($temp_path_arr);            
+          }
+         
           foreach($request->file('file') as $file)
                      {     
                          $name = $file->getClientOriginalName();   
                          $extension = $file->getClientOriginalExtension();
                          $file->move('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no, $name);
-                         rename('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.$name , 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension) ;               
+                         rename('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.$name , 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'P_'.$current_date.'_'.$i.'.'.$extension) ;               
                                                   
-                         $path.= 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
+                         // $path.= 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
+                         $path.=  'P_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
                          
                          $i++;
                      } 
@@ -144,11 +160,6 @@ class cctv_footagesController extends Controller
           ->update([
                     'footage_path' => $path
                    ]);
-
-                   
-                                                
-                    
-
 
           /* 
           $input = $request->all();
@@ -165,10 +176,11 @@ class cctv_footagesController extends Controller
           }
           */
 
+        echo "<script>alert('Video/Image uploaded successfully');</script>";
 
-        return back()->with('success', 'Video uploaded successfully.');
+       // return back()->with('successful_message', 'Video uploaded successfully.');
 
-
+        return view('cfootages.index', compact('pending_mso' , 'list_inw_data'));
 
         }
 

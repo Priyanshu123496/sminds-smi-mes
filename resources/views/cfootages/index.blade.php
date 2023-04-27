@@ -1,4 +1,4 @@
-@extends('shopfloor.shopfloorhome')
+@extends('layouts.dashboard')
 @section('section')
 <style>
 
@@ -103,7 +103,7 @@ function validatefile()
   const fileInput = document.getElementById('file');
     const selectedFile = fileInput.files[0];
     const fileType = selectedFile.type;
-    const validVideoTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm'];
+    const validVideoTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm' , 'image/png' , 'image/PNG' , 'image/jpg', 'image/JPG', 'image/jpeg', 'image/JPEG'];
 
     if (!validVideoTypes.includes(fileType)) {
       alert('Please select a valid video file.');

@@ -83,9 +83,9 @@
       <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Delete' onclick="return validate_del();">
       </div>
 
-      <div>
+     <!--  <div>
       <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Upload Video' onclick='return validate_files();'>
-      </div>
+      </div> -->
       
       <div>
       <button type="submit" id="login-button" class="btn btn-primary" onclick='return validateform();'>Submit (OK)</button>
@@ -139,9 +139,9 @@
             <div style='vertical-align:top' > पेंडिंग आर्डर क्वांटिटी </div> 
             </th>
 
-            <th style='vertical-align:top;width:45px;' >
+           <!--  <th style='vertical-align:top;width:45px;' >
             <div style='vertical-align:top;width:90px' > विडियो </div> 
-            </th>
+            </th> -->
 
  
              <th style='vertical-align:top;width:45px;'  style='vertical-align:top'><div style='width:40px;text-align:center'>डिलीट</div></th>
@@ -204,17 +204,17 @@
                        <td class='numericvalcol'>{{ $mp_order->Received_qty }}</td>
                        <td class='numericvalcol'>{{ $mp_order->Pending_qty }} </td>
 
-                        <td> <div style='width:90px;' class="file"> 
-                        <?php if($mp_order->footage_path == '') {?>  
+                        <!-- <td> <div style='width:90px;' class="file"> 
+                        <?php //if($mp_order->footage_path == '') {?>  
                         <label for="file-input">Pick a file</label>
-                        <?php }
-                        else { ?>      
+                        <?php //}
+                        //else //{ ?>      
                         <label for="file-input">Change file</label>  
-                        <?php } ?>           
-                        <input type='file' name='file[<?php echo $mp_order->poid;?>]' id='file<?php echo $i;?>' class='videofile' accept="video/*" />
+                        <?php //} ?>           
+                        <input type='file' name='file[<?php //echo $mp_order->poid;?>]' id='file<?php //echo $i;?>' class='videofile' accept="video/*" />
                        
                      </div>
-                        </td>                    
+                        </td>      -->               
                       
                        
                        <td>

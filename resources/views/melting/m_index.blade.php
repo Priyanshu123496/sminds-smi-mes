@@ -34,6 +34,9 @@
   padding-right:0px;
 }
 </style>
+<?php 
+   
+?>
 
 <form id="form" method="post" action="{{action('meltingController@m_index')}}" onsubmit="return submit_check()" class="form">
 
@@ -98,20 +101,32 @@
               <div>
               <label style='font-weight: normal;font-size: 13px;'>तांबा प.आ.न :</label>
               <select name='Cu_pocmb' id='Cu_pocmb'  class="form-control input-sm" >
-              <option value="">Select</option>
-              <option value="-1">Old Stock</option>
-              <?php if(count($purchase_orders_Copper_meltingStarted) > 0) {
-                      ?>
-                    <option value='<?php echo $purchase_orders_Copper_meltingStarted[0]->id;?>'><?php echo $purchase_orders_Copper_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper_meltingStarted[0]->date)).'-'.$purchase_orders_Copper_meltingStarted[0]->item.'-'.$purchase_orders_Copper_meltingStarted[0]->item_qty.'-'.$purchase_orders_Copper_meltingStarted[0]->item_rate;?></option>
-              <?php  } 
-                    else
-                    {
-              ?>  
+              
+              <?php if(($melting_status =='started' && $melting->copper_purchase_order_id == -1 && count($max_melting_wt_data) <=0 ) ||  ($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->copper_purchase_order_id == -1)) { ?>
+              
+               <option value="-1" selected >Old Stock</option>
               <?php foreach($purchase_orders_Copper as $key => $value)
                     {                
                         ?>
                         <option value='<?php echo $purchase_orders_Copper[$key]->id;?>'><?php echo $purchase_orders_Copper[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper[$key]->date)).'-'.$purchase_orders_Copper[$key]->item.'-'.$purchase_orders_Copper[$key]->item_qty.'-'.$purchase_orders_Copper[$key]->item_rate;?></option>
               <?php }
+              
+                    } 
+                   else if(count($purchase_orders_Copper_meltingStarted) > 0) {
+                      ?>
+
+                    <option value='<?php echo $purchase_orders_Copper_meltingStarted[0]->id;?>' selected><?php echo $purchase_orders_Copper_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper_meltingStarted[0]->date)).'-'.$purchase_orders_Copper_meltingStarted[0]->item.'-'.$purchase_orders_Copper_meltingStarted[0]->item_qty.'-'.$purchase_orders_Copper_meltingStarted[0]->item_rate;?></option>
+              <?php  } 
+                    else
+                    {
+                        ?> 
+                        <option value="">Select</option> 
+                        <option value="-1"  >Old Stock</option>
+                        <?php foreach($purchase_orders_Copper as $key => $value)
+                              {                
+                                  ?>
+                                  <option value='<?php echo $purchase_orders_Copper[$key]->id;?>'><?php echo $purchase_orders_Copper[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper[$key]->date)).'-'.$purchase_orders_Copper[$key]->item.'-'.$purchase_orders_Copper[$key]->item_qty.'-'.$purchase_orders_Copper[$key]->item_rate;?></option>
+                        <?php }
                    } ?>  
               </select>  
 
@@ -121,20 +136,33 @@
               <div>
               <label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.आ.न :</label>    
               <select  name='Zn_pocmb' id='Zn_pocmb'  class="form-control input-sm" >
-              <option value="">Select</option>
-              <option value="-1">Old Stock</option>
-              <?php if(count($purchase_orders_Zinc_meltingStarted) > 0) {
-                      ?>
-                    <option value='<?php echo $purchase_orders_Zinc_meltingStarted[0]->id;?>'><?php echo $purchase_orders_Zinc_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc_meltingStarted[0]->date)).'-'.$purchase_orders_Zinc_meltingStarted[0]->item.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_qty.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_rate;?></option>
-              <?php  } 
+             
+              <?php if(($melting_status =='started' && $melting->zinc_purchase_order_id == -1 && count($max_melting_wt_data) <=0 ) ||  ($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->zinc_purchase_order_id == -1)) { ?>
+                    
+                          <option value="-1" selected >Old Stock</option>
+                          <?php foreach($purchase_orders_Zinc as $key => $value)
+                                {                
+                                    ?>
+                                    <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
+                          <?php }
+              
+                    } 
+                    else if(count($purchase_orders_Zinc_meltingStarted) > 0)
+                     {
+                        ?>
+                        <option value='<?php echo $purchase_orders_Zinc_meltingStarted[0]->id;?>' selected><?php echo $purchase_orders_Zinc_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc_meltingStarted[0]->date)).'-'.$purchase_orders_Zinc_meltingStarted[0]->item.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_qty.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_rate;?></option>
+                        <?php  
+                     } 
                     else
                     {
-              ?>  
-              <?php foreach($purchase_orders_Zinc as $key => $value)
-                    {                
-                        ?>
-                        <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
-              <?php }
+                        ?> 
+                        <option value="">Select</option> 
+                        <option value="-1"  >Old Stock</option>
+                        <?php foreach($purchase_orders_Zinc as $key => $value)
+                              {                
+                                  ?>
+                                  <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
+                        <?php }
                     } ?>  
               </select>    
               </div>
@@ -142,22 +170,29 @@
              
               <div>
               <label style='font-weight: normal;font-size: 13px;'>bras प.आ.न :</label>    
-              <select  name='brass_pocmb' id='brass_pocmb'  class="form-control input-sm" >
-              <option value="">Select</option>
-              <option value="-1">Old Stock</option>
-              <?php if(count($purchase_orders_brass_meltingStarted) > 0) {
+              <select  name='brass_pocmb' id='brass_pocmb'  class="form-control input-sm" >             
+              <?php if(($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->brass_purchase_order_id == -1)) { ?>
+              <option value="-1" selected >Old Stock</option>
+              <?php foreach($purchase_orders_brass as $key => $value)
+                              {                
+                                  ?>
+                                  <option value='<?php echo $purchase_orders_brass[$key]->id;?>'><?php echo $purchase_orders_brass[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass[$key]->date)).'-'.$purchase_orders_brass[$key]->item.'-'.$purchase_orders_brass[$key]->item_qty.'-'.$purchase_orders_brass[$key]->item_rate;?></option>
+                        <?php }
+                    } 
+                    else if(count($purchase_orders_brass_meltingStarted) > 0) {
                       ?>
-                    <option value='<?php echo $purchase_orders_brass_meltingStarted[0]->id;?>'><?php echo $purchase_orders_brass_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass_meltingStarted[0]->date)).'-'.$purchase_orders_brass_meltingStarted[0]->item.'-'.$purchase_orders_brass_meltingStarted[0]->item_qty.'-'.$purchase_orders_brass_meltingStarted[0]->item_rate;?></option>
+                    <option value='<?php echo $purchase_orders_brass_meltingStarted[0]->id;?>' selected><?php echo $purchase_orders_brass_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass_meltingStarted[0]->date)).'-'.$purchase_orders_brass_meltingStarted[0]->item.'-'.$purchase_orders_brass_meltingStarted[0]->item_qty.'-'.$purchase_orders_brass_meltingStarted[0]->item_rate;?></option>
               <?php  } 
                     else
                     {
-              ?>  
-             
-              <?php foreach($purchase_orders_brass as $key => $value)
-                    {                
-                        ?>
-                        <option value='<?php echo $purchase_orders_brass[$key]->id;?>'><?php echo $purchase_orders_brass[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass[$key]->date)).'-'.$purchase_orders_brass[$key]->item.'-'.$purchase_orders_brass[$key]->item_qty.'-'.$purchase_orders_brass[$key]->item_rate;?></option>
-              <?php }
+                        ?>  
+                        <option value="">Select</option>
+                        <option value="-1"  >Old Stock</option>
+                        <?php foreach($purchase_orders_brass as $key => $value)
+                              {                
+                                  ?>
+                                  <option value='<?php echo $purchase_orders_brass[$key]->id;?>'><?php echo $purchase_orders_brass[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass[$key]->date)).'-'.$purchase_orders_brass[$key]->item.'-'.$purchase_orders_brass[$key]->item_qty.'-'.$purchase_orders_brass[$key]->item_rate;?></option>
+                        <?php }
                     } ?>  
               </select>      
 
