@@ -2135,11 +2135,18 @@ public function netwtdata(Request $request)
             $concat_actual_net_wt_final  =  substr($concat_actual_net_wt , 0, strlen($concat_actual_net_wt)-1);
             $concat_process_status_final = substr($concat_process_status, 0, strlen($concat_process_status)-1);
                           
+            $total_actual_net_wt = 0;
+              for($a = 0 ; $a < count($poid_array) ; $a++)
+                  {
+                   $total_actual_net_wt =  $total_actual_net_wt +  $actual_gross_wt_array[$a];
+                  }
+            
             DB::table('inw_inv')
             ->where('id',$posted_inw_id)
             ->update([
                       'actual_net_wt' =>  $concat_actual_net_wt_final ,                                           
-                      'process_status' => $concat_process_status_final
+                      'process_status' => $concat_process_status_final,
+                      'total_actual_net_wt' => $total_actual_net_wt
                      ]);
 
            $porder_data = DB::table('purchase_orders')
@@ -2889,6 +2896,8 @@ public function netwtdata(Request $request)
               $poid_array                  = explode('|', $totaltare_rejection[0]->purchase_order_id);
               $returned_wt_array           = explode('|',$totaltare_rejection[0]->returned_wt);
               $total_tare_array            = explode('|',$totaltare_rejection[0]->total_tare);
+              $actual_net_wt_array         =  explode('|',$totaltare_rejection[0]->actual_net_wt);
+
 
              // print_r($returned_wt_array); echo '<br>';
              // print_r($total_tare_array);echo '<br>';
@@ -2911,11 +2920,17 @@ public function netwtdata(Request $request)
                                 }  
                           }     
                           $concat_tare_rejection_no_pcs_final = substr($concat_tare_rejection_no_pcs , 0 , strlen($concat_tare_rejection_no_pcs) - 1);
-                          
+             
+              $total_actual_net_wt = 0;
+              for($a = 0 ; $a < count($poid_array) ; $a++)
+                  {
+                    $total_actual_net_wt = $total_actual_net_wt +  $actual_net_wt_array[$a];
+                  }
                           DB::table('inw_inv')
                           ->where('id',$id)
                           ->update([
-                                    'Tare_Rejection_no_pcs' => $concat_tare_rejection_no_pcs_final]);            
+                                    'Tare_Rejection_no_pcs' => $concat_tare_rejection_no_pcs_final ,
+                                    'total_actual_net_wt' => $total_actual_net_wt ]);            
 
               /*  DB::table('inw_inv')
                             ->where('id',$id)
@@ -4134,3 +4149,5 @@ public function inwardEntry(Request $request) // actual gross weight entry
 }//end partydata function
 
 }//end controller
+
+?>

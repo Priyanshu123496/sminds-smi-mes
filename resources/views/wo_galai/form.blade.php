@@ -272,7 +272,7 @@ function getautobatch(compoobject)
 	var duplibatch = 0;//flag for duplicate batch number not allow
 	var markup = '';
 	document.getElementById("sample_no"+current_row_no+"").innerHTML = '';
-  alert(lastbatcharray.length);
+   // alert(lastbatcharray.length);
 	for(var i = 0; i < lastbatcharray.length; i++)
 	{
 			//batchlength is a total number of value in batch datalist
