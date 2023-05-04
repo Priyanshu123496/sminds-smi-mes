@@ -112,10 +112,10 @@
               <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" style="margin-left:20px">
               <option value="">Select</option>
               <option value="-1">Old Stock</option>
-              <?php foreach($purchase_orders_Copper as $key => $value)
+              <?php foreach($inv_Copper as $key => $value)
                     {                
                         ?>
-                        <option value='<?php echo $purchase_orders_Copper[$key]->id;?>'><?php echo $purchase_orders_Copper[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Copper[$key]->date)).'-'.$purchase_orders_Copper[$key]->item.'-'.$purchase_orders_Copper[$key]->item_qty.'-'.$purchase_orders_Copper[$key]->item_rate;?></option>
+                        <option value='<?php echo $inv_Copper[$key]->INWID;?>'><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
               <?php } ?>  
               </select>  
              
@@ -126,11 +126,11 @@
               <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" style="margin-left:22px">
               <option value="">Select</option>
               <option value="-1">Old Stock</option>
-              <?php foreach($purchase_orders_Zinc as $key => $value)
+              <?php foreach($inv_Zinc as $key => $value)
                     {                
                         ?>
-                        <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
-              <?php } ?>  
+                        <option value='<?php echo $inv_Zinc[$key]->INWID;?>'><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
+              <?php } ?> 
               </select>  
              
         </div>

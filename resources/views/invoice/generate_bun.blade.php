@@ -116,14 +116,14 @@
               $today = $year . '-' . $month . '-' . $day;
            ?>
               <center>Date
-              <br><input type='date' name='date'  id="date" value="<?php echo $today; ?>" style='height:5%; width:150px;' required></center>
+              <br><input type='date' name='date'  id="date" class="form-control input-sm"  value="<?php echo $today; ?>" style='width:150px;' required></center>
 
               {{request()->session()->get('field')=='id'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
 
           <th style="vertical-align: middle" colspan="4">
 
-              <center>Transport<br><input list='trans' name="trans" id='transport'>
+              <center>Transport<br><input list='trans' name="trans" id='transport' class="form-control input-sm">
                 <datalist name="trans" id="trans"  required>
     					  @foreach($transport as $tname)
                 <option value="{{ $tname->name }}">{{$tname->name}}</option>
@@ -134,24 +134,26 @@
               {{request()->session()->get('field')=='party_name'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
           <th style="vertical-align: middle"colspan="2" >
-                              <center>Freight Paid
+                            
                <!--  //  Anjali Omkar : 13-05-2022 : Added new frieght charge option 'Paid_Inclusive' in validation  same as main sales order and set min to 1    -->
-              <br>
+             
               @php
               $f_paid = $_SESSION['f_paid'];
-              echo $f_paid;
+              echo "<center>Freight Paid : &nbsp;&nbsp;";  echo $f_paid; 
               if($f_paid == "Paid" ||  $f_paid == "Paid_Inclusive")  
-              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' required min='0'>";
+              echo "<input type='number' name='fri_paid' class='form-control input-sm' style=' width:150px; font-size:20px;' required min='0'>";
               else
-              echo "<input type='number' name='fri_paid' style='height:5%; width:150px; font-size:20px;' value='0'>";
+              echo "<input type='number' name='fri_paid' class='form-control input-sm' style=' width:150px; font-size:20px;' value='0'>";
+
+             
 @endphp
-</center>
+</center>     <!-- echo $f_paid; -->
               {{request()->session()->get('field')=='Size'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
           <th style="vertical-align: middle" colspan="2">
                         <center>  Auto/Tempo No.
 
-              <br><input type='text' name='veh_no' style='height:5%; width:150px; font-size:20px;' required >
+              <br><input type='text' class='form-control input-sm' name='veh_no' style='width:150px; font-size:20px;' required >
             </center>{{request()->session()->get('field')=='Composition'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
 
