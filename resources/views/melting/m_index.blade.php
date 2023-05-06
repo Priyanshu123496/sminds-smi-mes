@@ -44,7 +44,13 @@
   <div class="table-responsive">
   <body>
   <center>
-    <font size='5px'><b>Melting</b></font><br> <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
+    <font size='5px'><b>Melting</b></font><br>
+    <?php 
+
+    //Anjali Omkar :06-05-2023 : If melting is started then only button should be visible to user else hide
+    if($melting_status == 'started' || $melting_status == 'Started' ) { ?>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
+    <?php } ?> 
   </center>
 
 
@@ -99,7 +105,7 @@
 
         <div class="flex-container" >
               <div>
-              <label style='font-weight: normal;font-size: 13px;'>तांबा प.आ.न :</label>
+              <label style='font-weight: normal;font-size: 13px;'>तांबा प.इ.न :</label>
               <select name='Cu_pocmb' id='Cu_pocmb'  class="form-control input-sm" >
                <option value="">Select</option> 
               
@@ -146,7 +152,7 @@
 
 
               <div>
-              <label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.आ.न :</label>    
+              <label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.इ.न :</label>    
               <select  name='Zn_pocmb' id='Zn_pocmb'  class="form-control input-sm" >
               <option value="">Select</option> 
               <?php 
@@ -224,7 +230,7 @@
               
              
               <div>
-              <label style='font-weight: normal;font-size: 13px;'>bras प.आ.न :</label>    
+              <label style='font-weight: normal;font-size: 13px;'>पीतल प.इ.न :</label>    
               <select  name='brass_pocmb' id='brass_pocmb'  class="form-control input-sm" > 
               <option value="">Select</option>              
               <option value="-1" <?php if(($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->brass_purchase_inv_id == -1)) { ?> selected <?php } ?> >Old Stock</option>
