@@ -1071,7 +1071,7 @@ class meltingController extends Controller
                         DB::table('inw_inv')
                           ->where('id',$posted_zinc_poid)
                           ->update([
-                                    'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
+                                    'melted_weight' =>  $final_zinc_wt ,  'inventory_status' => 'melting_started'
                                     ]);
 
                         if((float)$final_zinc_wt >= (float)$fetched_total_net_wt)  
@@ -1199,6 +1199,8 @@ class meltingController extends Controller
                                         ->orderBy('id','desc')
                                         ->take(1)
                                         ->get();
+
+                //04-5-2023 : Commented By Anjali Omkar   : Linking Inward Invoice with Melting
 
                 //print_r(count($max_melting_wt_data));   exit;                     
 
@@ -1354,7 +1356,11 @@ class meltingController extends Controller
                             'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
                             ]);
 
-                if((float)$final_copper_wt >= (float)$fetched_total_net_wt)  
+                 //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over           
+                $Cu_wt_difference = (float)$fetched_total_net_wt -  (float)$final_copper_wt;           
+
+                if($Cu_wt_difference <= 5)
+                //if((float)$final_copper_wt >= (float)$fetched_total_net_wt)  
                     {
                       DB::table('inw_inv')
                       ->where('id',$posted_copper_poid)
@@ -1403,10 +1409,15 @@ class meltingController extends Controller
                         DB::table('inw_inv')
                           ->where('id',$posted_zinc_poid)
                           ->update([
-                                    'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
+                                    'melted_weight' =>  $final_zinc_wt ,  'inventory_status' => 'melting_started'
                                     ]);
 
-                        if((float)$final_zinc_wt >= (float)$fetched_total_net_wt)  
+                        $zn_wt_difference = (float)$fetched_total_net_wt -  (float)$final_zinc_wt;          
+                        
+                         //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over           
+             
+                        //if((float)$final_zinc_wt >= (float)$fetched_total_net_wt) 
+                          if($zn_wt_difference <= 5) 
                             {
                               DB::table('inw_inv')
                               ->where('id',$posted_zinc_poid)
@@ -1456,8 +1467,14 @@ class meltingController extends Controller
                 ->update([
                           'melted_weight' =>   $final_brass_wt ,  'inventory_status' => 'melting_started'
                           ]);
+               
+              //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over           
+             
+              $br_wt_difference = (float)$fetched_total_net_wt - (float) $final_brass_wt;
 
-              if((float) $final_brass_wt >= (float)$fetched_total_net_wt)  
+
+              //if((float) $final_brass_wt >= (float)$fetched_total_net_wt)  
+               if($br_wt_difference <= 5 )
                   {
                     DB::table('inw_inv')
                     ->where('id',$posted_brass_poid)

@@ -1495,7 +1495,7 @@ else {
           </REQUESTDESC>
           <REQUESTDATA>
           <TALLYMESSAGE xmlns:UDF="TallyUDF">
-          <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-000070b8" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-0000af4e:0000001c" VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
+           <VOUCHER REMOTEID="16478ad1-907c-4359-829a-5ea7afaf6471-000070b8-'.$r_id.'" VCHKEY="16478ad1-907c-4359-829a-5ea7afaf6471-0000af4e:0000001c-'.$r_id.'"  VCHTYPE="Sale - GST" ACTION="Create" OBJVIEW="Invoice Voucher View">
            <ADDRESS.LIST TYPE="String">
            <ADDRESS>'.$sun_data[0]->Address.','.$sun_data[0]->city.'</ADDRESS>
            <ADDRESS>'.$sun_data[0]->state.','.$sun_data[0]->country.'</ADDRESS>

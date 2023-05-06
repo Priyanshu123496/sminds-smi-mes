@@ -50,6 +50,38 @@
 
         <hr/>
 
+        <div class='userflex-container2'>
+        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>तांबा प.इ.न :</label>
+             
+              <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" onchange="check_mweight(this.value);" >
+              <option value="">Select</option>
+              <option value="-1">Old Stock</option>
+              <?php foreach($inv_Copper as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $inv_Copper[$key]->INWID;?>'><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
+              <?php } ?>  
+              </select>  
+             
+        </div>
+        <div style="text-align:center;margin-left:10px"><label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.इ.न :</label>
+        
+             
+              <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" onchange="check_mweight(this.value);" >
+              <option value="">Select</option>
+              <option value="-1">Old Stock</option>
+              <?php foreach($inv_Zinc as $key => $value)
+                    {                
+                        ?>
+                        <option value='<?php echo $inv_Zinc[$key]->INWID;?>'><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
+              <?php } ?> 
+              </select>  
+             
+        </div>
+     </div>
+
+     <br><br><br>
+
 
       <div class='userflex-container'>
       <div>
@@ -106,35 +138,7 @@
 
 
 
-<div class='userflex-container2'>
-        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>तांबा प.आ.न :</label>
-             
-              <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" style="margin-left:20px">
-              <option value="">Select</option>
-              <option value="-1">Old Stock</option>
-              <?php foreach($inv_Copper as $key => $value)
-                    {                
-                        ?>
-                        <option value='<?php echo $inv_Copper[$key]->INWID;?>'><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
-              <?php } ?>  
-              </select>  
-             
-        </div>
-        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.आ.न :</label>
-        
-             
-              <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" style="margin-left:22px">
-              <option value="">Select</option>
-              <option value="-1">Old Stock</option>
-              <?php foreach($inv_Zinc as $key => $value)
-                    {                
-                        ?>
-                        <option value='<?php echo $inv_Zinc[$key]->INWID;?>'><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
-              <?php } ?> 
-              </select>  
-             
-        </div>
-</div>
+
 
 <div class='userflex-container2'>
            
@@ -242,6 +246,13 @@
 <script language="JavaScript" type="text/javascript" src="/js/jquery-ui-personalized-1.5.2.packed.js"></script>
 <script language="JavaScript" type="text/javascript" src="/js/sprinkle.js"></script>
 <script>
+//========================================================================================  
+function check_mweight(inw_inv_id)
+{
+///alert(inw_inv_id);
+} 
+
+//======================================================================================== 
 function fillup_CuCombo(selTag)
 {
   var counter = selTag.options[selTag.selectedIndex].text; 

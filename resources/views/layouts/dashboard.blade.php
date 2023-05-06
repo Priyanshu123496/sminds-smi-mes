@@ -74,7 +74,7 @@
         @endif
 
 
-        @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst')
+       <!--  @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst') -->
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Quality
@@ -178,7 +178,7 @@
           <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
           <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
-          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Melting Index List</a> </li>
+          <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Continuous Melting Weight List</a> </li>
 
         </ul>
         </li>
