@@ -1216,7 +1216,9 @@ class ewaybillController extends Controller
                         </LEDGERENTRIES.LIST>';
 
                         // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
-                        if($paid > 0)
+                        
+                        if(strtoupper($paid_type) == 'PAID')  //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
+                        //if($paid > 0) //Commented by Anjali Omkar : 09-05-2023
                         {
                           $request_xml .= '<LEDGERENTRIES.LIST>
                            <OLDAUDITENTRYIDS.LIST TYPE="Number">
