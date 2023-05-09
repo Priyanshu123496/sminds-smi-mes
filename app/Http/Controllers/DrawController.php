@@ -803,6 +803,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
           else
           {
             //on start button insert data
+            
             if(isset($request->Start))
             {
                   //dd($request);
@@ -851,7 +852,65 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                     }
 
                   $castingno = $request->castingno_cmb;
-                  if($castingno =='') {$castingno = 0;}
+                  //Anjali Omkar : 06-05-2023 : SMI-182 : Link work order with melting batch no.
+                  if($castingno =='') 
+                    {
+                      $castingno = 0;
+                      $fetched_melting_id = 0;
+                    }
+                  else
+                    {
+                      $fetch_melting_batch_no_data = DB::table('melting')
+                                                     ->where('id' , $castingno)
+                                                     ->get();
+                     $fetched_melting_id = $fetch_melting_batch_no_data[0]->Batch_No;   
+                      
+                      //new code starts here
+                      //Anjali Omkar : 06-05-2023 : SMI-182 : Link work order with melting batch no.
+                      $spectro = DB::table('spectro_report')                     
+                      ->where('batch_no',    $fetched_melting_id)
+                      ->where('compo',$batch)
+                      ->orderBy('Spectro_id', 'desc')
+                      ->get();
+                      
+
+                      $fetch_wo_id = DB::table('draw')
+                                  ->where('draw_id',$wo_id)
+                                  ->get(); 
+
+                      $fetched_wo_id =  $fetch_wo_id[0]->wo_no;
+
+                        if(count($spectro) > 0 )
+                        {
+                          echo '$spectro_id1 '.$spectro_id = $spectro[0]->Spectro_id;
+
+                            DB::table('work_orders')
+                              ->where('id', $fetched_wo_id)
+                              ->update([
+                                    'batch_no' => $spectro_id
+                                   ]);
+                        }
+                        else
+                        {
+                                $max_spectro_data = DB::table('spectro_report')
+                                ->where('compo',$batch)
+                                ->orderBy('Spectro_id', 'desc')
+                                ->take(1)
+                                ->get();
+                                
+                                $spectro_id = $max_spectro_data[0]->Spectro_id;
+
+                                //echo 'UPdate work_orders SET batch_no ='.$spectro_id.' where id= '.$fetched_wo_id ;
+                                DB::table('work_orders')
+                                  ->where('id',$fetched_wo_id )
+                                  ->update([
+                                        'batch_no' => $spectro_id
+                                       ]);
+                        }
+
+                      //  exit;
+                      //new code ends here
+                    }  
 
 
                   if($wo_id == "no")
@@ -945,7 +1004,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                         }
                         else
                         {
-                            DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time,	planning_status, casting_id , coil_id )
+                            DB::insert('insert into draw (Machine_no,Melting_Batch_No,wo_no,Inlet_wire_size,Die_size,WT,Start_Time,	planning_status, casting_id , coil_id  )
                                                         values(?,?,?,?,?,?,?,?,?,?)',[$machine,$batch,$tempwoid,$Start_Size,$Die_Size,$WT,$Start, 'Started' , $castingno , $coil_no ]);
                         }
 
@@ -1006,7 +1065,64 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                     }
 
                 $castingno = $request->castingno_cmb;
-                if($castingno =='') {$castingno = 0;}
+                 //Anjali Omkar : 06-05-2023 : Link work order with melting batch no.
+                 if($castingno =='') 
+                 {
+                   $castingno = 0;
+                   $fetched_melting_id = 0;
+                 }
+               else
+                 {
+                   $fetch_wo_id = DB::table('draw')
+                                  ->where('draw_id',$posteddrawID)
+                                  ->get(); 
+
+                   $fetched_wo_id =  $fetch_wo_id[0]->wo_no;               
+
+                   $fetch_melting_batch_no_data = DB::table('melting')
+                                                  ->where('id' , $castingno)
+                                                  ->get();
+                   $fetched_melting_id = $fetch_melting_batch_no_data[0]->Batch_No;  
+                   
+                    //new code starts here
+                      //Anjali Omkar : 06-05-2023 : SMI-182 : Link work order with melting batch no.
+                      $spectro = DB::table('spectro_report')                     
+                      ->where('batch_no',    $fetched_melting_id)
+                      ->where('compo',$batch)
+                      ->orderBy('Spectro_id', 'desc')
+                      ->get();
+
+
+                        if(count($spectro) > 0 )
+                        {
+                            $spectro_id = $spectro[0]->Spectro_id;
+
+                            DB::table('work_orders')
+                              ->where('id',$fetched_wo_id)
+                              ->update([
+                                    'batch_no' => $spectro_id
+                                   ]);
+                        }
+                        else
+                        {
+                                $max_spectro_data = DB::table('spectro_report')
+                                ->where('compo', $batch)
+                                ->orderBy('Spectro_id', 'desc')
+                                ->take(1)
+                                ->get();
+                                $spectro_id = $max_spectro_data[0]->Spectro_id;
+
+                                DB::table('work_orders')
+                                  ->where('id',$fetched_wo_id)
+                                  ->update([
+                                        'batch_no' => $spectro_id
+                                       ]);
+                        }
+
+
+                      //new code ends here
+
+                 }  
 
                 //$posteddrawID   = $wo_id ;
             	  DB::table('draw')
@@ -1014,14 +1130,13 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                    ->update([
                               'Machine_no' => $machine,
                               'Melting_Batch_No' => $batch,
-                             // 'wo_no' => $wo_id,
                               'Inlet_wire_size' => $Start_Size,
                               'Die_size' => $Die_Size,
                               'WT' => $WT,
                               'End_Time' => $stop ,
                               'planning_status' => 'finished',
                               'casting_id' =>  $castingno ,
-                                     'coil_id' => $coil_no
+                              'coil_id' => $coil_no
                               
                    ]);
 
@@ -1302,12 +1417,18 @@ $dflag= 0;
               ->where('melting_no', $fetched_castingid)
               ->get();
 
+
               echo "<tr>";
 			        //Anjali omkar :20-4-22: Changed step to any for both integer and decimal entry
         			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' name='Die_Size' id='Die_Size' step='any' value='".$array[$key]->Die_size."' readonly='true'  required></center></td>";
         			echo "<td style='padding-right:9px'><center><input class='form-control' type='number' step='any' name='WT' id='WT' value='".$weight_of_wire."' ></center></td>";
         		  //Anjali omkar :20-4-22:Onclick of stop button added validation to restrict zero and blank entry in weight control
               echo "<td style='padding-right:9px'><center><select name='castingno_cmb' id='castingno_cmb' onchange='getCoilNo(this.value);' class='form-control'>";
+              
+              if($fetched_castingid == '' or $fetched_castingid <=0)
+              {
+                echo "<option value='' >Select</option>";
+              }
               
               foreach($fetched_casting_id_data as $nkey=>$nvalue)
               {

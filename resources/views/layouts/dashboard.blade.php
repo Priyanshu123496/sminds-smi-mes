@@ -73,7 +73,7 @@
         </li>
         @endif
 
-
+        <!-- 06-05-2023 : Anjali Omkar :  allow shopfloor user quality menu -->
        <!--  @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst') -->
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
