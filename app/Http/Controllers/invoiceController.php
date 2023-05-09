@@ -316,10 +316,19 @@ public function submit(Request $request)
                             $alert_msg1 ="$work_id work order માં Melting બેચ નંબર ખૂટે છે.....";
                             $alert_msg2= "Melting Batch Number is Missing";
                             $alert_msg=$alert_msg1.$alert_msg2;
-                            echo"<script type='text/javascript'>
+                            //Commneted By Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
+
+                             echo"<script type='text/javascript'>
                             alert('".$alert_msg."')
                             location='/invoice';
-                            </script>";
+                            </script>"; 
+
+                            //Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
+
+                           /*  echo"<script type='text/javascript'>
+                            alert('".$alert_msg."')
+                            location='/wo_galai';
+                            </script>";  */
 
                           }
 
@@ -1691,7 +1700,10 @@ else {
                </BILLALLOCATIONS.LIST>
                </LEDGERENTRIES.LIST>';
                               // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
-                              if($paid > 0)
+                              
+                              //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
+                              if(strtoupper($paid_type) == 'PAID')                              
+                              //if($paid > 0) //Commented by Anjali Omkar : 09-05-2023
                               {
                                 $request_xml .= '<LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
@@ -1728,6 +1740,7 @@ else {
                                 </LEDGERENTRIES.LIST>';
 
                               }
+
                               // Following if condition is to put GST Tags in XML
                               if(strtoupper($sun_data[0]->country) == 'INDIA')
                               {
@@ -1953,8 +1966,17 @@ else {
                                  }
 
                              }
-                             $request_xml .='
 
+                             //Anjali Omkar : 09-05-2023 :SMI-182 : For paid inclusive paid type add these tags
+                             if($paid_type == 'Paid_Inclusive')
+                             {
+                              $request_xml.='<INVOICEDELNOTES.LIST>
+                              <BASICSHIPPINGDATE>'.date('Ymd', strtotime($date)).'</BASICSHIPPINGDATE>
+                              <BASICSHIPDELIVERYNOTE>Freight paid</BASICSHIPDELIVERYNOTE>
+                              </INVOICEDELNOTES.LIST>';
+                             }
+
+                             $request_xml .='
                               </VOUCHER>
                             </TALLYMESSAGE>
                             <TALLYMESSAGE xmlns:UDF="TallyUDF">
