@@ -47,14 +47,16 @@
     <font size='5px'><b>Melting</b></font><br>
     <?php 
 
+   
+
     //Anjali Omkar :06-05-2023 : If melting is started then only button should be visible to user else hide
     if($melting_status == 'started' || $melting_status == 'Started' ) { ?>
     <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
     <?php } ?> 
   </center>
-
-
- 
+<?php
+//print_r($inv_Copper); 
+ ?>
   
   <hr/>
     <center>
@@ -109,43 +111,45 @@
               <select name='Cu_pocmb' id='Cu_pocmb'  class="form-control input-sm" >
                <option value="">Select</option> 
               
-              <?php if(($melting_status =='started' && $melting->copper_purchase_inv_id == -1 && count($max_melting_wt_data) <=0 ) ||  ($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->copper_purchase_inv_id == -1)) 
-                   { ?>
-              
-                     <option value="-1" selected >Old Stock</option>
-                     <?php
-                      foreach($inv_Copper as $key => $value)
-                      {                
-                          ?>
-                          <option value='<?php echo $inv_Copper[$key]->INWID;?>'   ><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
-                <?php }
-
-              
-                    } 
-                 
-                    else
-                    {
-                        ?>
-                         <option value="-1" >Old Stock</option>
-                        <?php
-                        if($melting_status =='started' &&  count($max_melting_wt_data) <=0 ) {// if no data is entered in melting_wt_data table for relevant batch no.
-                        ?>                        
-                        <?php foreach($inv_Copper as $key => $value)
-                            {                
-                                ?>
-                                <option value='<?php echo $inv_Copper[$key]->INWID;?>' <?php if($melting->copper_purchase_inv_id == $inv_Copper[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
-                      <?php }
-                        }
-
-                        if($melting_status =='started' &&  count($max_melting_wt_data) > 0  ) {// if data is entered in melting_wt_data table for relevant batch no.
-                          ?>                        
-                          <?php foreach($inv_Copper as $key => $value)
-                              {                
-                                  ?>
-                                  <option value='<?php echo $inv_Copper[$key]->INWID;?>' <?php if($max_melting_wt_data[0]->copper_purchase_inv_id == $inv_Copper[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
-                        <?php }
+              <?php
+              if($melting_status =='started')
+              {
+                if(count($max_melting_wt_data) > 0)
+                  {
+                      if($max_melting_wt_data[0]->copper_purchase_inv_id == -1)
+                          {
+                            ?>
+                            <option value="-1" selected >Old Stock</option>
+                            <?php
                           }
-                   } ?>  
+                          foreach($inv_Copper as $key => $value)
+                          {                
+                              ?>
+                              <option value='<?php echo $inv_Copper[$key]->INWID;?>' <?php if($max_melting_wt_data[0]->copper_purchase_inv_id == $inv_Copper[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
+                    <?php }    
+                          
+                     
+
+                        
+                  }
+                else
+                  {
+                      if($melting->copper_purchase_inv_id == -1)
+                          {
+                            ?>
+                            <option value="-1" selected >Old Stock</option>
+                            <?php
+                          }
+                          foreach($inv_Copper as $key => $value)
+                          {                
+                              ?>
+                              <option value='<?php echo $inv_Copper[$key]->INWID;?>' <?php if($melting->copper_purchase_inv_id == $inv_Copper[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Copper[$key]->inv_no.'-'.$inv_Copper[$key]->party_name;?></option>
+                              <?php
+                          }       
+                  }  
+              }
+              
+             ?>  
               </select>  
 
               </div>
@@ -156,75 +160,42 @@
               <select  name='Zn_pocmb' id='Zn_pocmb'  class="form-control input-sm" >
               <option value="">Select</option> 
               <?php 
-              if(($melting_status =='started' && $melting->zinc_purchase_inv_id == -1 && count($max_melting_wt_data) <=0 ) ||  ($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->zinc_purchase_inv_id == -1)) 
-              { ?>
-         
-                 <option value="-1" selected >Old Stock</option>
-                 <?php
-                    foreach($inv_Zinc as $key => $value)
-                    {                
-                      ?>
-                      <option value='<?php echo $inv_Zinc[$key]->INWID;?>'   ><?php echo  $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
-                      <?php 
-                    }
-         
-               } 
-            
-               else
-               {
-                  ?>
-                  <option value="-1" >Old Stock</option>
-                  <?php
-                   if($melting_status =='started' &&  count($max_melting_wt_data) <=0 ) 
-                   {  // if no data is entered in melting_wt_data table for relevant batch no.
-                        ?>   
-                                         
-                        <?php foreach($inv_Zinc as $key => $value)
-                            {                
-                                ?>
-                                <option value='<?php echo $inv_Zinc[$key]->INWID;?>' <?php if($melting->zinc_purchase_inv_id == $inv_Zinc[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo  $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
-                      <?php }
-                   }
-
-                   if($melting_status =='started' &&  count($max_melting_wt_data) > 0  )
-                    {// if data is entered in melting_wt_data table for relevant batch no.
-                          ?>         
-                                         
-                          <?php foreach($inv_Zinc as $key => $value)
-                              {                
-                                  ?>
-                                  <option value='<?php echo $inv_Zinc[$key]->INWID;?>' <?php if($max_melting_wt_data[0]->zinc_purchase_inv_id == $inv_Zinc[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
-                          <?php }
-                     }
+              if($melting_status =='started')
+              {
+                if(count($max_melting_wt_data) > 0)
+                  {
+                      if($max_melting_wt_data[0]->zinc_purchase_inv_id == -1)
+                          {
+                            ?>
+                            <option value="-1" selected >Old Stock</option>
+                            <?php
+                          }
+                          foreach($inv_Zinc as $key => $value)
+                          {                
+                              ?>
+                              <option value='<?php echo $inv_Zinc[$key]->INWID;?>' <?php if($max_melting_wt_data[0]->zinc_purchase_inv_id == $inv_Zinc[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
+                              <?php 
+                          }   
+                  }
+                else
+                  {
+                      if($melting->zinc_purchase_inv_id  == -1)
+                          {
+                            ?>
+                            <option value="-1" selected >Old Stock</option>
+                            <?php
+                          }
+                          foreach($inv_Zinc as $key => $value)
+                          {                
+                              ?>
+                              <option value='<?php echo $inv_Zinc[$key]->INWID;?>' <?php if($melting->zinc_purchase_inv_id  == $inv_Zinc[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
+                              <?php
+                          }       
+                  }  
               }
-              
-              /* if(($melting_status =='started' && $melting->zinc_purchase_order_id == -1 && count($max_melting_wt_data) <=0 ) ||  ($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->zinc_purchase_order_id == -1)) { ?>
-                    
-                          <option value="-1" selected >Old Stock</option>
-                          <?php foreach($purchase_orders_Zinc as $key => $value)
-                                {                
-                                    ?>
-                                    <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
-                          <?php }
-              
-                    } 
-                    else if(count($purchase_orders_Zinc_meltingStarted) > 0)
-                     {
-                        ?>
-                        <option value='<?php echo $purchase_orders_Zinc_meltingStarted[0]->id;?>' selected><?php echo $purchase_orders_Zinc_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc_meltingStarted[0]->date)).'-'.$purchase_orders_Zinc_meltingStarted[0]->item.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_qty.'-'.$purchase_orders_Zinc_meltingStarted[0]->item_rate;?></option>
-                        <?php  
-                     } 
-                    else
-                    {
-                        ?> 
-                        <option value="">Select</option> 
-                        <option value="-1"  >Old Stock</option>
-                        <?php foreach($purchase_orders_Zinc as $key => $value)
-                              {                
-                                  ?>
-                                  <option value='<?php echo $purchase_orders_Zinc[$key]->id;?>'><?php echo $purchase_orders_Zinc[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_Zinc[$key]->date)).'-'.$purchase_orders_Zinc[$key]->item.'-'.$purchase_orders_Zinc[$key]->item_qty.'-'.$purchase_orders_Zinc[$key]->item_rate;?></option>
-                        <?php }
-                    } */ ?>  
+
+
+               ?>  
               </select>    
               </div>
               
@@ -232,48 +203,24 @@
               <div>
               <label style='font-weight: normal;font-size: 13px;'>पीतल प.इ.न :</label>    
               <select  name='brass_pocmb' id='brass_pocmb'  class="form-control input-sm" > 
-              <option value="">Select</option>              
-              <option value="-1" <?php if(($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->brass_purchase_inv_id == -1)) { ?> selected <?php } ?> >Old Stock</option>
-                <?php
-
-              
-                              
-                    ?>    
-                                     
-                    <?php foreach($inv_Brass as $key => $value)
+              <option value="">Select</option>     
+              <?php
+              if($melting_status =='started')
+                {
+                  ?>
+                  <option value="-1" <?php if($max_melting_wt_data[0]->brass_purchase_inv_id == -1) { ?> selected <?php } ?> >Old Stock</option>
+                  <?php
+                }
+              foreach($inv_Brass as $key => $value)
                         {                
                             ?>
-                             <option value='<?php echo $inv_Brass[$key]->INWID;?>' <?php if($max_melting_wt_data[0]->brass_purchase_inv_id == $inv_Brass[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Zinc[$key]->inv_no.'-'.$inv_Zinc[$key]->party_name;?></option>
-                  <?php }
+                             <option value='<?php echo $inv_Brass[$key]->INWID;?>' <?php if($max_melting_wt_data[0]->brass_purchase_inv_id == $inv_Brass[$key]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Brass[$key]->inv_no.'-'.$inv_Brass[$key]->party_name;?></option>
+                            <?php
+                        }
                   
               
              
               
-              /* if(($melting_status =='started' && count($max_melting_wt_data) > 0 && $max_melting_wt_data[0]->brass_purchase_order_id == -1)) { ?>
-              <option value="-1" selected >Old Stock</option>
-              <?php foreach($purchase_orders_brass as $key => $value)
-                              {                
-                                  ?>
-                                  <option value='<?php echo $purchase_orders_brass[$key]->id;?>'><?php echo $purchase_orders_brass[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass[$key]->date)).'-'.$purchase_orders_brass[$key]->item.'-'.$purchase_orders_brass[$key]->item_qty.'-'.$purchase_orders_brass[$key]->item_rate;?></option>
-                        <?php }
-                    } 
-                    else if(count($purchase_orders_brass_meltingStarted) > 0) {
-                      ?>
-                    <option value='<?php echo $purchase_orders_brass_meltingStarted[0]->id;?>' selected><?php echo $purchase_orders_brass_meltingStarted[0]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass_meltingStarted[0]->date)).'-'.$purchase_orders_brass_meltingStarted[0]->item.'-'.$purchase_orders_brass_meltingStarted[0]->item_qty.'-'.$purchase_orders_brass_meltingStarted[0]->item_rate;?></option>
-              <?php  } 
-                    else
-                    {
-                        ?>  
-                        <option value="">Select</option>
-                        <option value="-1"  >Old Stock</option>
-                        <?php foreach($purchase_orders_brass as $key => $value)
-                              {                
-                                  ?>
-                                  <option value='<?php echo $purchase_orders_brass[$key]->id;?>'><?php echo $purchase_orders_brass[$key]->id.'-'.date('d/m/Y' , strtotime($purchase_orders_brass[$key]->date)).'-'.$purchase_orders_brass[$key]->item.'-'.$purchase_orders_brass[$key]->item_qty.'-'.$purchase_orders_brass[$key]->item_rate;?></option>
-                        <?php }
-                    }  */
-                    
-                    
                     
                     ?>  
               </select>      
@@ -430,11 +377,14 @@ window.onload = function() { fillup_CuCombo();};
 function fillup_CuCombo()
 {
   var vhidden_copper_percentage = document.getElementById('hidden_copper_percentage').value; 
+
+  //alert(vhidden_copper_percentage);
   
-  if(vhidden_copper_percentage <=0)
+  if(parseFloat(vhidden_copper_percentage) <= parseFloat(0))
   {
     vhidden_copper_percentage = document.getElementById('melting_compo').value;
   }
+  //alert(vhidden_copper_percentage);
 
   var init_counter = document.getElementById('melting_compo').value; 
      
@@ -490,11 +440,13 @@ for(var ancounter = 0 ; ancounter < 9 ; ancounter++)
                   option.innerHTML = parseFloat(limit) ;
                   option.value =  parseFloat(limit) ;
 									x.appendChild(option);
-                  counter = parseFloat(temp);
+                 // counter = parseFloat(temp);
 
-                  if(parseFloat(vhidden_copper_percentage) == parseFloat(temp))
+                  //alert(vhidden_copper_percentage );
+                  //alert(limit);
+                  if(parseFloat(vhidden_copper_percentage) == parseFloat(limit))
                   {
-                    document.getElementById('compo').value = parseFloat(temp);
+                    document.getElementById('compo').value = parseFloat(limit);
                   }
 
 } 

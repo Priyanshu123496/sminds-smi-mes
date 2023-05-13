@@ -2212,6 +2212,9 @@ class ewaybillController extends Controller
 
                       }//endinvoice if
 
+                      $melting_id_cart = array();
+                      $casting_id_cart = array();
+                      $annealing_id_cart = array();
 
                       //tc function start
                       if (in_array($value,$tc))
@@ -2267,8 +2270,8 @@ class ewaybillController extends Controller
                               }
                                     $so_wo = array_combine($wo_id1,$so);//combing sales order no and wo number
                                     $so_uni = array_unique($so);//getting unique so id
-                                    print_r($wo_id1);
-                                    print_r($so);
+                                    //print_r($wo_id1);
+                                    //print_r($so);
                                     $m=0;
                                     foreach($so_uni AS $sskey => $ssvalue)//for loop for unique so id
                                     {
@@ -2354,7 +2357,7 @@ class ewaybillController extends Controller
                                     }
                                     $wo_com = (new invoiceController)->array_combine_($compo1,$wo3);
 
-                                    print_r($wo3);
+                                    //print_r($wo3);
                                     $wo_uts_min = array_combine($wo3,$uts_min);
                                     $wo_uts_max = array_combine($wo3,$uts_max);
                                     $wo_elog_min = array_combine($wo3,$elog_min);
@@ -2385,14 +2388,49 @@ class ewaybillController extends Controller
                                         $s = $cvalue;
                                       }
 
+                                      //Anjali Omkar :fetch annealing ids
+                                      $annealing_data = DB::table('work_orders')
+                                                        ->where('id',$s)
+                                                        ->pluck('annealing_id');
+
                                       $batch = DB::table('work_orders')
                                                 ->where('id',$s)
-                                                ->pluck('batch_no');
+                                                ->pluck('batch_no'); // now in batch number column casting_id is saved
+                                      
+                                     
+                                                //Anjali Omkar :13-05-2023 :SMI-182: fetch melting id from casting table
+                                        $fetched_casting_id = $batch[0]; 
+                                        if($fetched_casting_id == '')
+                                        {
+                                          $fetched_casting_id = 0;
+                                        }
 
-                                                //fetching spectro data for tc
-                                      $result_b = DB::table('spectro_report')
-                                                  ->where('Spectro_id',$batch[0])
-                                                  ->get();
+                                        $fetch_melting_batch_no = DB::table('melting')  //fetch_melting_id
+                                                                  ->where('id', $fetched_casting_id)
+                                                                  ->get(); 
+                                        //print_r($fetch_melting_batch_no);
+                                        $fetched_melting_batch_no = $fetch_melting_batch_no[0]->Batch_No; //exit;
+
+                                        if($fetched_melting_batch_no == '')
+                                          {
+                                            $fetched_melting_batch_no = 0;
+                                          }
+
+                                                  //fetching spectro data for tc
+                                        $result_b = DB::table('spectro_report')                                              
+                                                    //->where('Spectro_id',$batch[0]) // commented by Anjali Omkar
+                                                    ->where('batch_no', $fetched_melting_batch_no)
+                                                    ->orderby('Spectro_id', 'desc')
+                                                    ->take(1)
+                                                    ->get();
+                                                 
+                                                 // fetching spectro data for tc
+                                                 // $result_b = DB::table('spectro_report')
+                                                 //  ->where('id', $melting_id_data[0]->Batch_No)//Added by Anjali Omkar
+                                                 // ->where('Spectro_id',$batch[0]) // Commented by Anjali Omkar
+                                                 // ->get();
+
+                                                 //print_r($result_b);
 
                                           $spectro_data=[];
                                           $cu = $result_b[0]->cu;
@@ -2412,11 +2450,18 @@ class ewaybillController extends Controller
                                                             $bi,$si,$ars,$s);
                                         $newDate = date("d-m-Y", strtotime($date));
                                         $final_podate = date("d-m-Y", strtotime($podate));
+
+                                        array_push($melting_id_cart, $fetched_melting_batch_no); //array($result_b[0]->batch_no);
+                                        array_push($casting_id_cart, $fetched_casting_id); 
+                                        array_push($annealing_id_cart , $annealing_data[0]);
+
+                                        //print_r($casting_id_cart); //exit;
+
                                         //tc data format start
                                       $r_tc.= "<table width='100%'>";
                                       $r_tc.= "<br><tr><td colspan='3' align='center' style=bold><b>TEST CERTIFICATE</b></td></tr></table>";
                                       $r_tc.= "<br>";
-                                      $r_tc.= "<table width='120%' left-margin='30%'><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
+                                      $r_tc.= "<table width='120%' left-margin='30%' ><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
                                       $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: ".$value."</td><td>Date: ".$newDate."</td></tr>";
                                       $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$year."</td><td>Date: ".$newDate."</td></tr>";
                                       if($ponum == '0' )
@@ -2436,7 +2481,58 @@ class ewaybillController extends Controller
                                           {
                                           $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
                                           }
-                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td></tr>";
+                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>Melting Batch No: ";
+                                      
+                                     
+                                      if(count($melting_id_cart) > 0)
+                                      {
+                                        for($i =0 ; $i < count($melting_id_cart) ;$i++)
+                                        {
+                                          $r_tc.=$melting_id_cart[$i];
+
+                                            if($i <  count($melting_id_cart) -1)
+                                              {
+                                                $r_tc.=' , ';
+                                              }
+                                           
+                                        }
+                                      }    
+                                      
+
+                                      $r_tc.="</td></tr>";
+                                      $r_tc.= "<tr><td>Annealing Nos.</td><td>:";
+                                      if(count($annealing_id_cart) > 0)
+                                        {
+                                          for($i =0 ; $i < count($annealing_id_cart) ;$i++)
+                                          {
+                                            $r_tc.=$annealing_id_cart[$i];
+    
+                                              if($i <  count($annealing_id_cart) -1)
+                                                {
+                                                  $r_tc.= ' , ';
+                                                }
+                                             
+                                          }
+                                        }
+                                     
+                                      $r_tc.="</td>";
+                                      
+                                      $r_tc.= "<td>Casting Nos: ";
+                                      if(count($casting_id_cart) > 0)
+                                      {
+                                        for($i = 0 ; $i < count($casting_id_cart) ;$i++)
+                                        {
+                                          $r_tc.=$casting_id_cart[$i];
+
+                                            if($i <  count($casting_id_cart) -1)
+                                              {
+                                                $r_tc.=' , ';
+                                              }
+                                        }
+                                      }
+                                      
+
+                                      $r_tc.="</td></tr>";
                                       $r_tc.="</table>";
                                       $r_tc.= "<br>";
                                       $r_tc.="<table border='1' width='90%'>";
@@ -2449,8 +2545,15 @@ class ewaybillController extends Controller
                                       $r_tc.= "<tr>";
                                       $r_tc.= "<td style=bold><b>A.</b></td>";
                                       $r_tc.= "<td style=bold><b>Chemical Composition</b></td>";
-                                      $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
-                                      $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+
+                                      //Commented by Anjali Omkar SMI-183:design change in test certificate
+                                      /*   $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                      $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
+
+                                      $r_tc.= "<td style=bold><b>Specified Value</b></td>";
+                                      $r_tc.= "<td style=bold><b>Observed Value</b></td>";
+
+
                                       $r_tc.= "</tr>";
 
                                       $compo = DB::table('compositions')
@@ -2513,13 +2616,19 @@ class ewaybillController extends Controller
                                   			 $r_tc.= "<td>0.0-0.10</td>";
                                   			 $r_tc.= "<td>0.0-0.10</td>";
                                   			 $r_tc.= "</tr>";
+                                         $r_tc.="</table>";
 
-                                    //  print_r(count($chem_compo));
+                                         //  print_r(count($chem_compo));
+                                      $r_tc.="<br><table border='1' width='90%'>";
                                       $r_tc.= "<tr>";
                                       $r_tc.= "<td style=bold><b>B.<b></td>";
                                       $r_tc.= "<td style=bold><b>Mechanical Properties</b></td>";
-                                      $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
-                                      $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                      /* $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                      $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
+
+                                      $r_tc.= "<td style=bold><b>Observed Value</b></td>";
+                                      $r_tc.= "<td style=bold><b>Observed Value</b></td>";
+
                                       $r_tc.= "</tr>";
                                       $r_tc.= "<tr>";
                                       $r_tc.= "<td></td>";

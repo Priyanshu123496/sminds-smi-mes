@@ -311,24 +311,25 @@ public function submit(Request $request)
                           }
                           else
                           {
-                            // code...
-                            $work_id = $value % 1000;
-                            $alert_msg1 ="$work_id work order માં Melting બેચ નંબર ખૂટે છે.....";
-                            $alert_msg2= "Melting Batch Number is Missing";
-                            $alert_msg=$alert_msg1.$alert_msg2;
-                            //Commneted By Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
+                              // code...
+                              $work_id = $value % 1000;
+                              $alert_msg1 ="$work_id work order માં Melting બેચ નંબર ખૂટે છે.....";
+                              $alert_msg2 = "Melting Batch Number is Missing";
+                              $alert_msg  = $alert_msg1.$alert_msg2;
+                              //Commneted By Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
 
-                             echo"<script type='text/javascript'>
-                            alert('".$alert_msg."')
-                            location='/invoice';
-                            </script>"; 
+                              /* echo"<script type='text/javascript'>
+                              alert('".$alert_msg."')
+                              location='/invoice';
+                              </script>"; */
 
-                            //Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
-
-                           /*  echo"<script type='text/javascript'>
-                            alert('".$alert_msg."')
-                            location='/wo_galai';
-                            </script>";  */
+                              //Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
+                                 
+                              echo "<script type='text/javascript'>
+                              alert('".$alert_msg."'); 
+                              location='/invoice';                            
+                              window.open('/wo_galai','_blank');
+                              </script>";  
 
                           }
 
@@ -485,8 +486,9 @@ public function bunupdate(Request $request,$id,$bno)
                         $uts = DB::table('bun_data')
                                   ->where('inv_status', '!=' ,'yes')
                                   ->where('inv_status', '!=' ,'deleted')
+                                  ->where('net_wt' , '!=' , '0') //Added By Anjali Omkar :10-05-2023
                                   ->get();
-              }
+                    }
 
 
        return view('invoice.generate_bun',compact('transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
@@ -1403,6 +1405,13 @@ if(strtoupper($sun_data[0]->country) == 'INDIA')
 }
 
 //SMI-126 06042022 Nagashree : Addition of TCS on Sales tax
+
+/*
+SELECT  sundry_debtors.id , date , invoice_det.party_name , SUM(`final_amount`) FROM `invoice_det`
+LEFT join sundry_debtors on sundry_debtors.party_name = invoice_det.party_name 
+WHERE date > '2023-03-31'
+GROUP by sundry_debtors.id */
+
 $tcs_value = 0;
 if($tencrclub == "no")
 {
@@ -2038,7 +2047,7 @@ else {
             'subject'=>$subject,
             'a_file'=>$file_name
           );
-          try
+          /* try
           {
             Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
             {
@@ -2051,7 +2060,7 @@ else {
           }
           catch(Exception $e){
             // do nothing
-          }
+          } */
 
           //insert data in invoice_det table
          DB::insert('insert into invoice_det ( inv_no,date,transport,
@@ -2911,6 +2920,10 @@ else {
         //combining header with invoice and create multiple copy of invoice
         $finalpdf1  = $test_inv_header1.$test_inv;
 
+        $melting_id_cart = array();
+        $casting_id_cart = array();
+        $annealing_id_cart = array();
+
         $pdf_generate_flag = 1;
         $wo3 = $so = $uts_min = $uts_max = $elog_min = $elog_max = $uts1 = $uts = $elog = [];
         $tc_result = DB::table('invoice_det')
@@ -3078,16 +3091,46 @@ else {
                                     $s = $cvalue;
                                   }
 
+                                  //Anjali Omkar :fetch annealing ids
+                                  $annealing_data = DB::table('work_orders')
+                                    ->where('id',$s)
+                                    ->pluck('annealing_id');
+
                                   $batch = DB::table('work_orders')
-                                            ->where('id',$s)
-                                            ->pluck('batch_no');
+                                            ->where('id', $s)
+                                            ->pluck('batch_no'); // Anjali Omkar : 12-05-2023 :now casting number 
+                                                                    
+                                  $fetched_casting_id   = $batch[0];
+
+                                  if($fetched_casting_id == '')
+                                        {
+                                          $fetched_casting_id = 0;
+                                        }
+                                                     
+                                  $fetch_melting_batch_no = DB::table('melting')  //fetch_melting_id
+                                                            ->where('id', $fetched_casting_id)
+                                                            ->get(); 
+                                   
+                                  $fetched_melting_batch_no = $fetch_melting_batch_no[0]->batch_no;
+                                  if($fetched_melting_batch_no == '')
+                                    {
+                                      $fetched_melting_batch_no = 0;
+                                    }
 
                                             //fetching spectro data for tc
-                                  $result_b = DB::table('spectro_report')
-                                              ->where('Spectro_id',$batch[0])
+                                  $result_b = DB::table('spectro_report')                                              
+                                              //->where('Spectro_id',$batch[0]) // commented by Anjali Omkar
+                                              ->where('batch_no', $fetched_melting_batch_no)
+                                              ->orderby('Spectro_id', 'desc')
+                                              ->take(1)
                                               ->get();
 
                                       $spectro_data=[];
+
+                                      array_push($melting_id_cart,  $fetched_melting_batch_no); //array($result_b[0]->batch_no);
+                                      array_push($casting_id_cart, $fetched_casting_id); 
+                                      array_push($annealing_id_cart ,  $annealing_data[0]);
+
                                       $cu = $result_b[0]->cu;
                                       $zn = $result_b[0]->zn;
                                       $sn = $result_b[0]->sn;
@@ -3106,10 +3149,10 @@ else {
                                     $newDate = date("d-m-Y", strtotime($date));
                                     $final_podate = date("d-m-Y", strtotime($podate));
                                     //tc data format start
-                                  $r_tc.= "<table width='100%'>";
+                                  $r_tc.= "<table width='100%' >";
                                   $r_tc.= "<br><tr><td colspan='3' align='center' style=bold><b>TEST CERTIFICATE</b></td></tr></table>";
                                   $r_tc.= "<br>";
-                                  $r_tc.= "<table width='120%' left-margin='30%'><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
+                                  $r_tc.= "<table width='120%' left-margin='30%' border='1'><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
                                   $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: ".$value."</td><td>Date: ".$newDate."</td></tr>";
                                   $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$year."</td><td>Date: ".$newDate."</td></tr>";
                                   if($ponum == '0' )
@@ -3129,7 +3172,58 @@ else {
                                       {
                                       $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
                                       }
-                                  $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td></tr>";
+                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>Melting Batch No: ";
+                                      
+                                      if(count($melting_id_cart) > 0)
+                                      {
+                                        for($i =0 ; $i < count($melting_id_cart) ;$i++)
+                                        {
+                                          $r_tc.=$melting_id_cart[$i];
+  
+                                            if($i <  count($melting_id_cart) -1)
+                                              {
+                                                $r_tc.=' , ';
+                                              }
+                                           
+                                        }
+                                      }
+                                      
+
+                                      $r_tc.="</td></tr>";
+                                      $r_tc.= "<tr><td>Annealing Nos.</td><td>:";
+                                      if(count($annealing_id_cart) > 0)
+                                      {
+                                        for($i =0 ; $i < count($annealing_id_cart) ;$i++)
+                                        {
+                                          $r_tc.=$annealing_id_cart[$i];
+  
+                                            if($i <  count($annealing_id_cart) -1)
+                                              {
+                                                $r_tc.= ' , ';
+                                              }
+                                           
+                                        }
+                                      }
+                                      
+                                      $r_tc.="</td>";
+                                      
+                                      $r_tc.= "<td>Casting Nos: ";
+                                      
+                                      if(count($casting_id_cart) > 0)
+                                      {
+                                        for($i = 0 ; $i < count($casting_id_cart) ; $i++)
+                                        {
+                                          $r_tc.=$casting_id_cart[$i];
+
+                                            if($i <  count($casting_id_cart) -1)
+                                              {
+                                                $r_tc.=' , ';
+                                              }
+                                        }
+                                      }
+                                      
+
+                                      $r_tc.="</td></tr>";
                                   $r_tc.="</table>";
                                   $r_tc.= "<br>";
                                   $r_tc.="<table border='1' width='90%'>";
@@ -3142,8 +3236,11 @@ else {
                                   $r_tc.= "<tr>";
                                   $r_tc.= "<td style=bold><b>A.</b></td>";
                                   $r_tc.= "<td style=bold><b>Chemical Composition</b></td>";
-                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
-                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                 
+                                 //Commented by Anjali Omkar SMI-183:design change in test certificate
+                                 /*  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
+
                                   $r_tc.= "</tr>";
 
                                   $compo = DB::table('compositions')
@@ -3206,13 +3303,19 @@ else {
                                       $r_tc.= "<td>0.0-0.10</td>";
                                       $r_tc.= "<td>0.0-0.10</td>";
                                       $r_tc.= "</tr>";
+                                      $r_tc.="</table>";
 
                                 //  print_r(count($chem_compo));
+                                  $r_tc.="<br><table border='1' width='90%'>";
                                   $r_tc.= "<tr>";
                                   $r_tc.= "<td style=bold><b>B.<b></td>";
                                   $r_tc.= "<td style=bold><b>Mechanical Properties</b></td>";
-                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
-                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                 /*  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
+                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
+
+                                  $r_tc.= "<td style=bold><b>Observed Value</b></td>";
+                                  $r_tc.= "<td style=bold><b>Observed Value</b></td>";
+
                                   $r_tc.= "</tr>";
                                   $r_tc.= "<tr>";
                                   $r_tc.= "<td></td>";
@@ -3766,14 +3869,14 @@ else {
      );
 
        // code...
-     Mail::send('invoice.msg_body',$data,function($message) use ($data)
+      Mail::send('invoice.msg_body',$data,function($message) use ($data)
        {
          //var_dump($message);
          $message->to($data['to_email']);
          $message->subject($data['subject']);
          $message->from('crmteam.smi@gmail.com');
          $message->attach($data['a_file']);
-       });
+       }); 
 
 
         //Anjali Omkar : 14-05-2022 : Send email to customer with attached copy of invoice (1 n 2 page) , TEST CERTIFICATE code , packing list
