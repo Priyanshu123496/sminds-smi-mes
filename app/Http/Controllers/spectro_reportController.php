@@ -102,19 +102,31 @@ class spectro_reportController extends Controller
                       $batchid="sample_no";
                       $batchid.= $i;
 
+                      //Anjali Omkar : SMI-182 : define variable for casting_id
+                      $casting_id = $request->$batchid;
+
+
+
                       $fetch_batch_no = DB::table('melting')
-                                        ->where('id', $request->$batchid)
+                                        ->where('id', $casting_id)
                                         ->get();
 
-                      $spectro = DB::table('spectro_report')
+                      
+
+                      //Anjali Omkar : 12-05-2023 : SMI-182 : Commented by Anjali Omkar :
+                      //Previous code was in work_orders table spectro_id was saved in batch_no column 
+                      //Now the casting id is saved in batch number column of work_orders table
+
+                       /*                         
+                       $spectro = DB::table('spectro_report')
                       //->where('batch_no', $request->$batchid)
                       ->where('batch_no', $fetch_batch_no[0]->Batch_No)
                       ->where('compo',$request->$compoid)
                       ->orderBy('Spectro_id', 'desc')
                       ->get();
 
-
-                        if(count($spectro) > 0 )
+                       
+                       if(count($spectro) > 0 )
                         {
                             $spectro_id = $spectro[0]->Spectro_id;
 
@@ -138,7 +150,19 @@ class spectro_reportController extends Controller
                                   ->update([
                                         'batch_no' => $spectro_id
                                        ]);
-                        }
+                        } */
+
+
+                      //Anjali Omkar : 12-05-2023 : SMI-182 :
+                      //Previous code was in work_orders table spectro_id was saved in batch_no column 
+                      //Now the casting id is saved in batch number column in work orders table
+
+                            DB::table('work_orders')
+                              ->where('id', $request->$woid)
+                              ->update([
+                                    'batch_no' => $casting_id
+                                   ]);
+                        
                                
 
 

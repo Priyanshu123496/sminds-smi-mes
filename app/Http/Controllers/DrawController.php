@@ -867,7 +867,16 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                       
                       //new code starts here
                       //Anjali Omkar : 06-05-2023 : SMI-182 : Link work order with melting batch no.
-                      $spectro = DB::table('spectro_report')                     
+
+                      DB::table('work_orders')
+                      ->where('id', $request->$woid)
+                      ->update([
+                            'batch_no' => $casting_id
+                           ]);
+                
+
+
+                      /* $spectro = DB::table('spectro_report')                     
                       ->where('batch_no',    $fetched_melting_id)
                       ->where('compo',$batch)
                       ->orderBy('Spectro_id', 'desc')
@@ -880,33 +889,13 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
 
                       $fetched_wo_id =  $fetch_wo_id[0]->wo_no;
 
-                        if(count($spectro) > 0 )
-                        {
-                          echo '$spectro_id1 '.$spectro_id = $spectro[0]->Spectro_id;
-
-                            DB::table('work_orders')
-                              ->where('id', $fetched_wo_id)
-                              ->update([
-                                    'batch_no' => $spectro_id
-                                   ]);
-                        }
-                        else
-                        {
-                                $max_spectro_data = DB::table('spectro_report')
-                                ->where('compo',$batch)
-                                ->orderBy('Spectro_id', 'desc')
-                                ->take(1)
-                                ->get();
-                                
-                                $spectro_id = $max_spectro_data[0]->Spectro_id;
-
-                                //echo 'UPdate work_orders SET batch_no ='.$spectro_id.' where id= '.$fetched_wo_id ;
-                                DB::table('work_orders')
-                                  ->where('id',$fetched_wo_id )
-                                  ->update([
-                                        'batch_no' => $spectro_id
-                                       ]);
-                        }
+                      DB::table('work_orders')
+                      ->where('id', $fetched_wo_id)
+                      ->update([
+                            'batch_no' => $spectro_id
+                           ]);
+ */
+               
 
                       //  exit;
                       //new code ends here

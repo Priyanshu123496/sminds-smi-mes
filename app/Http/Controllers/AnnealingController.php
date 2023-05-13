@@ -1929,7 +1929,76 @@ public function EMappingdata(request $request)
                                                     [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
                                                       $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
                                                       $wt[4],$wo[5],$size[5],$wt[5],$total,'created',$final_profile_value]);
-                   }
+                   
+                  //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
+                  //100--CuZn37
+                  $last_inserted_anid =  DB::getPdo()->lastInsertId();
+
+                  $WorkOrderNo1_arr = explode('--', $wo[1]);
+                  $WorkOrderNo1     =  $WorkOrderNo1_arr[0]; 
+
+                  $WorkOrderNo2_arr = explode('--', $wo[2]);
+                  $WorkOrderNo2     =  $WorkOrderNo2_arr[0]; 
+
+                  $WorkOrderNo3_arr = explode('--', $wo[3]);
+                  $WorkOrderNo3     =  $WorkOrderNo3_arr[0]; 
+
+                  $WorkOrderNo4_arr = explode('--', $wo[4]);
+                  $WorkOrderNo4     =  $WorkOrderNo4_arr[0]; 
+
+                  $WorkOrderNo5_arr = explode('--', $wo[5]);
+                  $WorkOrderNo5     =  $WorkOrderNo5_arr[0]; 
+
+                 
+                  if($WorkOrderNo1 !='' && $WorkOrderNo1 > 0 )    
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $WorkOrderNo1)
+                      ->update([
+                            'annealing_id' =>  $last_inserted_anid
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo2 !='' && $WorkOrderNo2 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo2)
+                      ->update([
+                            'annealing_id' =>  $last_inserted_anid
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo3 !='' && $WorkOrderNo3 > 0 )  
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo3)
+                      ->update([
+                                  'annealing_id' =>  $last_inserted_anid
+                                 ]);   
+                    }  
+                  
+                  if($WorkOrderNo4 !='' && $WorkOrderNo4 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo4)
+                      ->update([
+                                 'annealing_id' =>  $last_inserted_anid
+                              ]); 
+
+                    } 
+                  
+                  if($WorkOrderNo5 !='' && $WorkOrderNo5 > 0 )   
+                    {            
+                      DB::table('work_orders')
+                                  ->where('id',  $WorkOrderNo5)
+                                  ->update([
+                                            'annealing_id' =>  $last_inserted_anid
+                                          ]);              
+                    }               
+                                 
+
+                  
+                  }
                    else {
                      DB::insert('insert into annealing (An_no,date,
                                                         M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
@@ -1939,6 +2008,83 @@ public function EMappingdata(request $request)
                                                       [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
                                                         $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
                                                         $wt[4],$wo[5],$size[5],$wt[5],$total,$db_status,$final_profile_value]);
+                   
+                   
+                  //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
+                  //new code starts here 
+
+                  $last_inserted_anid =  DB::getPdo()->lastInsertId();
+
+                  $WorkOrderNo1_arr = explode('--', $wo[1]);
+                  $WorkOrderNo1     =  $WorkOrderNo1_arr[0]; 
+
+                  $WorkOrderNo2_arr = explode('--', $wo[2]);
+                  $WorkOrderNo2     =  $WorkOrderNo2_arr[0]; 
+
+                  $WorkOrderNo3_arr = explode('--', $wo[3]);
+                  $WorkOrderNo3     =  $WorkOrderNo3_arr[0]; 
+
+                  $WorkOrderNo4_arr = explode('--', $wo[4]);
+                  $WorkOrderNo4     =  $WorkOrderNo4_arr[0]; 
+
+                  $WorkOrderNo5_arr = explode('--', $wo[5]);
+                  $WorkOrderNo5     =  $WorkOrderNo5_arr[0]; 
+
+                 
+                  if($WorkOrderNo1 !='' && $WorkOrderNo1 > 0 )    
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $WorkOrderNo1)
+                      ->update([
+                            'annealing_id' =>  $last_inserted_anid
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo2 !='' && $WorkOrderNo2 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo2)
+                      ->update([
+                            'annealing_id' =>  $last_inserted_anid
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo3 !='' && $WorkOrderNo3 > 0 )  
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo3)
+                      ->update([
+                                  'annealing_id' =>  $last_inserted_anid
+                                 ]);   
+                    }  
+                  
+                  if($WorkOrderNo4 !='' && $WorkOrderNo4 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo4)
+                      ->update([
+                                 'annealing_id' =>  $last_inserted_anid
+                              ]); 
+
+                    } 
+                  
+                  if($WorkOrderNo5 !='' && $WorkOrderNo5 > 0 )   
+                    {            
+                      DB::table('work_orders')
+                                  ->where('id',  $WorkOrderNo5)
+                                  ->update([
+                                            'annealing_id' =>  $last_inserted_anid
+                                          ]);              
+                    }               
+                                 
+
+                  
+
+
+                  //new code ends here
+                   
+
+
                    }
                  }
                  else {
@@ -1958,6 +2104,79 @@ public function EMappingdata(request $request)
                                 'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
                                 'status'=> "created",'profile_id'=> $final_profile_value
                      ]);
+
+                      //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
+                  //new code starts here 
+
+                  
+
+                  $WorkOrderNo1_arr = explode('--', $wo[1]);
+                  $WorkOrderNo1     =  $WorkOrderNo1_arr[0]; 
+
+                  $WorkOrderNo2_arr = explode('--', $wo[2]);
+                  $WorkOrderNo2     =  $WorkOrderNo2_arr[0]; 
+
+                  $WorkOrderNo3_arr = explode('--', $wo[3]);
+                  $WorkOrderNo3     =  $WorkOrderNo3_arr[0]; 
+
+                  $WorkOrderNo4_arr = explode('--', $wo[4]);
+                  $WorkOrderNo4     =  $WorkOrderNo4_arr[0]; 
+
+                  $WorkOrderNo5_arr = explode('--', $wo[5]);
+                  $WorkOrderNo5     =  $WorkOrderNo5_arr[0]; 
+
+                 
+                  if($WorkOrderNo1 !='' && $WorkOrderNo1 > 0 )    
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $WorkOrderNo1)
+                      ->update([
+                            'annealing_id' => $a_id
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo2 !='' && $WorkOrderNo2 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo2)
+                      ->update([
+                            'annealing_id' =>  $a_id
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo3 !='' && $WorkOrderNo3 > 0 )  
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo3)
+                      ->update([
+                                  'annealing_id' => $a_id
+                                 ]);   
+                    }  
+                  
+                  if($WorkOrderNo4 !='' && $WorkOrderNo4 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo4)
+                      ->update([
+                                 'annealing_id' => $a_id
+                              ]); 
+
+                    } 
+                  
+                  if($WorkOrderNo5 !='' && $WorkOrderNo5 > 0 )   
+                    {            
+                      DB::table('work_orders')
+                                  ->where('id',  $WorkOrderNo5)
+                                  ->update([
+                                            'annealing_id' =>  $a_id
+                                          ]);              
+                    }               
+                  
+                  //new code ends here
+                   
+
+
+
                    }
                    else
                    {
@@ -1973,7 +2192,80 @@ public function EMappingdata(request $request)
                                 'Size_4' => $size[4], 'W_T_4' =>$wt[4], 'M_O_No_5' => $wo[5],
                                 'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
                                 'status'=> $db_status,'profile_id'=> $final_profile_value
-                     ]);
+                     ]); 
+
+                           //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
+                  //new code starts here 
+
+                  
+
+                  $WorkOrderNo1_arr = explode('--', $wo[1]);
+                  $WorkOrderNo1     =  $WorkOrderNo1_arr[0]; 
+
+                  $WorkOrderNo2_arr = explode('--', $wo[2]);
+                  $WorkOrderNo2     =  $WorkOrderNo2_arr[0]; 
+
+                  $WorkOrderNo3_arr = explode('--', $wo[3]);
+                  $WorkOrderNo3     =  $WorkOrderNo3_arr[0]; 
+
+                  $WorkOrderNo4_arr = explode('--', $wo[4]);
+                  $WorkOrderNo4     =  $WorkOrderNo4_arr[0]; 
+
+                  $WorkOrderNo5_arr = explode('--', $wo[5]);
+                  $WorkOrderNo5     =  $WorkOrderNo5_arr[0]; 
+
+                 
+                  if($WorkOrderNo1 !='' && $WorkOrderNo1 > 0 )    
+                    {
+                      DB::table('work_orders')
+                      ->where('id', $WorkOrderNo1)
+                      ->update([
+                            'annealing_id' => $a_id
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo2 !='' && $WorkOrderNo2 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo2)
+                      ->update([
+                            'annealing_id' =>  $a_id
+                           ]);
+                    }
+                 
+                  if($WorkOrderNo3 !='' && $WorkOrderNo3 > 0 )  
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo3)
+                      ->update([
+                                  'annealing_id' => $a_id
+                                 ]);   
+                    }  
+                  
+                  if($WorkOrderNo4 !='' && $WorkOrderNo4 > 0 )   
+                    {
+                      DB::table('work_orders')
+                      ->where('id',  $WorkOrderNo4)
+                      ->update([
+                                 'annealing_id' => $a_id
+                              ]); 
+
+                    } 
+                  
+                  if($WorkOrderNo5 !='' && $WorkOrderNo5 > 0 )   
+                    {            
+                      DB::table('work_orders')
+                                  ->where('id',  $WorkOrderNo5)
+                                  ->update([
+                                            'annealing_id' =>  $a_id
+                                          ]);              
+                    }               
+                  
+                  //new code ends here
+                   
+
+
+
                    }
                  }
                 return \App::make('redirect')->back();
@@ -2078,7 +2370,7 @@ public function EMappingdata(request $request)
                       DB::table('work_orders')
                       ->where('id', $wo1_final)
                       ->update([
-                        'WO_process_status'=>'annealing'
+                        'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
                       ]);
                     }
                   }
@@ -2093,7 +2385,7 @@ public function EMappingdata(request $request)
                       DB::table('work_orders')
                       ->where('id', $wo2_final)
                       ->update([
-                        'WO_process_status'=>'annealing'
+                        'WO_process_status'=>'annealing', 'annealing_id' => $tapai_no
                       ]);
                     }
                   }
@@ -2108,7 +2400,7 @@ public function EMappingdata(request $request)
                       DB::table('work_orders')
                       ->where('id', $wo3_final)
                       ->update([
-                        'WO_process_status'=>'annealing'
+                        'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
                       ]);
                     }
                   }
@@ -2123,7 +2415,7 @@ public function EMappingdata(request $request)
                           DB::table('work_orders')
                           ->where('id', $wo4_final)
                           ->update([
-                            'WO_process_status'=>'annealing'
+                            'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
                           ]);
                     }
                   }
@@ -2138,7 +2430,7 @@ public function EMappingdata(request $request)
                           DB::table('work_orders')
                           ->where('id', $wo5_final)
                           ->update([
-                            'WO_process_status'=>'annealing'
+                            'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
                           ]);
                     }
                   }
@@ -2187,7 +2479,7 @@ public function EMappingdata(request $request)
                            'subject'=>$subject,
                            'a_file'=>$file_name
                          );
-                         try
+                          try
                          {
                              Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
                              {
@@ -2200,7 +2492,7 @@ public function EMappingdata(request $request)
                          }
                          catch(Exception $e){
                            // do nothing
-                         }
+                         } 
 
                    }
 
@@ -2370,7 +2662,7 @@ public function EMappingdata(request $request)
                 DB::table('work_orders')
                 ->where('id', $wo1_final)
                 ->update([
-                  'WO_process_status'=>'annealing'
+                  'WO_process_status'=>'annealing' ,  'annealing_id' => $tapai_no
                 ]);
               }
             }
@@ -2385,7 +2677,7 @@ public function EMappingdata(request $request)
                 DB::table('work_orders')
                 ->where('id', $wo2_final)
                 ->update([
-                  'WO_process_status'=>'annealing'
+                  'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
                 ]);
               }
             }
@@ -2400,7 +2692,7 @@ public function EMappingdata(request $request)
                 DB::table('work_orders')
                 ->where('id', $wo3_final)
                 ->update([
-                  'WO_process_status'=>'annealing'
+                  'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
                 ]);
               }
             }
@@ -2415,7 +2707,7 @@ public function EMappingdata(request $request)
                     DB::table('work_orders')
                     ->where('id', $wo4_final)
                     ->update([
-                      'WO_process_status'=>'annealing'
+                      'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
                     ]);
               }
             }
@@ -2430,7 +2722,7 @@ public function EMappingdata(request $request)
                     DB::table('work_orders')
                     ->where('id', $wo5_final)
                     ->update([
-                      'WO_process_status'=>'annealing'
+                      'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
                     ]);
               }
             }
