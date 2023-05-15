@@ -1177,7 +1177,7 @@ class ewaybillController extends Controller
                     <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
                     <TRANSPORTDETAILS.LIST>
                     <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
-                        <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>                        
+                        <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
                         <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
                         <ISTRANSIDPENDING>No</ISTRANSIDPENDING>
                         <ISTRANSIDUPDATED>Yes</ISTRANSIDUPDATED>
@@ -1216,7 +1216,7 @@ class ewaybillController extends Controller
                         </LEDGERENTRIES.LIST>';
 
                         // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
-                        
+
                         if(strtoupper($paid_type) == 'PAID')  //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
                         //if($paid > 0) //Commented by Anjali Omkar : 09-05-2023
                         {
@@ -2212,9 +2212,7 @@ class ewaybillController extends Controller
 
                       }//endinvoice if
 
-                      $melting_id_cart = array();
-                      $casting_id_cart = array();
-                      $annealing_id_cart = array();
+
 
                       //tc function start
                       if (in_array($value,$tc))
@@ -2259,6 +2257,7 @@ class ewaybillController extends Controller
 
                                       foreach($works AS $skey => $svalue)
                                       {
+
                                           //print_r($works[$skey]->id);
                                         if($wvalue == $works[$skey]->id)
                                         {
@@ -2372,6 +2371,9 @@ class ewaybillController extends Controller
                                     $compo_uni = array_unique($compo1);
                                     foreach($wo_com AS $ckey => $cvalue)
                                     {
+                                      $melting_id_cart = array();
+                                      $casting_id_cart = array();
+                                      $annealing_id_cart = array();
                                       $batch=0;
                                       // Priyanshu : 03-09-2019 : commented below line as TC was spreading in another page if more than 3 sizes in once TC
                                       //$r_tc.= "<div><table><tr><td><br><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr></table>";
@@ -2396,10 +2398,10 @@ class ewaybillController extends Controller
                                       $batch = DB::table('work_orders')
                                                 ->where('id',$s)
                                                 ->pluck('batch_no'); // now in batch number column casting_id is saved
-                                      
-                                     
+
+
                                                 //Anjali Omkar :13-05-2023 :SMI-182: fetch melting id from casting table
-                                        $fetched_casting_id = $batch[0]; 
+                                        $fetched_casting_id = $batch[0];
                                         if($fetched_casting_id == '')
                                         {
                                           $fetched_casting_id = 0;
@@ -2407,7 +2409,7 @@ class ewaybillController extends Controller
 
                                         $fetch_melting_batch_no = DB::table('melting')  //fetch_melting_id
                                                                   ->where('id', $fetched_casting_id)
-                                                                  ->get(); 
+                                                                  ->get();
                                         //print_r($fetch_melting_batch_no);
                                         $fetched_melting_batch_no = $fetch_melting_batch_no[0]->Batch_No; //exit;
 
@@ -2417,13 +2419,13 @@ class ewaybillController extends Controller
                                           }
 
                                                   //fetching spectro data for tc
-                                        $result_b = DB::table('spectro_report')                                              
+                                        $result_b = DB::table('spectro_report')
                                                     //->where('Spectro_id',$batch[0]) // commented by Anjali Omkar
                                                     ->where('batch_no', $fetched_melting_batch_no)
                                                     ->orderby('Spectro_id', 'desc')
                                                     ->take(1)
                                                     ->get();
-                                                 
+
                                                  // fetching spectro data for tc
                                                  // $result_b = DB::table('spectro_report')
                                                  //  ->where('id', $melting_id_data[0]->Batch_No)//Added by Anjali Omkar
@@ -2452,8 +2454,17 @@ class ewaybillController extends Controller
                                         $final_podate = date("d-m-Y", strtotime($podate));
 
                                         array_push($melting_id_cart, $fetched_melting_batch_no); //array($result_b[0]->batch_no);
-                                        array_push($casting_id_cart, $fetched_casting_id); 
+                                        array_push($casting_id_cart, $fetched_casting_id);
                                         array_push($annealing_id_cart , $annealing_data[0]);
+
+                                        $format = 'y';
+                                         $date   = date_create(date('Y-m-d'));
+
+                                         if (date_format($date,"m") >= 4) {
+                                             $current_fyear = (date_format($date,$format)).(date_format($date,$format)+1);
+                                         } else {
+                                             $current_fyear = (date_format($date,$format)-1).date_format($date,$format);
+                                         }
 
                                         //print_r($casting_id_cart); //exit;
 
@@ -2463,29 +2474,32 @@ class ewaybillController extends Controller
                                       $r_tc.= "<br>";
                                       $r_tc.= "<table width='120%' left-margin='30%' ><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
                                       $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: ".$value."</td><td>Date: ".$newDate."</td></tr>";
-                                      $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$year."</td><td>Date: ".$newDate."</td></tr>";
-                                      if($ponum == '0' )
-                                      {
-                                      $r_tc.= "<tr><td>Po No:</td><td>&nbsp;</td>";
-                                      }
-                                      elseif($ponum != '0' )
-                                      {
-                                        $r_tc.= "<tr><td>Po No::</td><td>".$ponum."</td>";
-                                      }
-                                        if($podate == '0000-00-00' || $final_podate == '01-01-1970')
-                                        {
-                                          $r_tc.="<td>Po Date:&nbsp;</td></tr>";
-                                        }
+                                      $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$current_fyear."</td><td>Date: ".$newDate."</td></tr>";
+                                      // if($ponum == '0' )
+                                      // {
+                                      // $r_tc.= "<tr><td>Po No:</td><td>&nbsp;</td>";
+                                      // }
+                                      // elseif($ponum != '0' )
+                                      // {
+                                      //   $r_tc.= "<tr><td>Po No::</td><td>".$ponum."</td>";
+                                      // }
+                                      //   if($podate == '0000-00-00' || $final_podate == '01-01-1970')
+                                      //   {
+                                      //     $r_tc.="<td>Po Date:&nbsp;</td></tr>";
+                                      //   }
+                                      //
+                                      //   else
+                                      //     {
+                                      //     $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
+                                      //     }
+                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>";
 
-                                        else
-                                          {
-                                          $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
-                                          }
-                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>Melting Batch No: ";
-                                      
-                                     
-                                      if(count($melting_id_cart) > 0)
+
+
+
+                                      if(count($melting_id_cart) > 0 && $melting_id_cart[0] > 0)
                                       {
+                                        $r_tc.= "Melting Batch No: ";
                                         for($i =0 ; $i < count($melting_id_cart) ;$i++)
                                         {
                                           $r_tc.=$melting_id_cart[$i];
@@ -2494,32 +2508,40 @@ class ewaybillController extends Controller
                                               {
                                                 $r_tc.=' , ';
                                               }
-                                           
+
                                         }
-                                      }    
-                                      
+                                      }
+
 
                                       $r_tc.="</td></tr>";
-                                      $r_tc.= "<tr><td>Annealing Nos.</td><td>:";
-                                      if(count($annealing_id_cart) > 0)
+                                      $r_tc.= "<tr><td>";
+                                      if(count($annealing_id_cart) > 0  && $annealing_id_cart[0] > 0)
+                                      {
+                                          $r_tc.= "Heat Nos.";
+                                      }
+
+                                      $r_tc.= "</td><td>";
+                                      if(count($annealing_id_cart) > 0 && $annealing_id_cart[0] > 0)
                                         {
+                                            $r_tc.= ":";
                                           for($i =0 ; $i < count($annealing_id_cart) ;$i++)
                                           {
                                             $r_tc.=$annealing_id_cart[$i];
-    
+
                                               if($i <  count($annealing_id_cart) -1)
                                                 {
                                                   $r_tc.= ' , ';
                                                 }
-                                             
+
                                           }
                                         }
-                                     
+
                                       $r_tc.="</td>";
-                                      
-                                      $r_tc.= "<td>Casting Nos: ";
-                                      if(count($casting_id_cart) > 0)
+
+
+                                      if(count($casting_id_cart) > 0 && $casting_id_cart[0] > 0)
                                       {
+                                          $r_tc.= "<td>Casting Nos: ";
                                         for($i = 0 ; $i < count($casting_id_cart) ;$i++)
                                         {
                                           $r_tc.=$casting_id_cart[$i];
@@ -2530,7 +2552,7 @@ class ewaybillController extends Controller
                                               }
                                         }
                                       }
-                                      
+
 
                                       $r_tc.="</td></tr>";
                                       $r_tc.="</table>";
@@ -2632,9 +2654,9 @@ class ewaybillController extends Controller
                                       $r_tc.= "</tr>";
                                       $r_tc.= "<tr>";
                                       $r_tc.= "<td></td>";
-                                      $r_tc.= "<td>Size (Qty)</td>";
-                                      $r_tc.= "<td>Uts (Kgf/mm2)</td>";
-                                      $r_tc.= "<td>Elongation</td>";
+                                      $r_tc.= "<td style='vertical-align:top;'>Size (Qty)</td>";
+                                      $r_tc.= "<td style='vertical-align:top'>Uts (Kgf/mm2) <br>(Test Method 1608:2022) </td>";
+                                      $r_tc.= "<td style='vertical-align:top'>% Elongation on 100 mm <br>(Test Method 1608:2022) </td>";
                                       $r_tc.= "</tr>";
                                       $count_n=0;
                                       if(is_array($cvalue))

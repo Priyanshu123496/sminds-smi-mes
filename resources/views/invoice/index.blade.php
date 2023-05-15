@@ -96,7 +96,7 @@ label {
       </div>
       
       <div  class="userflex-item-right">
-      <button type="submit" id="login-button" class="btn btn-primary" >OK</button>
+      <button type="submit" id="login-button" class="btn btn-primary" onclick='return validateCheckbox_selection();' >OK</button>
       </div>
 
      
@@ -154,7 +154,7 @@ label {
         <td style="vertical-align: middle" align="center">{!! Form::label("party_name",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
         <td style="vertical-align: middle" align="center">{!! Form::label("booking",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
         <td style="vertical-align: middle" align="center">{!! Form::label("Composition",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center"><input type='checkbox' name='chklistdel[]' id='chklistdel[]'  value="{{ $work_order->id }}" style='width:50%; height:20px;'></td>
+        <td style="vertical-align: middle" align="center"><input type='checkbox' name='chklistdel[]' id='chklistdel[]' class='chklistdel'  value="{{ $work_order->id }}" style='width:50%; height:20px;'></td>
         <input type='hidden' name='paid[]' id='paid[]'  value="{{ $work_order->paid }}" style='width:50%; height:20px;'>
     </tr>
         @endforeach
@@ -166,6 +166,46 @@ label {
 @endguest
 @stop
 </div>
+<script>
+//function added by Anjali Omkar0:15/05/2023: 
+//check if at least one checkbox is checked if del button is clicked  
+function validateCheckbox_selection()
+{
+ 
+  
+  
+        var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("chklistdel");
+        //alert(checkboxs.length);
+                  
+        for(var i=0,l=checkboxs.length;i<l;i++)
+          {
+                      if(checkboxs[i].checked)
+                      {
+                        chkcountern1++; 
+                        
+                      }
+          }
+        if(chkcountern1 <=0)
+          {
+            alert("Please check at least one checkbox"); 
+            return false;
+          }
+       else
+          {
+            let text = "Are you sure  ?";
+            if (confirm(text) == true) 
+                {
+                  return true;
+                }   
+            else{
+                  return false;
+                }    
+          } 
+          
+
+}
+</script>
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
