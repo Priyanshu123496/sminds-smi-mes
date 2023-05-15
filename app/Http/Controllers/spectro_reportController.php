@@ -86,14 +86,15 @@ class spectro_reportController extends Controller
                $nwo[]= "";
                $nbatch[]= "";*/
 
-              // dd($request);
+               //dd($request);
 
                // code added by anjali omkar:24/01/2021: jira task 46
                //code starts here
                // Anjali Omkar: 20-04-2022 : SMI 46 : allow mutiple row add and submit in WO/galai
                for($i=1; $i < $request->post_row_count;$i++)
                  {
-                      $woid ="post_w_id";
+                     // $woid ="post_w_id";
+                      $woid ="w_id";
                       $woid.= $i;
 
                       $compoid="compo";

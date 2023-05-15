@@ -324,12 +324,12 @@ public function submit(Request $request)
                               </script>"; */
 
                               //Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
-                                 
+
                               echo "<script type='text/javascript'>
-                              alert('".$alert_msg."'); 
-                              location='/invoice';                            
+                              alert('".$alert_msg."');
+                              location='/invoice';
                               window.open('/wo_galai','_blank');
-                              </script>";  
+                              </script>";
 
                           }
 
@@ -1408,7 +1408,7 @@ if(strtoupper($sun_data[0]->country) == 'INDIA')
 
 /*
 SELECT  sundry_debtors.id , date , invoice_det.party_name , SUM(`final_amount`) FROM `invoice_det`
-LEFT join sundry_debtors on sundry_debtors.party_name = invoice_det.party_name 
+LEFT join sundry_debtors on sundry_debtors.party_name = invoice_det.party_name
 WHERE date > '2023-03-31'
 GROUP by sundry_debtors.id */
 
@@ -1671,7 +1671,7 @@ else {
            <ISEXPORTEDFORGENERATION>No</ISEXPORTEDFORGENERATION>
            <TRANSPORTDETAILS.LIST>
            <TRANSPORTERID>'.$fetch_transport_id[0]->GST.'</TRANSPORTERID>
-               <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>               
+               <TRANSPORTERNAME>'.$transport.'</TRANSPORTERNAME>
                <IGNOREVEHICLENOVALIDATION>No</IGNOREVEHICLENOVALIDATION>
                <ISTRANSIDPENDING>No</ISTRANSIDPENDING>
                <ISTRANSIDUPDATED>Yes</ISTRANSIDUPDATED>
@@ -1709,9 +1709,9 @@ else {
                </BILLALLOCATIONS.LIST>
                </LEDGERENTRIES.LIST>';
                               // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
-                              
+
                               //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
-                              if(strtoupper($paid_type) == 'PAID')                              
+                              if(strtoupper($paid_type) == 'PAID')
                               //if($paid > 0) //Commented by Anjali Omkar : 09-05-2023
                               {
                                 $request_xml .= '<LEDGERENTRIES.LIST>
@@ -2047,7 +2047,9 @@ else {
             'subject'=>$subject,
             'a_file'=>$file_name
           );
-          /* try
+
+          //Commented by Anjali Omkar : 15-05-2023
+          /*  try
           {
             Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
             {
@@ -2060,7 +2062,21 @@ else {
           }
           catch(Exception $e){
             // do nothing
+           
           } */
+          
+          //anjali Omkar : 15-05-2023 : SMI-183 : Download xml file if mailing fails because of no internet connection
+          $MailFailures = 0;
+          Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+          {
+            //var_dump($message);
+            $message->to($data['to_email']);
+            $message->subject($data['subject']);
+            $message->from('crmteam.smi@gmail.com');
+            $message->attach($data['a_file']);
+          });
+
+          $MailFailures = count(Mail::failures());
 
           //insert data in invoice_det table
          DB::insert('insert into invoice_det ( inv_no,date,transport,
@@ -2233,6 +2249,17 @@ else {
 
 
   						$j++;
+
+
+              // //anjali Omkar : 15-05-2023 : SMI-183 : Download xml file if mailing fails because of no internet connection
+              if( $MailFailures > 0 )
+              {
+               header('Content-Disposition: attachment;filename=' . $file_name);
+               header('Content-Type: text/xml');
+               readfile($file_name);
+              }
+
+              //
   			}
 
         //===================================================================================================
@@ -2920,9 +2947,7 @@ else {
         //combining header with invoice and create multiple copy of invoice
         $finalpdf1  = $test_inv_header1.$test_inv;
 
-        $melting_id_cart = array();
-        $casting_id_cart = array();
-        $annealing_id_cart = array();
+
 
         $pdf_generate_flag = 1;
         $wo3 = $so = $uts_min = $uts_max = $elog_min = $elog_max = $uts1 = $uts = $elog = [];
@@ -3075,6 +3100,18 @@ else {
 
            foreach($wo_com AS $ckey => $cvalue)
            {
+             $melting_id_cart = array();
+             $casting_id_cart = array();
+             $annealing_id_cart = array();
+
+             $format = 'y';
+              $date   = date_create(date('Y-m-d'));
+
+              if (date_format($date,"m") >= 4) {
+                  $current_fyear = (date_format($date,$format)).(date_format($date,$format)+1);
+              } else {
+                  $current_fyear = (date_format($date,$format)-1).date_format($date,$format);
+              }
                                   $batch=0;
                                   // Priyanshu : 03-09-2019 : commented below line as TC was spreading in another page if more than 3 sizes in once TC
                                   //$r_tc.= "<div><table><tr><td><br><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr></table>";
@@ -3098,19 +3135,19 @@ else {
 
                                   $batch = DB::table('work_orders')
                                             ->where('id', $s)
-                                            ->pluck('batch_no'); // Anjali Omkar : 12-05-2023 :now casting number 
-                                                                    
+                                            ->pluck('batch_no'); // Anjali Omkar : 12-05-2023 :now casting number
+
                                   $fetched_casting_id   = $batch[0];
 
                                   if($fetched_casting_id == '')
                                         {
                                           $fetched_casting_id = 0;
                                         }
-                                                     
+
                                   $fetch_melting_batch_no = DB::table('melting')  //fetch_melting_id
                                                             ->where('id', $fetched_casting_id)
-                                                            ->get(); 
-                                   
+                                                            ->get();
+
                                   $fetched_melting_batch_no = $fetch_melting_batch_no[0]->batch_no;
                                   if($fetched_melting_batch_no == '')
                                     {
@@ -3118,7 +3155,7 @@ else {
                                     }
 
                                             //fetching spectro data for tc
-                                  $result_b = DB::table('spectro_report')                                              
+                                  $result_b = DB::table('spectro_report')
                                               //->where('Spectro_id',$batch[0]) // commented by Anjali Omkar
                                               ->where('batch_no', $fetched_melting_batch_no)
                                               ->orderby('Spectro_id', 'desc')
@@ -3128,7 +3165,7 @@ else {
                                       $spectro_data=[];
 
                                       array_push($melting_id_cart,  $fetched_melting_batch_no); //array($result_b[0]->batch_no);
-                                      array_push($casting_id_cart, $fetched_casting_id); 
+                                      array_push($casting_id_cart, $fetched_casting_id);
                                       array_push($annealing_id_cart ,  $annealing_data[0]);
 
                                       $cu = $result_b[0]->cu;
@@ -3154,63 +3191,76 @@ else {
                                   $r_tc.= "<br>";
                                   $r_tc.= "<table width='120%' left-margin='30%' border='1'><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
                                   $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: ".$value."</td><td>Date: ".$newDate."</td></tr>";
-                                  $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$year."</td><td>Date: ".$newDate."</td></tr>";
-                                  if($ponum == '0' )
-                                  {
-                                  $r_tc.= "<tr><td>Po No:</td><td>&nbsp;</td>";
-                                  }
-                                  elseif($ponum != '0' )
-                                  {
-                                    $r_tc.= "<tr><td>Po No::</td><td>".$ponum."</td>";
-                                  }
-                                    if($podate == '0000-00-00' || $final_podate == '01-01-1970')
-                                    {
-                                      $r_tc.="<td>Po Date:&nbsp;</td></tr>";
-                                    }
+                                  $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$current_fyear."</td><td>Date: ".$newDate."</td></tr>";
+                                  // if($ponum == '0' )
+                                  // {
+                                  // $r_tc.= "<tr><td>Po No:</td><td>&nbsp;</td>";
+                                  // }
+                                  // elseif($ponum != '0' )
+                                  // {
+                                  //   $r_tc.= "<tr><td>Po No::</td><td>".$ponum."</td>";
+                                  // }
+                                  //   if($podate == '0000-00-00' || $final_podate == '01-01-1970')
+                                  //   {
+                                  //     $r_tc.="<td>Po Date:&nbsp;</td></tr>";
+                                  //   }
+                                  //
+                                  //   else
+                                  //     {
+                                  //     $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
+                                  //     }
 
-                                    else
-                                      {
-                                      $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
-                                      }
-                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>Melting Batch No: ";
-                                      
+
+
+                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>";
+
                                       if(count($melting_id_cart) > 0)
                                       {
+                                          $r_tc.= "Melting Batch No: ";
                                         for($i =0 ; $i < count($melting_id_cart) ;$i++)
                                         {
                                           $r_tc.=$melting_id_cart[$i];
-  
+
                                             if($i <  count($melting_id_cart) -1)
                                               {
                                                 $r_tc.=' , ';
                                               }
-                                           
+
                                         }
                                       }
-                                      
+
 
                                       $r_tc.="</td></tr>";
-                                      $r_tc.= "<tr><td>Annealing Nos.</td><td>:";
-                                      if(count($annealing_id_cart) > 0)
+                                      $r_tc.= "<tr><td>";
+                                      if(count($annealing_id_cart) > 0  && $annealing_id_cart[0] > 0)
                                       {
-                                        for($i =0 ; $i < count($annealing_id_cart) ;$i++)
-                                        {
-                                          $r_tc.=$annealing_id_cart[$i];
-  
-                                            if($i <  count($annealing_id_cart) -1)
-                                              {
-                                                $r_tc.= ' , ';
-                                              }
-                                           
-                                        }
+                                          $r_tc.= "Heat Nos.";
                                       }
-                                      
+
+                                      $r_tc.= "</td><td>";
+
+                                      if(count($annealing_id_cart) > 0 && $annealing_id_cart[0] > 0)
+                                        {
+                                            $r_tc.= ":";
+                                              for($i =0 ; $i < count($annealing_id_cart) ;$i++)
+                                              {
+                                                $r_tc.=$annealing_id_cart[$i];
+
+                                                  if($i <  count($annealing_id_cart) -1)
+                                                    {
+                                                      $r_tc.= ' , ';
+                                                    }
+
+                                              }
+                                      }
+
                                       $r_tc.="</td>";
-                                      
-                                      $r_tc.= "<td>Casting Nos: ";
-                                      
-                                      if(count($casting_id_cart) > 0)
+
+
+
+                                      if(count($casting_id_cart) > 0 && $casting_id_cart[0] > 0)
                                       {
+                                        $r_tc.= "<td>Casting Nos: ";
                                         for($i = 0 ; $i < count($casting_id_cart) ; $i++)
                                         {
                                           $r_tc.=$casting_id_cart[$i];
@@ -3221,7 +3271,7 @@ else {
                                               }
                                         }
                                       }
-                                      
+
 
                                       $r_tc.="</td></tr>";
                                   $r_tc.="</table>";
@@ -3236,7 +3286,7 @@ else {
                                   $r_tc.= "<tr>";
                                   $r_tc.= "<td style=bold><b>A.</b></td>";
                                   $r_tc.= "<td style=bold><b>Chemical Composition</b></td>";
-                                 
+
                                  //Commented by Anjali Omkar SMI-183:design change in test certificate
                                  /*  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
                                   $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
@@ -3321,7 +3371,7 @@ else {
                                   $r_tc.= "<td></td>";
                                   $r_tc.= "<td>Size (Qty)</td>";
                                   $r_tc.= "<td>Uts (Kgf/mm2)</td>";
-                                  $r_tc.= "<td>Elongation</td>";
+                                  $r_tc.= "<td>% Elongation on 100 mm <br>(Test Method 1608:2022)</td>";
                                   $r_tc.= "</tr>";
                                   $count_n=0;
 
@@ -3876,8 +3926,9 @@ else {
          $message->subject($data['subject']);
          $message->from('crmteam.smi@gmail.com');
          $message->attach($data['a_file']);
-       }); 
+       });
 
+       
 
         //Anjali Omkar : 14-05-2022 : Send email to customer with attached copy of invoice (1 n 2 page) , TEST CERTIFICATE code , packing list
         //code ends here

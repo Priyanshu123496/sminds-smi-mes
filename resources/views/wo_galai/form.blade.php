@@ -12,50 +12,81 @@
 <br>
 <fieldset>
 <center>
+  <?php if(count($work_orders) > 0) { ?>	
   <div class="row table-responsive" style='width:100%;'>
   <table class="table table-bordered" style='width:100%;border:1px solid #ddd' id="myTable" name='myTable'>
   <thead>
     <tr>
 							<th style='width:20%'>WO</th>
 							<th style='width:20%'>Composition</th>
-							<th style='width:20%'>Batch No</th>
+							<th style='width:20%'>Casting ID</th>
 							<th style='width:5%'><input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input></th>
 	 </tr>
 	         </thead>
-	         <tbody>
+
+			 <tbody>
+					<?php 
+					//Anjali Omkar : 15-05-2023 : SMI-183 : On wo vs galai page display all work orders to be connected to casting number
+					$index = 1; 
+					 foreach($work_orders as $work_order)
+					 	  {
+							?>	
+							<tr>
+							<td>								
+							<input value="{{ $work_order->id }}" type='number' name='w_id<?php echo $index;?>' id='work_id<?php echo $index;?>' class='w_id form-control input-sm' oninput="validwo(this)" style="width:100%;" required readOnly>
+							</td>
+
+							<td>
+							<input value="{{ $work_order->Composition}}" type='text' name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo form-control input-sm"  style="width:100%;" required readOnly >
+							</td>
+
+							<td>
+							<input list="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" id="sample<?php echo $index;?>" class='batchno form-control input-sm' style="width:100%;" onfocus="getautobatch(this)" onfocusout='validbatch(this)' autocomplete="off" required>
+								<datalist id="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" class='batchno'>
+
+								</datalist>
+							</td>		
+						     </tr>
+					<?php 
+				$index++;
+				} ?>
+			 </tbody>
+
+			<!-- Old code commented by Anjali Omkar -->
+	        <!--  <tbody>
 						 @php
 						 $index = 1;
 						 @endphp
 						 <tr>
 							 <td>
-								 <input list='w_id<?php echo $index;?>' name='w_id<?php echo $index;?>' id='work_id<?php echo $index;?>' class='w_id form-control input-sm' onchange="validwo(this)" style="width:100%;" required>
-								 <datalist name="w_id<?php echo $index;?>"  id="w_id<?php echo $index;?>" style="width:100%;">
+								 <input list='w_id<?php //echo $index;?>' name='w_id<?php //echo $index;?>' id='work_id<?php //echo $index;?>' class='w_id form-control input-sm' onchange="validwo(this)" style="width:100%;" required>
+								 <datalist name="w_id<?php //echo $index;?>"  id="w_id<?php //echo $index;?>" style="width:100%;">
 						 		 @foreach($work_orders as $work_order)
 								 <option value="{{ $work_order->id }}">{{ $work_order->id % 1000 }}</option>
 								 @endforeach
 							 </datalist>
 						 </td>
 							 <td>
-			 					<input list="compo<?php echo $index;?>" name="compo<?php echo $index;?>" id="composition<?php echo $index;?>" class="compo form-control input-sm" onchange="getautobatch(this)" style="width:100%;" required readOnly>
-			 					<datalist name='compo<?php echo $index;?>' id='compo<?php echo$index;?>'>
+			 					<input list="compo<?php //echo $index;?>" name="compo<?php //echo $index;?>" id="composition<?php //echo $index;?>" class="compo form-control input-sm" onchange="getautobatch(this)" style="width:100%;" required readOnly>
+			 					<datalist name='compo<?php //echo $index;?>' id='compo<?php //echo$index;?>'>
 			 					@foreach($work_order_composition as $work_order)
 			 					<option value='{{$work_order->Composition}}'>{{$work_order->Composition}}</option>
 			 					@endforeach
 			 					</datalist>
-								<input type='hidden' name='post_w_id<?php echo$index;?>' id='post_w_id<?php echo$index;?>' class='post_w_id'>
+								<input type='hidden' name='post_w_id<?php//echo$index;?>' id='post_w_id<?php //echo$index;?>' class='post_w_id'>
 			 				</td>
 							<td>
-								<input list="sample_no<?php echo$index;?>" name="sample_no<?php echo$index;?>" id="sample<?php echo$index;?>" class='batchno form-control input-sm' style="width:100%;" onfocusout='validbatch(this)' autocomplete="off" required>
-								<datalist id="sample_no<?php echo$index;?>" name="sample_no<?php echo$index;?>" class='batchno'>
+								<input list="sample_no<?php //echo$index;?>" name="sample_no<?php //echo$index;?>" id="sample<?php //echo$index;?>" class='batchno form-control input-sm' style="width:100%;" onfocusout='validbatch(this)' autocomplete="off" required>
+								<datalist id="sample_no<?php //echo$index;?>" name="sample_no<?php //echo$index;?>" class='batchno'>
 
 								</datalist>
 							</td>
 							<td>
-							<!--  old code commented by anjali omkar:24/01/2021: jira task 46 -->
-	            <!--   <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''> -->
+							  old code commented by anjali omkar:24/01/2021: jira task 46 
+	              <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''> 
 	            </td>
 						 </tr>
-	          </tbody>
+	          </tbody> -->
 						</table>
 						<!-- // code added by anjali omkar:24/01/2021: jira task 46 starts here  -->
 						<input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
@@ -69,7 +100,12 @@
 						  </div>
 						</div>
 	            </div>
-						</center>
+			<?php } 
+			else {
+			?>	
+			<h1>No Records Found!</h1>
+			<?php } ?>
+			</center>
 	</form>
 </div>
 <br>
@@ -79,6 +115,46 @@
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
+<script>
+//function added by Anjali Omkar0:15/05/2023: 
+//check if at least one checkbox is checked if del button is clicked  
+function validateCheckbox_selection()
+{
+ 
+  
+  
+        var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("chklistdel");
+        //alert(checkboxs.length);
+                  
+        for(var i=0,l=checkboxs.length;i<l;i++)
+          {
+                      if(checkboxs[i].checked)
+                      {
+                        chkcountern1++; 
+                        
+                      }
+          }
+        if(chkcountern1 <=0)
+          {
+            alert("Please check at least one checkbox at to delete a sales order"); 
+            return false;
+          }
+       else
+          {
+            let text = "Are you sure  ?";
+            if (confirm(text) == true) 
+                {
+                  return true;
+                }   
+            else{
+                  return false;
+                }    
+          } 
+          
+
+}
+</script>
 <script>
 	function validatewo_galai()
 	{
@@ -258,7 +334,8 @@ var validation_batch_array = [];
 function getautobatch(compoobject)
 {
 	//alert(validation_batch_array.length);
- var current_row_no = compoobject.parentNode.parentNode.rowIndex;
+ 	var current_row_no = compoobject.parentNode.parentNode.rowIndex;
+    //alert(current_row_no);
 	var composition_name = document.getElementById("composition"+current_row_no+"").value;
 		//alert(composition_name);
 	if(validation_batch_array.length > 0)

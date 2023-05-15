@@ -91,7 +91,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>
+    <button type="submit" id="login-button" class="btn btn-primary" style="color: white"  onclick='return validateCheckbox_selection();' >OK</button><br><br>
     <table class="table table-bordered" id='demo'>
 
       <thead>
@@ -302,6 +302,45 @@ function select_all()
 }
 
 
+</script>
+
+<script>
+//function added by Anjali Omkar0:15/05/2023: 
+//check if at least one checkbox is checked if del button is clicked  
+function validateCheckbox_selection()
+{
+ 
+        var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("checkboxes");
+        //alert(checkboxs.length);
+                  
+        for(var i=0,l=checkboxs.length;i<l;i++)
+          {
+                      if(checkboxs[i].checked)
+                      {
+                        chkcountern1++; 
+                        
+                      }
+          }
+        if(chkcountern1 <=0)
+          {
+            alert("Please check at least one checkbox"); 
+            return false;
+          }
+       else
+          {
+            let text = "Are you sure  ?";
+            if (confirm(text) == true) 
+                {
+                  return true;
+                }   
+            else{
+                  return false;
+                }    
+          } 
+          
+
+}
 </script>
 
 @section('js')
