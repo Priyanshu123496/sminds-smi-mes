@@ -9,9 +9,41 @@
     <font size='5px'><b>Wo - गलाय</b></font>
 </center>
 
+<?php
+//print_r($no_batch_nos_data); echo '<br>';
+//echo $NULL_COUNTER;
+?>
 <br>
 <fieldset>
 <center>
+  <?php if($NULL_COUNTER > 0) //anjali omkar:17-05-2023: If last 10 melting batch numbers are connected to specto then only wo vs galai table will be shown.
+		{
+  		echo '<h3>Following batch nos are linked with spectro report !</h3><br>';
+		  $counter = count($no_batch_nos_data);
+
+		  foreach($no_batch_nos_data as $key=>$value)
+		  {
+			if($no_batch_nos_data[$key]->SPBATCHNO <= 0)
+			  {
+					echo '<font style="font-size:14px;font-weight:bold">'.$no_batch_nos_data[$key]->MeltingBatchNo.'</font>';
+					
+					if($counter > 1)
+					{
+						echo ' , ';
+					}			
+
+			  }
+
+			  $counter--;
+			  
+		  }
+		?>	
+
+  <?php } 
+		else
+		{
+  ?>	
+
   <?php if(count($work_orders) > 0) { ?>	
   <div class="row table-responsive" style='width:100%;'>
   <table class="table table-bordered" style='width:100%;border:1px solid #ddd' id="myTable" name='myTable'>
@@ -20,7 +52,10 @@
 							<th style='width:20%'>WO</th>
 							<th style='width:20%'>Composition</th>
 							<th style='width:20%'>Casting ID</th>
-							<th style='width:5%'><input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input></th>
+							<th style='width:5%'>
+							<!-- Commented by Anjali Omkar : Only work orders from query output will be displayed -->
+							<!-- <input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input> -->
+							</th>
 	 </tr>
 	         </thead>
 
@@ -104,7 +139,9 @@
 			else {
 			?>	
 			<h1>No Records Found!</h1>
-			<?php } ?>
+			<?php } 
+			
+			}?>
 			</center>
 	</form>
 </div>

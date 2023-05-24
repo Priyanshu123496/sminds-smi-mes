@@ -1652,7 +1652,7 @@ class meltingController extends Controller
                   $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; // added by Anjali : undefined variable errors afer commenting error_reporting(0)
                   if($melting->status == "started" || $melting->status == "created")
               		{//1
-
+                          //echo 'edit'; 
                           $flag=1;
                           $casting_no = $melting->id;
                           $Crucible_No = $melting_batch->crucible_no;
@@ -1804,7 +1804,9 @@ class meltingController extends Controller
               		}//1
               		else
               		{ //2
-                          $DisplayStartbutton = 1; // 28/3/2022 : Anjali Omkar : Display start button
+                       // echo 'new'; 
+
+                        $DisplayStartbutton = 1; // 28/3/2022 : Anjali Omkar : Display start button
                          //15-03-2020 Priyanshu : Starting of new casting entry first time
                          $casting_no = $melting->id + 1;
                          //21-04-2022 Priyanshu : Assigning it value 1 as it is fix
@@ -1871,11 +1873,11 @@ class meltingController extends Controller
               		}//2
 
             $melting_wt = DB::table('melting_batch_wt')
-                        ->where('crucible_no',$Crucible_No)
+                        //->where('crucible_no',$Crucible_No)
                         ->where('batch_no',$Batch_No)
                         ->get();
             $total_mela=$coiler->TOTAL_WEIGHT;
-            $compo=$melting_wt[0]->compo;
+            $compo = $melting_wt[0]->compo;
 
              // 15-03-2020 Priyanshu : returning the data on page load
              if ($request->isMethod('get'))
@@ -1889,6 +1891,7 @@ class meltingController extends Controller
             else
              {   //4 start post request else
                 $main=$request->submit;
+                //dd($request);
                
                 if($main == 'Start')
                 { // start button clicked code starts
@@ -1903,6 +1906,7 @@ class meltingController extends Controller
                       $crucible_no = $melting_batch->crucible_no;
                       $galai_no = $melting_batch->batch_no;
                       $Grade = $melting_batch->compo;
+                      //$Grade = $request->newcompositioncmb;
                       $start_time = "01:00:00";
                       $gas_read_start = "0";
                       //$machine_start = $request->machine_start;
@@ -2050,6 +2054,14 @@ class meltingController extends Controller
                                    $ServoID  = $FetchServoID[0]->index_s ;
 
 
+                                   $grade_data = DB::table('melting_batch_wt')
+                                                ->where('batch_no', $galai_no)
+                                                ->get();
+
+                                   $Grade =  $grade_data[0]->compo;
+
+
+                                  //  echo 'Grade = '.$Grade ; exit;
                                      //insert record into melting table
 									 //Anjali Omkar : 20-04-22 : SMI-125 : Submitted fetched servo_latest_loaded.id in melting table
                                      DB::insert('insert into melting (Crucible_No,Batch_No,
@@ -2063,7 +2075,7 @@ class meltingController extends Controller
                                                                                  die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program , water_line_no_1 , water_line_no_2 , water_line_no_3 , water_line_no_4, water_line_no_5 , water_line_no_6, water_line_no_7 , water_line_no_8 , coiler_no1 ,coiler_no2 , coiler_no3 , coiler_no4 , coiler_no5 , coiler_no6 , coiler_no7 , coiler_no8)
                                                  values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                                            [$crucible_no,$galai_no,$start_time,$gas_read_start,
-                                                                           $Grade,$machine_start,$machine_gas_start,$machine_stop,
+                                                                           $compo,$machine_start,$machine_gas_start,$machine_stop,
                                                                            $machine_gas_stop, $rod1,$dia1,$new1,
                                                                            $rod2,$dia2,$new2,$rod3,$dia3,$new3,
                                                                            $rod4,$dia4,$new4,$rod5,$dia5,$new5,
@@ -2212,8 +2224,12 @@ class meltingController extends Controller
                         $pulley="127";
                         $Grade = $compo;
 
-                        /*$test = "i am somewhere".$machine_gas_start;
-                        print_r($test);*/
+                        $grade_data = DB::table('melting_batch_wt')
+                        ->where('batch_no', $galai_no)
+                        ->get();
+                        
+                        $Grade =  $grade_data[0]->compo;
+
                         DB::table('melting')
                           ->where('id',$casting_no)
                           ->update([

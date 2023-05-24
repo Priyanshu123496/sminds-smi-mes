@@ -6,6 +6,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 use App\uts_test;
 use Illuminate\Support\Facades\Redirect;
+
 use Auth;
 /*
         This controller is created for linking work order with melting batch number:
@@ -74,12 +75,31 @@ class spectro_reportController extends Controller
                       ->select('id','Grade')
                       ->get();
 
-    //print_r($key);
+      //Anjali Omkar : 17-05-2023 : 
+      $qry_txt = "SELECT melting_batch_wt.batch_no AS MeltingBatchNo , coalesce(spectro_report.batch_no,0) AS SPBATCHNO
+                  FROM `melting_batch_wt` 
+                  LEFT JOIN spectro_report ON spectro_report.batch_no = melting_batch_wt.batch_no 
+                  ORDER by melting_ba_wid desc limit 10 ";     
+                  
+      $no_batch_nos_data = DB::select(DB::raw($qry_txt));   
+
+      $NULL_COUNTER = 0;
+
+      foreach($no_batch_nos_data as $key=>$value)
+        {
+          if($no_batch_nos_data[$key]->SPBATCHNO <= 0)
+            {
+              $NULL_COUNTER++;
+            }
+            
+        }
+
+      
 
 
     //print_r($batch_array);
         if ($request->isMethod('get'))
-            return view('wo_galai.form', compact('batch_array','work_order_composition','sub_type','work_orders','access_pages'));
+            return view('wo_galai.form', compact('NULL_COUNTER' , 'no_batch_nos_data','batch_array','work_order_composition','sub_type','work_orders','access_pages'));
         else
          {
                /*$ncompo[]= "";
@@ -492,15 +512,32 @@ class spectro_reportController extends Controller
                    ->get();
         $composition = DB::table('compositions')
                      ->get();
+
+        $pending_mso = 0;     
+        
+        
+        $parser = new \Smalot\PdfParser\Parser(); 
+
+        $PDFfile = 'C:\Users\Dell\Downloads\email_invoice_1.pdf';
+        $PDF = $parser->parseFile($PDFfile);
+        $PDFContent = $PDF->getText();
+
+        $batch_nos_data = DB::table('melting_batch_wt')                         
+                          ->OrderBy('Batch_No','desc')
+                          ->take(10)
+                          ->get();
+        
       //print_r($Crucible_id);
         if($request->isMethod('get'))
-        return view('spectro.index',compact('sub_type','composition','Crucible_id','batch_id','access_pages'));
+        return view('spectro.index',compact('batch_nos_data','PDFContent','pending_mso' ,'sub_type','composition','Crucible_id','batch_id','access_pages'));
         else
         {
-          if($request->sample_no =='no'||$request->crucible_no =='no'|| $request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100
-          ||$request->Mn > 100 || $request->Bi > 100 ||$request->Si > 100 || $request->As > 100 ||$request->S > 100 || $request->Cu > 100)
+         //if($request->sample_no =='no'||$request->crucible_no =='no'|| $request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100
+         if($request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100        
+         ||$request->Mn > 100 || $request->Bi > 100 ||$request->Si > 100 || $request->As > 100 ||$request->S > 100 || $request->Cu > 100)
           {
-            if($request->crucible_no == 'no')
+            //Commented by Anjali Omkar
+            /* if($request->crucible_no == 'no')
             {
               echo "<script>
               alert('Please Select Crucible Number')</script>";
@@ -509,7 +546,8 @@ class spectro_reportController extends Controller
             {
               echo "<script>
               alert('Please Select Sample Number')</script>";
-            }
+            } */
+
             if($request->date_s == '')
             {
               echo "<script>
@@ -585,16 +623,42 @@ class spectro_reportController extends Controller
           }
           else
           {
-            DB::insert('insert into spectro_report (Crucible_No,batch_no,compo,test_ts,sn,pb,zn,ni,fe,p,al,mn,bi,si,ars,s,cu)
-                                          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[$request->crucible_no,$request->sample_no,$request->compo,$request->date_s,
-                                                                                $request->Sn,$request->Pb,
-                                                                                $request->Zn,$request->Ni,
-                                                                                $request->Fe,$request->P,
-                                                                                $request->Al,$request->Mn,
-                                                                                $request->Bi,$request->Si,
-                                                                                $request->As,$request->S,
-                                                                                $request->Cu]);
-            return \App::make('redirect')->back();
+            //Anjali Omkar : 23-05-2023 : Check if the combination exists already. If it exists then update else insert.
+            $check_spectro_report = DB::table('spectro_report')
+                                      ->where('batch_no', $request->batch_no)
+                                      ->where('sample_no', $request->sample_no)
+                                      ->get();
+
+            if(count($check_spectro_report) <= 0)   
+              {
+                DB::insert('insert into spectro_report (Crucible_No,batch_no,sample_no,compo,test_ts,sn,pb,zn,ni,fe,p,al,mn,bi,si,ars,s,cu)
+                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',['1', $request->batch_no , $request->sample_no,$request->compo,$request->date_s,
+                                                      $request->Sn,$request->Pb,
+                                                      $request->Zn,$request->Ni,
+                                                      $request->Fe,$request->P,
+                                                      $request->Al,$request->Mn,
+                                                      $request->Bi,$request->Si,
+                                                      $request->As,$request->S,
+                                                      $request->Cu]);
+                return \App::make('redirect')->back();
+
+              }       
+            else
+              {
+                DB::table('spectro_report')
+                ->where('batch_no', $request->batch_no)
+                ->where('sample_no', $request->sample_no)
+                ->update([
+                      'compo' => $request->compo , 'test_ts' => $request->date_s , 'sn' => $request->Sn , 'pb' => $request->Pb ,
+                      'zn' => $request->Zn ,'ni' => $request->Ni, 'fe' =>$request->Fe , 'p' =>$request->P, 
+                      'al' =>$request->Al , 'mn' =>$request->Mn , 'bi' =>$request->Bi , 'si' => $request->Si,
+                       'ars' => $request->As , 's' =>$request->S, 'cu' =>$request->Cu 
+                     ]);
+                return \App::make('redirect')->back();
+
+              }                   
+
+           
           }
 
         }//end else
