@@ -147,13 +147,17 @@ class uts_testController extends Controller
                                            $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
 
                                            if($NoOfBundles == 1)
-                                           {
-                                                DB::table('work_orders')
-                                                ->where('id', $w_id)
-                                                ->update([
-                                                  'WO_process_status'=>'ready'
-                                                ]);
-                                           }
+                                              {
+                                               $wo_size_data = DB::table('work_orders')
+                                                                ->where('id', $w_id)
+                                                                ->get();
+
+                                                    DB::table('work_orders')
+                                                    ->where('id', $w_id)
+                                                    ->update([
+                                                      'WO_process_status'=>'ready' ,  'WO_process_size'=> $wo_size_data[0]->Size
+                                                    ]);
+                                              }
 
 
                                         }
@@ -175,10 +179,14 @@ class uts_testController extends Controller
 
                                         if($NoOfBundles == 1)
                                         {
+                                          $wo_size_data = DB::table('work_orders')
+                                                                ->where('id', $w_id)
+                                                                ->get();
+
                                              DB::table('work_orders')
                                              ->where('id', $w_id)
                                              ->update([
-                                               'WO_process_status'=>'ready'
+                                               'WO_process_status'=>'ready' , 'WO_process_size'=> $wo_size_data[0]->Size
                                              ]);
                                         }
 
@@ -248,12 +256,21 @@ class uts_testController extends Controller
                                 //Anjali Omkar : 28-05-2022 : SMI-140 :if no bundles are present for relevant wo then change its status to draw
                                 $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
                                 $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
+                                
                                 if($NoOfBundles <= 0)
                                 {
+                                     //Anjali Omkar :25-05-2023 : Select max of drawid for relevant work order and update its die size
+                                    
+                                     $draw_data         = DB::table('draw')
+                                                          ->where('id', $w_id)  
+                                                          ->orderby('draw_id', 'DESC')
+                                                          ->take(1)
+                                                          ->get();  
+
                                       DB::table('work_orders')
                                       ->where('id', $w_id)
                                       ->update([
-                                        'WO_process_status'=>'draw'
+                                        'WO_process_status'=>'draw' , 'WO_process_size'=> $draw_data[0]->Die_Size
                                       ]);
                                 }
 

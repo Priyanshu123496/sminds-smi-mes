@@ -2367,10 +2367,12 @@ public function EMappingdata(request $request)
                     $wo1_final = $wo1_arr[0];
                     if($wo1_final > 0)
                     {
+                      $fetched_size = $a_data[0]->Size_1;
+
                       DB::table('work_orders')
                       ->where('id', $wo1_final)
                       ->update([
-                        'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
+                        'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                       ]);
                     }
                   }
@@ -2382,10 +2384,12 @@ public function EMappingdata(request $request)
                     $wo2_final = $wo2_arr[0];
                     if($wo2_final > 0)
                     {
+                      $fetched_size = $a_data[0]->Size_2;
+
                       DB::table('work_orders')
                       ->where('id', $wo2_final)
                       ->update([
-                        'WO_process_status'=>'annealing', 'annealing_id' => $tapai_no
+                        'WO_process_status'=>'annealing', 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                       ]);
                     }
                   }
@@ -2397,10 +2401,12 @@ public function EMappingdata(request $request)
                     $wo3_final = $wo3_arr[0];
                     if($wo3_final > 0)
                     {
+                      $fetched_size = $a_data[0]->Size_3;
+
                       DB::table('work_orders')
                       ->where('id', $wo3_final)
                       ->update([
-                        'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
+                        'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                       ]);
                     }
                   }
@@ -2408,14 +2414,18 @@ public function EMappingdata(request $request)
                   $wo4 = $a_data[0]->M_O_No_4;
                   if($wo4 != "")
                   {
+                    
+
                     $wo4_arr = explode ("--", $wo4);
                     $wo4_final = $wo4_arr[0];
                     if($wo4_final > 0)
                     {
+                          $fetched_size = $a_data[0]->Size_4;
+
                           DB::table('work_orders')
                           ->where('id', $wo4_final)
                           ->update([
-                            'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
+                            'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                           ]);
                     }
                   }
@@ -2427,10 +2437,12 @@ public function EMappingdata(request $request)
                     $wo5_final = $wo5_arr[0];
                     if($wo5_final > 0)
                     {
+                          $fetched_size = $a_data[0]->Size_5;
+
                           DB::table('work_orders')
                           ->where('id', $wo5_final)
                           ->update([
-                            'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no
+                            'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                           ]);
                     }
                   }
@@ -2659,10 +2671,12 @@ public function EMappingdata(request $request)
               $wo1_final = $wo1_arr[0];
               if($wo1_final > 0)
               {
+                $fetched_size = $a_data[0]->Size_1;
+
                 DB::table('work_orders')
                 ->where('id', $wo1_final)
                 ->update([
-                  'WO_process_status'=>'annealing' ,  'annealing_id' => $tapai_no
+                  'WO_process_status'=>'annealing' ,  'annealing_id' => $tapai_no ,  'WO_process_size'=>  $fetched_size
                 ]);
               }
             }
@@ -2674,10 +2688,11 @@ public function EMappingdata(request $request)
               $wo2_final = $wo2_arr[0];
               if($wo2_final > 0)
               {
+                $fetched_size = $a_data[0]->Size_2;
                 DB::table('work_orders')
                 ->where('id', $wo2_final)
                 ->update([
-                  'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
+                  'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                 ]);
               }
             }
@@ -2689,10 +2704,11 @@ public function EMappingdata(request $request)
               $wo3_final = $wo3_arr[0];
               if($wo3_final > 0)
               {
+                $fetched_size = $a_data[0]->Size_3;
                 DB::table('work_orders')
                 ->where('id', $wo3_final)
                 ->update([
-                  'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
+                  'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                 ]);
               }
             }
@@ -2704,10 +2720,11 @@ public function EMappingdata(request $request)
               $wo4_final = $wo4_arr[0];
               if($wo4_final > 0)
               {
+                    $fetched_size = $a_data[0]->Size_4;
                     DB::table('work_orders')
                     ->where('id', $wo4_final)
                     ->update([
-                      'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
+                      'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no , 'WO_process_size'=>  $fetched_size
                     ]);
               }
             }
@@ -2719,10 +2736,11 @@ public function EMappingdata(request $request)
               $wo5_final = $wo5_arr[0];
               if($wo5_final > 0)
               {
+                    $fetched_size = $a_data[0]->Size_5;
                     DB::table('work_orders')
                     ->where('id', $wo5_final)
                     ->update([
-                      'WO_process_status'=>'annealing'  , 'annealing_id' => $tapai_no
+                      'WO_process_status'=>'annealing' , 'annealing_id' => $tapai_no ,  'WO_process_size'=>  $fetched_size
                     ]);
               }
             }

@@ -389,7 +389,7 @@ $WOsForMachine7 = DB::table('draw')
                                           DB::table('work_orders')
                                           ->where('id', $NewWo)
                                           ->update([
-                                            'WO_process_status'=>'draw'
+                                            'WO_process_status'=>'draw' , 'WO_process_size'=>  $concat_diesize
                                           ]);
 
 
@@ -1003,7 +1003,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                               DB::table('work_orders')
                               ->where('id', $tempwoid)
                               ->update([
-                                'WO_process_status'=>'draw'
+                                'WO_process_status'=>'draw' , 'WO_process_size'=> $Die_Size
                               ]);
                         }
 
@@ -1142,7 +1142,8 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                          DB::table('work_orders')
                          ->where('id', $tempwoid)
                          ->update([
-                           'WO_process_status'=>'draw'
+                           'WO_process_status'=>'draw',
+                           'WO_process_size' =>  $FetchWorkOrderID[0]->Die_size
                          ]);
                    }
 
