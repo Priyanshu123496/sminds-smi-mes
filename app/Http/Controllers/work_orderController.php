@@ -458,13 +458,20 @@ public function bun_trans(Request $request)
                           
                           if($NoOfBundles == 1)
                           {
+                            $wo_size_data = DB::table('work_orders')
+                            ->where('id', $to_wo)
+                            ->get();
+
+                            
                               DB::table('work_orders')
                               ->where('id', $to_wo)
                               ->update([
-                                'WO_process_status'=>'ready'
+                                'WO_process_status'=>'ready' , 'WO_process_size'=> $wo_size_data[0]->Size
                               ]);  
                           }
                         }
+
+
                         //updating wo net_weight to yes
                         DB::table('work_orders')
                         ->where('id',$to_wo)
@@ -534,10 +541,14 @@ public function bun_trans(Request $request)
                           
                           if($NoOfBundles == 1)
                           {
+                            $wo_size_data = DB::table('work_orders')
+                            ->where('id', $to_wo)
+                            ->get();
+                            
                               DB::table('work_orders')
                               ->where('id', $to_wo)
                               ->update([
-                                'WO_process_status'=>'ready'
+                                'WO_process_status'=>'ready' , 'WO_process_size'=> $wo_size_data[0]->Size
                               ]);  
                           }
 
@@ -846,8 +857,9 @@ public function to_trans(Request $request)
   
               $drawarr[$Workorderid]['wo_no'][]            = $Fetch_drwadata[0]->wo_no;
               $drawarr[$Workorderid]['WT'][]               = $Fetch_drwadata[0]->WT;
-              $drawarr[$Workorderid]['Machine_no'][]     = $Fetch_drwadata[0]->Machine_no;
+              $drawarr[$Workorderid]['Machine_no'][]       = $Fetch_drwadata[0]->Machine_no;
               $drawarr[$Workorderid]['Die_size'][]         = $Fetch_drwadata[0]->Die_size;
+
               if($Fetch_drwadata[0]->planning_status == 'Started')
               {
                 $drawarr[$Workorderid]['Started'][] = $Fetch_drwadata[0]->Machine_no;
@@ -877,7 +889,7 @@ public function to_trans(Request $request)
           UNION 
           SELECT an_id , status , SUBSTR(`M_O_No_4`, 1, (POSITION('-' IN `M_O_No_4`)-1)) AS WO , Size_4 As size, W_T_4 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_4`, 1, (POSITION('-' IN `M_O_No_4`)-1)) > 0
           UNION
-          SELECT an_id , status , SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) AS WO , Size_4 As size, W_T_4 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) > 0
+          SELECT an_id , status , SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) AS WO , Size_5 As size, W_T_5 as WT FROM `annealing` WHERE  SUBSTR(`M_O_No_5`, 1, (POSITION('-' IN `M_O_No_5`)-1)) > 0
           ORDER BY an_id;"));
 
           foreach($work_orders as $key => $value)

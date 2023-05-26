@@ -114,7 +114,7 @@ label {
   </select>  
   </div>     
 
-        <div><button type="submit" id="login-button" class="btn btn-primary" style="margin-top:0px">Submit</button></div>
+<div><button type="submit" id="login-button" class="btn btn-primary" style="margin-top:0px">Submit</button></div>
 
 <div><input type="submit" id="submit" name='submit' class="btn btn-primary" style="margin-top:0px" value='Clear Selection'></div>
      
@@ -241,11 +241,16 @@ label {
           <td style="vertical-align: top;text-align:left" >{{$final_data->party_name}}</td>
           <td style="vertical-align: top;text-align:left" >{{$final_data->Composition}}</td>
           <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
-          @if($final_data->Die_size != '')
+         <!--  @if($final_data->Die_size != '')
           <td style="vertical-align: top" align="center">{{$final_data->Die_size}}</td>
           @else
             <td style="vertical-align: top" align="center">{{$final_data->Size}}</td>
-          @endif
+          @endif -->
+     
+          <td style="vertical-align: top" align="center">{{$final_data->WO_process_size}}</td>
+          
+
+
 
           <td style="vertical-align: top" align="center">{{$final_data->Quantity}}</td>
 
@@ -263,12 +268,15 @@ label {
                         ?>
                         <td style="vertical-align: top;text-align:left" >
                         <?php
+
+                       
                          foreach($drawarr as $key=>$value)
                          {//foreach starts
                                   if((count($value[Started]) > 0  && $key == $final_data->tempwoid ) || ($status == 'draw_started' && $key == $final_data->tempwoid))
                                   {?>
                                         <P style="color:blue"><b>It is running in Draw Machine No 
                                         <?php
+                                         $value[Started] = array_unique($value[Started]);
                                         for($counter = 0 ; $counter < count($value[Started]) ; $counter++)
                                         {  
                                             $temp = '';
@@ -288,6 +296,7 @@ label {
                                   {?>
                                         <p style="color:orange" ><b>It is planned in Draw Machine No 
                                         <?php
+                                         $value[planned] = array_unique($value[planned]);
                                         for($counter = 0 ; $counter < count($value[planned]) ; $counter++)
                                         {
                                           $temp = '';
@@ -306,6 +315,7 @@ label {
                                   {?>
                                         <p style="color:brown" ><b>It is finished in Draw Machine No 
                                         <?php
+                                        $value[finished] = array_unique($value[finished]);
                                         for($counter = 0 ; $counter < count($value[finished]) ; $counter++)
                                         {
                                           $temp = '';
