@@ -53,11 +53,22 @@ class spectro_reportController extends Controller
         // code...
         $sub_type[]=$access_pages[$key]->sub_type;
       }
-      $work_orders = DB::table('work_orders')
-                    ->where('WO_status', '!=', 'delete')
+
+      $work_orders_qry_txt = "SELECT * FROM work_orders where WO_status != 'delete'
+                              AND invoice_status != 'yes' AND batch_no <= 0 AND
+                              work_orders.id IN (SELECT wo_id FROM bun_data where net_wt > 0
+                              AND inv_status !='yes' AND inv_no <= 0) ";
+
+      $work_orders = DB::select(DB::raw($work_orders_qry_txt));                           
+
+     /*  $work_orders = DB::table('work_orders') 
+                    ->where('WO_status', '!=', 'delete') 
                     ->Where('invoice_status', '!=', 'yes')
                     ->where('batch_no',0)
-                    ->get();
+                    ->get(); */
+
+
+
                   //  print_r($work_orders);
     $work_order_composition = DB::table('work_orders')
                   ->where('WO_status', '!=', 'delete')

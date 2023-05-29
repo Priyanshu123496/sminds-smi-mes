@@ -130,7 +130,7 @@ var partyarray=<?php echo $p_name;?>;
               <tr class='success'>
                 <td>
                   <input onfocus="this.select();"  list="compo<?php echo$index;?>" class="composition form-control input-sm" name="compo<?php echo$index;?>" id="model_code<?php echo$index;?>" value="{{$exp_compo[$k]}}" style="width:100%" onchange="fun_price(this);" onfocusout='validcompo(this)' required>
-                  <datalist id="compo<?php echo$index;?>" name="compo<?php echo$index;?>">
+                  <datalist id="compo<?php echo $index;?>" name="compo<?php echo$index;?>">
 
                 <?php
                       for($m=0; $m<count($composition); $m++)
@@ -546,6 +546,7 @@ function validsize(size)
 function fun_price(id)
 {
   var y = id.parentNode.parentNode.rowIndex;
+ 
   var x = document.getElementById("myTable").rows[y].cells;
   var masterarray = <?php echo $master_rcd;?>;
   var partyname = document.getElementById('billing1').value;
@@ -553,35 +554,51 @@ function fun_price(id)
   var composition = row.find('.composition').val();
   var size = row.find('.size').val();
 
-  for(var i=0; i<masterarray.length; i++)
+  
+  console.log(masterarray.length);
+  var matched_rec_flag = 0;
+
+  for(var i=0; i< masterarray.length; i++)
   {
 
-    if(masterarray[i].party_name.toUpperCase() == partyname)
-    {
-
-      if(masterarray[i].composition == composition)
-      {
-        if(masterarray[i].size == size)
-        {
-
-          row.find('.semifinalsize').val(masterarray[i].semi_final);
+    //alert(masterarray[i].party_name);
+        if(masterarray[i].party_name.toUpperCase() == partyname.toUpperCase())
+        {              
+              if(masterarray[i].composition == composition)
+              {                
+                    if(parseFloat(masterarray[i].size) == parseFloat(size))
+                    {
+                      row.find('.semifinalsize').val(masterarray[i].semi_final);                     
+                      break;
+                    }
+                    else
+                    {
+                      row.find('.semifinalsize').val(0);
+                    }
+                    
+                    //Commented by Anjali Omkar: 29-05-2023 : Return false was stopping comarison with companies other than first one
+                   /*  else
+                    {
+                        return false;
+                    } */
+              }
+              /* else
+              {
+                  return false;
+              } */
         }
-        else
+        /* else
         {
-            return false;
-        }
-      }
-      else
-      {
           return false;
-      }
-    }
-    else
-    {
-      return false;
-    }
+        } */
   }
+
+ 
+
+
 }
+
+
 </script>
   <!-- For Display Basic amount  -->
 <script>

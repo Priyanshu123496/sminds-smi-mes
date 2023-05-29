@@ -18,7 +18,7 @@
 <center>
   <?php if($NULL_COUNTER > 0) //anjali omkar:17-05-2023: If last 10 melting batch numbers are connected to specto then only wo vs galai table will be shown.
 		{
-  		echo '<h3>Following batch nos are linked with spectro report !</h3><br>';
+  		  echo '<h3>Following batch nos are linked with spectro report !</h3><br>';
 		  $counter = count($no_batch_nos_data);
 
 		  foreach($no_batch_nos_data as $key=>$value)
