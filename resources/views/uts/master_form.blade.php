@@ -109,6 +109,8 @@
 
 
 <script>
+   var existingcombos = <?php echo $exi_data;?>;
+   console.log(existingcombos);
 function checkduplicaterecord()
  {
    //alert('hi');
@@ -122,43 +124,34 @@ function checkduplicaterecord()
    var existingcombos = <?php echo $exi_data;?>;
 
    for(var i = 0; i < existingcombos.length; i++)
-    {
-     // alert('party_name' + existingcombos[i].party_name);
-     // alert('composition' + existingcombos[i].composition);
-     // alert('size' + existingcombos[i].size);
-      if(existingcombos[i].party_name == vpname)
-          {
-            //alert('party exists');
-          
+    {     
+        if(existingcombos[i].party_name == vpname)
+            {          
+                  //Commnted by Anjali Omkar:29-05-2023
+                  //for(var j = 0; j < existingcombos.length; j++) 
+                  {
+                        if(existingcombos[i].composition == vcomposition)
+                        {
+                           //Commnted by Anjali Omkar:29-05-2023
+                           //for(var k = 0; k < existingcombos.length; k++)
+                              { 
+                                  if(parseFloat(existingcombos[i].size) == parseFloat(vsize))
+                                  {
+                                    ex_flag = 1;
+                                    break;
+                                  }                        
 
+                              }
 
-            for(var j = 0; j < existingcombos.length; j++)
-            {
-                if(existingcombos[j].composition == vcomposition)
-                {
-                  //alert('composition exists');
-                      for(var k = 0; k < existingcombos.length; k++)
-                       { 
-                          if(existingcombos[k].size == vsize)
-                          {
-                           // alert('size exists');
-                            ex_flag = 1;
-                            break;
-                          }                        
-
-                       }
-
-                }
-            }
-          } 
+                        }
+                  }
+            } 
     }
 
     if(ex_flag == 1)
       {
-        alert('This combination of Party, composition and size Already Exists');
-      //  $('#party_name').val('');
-      //  $('#party_name').focus();
-      return false;
+        alert('This combination of Party, composition and size Already Exists');     
+        return false;
       }
     
 
