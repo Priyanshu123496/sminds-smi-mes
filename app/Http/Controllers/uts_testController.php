@@ -525,6 +525,7 @@ public function casted_pytnweight_4(Request $request)//getting weight data from 
 // gross weight code start
         public function grosscreate(request $request)//assign gross weight bundle wise according to work order wise
         {
+          error_reporting(0);
           $user_party = DB::table('users')
                       ->where('name',Auth::user()->name)
                     ->pluck('company_name');
@@ -672,6 +673,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
         public function utsentry(Request $request)// add data of uts
         {
+          error_reporting(0);
           $user_party = DB::table('users')
                       ->where('name',Auth::user()->name)
                     ->pluck('company_name');

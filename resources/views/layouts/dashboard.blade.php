@@ -25,6 +25,12 @@
   }
 </style>
 
+
+<?php //echo
+ $pending_mso = 0;
+ error_reporting(0);
+ ?>
+
 <nav class="navbar navbar-expand-lg navbar-light bg-light" style='z-index:2001'>
   <div class="container-fluid">
     <!-- <a class="navbar-brand" href="{{ url ('/sales_order/main') }}"><img src="../../../images/finallogo.png" alt="SMINDS"  style='padding-left:0px;margin-left:0px;width:90px;'></a> -->
@@ -74,7 +80,7 @@
         @endif
 
         <!-- 06-05-2023 : Anjali Omkar :  allow shopfloor user quality menu -->
-       <!--  @if(Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin' || Auth::user()->type == 'User' || Auth::user()->type == 'user' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst') -->
+        @if(Auth::user()->type !='ShopFloor')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Quality
@@ -184,7 +190,7 @@
         </li>
         @endif
 
-        @if(Auth::user()->type == 'Admin' || Auth::user()->type =='ShopFloor' || Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES')
+        @if(Auth::user()->type !='ShopFloor')
          <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            Shop Floor
@@ -260,6 +266,52 @@
          </li>
         @endif
 
+        @if(Auth::user()->type =='ShopFloor')
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          क्वालिटी
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+            <li><a class="dropdown-item" href="{{ url ('/net_weight') }}">नेट वेट (Net Weight)</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/gross_weight') }}">ग्रॉस वेट (Gross Weight)</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/work_order/bun_trans') }}">बंडल ट्रान्सफर (Bundle Transfer)</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/uts') }}">  यूटीएस टेस्टिंग एंट्री (Uts Testing Entry)</a></li>
+           
+            <li><a class="dropdown-item" href="{{ url ('/Spectro') }}"> स्पेक्ट्रो (Spectro) </a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          शॉपफ्लोअर 
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+            <li><a class="dropdown-item"  href="{{ url ('/wo_galai') }}">वर्क आर्डर - गलाय (Wo V/S Galai)</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Annealing') }}"> तपाई (Annealing)</a></li>
+
+            <li><a class="dropdown-item"  href="{{ url ('/Draw') }}"> ड्रॉ एन्ट्री  (Draw Entry)</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Draw/planning') }}">  ड्रॉ प्लानिंग (Draw Planning)</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Draw/Rolling') }}"> रोलिंग रेकॉर्ड (Rolling Record)</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/casted_weight') }}">भट्टी वजन (Casted Weight) </a>
+            <li><a class="dropdown-item" href="{{ url ('/melting') }}">ढलाई  (Casting)</a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
+
+           <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
+            <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting)</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}">गलाइ मेला (Melting Weight) </a></li>
+            <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
+            <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> वजनकाटा कॅलिब्रेशन (Weight Calibrate)</a></li>
+              <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       -->
+              <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> सर्वो लोड  (Servo Load)</a></li>
+
+              <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> गलाइ एस व्ही <br> बदलाव  (Melting SV Change)</a></li>
+              <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">अलार्म जानकारी (Process Alarms Ackowledgment) </a></li>
+            
+          </ul>
+        </li>
+
+        @endif
+
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
           {{ Auth::user()->name }}
@@ -271,9 +323,6 @@
            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
              @csrf
             </form>
-
-
-
           </ul>
         </li>
 
