@@ -106,9 +106,9 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'work_order'], function () {
           Route::match(['get', 'post'], '/', 'work_orderController@index')->middleware('Permission');
           Route::match(['get', 'post'], '/{id}/{wo}', 'work_orderController@index_delete');
-          Route::match(['get', 'post'], 'bun_trans', 'work_orderController@bun_trans')->middleware('Permission');
-          Route::get('from_trans','work_orderController@from_trans')->middleware('Permission');
-          Route::get('to_trans','work_orderController@to_trans')->middleware('Permission');
+          Route::match(['get', 'post'], 'bun_trans', 'work_orderController@bun_trans');
+          Route::get('from_trans','work_orderController@from_trans');
+          Route::get('to_trans','work_orderController@to_trans');
           Route::match(['get', 'post'], 'status', 'work_orderController@status')->middleware('Permission');
           Route::match(['get', 'post'], 'list', 'work_orderController@comb_list')->middleware('Permission');
 
@@ -139,10 +139,10 @@ Route::group(['middleware' => ['auth']], function ()
           });
 
           Route::group(['prefix' =>'net_weight'], function () {
-          Route::match(['get','post'],'/', 'uts_testController@create')->middleware('Permission');
-          Route::get('pytn_wht', 'uts_testController@pytnweight_2')->middleware('Permission');
-          Route::get('net_wht', 'uts_testController@netwt')->middleware('Permission');
-          Route::get('getbundlenumber', 'uts_testController@getbundlenumber')->middleware('Permission');
+          Route::match(['get','post'],'/', 'uts_testController@create');
+          Route::get('pytn_wht', 'uts_testController@pytnweight_2');
+          Route::get('net_wht', 'uts_testController@netwt');
+          Route::get('getbundlenumber', 'uts_testController@getbundlenumber');
 
           });
 
@@ -154,19 +154,19 @@ Route::group(['middleware' => ['auth']], function ()
           });
 
           Route::group(['prefix' =>'gross_weight'], function () {
-          Route::match(['get','post'],'/', 'uts_testController@grosscreate')->middleware('Permission');
-          Route::get('pytn_wht', 'uts_testController@pytnweight_2')->middleware('Permission');
-          Route::match(['get','post'],'gross_wht', 'uts_testController@grosswt')->middleware('Permission');
+          Route::match(['get','post'],'/', 'uts_testController@grosscreate');
+          Route::get('pytn_wht', 'uts_testController@pytnweight_2');
+          Route::match(['get','post'],'gross_wht', 'uts_testController@grosswt');
           //Route::post('gross_wht','uts_testController@grosswt');
 
           });
 
           Route::group(['prefix' =>'uts'], function () {
-          Route::match(['get','post'],'/', 'uts_testController@utsentry')->middleware(['AdminAnalyst']);
-          Route::get('pytn_wht', 'uts_testController@pytnweight')->middleware(['AdminAnalyst']);
-          Route::get('get_utsvalues', 'uts_testController@getutsvalues')->middleware(['AdminAnalyst']);
-          Route::get('uts_detail', 'uts_testController@utsdetail')->middleware(['AdminAnalyst']);
-          Route::match(['get','post'],'/Testing', 'uts_testController@wo_uts_rcd')->middleware(['AdminAnalyst']);
+          Route::match(['get','post'],'/', 'uts_testController@utsentry');
+          Route::get('pytn_wht', 'uts_testController@pytnweight');
+          Route::get('get_utsvalues', 'uts_testController@getutsvalues');
+          Route::get('uts_detail', 'uts_testController@utsdetail');
+          Route::match(['get','post'],'/Testing', 'uts_testController@wo_uts_rcd');
 
 
           });
@@ -340,8 +340,8 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'put'], 'pdf/{id}', 'MailController@proforma_pdf')->middleware('Permission');
           });
           Route::group(['prefix' =>'Spectro'], function () {
-          Route::match(['get','post'],'/', 'spectro_reportController@spectro')->middleware('Permission');
-          Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list')->middleware('Permission');
+          Route::match(['get','post'],'/', 'spectro_reportController@spectro');
+          Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list');
         });
 
         Route::group(['prefix' =>'die'], function () {

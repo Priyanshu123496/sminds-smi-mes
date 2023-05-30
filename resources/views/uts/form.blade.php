@@ -145,7 +145,7 @@ background-color: BC8F8F;
 
 </div>
 
-<div id="txtHint" style="height:300px;float:left;width:50%;">aa</div>
+<div id="txtHint" style="height:300px;float:left;width:50%;"></div>
 </form>
 <br>
 <br>

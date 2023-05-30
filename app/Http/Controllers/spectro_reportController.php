@@ -483,6 +483,7 @@ class spectro_reportController extends Controller
    //function for entering spectro data
      public function spectro(request $request)
      {
+       error_reporting(0);
        $user_party = DB::table('users')
                    ->where('name',Auth::user()->name)
                  ->pluck('company_name');

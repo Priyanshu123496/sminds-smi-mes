@@ -356,6 +356,7 @@ public function index_delete(Request $request,$id,$wo)
 //bundle transfer code
 public function bun_trans(Request $request)
 {
+  error_reporting(0);
   $pending_mso = 0;
   $user_party = DB::table('users')
               ->where('name',Auth::user()->name)

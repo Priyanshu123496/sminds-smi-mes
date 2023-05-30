@@ -684,6 +684,7 @@ class meltingController extends Controller
     //function for melting material weight
     public function meltingwt (request $request)
     {
+      error_reporting(0);
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
                 ->pluck('company_name');
@@ -1592,6 +1593,7 @@ class meltingController extends Controller
     //melting function start
     public function index (request $request)
     {
+      error_reporting(0);
       $user_party = DB::table('users')
       ->where('name',Auth::user()->name)
     ->pluck('company_name');
