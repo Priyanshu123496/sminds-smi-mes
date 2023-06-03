@@ -133,20 +133,36 @@
 
               {{request()->session()->get('field')=='party_name'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle"colspan="2" >
+          <th style="vertical-align: middle;text-align:left" colspan="2" >
                             
                <!--  //  Anjali Omkar : 13-05-2022 : Added new frieght charge option 'Paid_Inclusive' in validation  same as main sales order and set min to 1    -->
              
-              @php
+              <?php 
               $f_paid = $_SESSION['f_paid'];
-              echo "<center>Freight Paid : &nbsp;&nbsp;";  echo $f_paid; 
-              if($f_paid == "Paid" ||  $f_paid == "Paid_Inclusive")  
-              echo "<input type='number' name='fri_paid' class='form-control input-sm' style=' width:150px; font-size:20px;' required min='0'>";
-              else
-              echo "<input type='number' name='fri_paid' class='form-control input-sm' style=' width:150px; font-size:20px;' value='0'>";
+              echo "Fr.Type &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Net Wt &nbsp;&nbsp;&nbsp;Rate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Freight";  //echo $f_paid; 
 
-             
-@endphp
+              ?>
+              <br>
+              <!-- Anjali Omkar:-01-06-2023:freight type cmb to allow user to change freight type -->
+             <select name="fr_type_cmb" id="fr_type_cmb" class='form-control input-sm' style='width:80px;padding-top:0px;display:inline'>
+                  <option value="To_Pay" <?php if($f_paid == "To_Pay") { ?> selected <?php } ?> >To_Pay</option>
+                  <option value="Paid" <?php if($f_paid == "Paid") { ?> selected <?php } ?>>Paid</option>
+                  <option value="Paid_Inclusive" <?php if($f_paid == "Paid_Inclusive") { ?> selected <?php } ?>>Paid_Inclusive</option>
+             </select>
+             <input type="number" id='fr_netwt' step='any' class='form-control input-sm' readonly style='width:50px;display:inline'/>&nbsp;
+             <input type="number" id='fr_rate' step='any' class='form-control input-sm' value='1.5' oninput='return validateCheckbox_selection2();' style='width:50px;display:inline'/>
+             <?php
+                    if($f_paid == "Paid" || $f_paid == "Paid_Inclusive") 
+                    {  ?>              
+                      <input type='number' name='fri_paid' id='fri_paid' class='form-control input-sm' style='width:50px;display:inline' required min='0'  oninput='return validateCheckbox_selection3();'>
+                      <?php 
+                    }
+                    else
+                    {     ?>          
+                      <input type='number' name='fri_paid' id='fri_paid' class='form-control input-sm' style=' width:150px;display:inline' value='0'  oninput='return validateCheckbox_selection3();'>
+                      <?php 
+                    }   
+             ?>
 </center>     <!-- echo $f_paid; -->
               {{request()->session()->get('field')=='Size'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
@@ -190,7 +206,11 @@
   @php
             $net=0;
             $gross=0;
+           
 @endphp
+<?php $index = 0;
+
+?>
             @foreach($uts as $value)
             @if ($valuew == $value->wo_id)
               <tr>
@@ -202,7 +222,9 @@
                     </td>
               <td style="vertical-align: middle" align="center">{!! Form::label("$value->bundle_no",$value->bundle_no,['id'=>'focus','readonly']) !!}</td>
               <td style="vertical-align: middle" align="center">{!! Form::label("$value->f_size",$value->f_size,['id'=>'focus','readonly']) !!}</td>
-              <td style="vertical-align: middle" align="center">{!! Form::label("$value->net_wt",$value->net_wt,['id'=>'focus','readonly']) !!}</span>
+              <td style="vertical-align: middle" align="center">&nbsp;&nbsp;
+              <input type='number' value='<?php echo $value->net_wt;?>' readonly id='netwt<?php echo $index ;?>' class='netwt' style='border:none;text-align:center;font-weight:bold'/>
+              <!-- {!! Form::label("$value->net_wt",$value->net_wt,['id'=>'focus','readonly']) !!}</span> -->
                 <div class="controls-update" style="display:none;"><font color='RED'><b>update<b></font></div></td>
               <td style="vertical-align: middle" align="center">{!! Form::label("$value->gross_weight",$value->gross_weight,['id'=>'focus','readonly']) !!}</td>
               <td style="vertical-align: middle" align="center">{!! Form::label("$value->max_load",$value->max_load,['id'=>'focus','readonly']) !!}</td>
@@ -214,7 +236,7 @@
 
               <td style="vertical-align: middle" align="center">
 
-                   <input type="checkbox" name='chklistdel[]' id='chklistdel[]' class='checkboxes' value="{{$value->bundle_no."&".$value->wo_id}}" style='width:50px; height:20px;'>
+                   <input type="checkbox" name='chklistdel[]' id='<?php echo $index; ?>' class='checkboxes' value="{{$value->bundle_no."&".$value->wo_id}}" style="width:90px; height:20px;" onclick="add_netwt();">
                    <input type="hidden" name='wo_id' id='wo_id' class='wo_id' value="{{$value->wo_id}}" style='width:50px; height:20px;'>
                    <input type="hidden" name='bundle_no' id='bundle_no' class='bundle_no' value="{{$value->bundle_no}}" style='width:50px; height:20px;'>
               </td>
@@ -225,6 +247,7 @@
                   ?>
           </tr>
               @endif
+             <?php $index++; ?>
               @endforeach
 
               <tr>
@@ -262,12 +285,16 @@ function validateForm(x) {
 	}
   var y = document.forms["form"]["trans"].value;
   var freight_value = document.forms["form"]["fri_paid"].value;
-  var f_paid = '<?php echo $f_paid; ?>';
-  /*if(f_paid == "Paid" && freight_value == 0)
+
+  var f_paid = document.getElementById("fr_type_cmb").value ;
+  var freight_value = document.getElementById("fri_paid").value ;
+  //alert(f_paid); alert(freight_value);
+  if(f_paid != "To_Pay" && (freight_value == '' || freight_value <=0 ))
   {
-    alert('Please add a value to freight since it is "paid"!');
+    alert('Please add  freight value');
+    document.getElementById("fri_paid").value 
     return false;
-  }*/
+  }
   var freight = document.forms["form"]["trans"].value;
     if(y == "no")
     {
@@ -340,6 +367,111 @@ function validateCheckbox_selection()
           } 
           
 
+}
+
+//Added by Anjali Omkar:01-06-2023:SMI-187:freight paid calculation
+function validateCheckbox_selection2()
+{
+ 
+        var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("checkboxes");
+        //alert(checkboxs.length);
+                  
+        for(var i=0,l=checkboxs.length;i<l;i++)
+          {
+                      if(checkboxs[i].checked)
+                      {
+                        chkcountern1++; 
+                        
+                      }
+          }
+        if(chkcountern1 <=0)
+          {
+            alert("Please check at least one checkbox"); 
+            document.getElementById("fr_rate").value = 1.5; 
+            document.getElementById("fri_paid").value = 0; 
+            return false;
+          }
+       else
+          {
+            document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+            return true;
+          } 
+          
+
+}
+
+
+//Added by Anjali Omkar:01-06-2023:SMI-187:function called onchange of freight paid amount
+function validateCheckbox_selection3()
+{
+ 
+        var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("checkboxes");
+        //alert(checkboxs.length);
+                  
+        for(var i=0,l=checkboxs.length;i<l;i++)
+          {
+                      if(checkboxs[i].checked)
+                      {
+                        chkcountern1++; 
+                        
+                      }
+          }
+        if(chkcountern1 <=0)
+          {
+            alert("Please check at least one checkbox"); 
+            document.getElementById("fr_rate").value = 1.5; 
+            document.getElementById("fri_paid").value = 0; 
+            return false;
+          }
+       else
+          {
+            //document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+            return true;
+          } 
+          
+
+}
+
+//Added by Anjali Omkar:01-06-2023:SMI-187:function to add/subtract onclick of checkboxes
+function add_netwt()
+{
+  var total_netwt = 0;
+  var checkboxs=document.getElementsByClassName("checkboxes");
+  var chkcountern1 = 0;
+        var checkboxs=document.getElementsByClassName("checkboxes");
+        //alert(checkboxs.length);
+                  
+        for(var i=0,l=checkboxs.length;i<l;i++)
+          {
+                      if(checkboxs[i].checked)
+                      {
+                        
+                        chkcountern1++;  
+                        var id = checkboxs[i].id;
+                        var tempid = "netwt" + id;
+                        total_netwt = parseFloat(total_netwt) + parseFloat(document.getElementById(tempid).value) ;
+                       
+                      }
+          }
+          if(chkcountern1 <=0)
+          {
+            alert("Please check at least one checkbox");             
+            document.getElementById("fri_paid").value = 0; 
+            document.getElementById('fr_netwt').value = 0;
+            document.getElementById("fr_rate").value = 1.5; 
+            return false;
+          }
+       else
+          {           
+            document.getElementById('fr_netwt').value = parseFloat(total_netwt);            
+            document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+            return true;
+          } 
+
+       
+          //alert('total_netwt =' + total_netwt);
 }
 </script>
 

@@ -1161,7 +1161,7 @@ public function grosswt(request $request)// display gross weight record after wo
   }//end uts detail
 
   //uts master record function
-  public function utsmaster(Request $request)
+public function utsmaster(request $request)
   {
     $user_party = DB::table('users')
                 ->where('name',Auth::user()->name)
@@ -1196,39 +1196,46 @@ public function grosswt(request $request)// display gross weight record after wo
             ->pluck('party_name');
     $compo=DB::table('compositions')
           ->pluck('compo_name');
-  $sizelist = DB::table('size_lists')
+    $sizelist = DB::table('size_lists')
               ->get();
-            if($request->isMethod('get'))
-            return view('uts.master',compact('sub_type','sizelist','sundry','compo','access_pages'));
+
+              $name=''; $size =''; $sizedisplay ='';$compo_name ='';  $mst_rcd_uts ='';
+            //  dd($request);
+            if($request->isMethod('get')) 
+            {
+               //return view('uts.master',compact('sub_type','sizelist','sundry','compo','access_pages'));
+            return view('uts.master',compact('sub_type','sundry','compo','name','sizelist','size','sizedisplay','mst_rcd_uts','compo_name','access_pages'));
+
+            }
+           
             else
             {
-              // code...
-              if($request->submit == 'Clear Selection')
+              if($request->isMethod('post')) 
+             
               {
-                echo "<script>window.location.replace('/MasterRecord')</script>";
+                $n=1;
+                $name = $request->p_name;
+                $compo_name = $request->compo;
+                $sizedisplay = $request->size;
+                $size =  $request->size;
+                $mst_rcd_uts=DB::table('mst_rcd_uts');
+                if($name!="")
+                {
+                  $mst_rcd_uts->where('party_name',$name);
+                }
+                if($compo_name!="")
+                {
+                  $mst_rcd_uts->where('composition',$compo_name);
+                }
+                if($size!="")
+                {
+                  $mst_rcd_uts->where('size',$size);
+                }
+                $mst_rcd_uts = $mst_rcd_uts->get();
+                return view('uts.master',compact('sub_type','sundry','compo','name','sizelist','size','sizedisplay','mst_rcd_uts','compo_name','access_pages'));
+
               }
-
-                    $n=1;
-                    $name = $request->p_name;
-                    $compo_name = $request->compo;
-                    $sizedisplay = $request->size;
-                    $size =  $request->size;
-                    $mst_rcd_uts=DB::table('mst_rcd_uts');
-                    if($name!="")
-                    {
-                      $mst_rcd_uts->where('party_name',$name);
-                    }
-                    if($compo_name!="")
-                    {
-                      $mst_rcd_uts->where('composition',$compo_name);
-                    }
-                    if($size!="")
-                    {
-                      $mst_rcd_uts->where('size',$size);
-                    }
-                    $mst_rcd_uts = $mst_rcd_uts->get();
-                    return view('uts.master',compact('sub_type','sundry','compo','name','sizelist','size','sizedisplay','mst_rcd_uts','compo_name','access_pages'));
-
+                   
             }//end else
 
   }//utsmaster end
@@ -1277,7 +1284,7 @@ public function grosswt(request $request)// display gross weight record after wo
             ->where('id','!=',$id)
             ->get();
 
-            if(count($chequduplicateqry) <= 0)
+            //if(count($chequduplicateqry) <= 0)
             {
                 $mst_rcd_uts = mst_rcd_uts::find($id);
                 $mst_rcd_uts->party_name = $request->party_name;
