@@ -1705,13 +1705,16 @@ public function EMappingdata(request $request)
                  date_default_timezone_set('Asia/Kolkata');
                  $date = date("Y-m-d");
                  $start_time = date("h:i:s"); // Anjali Omkar : SMI-150 : Annealing entry start time and end time must be in same format.
-
+                 
+                 //posted work orders
                  $wo[1] = $request->wo1;
                  $wo[2] = $request->wo2;
                  $wo[3] = $request->wo3;
                  $wo[4] = $request->wo4;
                  $wo[5] = $request->wo5;
                  $size[1] = $request->size1;
+
+                 //posted weight
                  if($size[1] >13){
                    $size_c[1] = round($size[1]/39.37,2);
                  }
@@ -1746,6 +1749,8 @@ public function EMappingdata(request $request)
                  else {
                    $size_c[5] =$size[5];
                  }
+
+                 //posted weight
                  $wt[1] = $request->txt1;
                  $wt[2] = $request->txt2;
                  $wt[3] = $request->txt3;
@@ -1790,14 +1795,14 @@ public function EMappingdata(request $request)
                        if($wo_semifinal >13){
                          $wo_semifinal = round($wo_semifinal/39.37,2);
                        }
-                       print_r("size selection");
-                       print_r($wo_id[$i]);
-                       print_r("size");
-                       print_r($size_c[$i]);
-                       print_r("wo_size");
-                       print_r($wo_size);
-                       print_r("semifinal");
-                       print_r($wo_semifinal);
+                       //print_r("size selection");
+                       //print_r($wo_id[$i]);
+                       //print_r("size");
+                       //print_r($size_c[$i]);
+                       //print_r("wo_size");
+                       //print_r($wo_size);
+                       //print_r("semifinal");
+                       //print_r($wo_semifinal);
 
                        if($size_c[$i] > $wo_semifinal)
                        {
@@ -1899,12 +1904,13 @@ public function EMappingdata(request $request)
 
 
                //$profile_index = array_search(min($temp_value), $temp_value);
-               print_r($hardness);
+              /*  print_r($hardness);
                print_r($wo_id);
                print_r($p_value);
                print_r($comp_compare);
                print_r($hardness_compare);
-               print_r($profile_compare);
+               print_r($profile_compare); */
+
                $ann_row = DB::table('annealing')
                              ->where('An_no',$tapai_no)
                              ->where('status','!=','started')

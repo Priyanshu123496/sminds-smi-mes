@@ -1485,7 +1485,7 @@ else {
 }
         if ($request->isMethod('get'))
         {
-            return view('invoice.invoice_detail',compact('date','transport','veh_no','inv','year','paid','test_inv','ponum','podate','booking','pname','access_pages','sub_type','pending_mso'));//display invoice detail in form
+            return view('invoice.invoice_detail',compact('paid_type','date','transport','veh_no','inv','year','paid','test_inv','ponum','podate','booking','pname','access_pages','sub_type','pending_mso'));//display invoice detail in form
         }
         else
         {

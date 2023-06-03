@@ -64,13 +64,12 @@ label {
 
 
 <div>
-<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Display'>
-</div>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
+    </div>
 
-<div>
-<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Clear Selection">  
-</div>
-
+    <div>
+          <a href="{{url('MasterRecord')}}" class="btn btn-primary">Clear Selection</a>
+    </div>
 
 <div>
 <?php

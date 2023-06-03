@@ -803,15 +803,19 @@ nagashree*/
 
                          $woq = 0;  
                          $wopd = 0;
-                         $woq=$c_array[$key1]->work_order_qauntity;
+                         $woq  = $c_array[$key1]->work_order_qauntity;
                          if($woq == '') {$woq = 0;}
 
-                         $wopd=$c_array[$key1]->work_order_pending_to_dispatch;
+                         $wopd = $c_array[$key1]->work_order_pending_to_dispatch;
                           if($wopd == '') {$wopd= 0;}
-                         $woq = $c_array[$key1]->work_order_qauntity + $value;
+                        //02-06-2023 : Commnted by Anjali : use copied variable name as original may be blank
+                        // $woq = $c_array[$key1]->work_order_qauntity + $value;
+                         $woq = $woq + $value;
                          $wopd = round(($c_array[$key1]->Pending_order - $woq) , 2);
+
                          //$wopd = $c_array[$key1]->Pending_order - $woq;
                          //09-05-2022 Priyanshu Goradia & Anjali: Solving Calculation error in Pending_to plan qty - End of change
+                       
                          $c_array[$key1]->work_order_qauntity = $c_array[$key1]->work_order_qauntity + $value;
                          $c_array[$key1]->work_order_pending_to_dispatch = $c_array[$key1]->Pending_order - $c_array[$key1]->work_order_qauntity;
                          //echo $c_array[$key1]->work_order_pending_to_dispatch;
@@ -826,6 +830,7 @@ nagashree*/
                         $total_order =$c_array[$key1]->quantity;
                         $hmr_no = $c_array[$key1]->hmr_no;
 
+
                          /*
                          $values = array('party_name' => $name ,'Composition' => $ratio,
                                          'Size'=>$final_size,'semi_final' =>$semi_final_size,
@@ -839,17 +844,25 @@ nagashree*/
                      //echo $wopd;
 
 
+                             try
+                             {
+                                  DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
+                                  values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,$value,$order_id,'pending','no',$hmr_no]);
 
+                                  DB::table('sales_orders')
+                                  ->where('id', $key)
+                                  ->update([
+                                          'work_order_qauntity' => $woq,
+                                          'work_order_pending_to_dispatch' => $wopd
+                                        ]);
+                             }
+                             catch(excepetion $e)
+                             {
+                                print_r($e);
+                                exit;
+                             }
 
-                             DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
-                                                           values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,$value,$order_id,'pending','no',$hmr_no]);
-
-                               DB::table('sales_orders')
-                               ->where('id', $key)
-                               ->update([
-                                        'work_order_qauntity' => $woq,
-                                        'work_order_pending_to_dispatch' => $wopd
-                                      ]);
+                           
                 }
              }
            }
@@ -870,7 +883,10 @@ nagashree*/
 
                  $wopd=$c_array[$key1]->work_order_pending_to_dispatch;
                   if($wopd == '') {$wopd= 0;}
-                 $woq = $c_array[$key1]->work_order_qauntity + $value;
+
+                 //02-06-2023 : Commnted by Anjali : use copied variable name as original may be blank
+                        // $woq = $c_array[$key1]->work_order_qauntity + $value;
+                         $woq = $woq + $value;
                  $wopd = round(($c_array[$key1]->Pending_order - $woq) , 2);
                  //09-05-2022 Priyanshu Goradia & Anjali: Solving Calculation error in Pending_to plan qty - End of change
 
@@ -893,7 +909,7 @@ nagashree*/
                 //echo $wo;
                 while($wo > 0)
                 {
-                  //inserting record in work order
+                  //inserting record in work order hi Sir
                    DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
                                                  values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,'500',$order_id,'pending','no',$hmr_no]);
 /*
@@ -1058,6 +1074,7 @@ nagashree*/
       return view('sales_orders.newso_main',compact('size_list','p_name','t_name','composition','master_rcd','pending_mso'), ['sales_order' =>main_sales_order::find($id)]);
   else
   {
+      //dd($request);
       //echo $request->post_row_count;
       $final_compo[] = '';
       $final_size[] = '';
@@ -1094,14 +1111,7 @@ nagashree*/
             $semifinalsize .= $i;
             $final_hardness[] = $request->$semifinalsize;
       }
-      /*print_r($final_compo);
-      print_r($final_size);
-      print_r($final_rate);
-      print_r($final_qty);
-      print_r($final_basamt);
-      print_r($final_hardness);*/
-
-      
+           
       $flag = count($final_compo) - 1;
       $dcompo="";
       $dsize="";
@@ -1138,15 +1148,31 @@ nagashree*/
           //$temp_hardness = $mst_data->semi_final;
           //$dhardness .=  $temp_hardness;
 
+          //Anjali Omkar:02-06-2023:Update semifinal size in uts master on review of main sales order
+          DB::table('mst_rcd_uts')
+          ->where('id',  $mst_data->id)
+          ->update([
+                   'semi_final' => $final_hardness[$i]
+                  ]);
+
         }
         else {
           $temp_hmr = (DB::table('mst_rcd_uts')->max('id'))+1;
           $dhmr_no .= $temp_hmr;
           //$temp_hardness =0;
           //$dhardness .= $temp_hardness;
+          
+          //02-06-2023:Commented By Anjali Omkar:
+          /*  DB::insert('insert into mst_rcd_uts (party_name,composition, size, semi_final, min_uts,max_uts,min_elog,max_elog,Note)
+                                          values(?,?,?,?,?,?,?,?,?)',[$request->billing,$final_compo[$i],$final_size[$i],0,0,0,0,0,0]);
+          */
+
+          //02-06-2023:Anjali Omkar: Add semi-final size in uts master in new enter not zero as previous code
           DB::insert('insert into mst_rcd_uts (party_name,composition, size, semi_final, min_uts,max_uts,min_elog,max_elog,Note)
-                                        values(?,?,?,?,?,?,?,?,?)',[$request->billing,$final_compo[$i],$final_size[$i],0,0,0,0,0,0]);
-        }
+                                          values(?,?,?,?,?,?,?,?,?)',[$request->billing,$final_compo[$i],$final_size[$i],$final_hardness[$i],0,0,0,0,0]);
+          
+       
+          }
         //print_r($mst_data);
 
       if($i+1 < $flag)
@@ -1425,14 +1451,25 @@ public function update(Request $request, $id)// updating sales order data
             //$temp_hardness = $mst_data->semi_final;
             //$dhardness .=  $temp_hardness;
 
+             //Anjali Omkar:02-06-2023:Update semifinal size in uts master on review of main sales order
+          DB::table('mst_rcd_uts')
+          ->where('id',  $mst_data->id)
+          ->update([
+                   'semi_final' => $final_hardness[$i]
+                  ]);
+
           }
           else {
             $temp_hmr = (DB::table('mst_rcd_uts')->max('id'))+1;
             $dhmr_no .= $temp_hmr;
             //$temp_hardness =0;
             //$dhardness .= $temp_hardness;
-            DB::insert('insert into mst_rcd_uts (party_name,composition, size, semi_final, min_uts,max_uts,min_elog,max_elog,Note)
+          /*   DB::insert('insert into mst_rcd_uts (party_name,composition, size, semi_final, min_uts,max_uts,min_elog,max_elog,Note)
                                           values(?,?,?,?,?,?,?,?,?)',[$request->billing,$final_compo[$i],$final_size[$i],0,0,0,0,0,0]);
+         */
+        DB::insert('insert into mst_rcd_uts (party_name,composition, size, semi_final, min_uts,max_uts,min_elog,max_elog,Note)
+                                          values(?,?,?,?,?,?,?,?,?)',[$request->billing,$final_compo[$i],$final_size[$i],$final_hardness[$i],0,0,0,0,0]);
+
           }
           //print_r($mst_data);
 
