@@ -170,8 +170,11 @@ Route::group(['middleware' => ['auth']], function ()
 
 
           });
+
+         
           Route::group(['prefix' =>'MasterRecord'], function () {
-          Route::match(['get', 'post'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
+          Route::match(['get'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
+          Route::match(['post'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
           Route::match(['get', 'post'], 'create', 'uts_testController@mrcreate')->middleware(['AdminAnalyst']);
           Route::match(['get', 'post'], 'update/{id}', 'uts_testController@mrupdate')->middleware(['AdminAnalyst']);
           //Anjali Omkar : 23-05-2022 : SMI-139 : Add delete row/record to UTS Master record
