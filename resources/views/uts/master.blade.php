@@ -10,7 +10,7 @@
 label {
     font-weight: normal;
     font-size: 13px;
-   
+
 }
 
 
@@ -49,7 +49,7 @@ label {
 </div>
 
 @endsection
-<form method="post" action="{{url('/MasterRecord')}}" name="myform" class='form-inline'>
+<form method="post" action="{{url('/MasterRecord')}}" name="myform" id='myform' class='form-inline'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <center>
@@ -64,7 +64,7 @@ label {
 
 
 <div>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display' onclick="saveformmethod();">
     </div>
 
     <div>
@@ -90,7 +90,7 @@ error_reporting(0);
                           echo "<option value='".$value."' >";
                         }
                       ?>
-                    </datalist>  
+                    </datalist>
 
 </div>
 
@@ -120,7 +120,7 @@ error_reporting(0);
                         $sizeth = htmlspecialchars($sizelist[$key]->size_th);
                         echo "<option value='".$sizemm."' >";
                         echo "<option value='".$sizeth."' >";
-                        
+
                       }
                     ?>
 
@@ -133,7 +133,7 @@ error_reporting(0);
 <br>
 <br>
 
-  
+
 
 <div class="container-fluid table-responsive" style="padding: 0;border:0px;clear:both;" align="center"  align="center" >
       <table class="table table-bordered table-responsive" style='border:1px solid #ddd;word-wrap: break-word;' >
@@ -185,9 +185,9 @@ error_reporting(0);
                                       <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                                          data-href="{{url('MasterRecord/update/'.$mst_rcd_uts[$key]->id)}}">
                                          <i class="fa fa-pencil"></i></a>
-                                         
-                                      <input type="hidden" name="_method" value="delete"/>
-                                      <a class="btn btn-danger" title="Delete" data-toggle="modal"
+
+                                      <input type="hidden" name="_method" value="delete" id='_method' disabled/>
+                                      <a class="btn btn-danger" title="Delete" data-toggle="modal" onclick="document.getElementById("_method").disabled = false;"
                                          href="#modalDelete"
                                          data-id="{{$mst_rcd_uts[$key]->id}}"
                                          data-token="{{csrf_token()}}">
@@ -219,6 +219,15 @@ error_reporting(0);
 @endsection
 </div>
 <script type='text/javascript'>
+function saveformmethod()
+{
+document.getElementById("myform").method = "post";
+
+document.getElementById("_method").disabled = true;
+//alert(document.getElementById("myform").method);
+return false;
+}
+//===================================================================================
 function companyvalidation()
 {
   var company = document.getElementById('p_name1').value;

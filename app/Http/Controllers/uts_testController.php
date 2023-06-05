@@ -1160,8 +1160,7 @@ public function grosswt(request $request)// display gross weight record after wo
           }
   }//end uts detail
 
-  //uts master record function
-public function utsmaster(request $request)
+  public function utsmaster(request $request)
   {
     $user_party = DB::table('users')
                 ->where('name',Auth::user()->name)
@@ -1238,7 +1237,7 @@ public function utsmaster(request $request)
                    
             }//end else
 
-  }//utsmaster end
+  }
 
    //Anjali Omkar : 23-05-2022 : SMI-139 : Add delete row/record to UTS Master record
   public function delete($id)//delete the record from master record(not in used)
