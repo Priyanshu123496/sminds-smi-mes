@@ -27,7 +27,7 @@
 
 
 <?php //echo
- $pending_mso = 0;
+ //$pending_mso = 0;
  error_reporting(0);
  ?>
 

@@ -172,8 +172,6 @@ label {
 function validateCheckbox_selection()
 {
  
-  
-  
         var chkcountern1 = 0;
         var checkboxs=document.getElementsByClassName("chklistdel");
         //alert(checkboxs.length);
