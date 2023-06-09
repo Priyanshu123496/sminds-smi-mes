@@ -1120,6 +1120,58 @@ class MailController extends Controller
      }//end else
   }//end quotation
 
+  //===============================================================================================================================================================================
+  //06-06-2023 : Anjali Omkar : SMI-189 : Get details of selected sales order
+  public function get_sodata(Request $request)
+  {
+    $soid = intval($request->q);
+    $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , SUM(`net_wt`) AS quantity FROM `bun_data` 
+                        LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
+                        LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
+                        WHERE net_wt > 0 AND work_orders.inv_no <= 0 AND sales_orders.id = '".$soid."' 
+                        GROUP BY SOID
+                        ORDER BY SOID";
+
+     $so_data = DB::select(DB::raw($sales_order_txt));      
+    
+    if(count($so_data) > 0)
+      {       
+       echo json_encode($so_data) ;
+      }        
+      else
+      {
+        echo '0';
+      }       
+  }
+
+  //=================================================================================================================================
+
+  //06-06-2023 : Anjali Omkar : SMI-189 : Get sales orders of selected party
+  public function get_party_salesorders(Request $request)
+  {
+    $party_name = $request->pname;
+    $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , SUM(`net_wt`) AS quantity FROM `bun_data` 
+                        LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
+                        LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
+                        WHERE net_wt > 0 AND work_orders.inv_no <= 0 AND sales_orders.name = '". $party_name."' 
+                        GROUP BY SOID
+                        ORDER BY SOID";
+
+     $so_data = DB::select(DB::raw($sales_order_txt));      
+    
+    if(count($so_data) > 0)
+      {       
+       echo json_encode($so_data) ;
+      }        
+      else
+      {
+        echo '0';
+      }       
+
+  }
+
+
+  //=====================================================================================================
   //proforma generating function
   public function proforma(Request $request)
   {
@@ -1165,10 +1217,21 @@ class MailController extends Controller
        $size_list = DB::table('size_lists')
                      ->orderBy('id','asc')
                      ->get();
+
+       $sales_order_txt = "SELECT sales_orders.id AS SOID , `wo_id` , SUM(`net_wt`)  FROM `bun_data` 
+                           LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
+                           LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
+                           WHERE net_wt > 0 AND work_orders.inv_no <=0
+                           GROUP BY SOID
+                           ORDER BY SOID";
+
+       $sales_orders     =  DB::select(DB::raw($sales_order_txt));
+                      
        if ($request->isMethod('get'))
-       return view('DispatchMail.Proforma',compact('size_list','sub_type','sundry','compo','access_pages','sub_type'));
+       return view('DispatchMail.Proforma',compact('sales_orders','size_list','sub_type','sundry','compo','access_pages','sub_type'));
        else
        {
+        //dd($request);
         $CurrentYrRef = date('Y');
         $NextYrRef    = date('Y' , strtotime('+1  year'));
         $MonthNo      = date('n');
@@ -1183,18 +1246,34 @@ class MailController extends Controller
             $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
           }
 
-
+            //echo $request->so_cmb1;
+            //dd($request);
 
             $main = $request->submit;
             $p_name = $request->company;
+
+            //Anjali Omkar : 08-06-2023 : Posted value of added freight amount
+
+            $paid =  $request->fri_paid;// 
+            if($paid == '') { $paid = 0;}
             $test = "modelcode";
             $test1 = "size";
-            $test2 = "qty";
+
             $test3 = "rate";
+            $test4 = "so_cmb";
+
             $ncompo[]= $request->$test;
             $nsize[]= $request->$test1;
             $t_qty[]= $request->$test2;
             $t_rate[]= $request->$test3;
+            $t_soid[] = $request->$test4;
+
+            //08-06-2023
+            $paid_type_data = DB::table('sales_orders')
+                              ->where('id', $request->so_cmb1)
+                              ->get();
+            $paid_type = $paid_type_data[0]->paid; 
+
             $sun_data = DB::table('sundry_debtors')
                       ->where('party_name',$p_name)
                       ->get();
@@ -1206,12 +1285,18 @@ class MailController extends Controller
             $pin = $sun_data[0]->pincode;
             $email = $sun_data[0]->email_id;
             $codeg = substr($gstp,0,2);
-            if($main=="view")
+            $paid = 500;  
+
+            //Commented by Anjali omkar : View button functionality is added in Send button now
+            //if($main=="view")
+
+            if($main == 'send')
             {
               error_reporting(0);
                   $i=1;
                   while(1)
                   {
+
                     $test="modelcode";
                     $test.= $i;
                     $ncompo[] = $request->$test;
@@ -1227,8 +1312,11 @@ class MailController extends Controller
                     $test3="rate";
                     $test3.= $i;
                     $t_rate[] = $request->$test3;
-
-
+                    
+                    //Added by Anjali Omkar : submit sales order id in proforma table
+                    $test4="so_cmb";
+                    $test4.= $i;
+                    $t_soid[] = $request->$test4;
 
                     if($ncompo[$i] == "")
                       break;
@@ -1240,17 +1328,35 @@ class MailController extends Controller
                   $dsize="";
                   $dqty="";
                   $drate="";
+                  $dsoid = '';
                   for($i=1;$i<$flag;$i++)
                   {
+                    $dsoid.=$t_soid[$i];
                     $dcompo.=$ncompo[$i];
                     $dsize.=$nsize[$i];
                     $dqty.=$t_qty[$i];
                     $drate.=$t_rate[$i];
                     $sub = ($t_qty[$i] * $t_rate[$i]);
                     $final = $final + $sub;
+                     
+                    
+                     //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
+                     if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+                     {
+                       $final = $final + $paid;
+                     }
+                     else
+                     {
+                       $final = $final ;
+                     }
                     $f_total = $f_total + $final;
-                    if($i+1<$flag)
+
+                   
+
+
+                    if($i+1 < $flag)
                     {
+                      $dsoid.=" & ";
                       $dcompo.=" & ";
                       $dsize.=" & ";
                       $dqty.=" & ";
@@ -1284,8 +1390,13 @@ class MailController extends Controller
                   $peri = round(($final * 18) / 100);
                     $total=$final+$pers+$perc+$peri;
                   }
-                  DB::insert('insert into proforma (party_name,Composition,Size,Rate,quantity,subtotal,SGST,CGST,IGST,total,ddate)
-                                                values(?,?,?,?,?,?,?,?,?,?,?)',[$p_name,$dcompo,$dsize,$drate,$dqty,$final,$pers,$perc,$peri,$total,$request->ddate]);
+
+                  //echo $dsoid; exit;
+                  DB::insert('insert into proforma (salesorder_id,party_name,Composition,Size,Rate,quantity,subtotal,SGST,CGST,IGST,total,ddate,freight)
+                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?)',[$dsoid, $p_name,$dcompo,$dsize,$drate,$dqty,$final,$pers,$perc,$peri,$total,$request->ddate , $paid]);
+                 
+                  //08-06-2023 : Anjali Omkar : proforma no will be last insert id from now
+                  $p_no = DB::getPdo()->lastInsertId();
                   //pdf generate for proforma
                   $proforma_data=DB::table('proforma')
                               ->where('id',$p_no)
@@ -1515,8 +1626,21 @@ class MailController extends Controller
                 		$t8.= $sub.".00<br><br>";
                 		$tt++;
                 		$final = $final + $sub;
+                   
+                    //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
+                    if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+                    {
+                      $final = $final + $paid;
+                    }
+                    else
+                    {
+                      $final = $final ;
+                    }
+                    
+                    $f_total = $f_total + $final;
                 		$t_qty = $t_qty + $quantity1[$i];
                 		$f_total = $f_total + $final;
+
 
               	}
               	if($tt > 1)
@@ -1570,6 +1694,22 @@ class MailController extends Controller
               	}
               	unset($gst);
               	unset($gname);
+              
+                if($paid > 0)
+                  {
+                    if($paid_type != 'Paid_Inclusive')
+                       {       
+                         $t1.= "";
+                         $t2.= "";
+                         $t3.= "<br><b><i>S Freight Outward aa</i></b>";
+                         $t4.= "";
+                         $t5.= "";
+                         $t6.= "";
+                         $t7.= "";
+                         $t8.= "<b>".$paid.".00<b><br>"; 
+                      }
+                  }
+                
               	//$code=24;
               	if($codeg == '24')
               	{
@@ -1822,11 +1962,6 @@ class MailController extends Controller
                 ob_start();
                 ob_clean();
                 $public_path = public_path();
-
-
-
-
-
                 $filepath    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$p_no.'.pdf';
 
                // $filepath    = $public_path.'\Upload\proforma\proforma_'.$p_no.'.pdf';
@@ -1838,11 +1973,16 @@ class MailController extends Controller
                // $content = file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.$p_no.'.pdf');
                 //open pdf
                 $content = file_get_contents($filepath);
-                return Response::make($content, 200, array('content-type'=>'application/pdf'));
 
-            }//end view
+                //Commented by Anjali Omkar:06-06-2023 : opening pdf is not required
+                //return Response::make($content, 200, array('content-type'=>'application/pdf'));
+            
+            //Anjali Omkar:06-06-2023: Only Send button is used now View button functionality is merged in it.    
+            /* }//end view
             elseif ($main == 'send')
-            {
+            { */
+
+
               // code...
                 $subject = "Proforma Invoice";
                 $comment = "Dear Sir/Madam,
@@ -1864,8 +2004,11 @@ class MailController extends Controller
               <br>Pinky
               <br>CRM Team";
               $public_path = public_path();
-                $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
-             // $file    = $public_path.'\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
+            
+             //Commented by Anjali Omkar:08-06-2023:p_no-1 will not be taken as only one button is there 
+             // $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
+            
+             $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no).'.pdf';
 
                // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
                 $data=array(

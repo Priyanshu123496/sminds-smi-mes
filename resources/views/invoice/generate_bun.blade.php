@@ -63,6 +63,7 @@
 
 @endsection
 @section('section')
+<?php //echo $last_inv_data[0]->party_name;?>
 <div class="modal fade" id="modalForm" tabindex="-1" role="dialog" data-backdrop="static">
     <div class="modal-dialog" role="document">
         <div class="modal-content" id="modal_content"></div>
@@ -71,27 +72,8 @@
 <form method="post" action="{{url('/invoice/inv_generate_bun')}}" class="form" onsubmit="return validateForm();" name="form">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<!--<div class="container">
-<div class="float-left">
-    <font size='5px'><b>Select Bundle</b></font>
-        </div>
--->
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <button type="submit" id="login-button" class="btn btn-primary" style="color: white"  onclick='return validateCheckbox_selection();' >OK</button><br><br>
+
+    <span style='float:right'><button type="submit" id="login-button" class="btn btn-primary" style="color: white;"  onclick='return validateCheckbox_selection();' >OK</button></span><br><br><br><br>
     <table class="table table-bordered" id='demo'>
 
       <thead>
@@ -123,7 +105,7 @@
 
           <th style="vertical-align: middle" colspan="4">
 
-              <center>Transport<br><input list='trans' name="trans" id='transport' class="form-control input-sm">
+              <center>Transport<br><input list='trans' name="trans" id='transport' class="form-control input-sm" value='<?php echo $last_inv_data[0]->transport;?>'>
                 <datalist name="trans" id="trans"  required>
     					  @foreach($transport as $tname)
                 <option value="{{ $tname->name }}">{{$tname->name}}</option>
@@ -324,6 +306,9 @@ function select_all()
            $(this).prop("checked", false);
       });
     }
+
+    //08-06-2023 : Anjali Omkar : add/subtract net wt onclick of select all checkbox
+    add_netwt(); 
     // set all checked checkbox count
     $("#select_count").html($("input.checkboxes:checked").length+" Selected");
 }
@@ -350,7 +335,8 @@ function validateCheckbox_selection()
                       }
           }
         if(chkcountern1 <=0)
-          {
+          {           
+            document.getElementById("checkall").checked = false;
             alert("Please check at least one checkbox"); 
             return false;
           }
@@ -387,9 +373,11 @@ function validateCheckbox_selection2()
           }
         if(chkcountern1 <=0)
           {
-            alert("Please check at least one checkbox"); 
+           
+            document.getElementById("checkall").checked = false;
             document.getElementById("fr_rate").value = 1.5; 
             document.getElementById("fri_paid").value = 0; 
+            alert("Please check at least one checkbox"); 
             return false;
           }
        else
@@ -420,9 +408,11 @@ function validateCheckbox_selection3()
           }
         if(chkcountern1 <=0)
           {
-            alert("Please check at least one checkbox"); 
+           
+            document.getElementById("checkall").checked = false;
             document.getElementById("fr_rate").value = 1.5; 
-            document.getElementById("fri_paid").value = 0; 
+            document.getElementById("fri_paid").value = 0;
+            alert("Please check at least one checkbox");  
             return false;
           }
        else
@@ -457,10 +447,12 @@ function add_netwt()
           }
           if(chkcountern1 <=0)
           {
-            alert("Please check at least one checkbox");             
+               
+            document.getElementById("checkall").checked = false;         
             document.getElementById("fri_paid").value = 0; 
             document.getElementById('fr_netwt').value = 0;
             document.getElementById("fr_rate").value = 1.5; 
+            alert("Please check at least one checkbox");
             return false;
           }
        else

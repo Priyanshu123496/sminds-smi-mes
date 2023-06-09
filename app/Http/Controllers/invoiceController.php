@@ -476,6 +476,18 @@ public function bunupdate(Request $request,$id,$bno)
           $woid=$_SESSION['chklistdel'];
           $_SESSION['fri_paid'] = $f_paid;
           $inv=$_SESSION['invoice'];
+
+          //print_r($woid[0]); exit;
+          //Anjali Omkar:05-06-2023: Add last invoice transport to this invoice of same party
+          $last_inv_data = DB::table('invoice_det')
+                      ->where('party_name', $woid[0]->party_name )
+                      ->orderby('id','desc')
+                      ->take(1)
+                      ->get();
+
+
+
+
         if ($request->isMethod('get'))
         {
             $transport = DB::table('transporter_details')//getting transport detail
@@ -491,7 +503,7 @@ public function bunupdate(Request $request,$id,$bno)
                     }
 
 
-       return view('invoice.generate_bun',compact('transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
+       return view('invoice.generate_bun',compact('last_inv_data','transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
         }
         else {
 

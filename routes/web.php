@@ -341,6 +341,9 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get','post'],'/', 'MailController@Proforma')->middleware('Permission');
           Route::match(['get', 'post'], 'list','MailController@proforma_list')->middleware('Permission');
           Route::match(['get', 'put'], 'pdf/{id}', 'MailController@proforma_pdf')->middleware('Permission');
+          Route::match(['get','post'],'get_sodata', 'MailController@get_sodata')->middleware('Permission');
+          Route::match(['get','post'],'get_party_salesorders', 'MailController@get_party_salesorders')->middleware('Permission');
+          
           });
           Route::group(['prefix' =>'Spectro'], function () {
           Route::match(['get','post'],'/', 'spectro_reportController@spectro');

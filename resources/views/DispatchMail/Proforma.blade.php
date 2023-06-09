@@ -31,46 +31,12 @@
 @endsection
 @section('section')
 <style>
-.flex-container {
- display: flex;
- flex-direction: row;
-}
-
-.flex-container > div {
-   margin:5px;
-   margin-top:0px
-   text-align: center;
-   }
-
-   table{
-     font-size:14px;
-   }
-
-.flex-container > div a {
-   border: none;
-   outline: none;
-   padding: 5px 8px;  
-   cursor: pointer;
-   font-size: 13px;
-}
-
-
-.flex-container > div .btn {
-   border: none;
-   outline: none;
-   padding: 5px 8px;
-   margin-top:0;
-   cursor: pointer;
-   font-size: 14px;
-}
 
 label {
    font-weight: normal;
    font-size: 13px;
   
 }
-
-
 
 /* Style the active class, and buttons on mouse-over */
 /* Responsive layout - makes a one column layout instead of a two-column layout */
@@ -93,7 +59,7 @@ label {
 }
 </style>
 
-<?php //echo $sundry ;?>
+<?php //print_r($sales_orders) ;?>
 <form method="post" action="{{url('/Proforma')}}" target="_blank" class="form-inline" name="form" enctype="multipart/form-data">
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
@@ -103,7 +69,7 @@ label {
 <center>
 <div>
                     <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
-                    <input type="list" list="company" name="company" id="company1"  class="form-control input-sm"  >
+                    <input type="list" list="company" name="company" id="company1" onchange='companyvalidation();'  class="form-control input-sm" onchange=''>
                     <datalist id="company" name="company">
                             <?php
 
@@ -118,88 +84,43 @@ label {
 
 </center><br>
 
-<div class='flex-container'>
-          
+<div class="userflex-container">          
 
-        <div><label>Place Of Supply(If Outside India) :&nbsp; </label><input type='text' id='place' name="place" class="form-control input-sm"></div>
-
-        
-        <div><label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LCS(If Outside India)&nbsp;:&nbsp;</label><input  type='text'  id='lcs' name="lcs" class="form-control input-sm"></div>
-
-        
-        
-        <div><label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Expected Delivery Date &nbsp;:&nbsp; </label><input type='date' id='ddate' name="ddate"  class="form-control input-sm"></div>
+        <div>
+          <label>Place Of Supply(If Outside India)</label>
+          <input type='text' id='place' name="place" class="form-control input-sm">
+        </div>
 
         
+        <div>
+          <label>LCS(If Outside India)</label>
+          <input  type='text'  id='lcs' name="lcs" class="form-control input-sm">
+        </div>        
         
+        <div>
+          <label>Delivery Date</label>
+          <input type='date' id='ddate' name="ddate"  class="form-control input-sm">
+        </div>   
 
-        
+        <div>
+          <label>Freight</label>
+          <input type='number'  id='fri_paid' name="fri_paid" step='any' class="form-control input-sm" value='0'>
+        </div>
 
 </div>
 
+<br><br>
 
-
-<br>
-<style>
-        .tableFixHead {
-        overflow-y: auto;
-        overflow-x:auto;
-          max-height:40em;
-        border-right: 1px solid #ddd;
-        border-left: 1px solid #ddd
-      }
-
-      .tableFixHead thead th {
-        position: sticky;
-        top: 0;
-        background:#fff;
-        z-index:1999;
-        vertical-align:top;
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-      }
-
-      td > div > label {
-        font-weight:normal;
-        font-size:13px;
-      }
-      th ,
-      td {
-        padding: 8px;
-        font-size:13px;
-        
-       
-      }
-       th {
-        background:#fff;
-        vertical-align:top;
-      }
-      .tableFixHead,
-      .tableFixHead td {
-        box-shadow: inset 1px -1px #ddd; 
-        
-       
-      }
-      .tableFixHead th {
-         box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;
-      }
-
-     
-
-      </style>
-      <br><br>
-
-<div class="tableFixHead" style='overflow-x:auto;'>
+<div class="tableFixHead" style='width:99%;margin:0.5%;padding:0px;'>
   <table  id="myTable" name='myTable'>
   <thead>
-                  <tr>
-              						<th><div style='width:120px'>Composition</div></th>
-              						<th><div style='width:120px'>Size</div></th>
-              						<th><div style='width:120px'>Quantity</div></th>
-              						<th><div style='width:120px'>Rate</div></th>
-              						<th><div style='width:120px'><input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input></div></th>
+                        <tr>
+                          <th><div style='width:90px'>Sales Order</div></th>
+              						<th><div style='width:90px'>Composition</div></th>
+              						<th><div style='width:90px'>Size</div></th>
+              						<th><div style='width:90px'>Quantity</div></th>
+              						<th><div style='width:90px'>Rate</div></th>
+              						<th><div style='width:90px'><input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input></div></th>
                         </tr>
                        </thead>
                        <tbody>
@@ -215,7 +136,8 @@ label {
                 <div class="form-group" >
               					  <label class="col-md-4 control-label"></label>
               					  <div class="col-md-12">
-              						<button type="submit" class="btn btn-warning" name="submit" value="view" onclick="return validateProforma();" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button>
+                          <!-- Anjali Omkar : 06-06-2023 : SMI-189 : Use of only send button is done now and view button functinality is merged with it -->
+              						<!-- <button type="submit" class="btn btn-warning" name="submit" value="view" onclick="return validateProforma();" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button> -->
               						<button type="submit" class="btn btn-warning" name="submit" value="send" onclick="return validateProforma();" style='font-size:16px'>Send<span class="glyphicon glyphicon-send"></span></button>
               					  </div>
               	</div>
@@ -234,7 +156,9 @@ label {
                   {
                     var flag = 1;
                     var index = document.getElementById("myTable").rows.length;
-                    var compo = <?php echo$compo; ?>;
+                    var compo = <?php echo $compo; ?>; 
+                    //var vsales_orders = JSON.parse('<?php echo json_encode($sales_orders); ?>');
+                    //console.log(vsales_orders); 
                     var nooftableRows = document.getElementById("myTable").rows.length;
                     
                           var x = document.getElementById("myTable").rows[index - 1].cells;
@@ -276,70 +200,173 @@ label {
                             return false;
                           }
                   if(flag == 1) // added by anjali omkar
-                     {                    
-                      var markup = "<tr class='success'><td><input onfocus='this.select();'  class='form-control input-sm modelcode' list='modelcode"+index+"' name='modelcode"+index+"' id='model_code"+index+"' style='width:80%' class='modelcode' onfocusout='compovalidation(this)' autofocus required><datalist id='modelcode"+index+"' name='modelcode"+index+"'>";
-                    
-                      for(i = 0; i < compo.length; i++)
-                      {
-                      var item=compo[i];
-                      var model_c = compo[i].compo_name;
-                      markup += "<option>"+ compo[i].compo_name +"</option>";
-                      }
-                      markup += "</datalist></td><td><input onfocus='this.select();''  list='size"+index+"' autocomplete='off' class='size form-control input-sm' name='size"+index+"' id='model_size"+index+"'  style='width:100%'  onfocusout='validsize(this)' required><datalist id='size"+index+"' name='size"+index+"'>";
-                       for(i = 0; i < size_array.length; i++)
-                      {
-                        /*markup += "<option>"+ size_array[i].size_mm +"</option>";
-                        markup += "<option>"+ size_array[i].size_mmw +"</option>";
-                        markup += "<option>"+ size_array[i].size_th +"</option>";
-                        markup += "<option>"+ size_array[i].size_thw +"</option>";*/
-                        if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
-                                { 
-                                                //markup += "<option>"+ size_array[i].shape +"</option>";  
-                                              if(size_array[i].size_mm  !='' && size_array[i].size_mm  > 0)
-                                              { 
-                                              markup += "<option>"+ size_array[i].size_mm +"</option>";
-                                              }
-                                              
-                                              if(size_array[i].size_th  !='' && size_array[i].size_th > 0)
-                                              { 
-                                              markup += "<option>"+ size_array[i].size_th +"</option>";
-                                              }
-                                              
-                                              if(size_array[i].SWG  !='' && size_array[i].SWG > 0)
-                                              { 
-                                              markup += "<option>"+ size_array[i].SWG +"</option>";
-                                              }
-                                              
+                     {         
+                              // alert('flag is one'); 
+                              //ajax call code starts
+                              var company = document.getElementById('company1').value;
+                              if (window.XMLHttpRequest) {
+                                    // code for IE7+, Firefox, Chrome, Opera, Safari
+                                    xmlhttp=new XMLHttpRequest();
+                                  } else { // code for IE6, IE5
+                                    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+                                  }
+                                  xmlhttp.onreadystatechange=function() {
+                                    if (this.readyState==4 && this.status==200) {
+                                     
+                                      if(this.responseText != '0')
+                                      {
+                                        //insert row starts
+                                        var temp = this.responseText;
+                                        var tempobject = JSON.parse(temp);                
+                                       
+                                    
+                                      // alert( tempobject.length);
 
-                                }
-                       if(size_array[i].shape == 'Shape')
-                              {
-                                  if(size_array[i].size_mm  !=''  && size_array[i].size_mm  !='' > 0  && size_array[i].size_mmw !='' && size_array[i].size_mmw > 0)
-                                  { 
-                                    markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
+                                        
+                                        var markup = "<tr class='success'><td><select name='so_cmb"+index+"' id ='so_cmb"+index+"' onchange ='copy_so_details(this , "+index+");' class='form_control input-sm so'><option value=''>Select</option>";
+                                               for(i = 0; i < tempobject.length; i++)
+                                                {
+                                                var otxt= tempobject[i].SOID + ' - ' +tempobject[i].composition + '-' + tempobject[i].size  + '(mm/th)- '  + tempobject[i].rate  + '(Rs)- '  + tempobject[i].quantity + '(Kg)';
+                                                var ovalue = tempobject[i].SOID;
+                                                markup += "<option value= '"+tempobject[i].SOID +"'>"+ otxt +"</option>";
+                                                } 
+                                        markup += "</select></td><td><input onfocus='this.select();'  class='form-control input-sm modelcode' list='modelcode"+index+"' name='modelcode"+index+"' id='model_code"+index+"' style='width:80%' class='modelcode' onfocusout='compovalidation(this)' autofocus required><datalist id='modelcode"+index+"' name='modelcode"+index+"'>";
+                                              
+                                        for(i = 0; i < compo.length; i++)
+                                        {
+                                        var item=compo[i];
+                                        var model_c = compo[i].compo_name;
+                                        markup += "<option>"+ compo[i].compo_name +"</option>";
+                                        }
+                                        markup += "</datalist></td><td><input onfocus='this.select();''  list='size"+index+"' autocomplete='off' class='size form-control input-sm' name='size"+index+"' id='model_size"+index+"'  style='width:100%'  onfocusout='validsize(this)' required><datalist id='size"+index+"' name='size"+index+"'>";
+                                        for(i = 0; i < size_array.length; i++)
+                                        {
+                                          /*markup += "<option>"+ size_array[i].size_mm +"</option>";
+                                          markup += "<option>"+ size_array[i].size_mmw +"</option>";
+                                          markup += "<option>"+ size_array[i].size_th +"</option>";
+                                          markup += "<option>"+ size_array[i].size_thw +"</option>";*/
+                                          if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
+                                                  { 
+                                                                  //markup += "<option>"+ size_array[i].shape +"</option>";  
+                                                                if(size_array[i].size_mm  !='' && size_array[i].size_mm  > 0)
+                                                                { 
+                                                                markup += "<option>"+ size_array[i].size_mm +"</option>";
+                                                                }
+                                                                
+                                                                if(size_array[i].size_th  !='' && size_array[i].size_th > 0)
+                                                                { 
+                                                                markup += "<option>"+ size_array[i].size_th +"</option>";
+                                                                }
+                                                                
+                                                                if(size_array[i].SWG  !='' && size_array[i].SWG > 0)
+                                                                { 
+                                                                markup += "<option>"+ size_array[i].SWG +"</option>";
+                                                                }
+                                                                
+
+                                                  }
+                                                if(size_array[i].shape == 'Shape')
+                                                        {
+                                                            if(size_array[i].size_mm  !=''  && size_array[i].size_mm  !='' > 0  && size_array[i].size_mmw !='' && size_array[i].size_mmw > 0)
+                                                            { 
+                                                              markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
+                                                            }
+                                                            if(size_array[i].size_th  !='' && size_array[i].size_th > 0 && size_array[i].size_thw !='' && size_array[i].size_thw > 0)
+                                                            { 
+                                                            markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
+                                                            } 
+                                                            if(size_array[i].SWG  !='' &&  size_array[i].SWG > 0  && size_array[i].size_SWGw !='' &&  size_array[i].size_SWGw > 0)
+                                                            { 
+                                                            markup += "<option>"+ size_array[i].SWG +  " X "  + size_array[i].SWGw + "</option>";
+                                                            }
+                                                        
+                                                        }
+                                          }
+                                            markup += "</select></td><td><input type='number'  name='qty"+index+"' id='qty"+index+"' step='0.001' class='qty form-control input-sm' required/></td><td><input type='number'  name='rate"+index+"' id='rate"+index+"' step='0.001' class='rate form-control input-sm' required/></td>";
+                                            markup += "<td><a class='btn btn-danger' title='Delete' onClick='deleteRow(this)' > x </a></td></tr>";
+                                            $("#myTable tbody").append(markup);
+                                            index++;
+
+                                        //insert row ends
+                                          
+                                      }
+                                      else
+                                      {
+                                        document.getElementById('company1').value = '';
+                                        document.getElementById('company1').focus();
+                                        alert('No pending Sales order for this Party! Please select another party');
+                                        return false;
+                                      }
+                                    
+                                    }
                                   }
-                                  if(size_array[i].size_th  !='' && size_array[i].size_th > 0 && size_array[i].size_thw !='' && size_array[i].size_thw > 0)
-                                  { 
-                                  markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
-                                  } 
-                                  if(size_array[i].SWG  !='' &&  size_array[i].SWG > 0  && size_array[i].size_SWGw !='' &&  size_array[i].size_SWGw > 0)
-                                  { 
-                                  markup += "<option>"+ size_array[i].SWG +  " X "  + size_array[i].SWGw + "</option>";
-                                  }
-                              
-                              }
-                      }
-                      markup += "</select></td><td><input type='number'  name='qty"+index+"' id='qty"+index+"' step='0.001' class='qty form-control input-sm' required/></td><td><input type='number'  name='rate"+index+"' id='rate"+index+"' step='0.001' class='rate form-control input-sm' required/></td>";
-                      markup += "<td><a class='btn btn-danger' title='Delete' onClick='deleteRow(this)' > x </a></td></tr>";
-                        //document.getElementById('partydis').innerHTML = partydis;
-                        $("#myTable tbody").append(markup);
-                      index++;
+                                  xmlhttp.open("GET","/Proforma/get_party_salesorders?pname="+company,true);
+                                  xmlhttp.send();
+  
+                              // ajax call code ends
+
+
+                          
                     }
 
                   }
 </script>
 <script>
-  //Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width   
+
+ //anjali Omkar : 06-06-2023 : SMI-189 : Ajax call function for fetching sales order details 
+function copy_so_details(so_obj , indexval)
+{
+  var y = so_obj.parentNode.parentNode.rowIndex;
+  //alert('in copy details');
+  var x    = document.getElementById("myTable").rows[y].cells;
+  //alert(x);
+  var row  = $(so_obj).closest('tr');
+  //let so_num = row.find('.so').val();
+  var socmbid = 'so_cmb' + indexval;
+  let so_num  = document.getElementById(socmbid).value;
+  //alert(document.getElementById(socmbid).value);
+  if (so_num=="") {
+        return;
+      }
+
+      if (window.XMLHttpRequest) {
+        // code for IE7+, Firefox, Chrome, Opera, Safari
+        xmlhttp=new XMLHttpRequest();
+      } else { // code for IE6, IE5
+        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+      }
+      xmlhttp.onreadystatechange=function() {
+        if (this.readyState==4 && this.status==200) {
+          //document.getElementById(compoid).value=this.responseText;
+          //alert(this.responseText);
+           if(this.responseText != '0')
+          {
+          var temp = this.responseText;
+          var tempobject = JSON.parse(temp);
+
+          //alert(tempobject[0].composition);
+
+          var compoid = 'model_code' + indexval;
+          var sizeid  = 'model_size' + indexval;
+          var qtyid   = 'qty' + indexval ;
+          var rateid  = 'rate' + indexval;
+
+          document.getElementById(compoid).value  = tempobject[0].composition;
+          document.getElementById(sizeid ).value  = tempobject[0].size;
+          document.getElementById(qtyid).value  = tempobject[0].quantity;
+          document.getElementById(rateid).value  = tempobject[0].rate;
+
+          } 
+        }
+      }
+      xmlhttp.open("GET","/Proforma/get_sodata?q="+so_num ,true);
+      xmlhttp.send();
+  
+
+}
+
+//Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width   
+
 function validsize(size)
 {
   //alert('in function validsize');
@@ -466,8 +493,15 @@ var company = document.getElementById('company1').value;
                   {
                             var x   = document.getElementById("myTable").rows[i].cells  ;
                             var row = $(x).closest('tr');
-                            //1                            
-                            if(row.find('.modelcode').val() == '')
+                            //1   
+                            if(row.find('.so').val() == '') //anjali Omkar : 06-06-2023 : SMI-189 : validate sales order details 
+                            {
+                              alert('Please Select sales order');
+                              $(row.find('.so')).focus();
+                              flag = flag + 1;
+                              return false;
+                            }                         
+                            else if(row.find('.modelcode').val() == '')
                             {
                               alert('Please Select Composition');
                               $(row.find('.modelcode')).focus();
@@ -533,6 +567,7 @@ var company = document.getElementById('company1').value;
             //transfering the next row data into current row
             var nxt_row_no = document.getElementById("myTable").rows[j].cells;
             var nxt_tr = $(nxt_row_no).closest('tr');
+            current_tr.find('.so').val(nxt_tr.find('.so').val());
             current_tr.find('.modelcode').val(nxt_tr.find('.modelcode').val());
             current_tr.find('.size').val(nxt_tr.find('.size').val());          
             current_tr.find('.qty').val(nxt_tr.find('.qty').val());
@@ -561,6 +596,7 @@ var company = document.getElementById('company1').value;
                   if(companyarray[i].party_name == company)
                   {
                     company_flag = 1;
+                    $("#myTable > tbody").empty();
                     break;
                   }
                   else
