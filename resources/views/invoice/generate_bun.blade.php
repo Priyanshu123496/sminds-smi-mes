@@ -136,12 +136,12 @@
              <?php
                     if($f_paid == "Paid" || $f_paid == "Paid_Inclusive") 
                     {  ?>              
-                      <input type='number' name='fri_paid' id='fri_paid' class='form-control input-sm' style='width:50px;display:inline' required min='0'  oninput='return validateCheckbox_selection3();'>
+                      <input type='number' name='fri_paid' id='fri_paid' step='any'  class='form-control input-sm' style='width:50px;display:inline' required min='0'  oninput='return validateCheckbox_selection3();'>
                       <?php 
                     }
                     else
                     {     ?>          
-                      <input type='number' name='fri_paid' id='fri_paid' class='form-control input-sm' style=' width:150px;display:inline' value='0'  oninput='return validateCheckbox_selection3();'>
+                      <input type='number' name='fri_paid' id='fri_paid' step='any' class='form-control input-sm' style=' width:150px;display:inline' value='0'  oninput='return validateCheckbox_selection3();'>
                       <?php 
                     }   
              ?>

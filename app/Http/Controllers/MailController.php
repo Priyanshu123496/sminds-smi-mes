@@ -1128,7 +1128,7 @@ class MailController extends Controller
     $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , SUM(`net_wt`) AS quantity FROM `bun_data` 
                         LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
                         LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
-                        WHERE net_wt > 0 AND work_orders.inv_no <= 0 AND sales_orders.id = '".$soid."' 
+                        WHERE  work_orders.inv_no <= 0 AND sales_orders.id = '".$soid."' 
                         GROUP BY SOID
                         ORDER BY SOID";
 
@@ -1153,7 +1153,7 @@ class MailController extends Controller
     $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , SUM(`net_wt`) AS quantity FROM `bun_data` 
                         LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
                         LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
-                        WHERE net_wt > 0 AND work_orders.inv_no <= 0 AND sales_orders.name = '". $party_name."' 
+                        WHERE sales_orders.SO_status = 'pending'  AND work_orders.inv_no <= 0 AND sales_orders.name = '". $party_name."' 
                         GROUP BY SOID
                         ORDER BY SOID";
 
@@ -1204,14 +1204,24 @@ class MailController extends Controller
       // code...
       $sub_type[]=$access_pages[$key]->sub_type;
     }
-      $sundry=DB::table('sundry_debtors')
-             ->orderby('party_name','asc')
-             ->get();
-       $p_no=DB::table('proforma')
+      
+      // $sundry=DB::table('sundry_debtors')
+      //        ->orderby('party_name','asc')
+      //        ->get();
+
+      $sundry=DB::table('sales_orders')
+            ->where('SO_status', 'pending')
+            ->groupby('name')
+            ->orderby('name','asc')
+            ->get();
+
+       $p_no = DB::table('proforma')
                ->orderby('id','desc')
                ->take(1)
-               ->pluck('id');
-       $p_no = $p_no[0]+1;//proforma number
+               ->pluck('id'); 
+       $p_no = $p_no[0]+1;  //proforma number
+
+
        $compo = DB::table('compositions')
                ->get();
        $size_list = DB::table('size_lists')
@@ -1246,9 +1256,7 @@ class MailController extends Controller
             $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
           }
 
-            //echo $request->so_cmb1;
-            //dd($request);
-
+            
             $main = $request->submit;
             $p_name = $request->company;
 
@@ -1269,10 +1277,18 @@ class MailController extends Controller
             $t_soid[] = $request->$test4;
 
             //08-06-2023
-            $paid_type_data = DB::table('sales_orders')
+            if($request->so_cmb1 !='')
+            {
+              $paid_type_data = DB::table('sales_orders')
                               ->where('id', $request->so_cmb1)
                               ->get();
-            $paid_type = $paid_type_data[0]->paid; 
+              $paid_type = $paid_type_data[0]->paid;
+            }
+            else
+            {
+              $paid_type = '';
+            }
+             
 
             $sun_data = DB::table('sundry_debtors')
                       ->where('party_name',$p_name)
@@ -1285,14 +1301,713 @@ class MailController extends Controller
             $pin = $sun_data[0]->pincode;
             $email = $sun_data[0]->email_id;
             $codeg = substr($gstp,0,2);
-            $paid = 500;  
+            //$paid = 500;  
 
-            //Commented by Anjali omkar : View button functionality is added in Send button now
-            //if($main=="view")
+            
+            if($main=="view")
+              {
+                $p_no = DB::table('proforma')
+               ->orderby('id','desc')
+               ->take(1)
+               ->pluck('id'); 
+                $p_no = $p_no[0]+1;  //proforma number
 
+                error_reporting(0);
+                $i=1;
+                while(1)
+                {
+
+                  $test="modelcode";
+                  $test.= $i;
+                  $ncompo[] = $request->$test;
+
+                  $test1="size";
+                  $test1.= $i;
+                  $nsize[] = $request->$test1;
+
+                  $test2="qty";
+                  $test2.= $i;
+                  $t_qty[] = $request->$test2;
+
+                  $test3="rate";
+                  $test3.= $i;
+                  $t_rate[] = $request->$test3;
+                  
+                  //Added by Anjali Omkar : submit sales order id in proforma table
+                  $test4="so_cmb";
+                  $test4.= $i;
+                  $t_soid[] = $request->$test4;
+
+                  if($ncompo[$i] == "")
+                    break;
+                  $i++;
+                }
+
+                $flag = count($ncompo) - 1;
+                $dcompo="";
+                $dsize="";
+                $dqty="";
+                $drate="";
+                $dsoid = '';
+                for($i=1;$i<$flag;$i++)
+                {
+                  $dsoid.=$t_soid[$i];
+                  $dcompo.=$ncompo[$i];
+                  $dsize.=$nsize[$i];
+                  $dqty.=$t_qty[$i];
+                  $drate.=$t_rate[$i];
+                  $sub = ($t_qty[$i] * $t_rate[$i]);
+                  $final = $final + $sub;                   
+                  
+                   //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
+                   if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+                   {
+                     $final = $final + $paid;
+                   }
+                   else
+                   {
+                     $final = $final ;
+                   }
+                  $f_total = $f_total + $final;                 
+
+
+                  if($i+1 < $flag)
+                  {
+                    $dsoid.=" & ";
+                    $dcompo.=" & ";
+                    $dsize.=" & ";
+                    $dqty.=" & ";
+                    $drate.=" & ";
+                  }
+
+                  if($nsize[$i] > 12)
+                  {
+                    $nsize[$i].= " TH";
+                  }
+
+                  else
+                  {
+                    $nsize[$i].= " MM";
+                  }
+                  
+                }
+
+
+                if($codeg == '24')
+                {
+                    $pers = round(($final * 9) / 100);
+                    $perc = round(($final * 9) / 100);
+                    $peri = 0;
+                    $total=$final+$pers+$perc+$peri;
+
+                }
+                else
+                {
+                 $pers = 0;
+                $perc = 0 ;
+                $peri = round(($final * 18) / 100);
+                  $total=$final+$pers+$perc+$peri;
+                }
+
+              
+                //pdf generate for proforma
+                /* $proforma_data = DB::table('proforma')
+                            ->where('id',$p_no)
+                            ->get(); 
+                $timestamp = $proforma_data[0]->time; */
+
+                $timestamp =  date("Y-m-d h:i:s");
+                $Size1 = explode(" & ", $dsize);
+                $Composition1 = explode(" & ", $dcompo);
+                $Rate1 = explode(" & ", $drate);
+                $quantity1 = explode(" & ", $dqty);
+                $date = date('d-m-Y', strtotime($timestamp));
+                $profo_inv = "<table width='100%' align='center'><tr><td><center><b><br><br>Proforma Invoice</b></center></td></tr></table>";
+
+                $profo_inv .= "
+                <table  width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;'>
+                <tr>
+                <td valign='top' width='50%' rowspan='3' style='border:1px solid black;'><b>Super Metal Industries</b><br>
+                B-114/115, Akshar Industrial Park,<br>
+                Vasna Charcharvadi, Sarkhej-Bavla Rd,<br>
+                opp. Zydus Cadila, Ahmedabad, Gujarat - 382213<br>
+                Phone1 :(+91)9979447790 <br>Phone2 : (+91)8866902281<br>
+                GSTIN/UIN: 24ADZFS2704B1Z4<br>
+                E-Mail: info@supermetalind.com</td>";
+
+                $profo_inv.= "<td  valign='top' style='border:1px solid black;'>Proforma No.<br><b>".$p_no."</b></td>";
+                $profo_inv.="<td height='10' valign='top' style='border:1px solid black;'>Dated<br><b>".$date."</b></td>
+                </tr>
+                <tr>
+                <td  width='25%' style='border:1px solid black;'>Delivery Note<br>&nbsp;</td>
+                <td valign='top' style='border:1px solid black;'>Terms of Payment<br>&nbsp;</td>
+                </tr>
+                <tr>
+                <td valign='top' style='border:1px solid black;'>Supplier's Ref<br><b>".$p_no."</b></td>";
+                $profo_inv.= "<td valign='top' style='border:1px solid black;'>Other Reference(s)<br>&nbsp;</td>";
+                $profo_inv.=	"
+                </tr>
+                <tr>
+                <td width='52%' rowspan='3' style='border:1px solid black;' valign='top'><font style='font-size: 7pt;'>Consignee</font><br>
+                <b>{$sun_data[0]->party_name }</b><br>
+                {$sun_data[0]->Address}<br>
+                {$sun_data[0]->city},{$sun_data[0]->state} - {$sun_data[0]->pincode}, India<br>
+                State Name :{$sun_data[0]->state}, Code : ".substr($gst_no,0,2)."<br>GSTIN/UIN/PAN: {$sun_data[0]->GST}
+                </td>";
+                if($sun_data[0]->country !='India')
+                {
+                  $profo_inv.="<td valign='top' style='border:1px solid black;'><b>Loading point</b><br>Vasna Charcharvadi,Ahmedabad,Gujarat,India</td>
+                              <td valign='top' style='border:1px solid black;'><b>Place of Supply</b><br>$request->place</td>
+                              </tr>
+                              <tr>
+                              <td valign='top' style='border:1px solid black;'><b>Other References</b><br>LCS=$request->lcs</td>
+                              <td valign='top' style='border:1px solid black;'><b>Country Origin</b><br>India</td>
+                              </tr>";
+                }
+                else
+                {
+                  $profo_inv.=	"<td valign='top' style='border:1px solid black;'>Buyer's Order No.<br>&nbsp;</td>";
+                  $profo_inv.="<td valign='top' style='border:1px solid black;'>Dated<br>&nbsp;</td>";
+                  $profo_inv.="</tr>
+                  <tr>
+                  <td valign='top' style='border:1px solid black;'>Dispatch Document No.<br>&nbsp;</td>
+                  <td valign='top' style='border:1px solid black;'>Delivery Note Date.<br>&nbsp;</td>
+                  </tr>";
+                }
+                $profo_inv.="<tr>
+                <td valign='top' style='border:1px solid black;font-size=5;'>Dispatched Through<br><b><font style='font-size: 7pt;'>".$transport."</font></b></td>
+                <td valign='top' style='border:1px solid black;'>Booking<br><b>".$booking."</b></td>
+                </tr>
+                <tr>
+                <td width='52%' rowspan='3' style='border:1px solid black;' valign='top'><font style='font-size: 7pt;'>Buyer(If other than consiignee)</font><br>
+                <b>{$sun_data[0]->party_name }</b><br>
+                {$sun_data[0]->Address}<br>
+                {$sun_data[0]->city},{$sun_data[0]->state} - {$sun_data[0]->pincode}, India<br>
+                State Name :{$sun_data[0]->state}, Code : ".substr($gst_no,0,2)."<br>GSTIN/UIN/PAN: {$sun_data[0]->GST}
+                </td>";
+                $profo_inv.="<td valign='top' style='border:1px solid black;'>Bill of Lading/LR-RR No.<br><b></b></td>";
+                $profo_inv.="<td valign='top' style='border:1px solid black;'>Motor Vehicle No.<br><b>".$veh_no."</b></td>
+                </tr>
+                <tr>";
+                if($sun_data[0]->country =='India')
+                {
+                $profo_inv.="<td valign='top' rowspan='2' colspan='2' >Terms Of Delivery<br><b></b></td>";
+                }
+                else
+                {
+                $profo_inv.="<td valign='top' rowspan='2' colspan='2' >Terms of Delivery:<b>100% Advance Payment Against Proforma Invoice<br>Expected Delivery Date:".date('d-m-Y',strtotime($proforma_data[0]->ddate))."</b></td>";
+                }
+                $profo_inv.="</tr>
+                <tr>
+                </tr>
+                </table>";
+                $profo_inv.= "
+              <table width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;'>
+              <tr>
+              <td  valign='top' style='border:1px solid black;'><center>SI<br>No</center></td>
+              <td  valign='top' style='border:1px solid black;'><center>No. & Kind<br>of Pkgs.</center></td>
+              <td  valign='top' style='border:1px solid black;'><center>Description of Goods</center></td>
+              <td valign='top' style='border:1px solid black;'><center>HSN/<br>SAC</center></td>
+              <td  valign='top' style='border:1px solid black;'><center>Quantity</center></td>
+              <td valign='top' style='border:1px solid black;'><center>Rate</center></td>
+              <td  valign='top' style='border:1px solid black;'><center>per</center></td>
+              <td valign='top' style='border:1px solid black;'><center>Amount</center></td>
+              </tr>
+              </table>
+              <table width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;'>";
+              $tt=0;
+              $profo_inv.= "<tr >";
+              $t1 = "<td width='27' height='200px' style='border:1px ridge black;' valign='top'><center>";
+              $t2 = "<td width='81' style='border:1px ridge white;' valign='top'><center>";
+              $t3 = "<td width='147' style='border:1px solid black;' valign='top'><b>";
+              $t4 = "<td  width='51' style='border:1px solid black;' valign='top'>";
+              $t5 = "<td width='76' style='border:1px solid black;' valign='top'><b>";
+              $t6 = "<td width='41' style='border:1px solid black;' valign='top' align='right'>";
+              $t7 = "<td width='29.5' style='border:1px solid black;' valign='top' align='center'>";
+              $t8 = "<td style='border:1px solid black;' align='right' valign='top'><b>";
+              $final = 0;
+              $t_qty = 0;
+              $f_total = 0;
+              for($i=0; $i<count($Composition1);$i++)
+              {
+                //$m++;
+                if(strpos($Composition1[$i], 'CuZn') !== false) // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) starts here
+                {
+                  //$pro = "Brass Wire";
+                  //$pro_code= "740821";
+                  if (strpos($Size1[$i], 'X' ) !== false && strpos($Composition1[$i], 'CuZn') !== false)
+                    {
+                      $Composition1[$i] = 'Brass strip';
+                      $pro[$i]          = 'Brass strip';
+                      $pro_code     = "740921";
+                    }
+                  if (strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'CuZn') !== false)
+                    {
+                      $Composition1[$i] = 'Brass wire';
+                      $pro[$i]          = "Brass Wire";
+                      $pro_code     = "740821";
+                    }
+                }
+                elseif(strpos($Composition1[$i], 'CuSn') !== false)
+                {
+                  //$pro = "Tin Bronze Wire";
+                  //$pro_code= "740829";
+                  if(strpos($Size1[$i], 'X') !== false && strpos($Composition1, 'CuSn') !== false)
+                  {
+                    $Composition1[$i] = 'Tin Bronze strip';
+                    $pro[$i] = 'Tin Bronze strip';
+                    $pro_code= "740829";
+                  }
+                  if(strpos($Size1[$i], 'X') == false && strpos($Composition1, 'CuSn') !== false)
+                  {
+                    $Composition1[$i] = 'Tin Bronze wire';
+                    $pro[$i]= "Tin Bronze Wire";
+                    $pro_code= "740829";
+                  }
+
+                }
+
+                elseif(strpos($Composition1[$i], 'CuSi1') !== false)
+                {
+                  //$pro = "Silicon Bronze Wire";
+                  //$pro_code= "740829";
+                  if(strpos($Size1[$i], 'X') !== false && strpos($Composition1[$i], 'CuSi1') !== false)
+                  {
+                    $Composition1[$i] = 'Silicon Bronze strip';
+                    $pro[$i] = 'Silicon Bronze strip';
+                    $pro_code= "740829";
+                  }
+                  if(strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'CuSi1') !== false)
+                  {
+                    $Composition1[$i] = 'Silicon Bronze wire';
+                    $pro[$i] = "Silicon Bronze Wire";
+                    $pro_code= "740829";
+                  }
+                }
+                elseif(strpos($Composition1[$i], 'Cu') !== false)
+                {
+                  //$pro = "Copper Wire";
+                  //$pro_code= "740819";
+                  if(strpos($Size1[$i], 'X') !== false && strpos($Composition1[$i], 'Cu') !== false)
+                  {
+                    $Composition1[$i] = 'Copper strip';
+                    $pro[$i] = 'Copper strip';
+                    $pro_code= "740819";
+                  }
+                  if(strpos($Size1[$i], 'X') == false && strpos($Composition1[$i], 'Cu') !== false)
+                  {
+                    $Composition1[$i] = 'Copper wire';
+                    $pro[$i] = "Copper Wire";
+                    $pro_code= "740819";
+                  } // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) ends here
+                }
+                else // added by Anjali Omkar
+                {
+                  if(strpos($Size1[$i], 'X') !== false)
+                     {
+                      $Composition1[$i] = $Composition1[$i]." strip";
+                      $pro[$i] = $Composition1[$i];
+                      $pro_code= "22"; //temp dummy val
+                     }
+                     if(strpos($Size1[$i], 'X') == false)
+                     {
+                      $Composition1[$i] = $Composition1[$i]." Wire";
+                      $pro[$i] = $Composition1[$i];
+                      $pro_code= "22"; //temp dummy vals
+                     }
+                }
+                if($Size1[$i] > 12)
+                  {
+                    $Size1[$i].= " TH";
+                  }
+
+                  else
+                  {
+                    $Size1[$i].= " MM";
+                  }
+
+                  $final_procode.=$pro_code[$i].',';
+
+                  $j = $i+1;
+                  $t1.= $j."<br><br>";
+                  $t2.= "-<br><br>";
+                  $t3.= $pro[$i]." </b><br>&nbsp;&nbsp;&nbsp;".$Composition1[$i]." ".$Size1[$i]."<br><b>";
+                  $t4.= $pro_code."<br><br>";
+                  $t5.= $quantity1[$i]." Kgs<br><br>";
+                  $t6.= $Rate1[$i].".00<br><br>";
+                  $t7.= "Kgs<br><br>";
+                  $sub = round($quantity1[$i] * $Rate1[$i]);
+                  $t8.= $sub.".00<br><br>";
+                  $tt++;
+                  $final = $final + $sub;
+                 
+                  //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
+                  if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+                  {
+                    $final = $final + $paid;
+                  }
+                  else
+                  {
+                    $final = $final ;
+                  }
+                  
+                  $f_total = $f_total + $final;
+                  $t_qty = $t_qty + $quantity1[$i];
+                  $f_total = $f_total + $final;
+
+
+              }
+              if($tt > 1)
+              {
+                $t1.= "</center>";
+                $t2.= "</center>";
+                $t3.= "";
+                $t4.= "";
+                $t5.= "</b>";
+                $t6.= "";
+                $t7.= "";
+                $t8.= "</b>";
+              }
+              else
+              {
+                $t1.= "</center>";
+                $t2.= "</center>";
+                $t3.= "";
+                $t4.= "";
+                $t5.= "</b>";
+                $t6.= "";
+                $t7.= "";
+                $t8.= "</b><br>";
+              }
+              $final_d1 = (new invoiceController)->moneyFormatIndia($final);
+              if($tt > 1)
+              {
+                //$profo_inv.= "<tr>";
+                $t1.= "<br>&nbsp;";
+                $t2.= "<br>&nbsp;";
+                $t3.= "<br>&nbsp;";
+                $t4.= "<br>&nbsp;";
+                $t5.= "<br>&nbsp;";
+                $t6.= "<br>&nbsp;";
+                $t7.= "<br>&nbsp;";
+                $t8.= "_______________<br><font align='right'>".$final_d1.".00<br>";
+                //$profo_inv.= "</tr>";
+              }
+              else
+              {
+                //$profo_inv.= "<tr>";
+                $t1.= "";
+                $t2.= "";
+                $t3.= "";
+                $t4.= "";
+                $t5.= "";
+                $t6.= "";
+                $t7.= "";
+                $t8.= "";
+                //$profo_inv.= "</tr>";
+              }
+              unset($gst);
+              unset($gname);
+            
+              if($paid > 0)
+                {
+                  if($paid_type != 'Paid_Inclusive')
+                     {       
+                       $t1.= "";
+                       $t2.= "";
+                       $t3.= "<br><b><i>S Freight Outward aa</i></b>";
+                       $t4.= "";
+                       $t5.= "";
+                       $t6.= "";
+                       $t7.= "";
+                       $t8.= "<b>".$paid.".00<b><br>"; 
+                    }
+                }
+              
+              //$code=24;
+              if($codeg == '24')
+              {
+                $rate_g = "9%";
+                $tax1 = (9 * $final) / 100;
+                $tax1= round($tax1);
+                $rate_T = $tax1 + $tax1;
+                $f_total = $final + $rate_T;
+                $tax1 = (new invoiceController)->moneyFormatIndia($tax1);
+                $rate_T = (new invoiceController)->moneyFormatIndia($rate_T);
+                $gst = array($tax1,$tax1);
+                $gname = array("SGST","CGST");
+                $tax = array("Central Tax","State Tax");
+
+              }
+              else
+              {
+                $rate_g = "18%";
+                $tax1 = (18 * $final) / 100;
+                $tax1= round($tax1);
+                $rate_T = $tax1;
+                $f_total = $final + $rate_T;
+                $tax1 = (new invoiceController)->moneyFormatIndia($tax1);
+                $rate_T = (new invoiceController)->moneyFormatIndia($rate_T);
+                $gst = array($tax1);
+                $gname = array("IGST");
+                $tax = array("Integrated Tax");
+
+              }
+              $space_t = "";
+              for($i=0; $i<75;$i++)
+              {
+                $space_t.= "&nbsp;";
+              }
+              $i=0;
+              $t3.="<br>";
+              if($sun_data[0]->country =='India')
+              {
+                    for($t=0;$t<count($gst);$t++)
+                    {
+                    //$test_inv.= "<tr>";
+                    $t1.= "<br>";
+                    $t2.= "<br>";
+                    $t3.= "<b><i>".$gname[$t]."</i></b><br>";
+                    $t4.= "<br>";
+                    $t5.= "<br>";
+                    $t6.= "<br>";
+                    $t7.= "<br>";
+                    $t8.= "<b>".$gst[$t].".00</b><br>";
+                   }
+              //$test_inv.= "</tr>";
+              }
+
+              //$profo_inv.= "<tr>";
+              $t1.= "<br>";
+              $t2.= "<br>";
+              $t3.= "<br>";
+              $t4.= "<br>";
+              $t5.= "<br>";
+              $t6.= "<br>";
+              $t7.= "<br>";
+              $t8.= "<br>";
+              $t1.= "</td>";
+              $t2.= "</td>";
+              $t3.= "</td>";
+              $t4.= "</td>";
+              $t5.= "</td>";
+              $t6.= "</td>";
+              $t7.= "</td>";
+              $t8.= "</td>";
+              $profo_inv.= $t1;
+              $profo_inv.= $t2;
+              $profo_inv.= $t3;
+              $profo_inv.= $t4;
+              $profo_inv.= $t5;
+              $profo_inv.= $t6;
+              $profo_inv.= $t7;
+              $profo_inv.= $t8;
+              $profo_inv.= "</tr>";
+              //$profo_inv.= "</tr>";
+              $profo_inv.= "</table>";
+              $profo_inv.= "<table width='100%' style='font-size: 9pt; border:1px solid black;border-collapse:collapse;' width='100%'>";
+              $profo_inv.="<tr>";
+              $profo_inv.= "<td style='border:1px solid black;' width='5.5%'></td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='15%'></td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='28%' align='right' valign='top'>Total</td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='9.5%' ></td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='14.5%'><center><b>".$t_qty."Kgs</b></center></td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='8%'></td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='6%'></td>";
+              if($sun_data[0]->country != 'India')
+              {
+                  $profo_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final.".00</b></td>";
+              }
+              else
+              {
+                $profo_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$f_total.".00</b></td>";
+
+              }
+              $profo_inv.="</tr>";
+              $profo_inv.="<tr>";
+              $profo_inv.= "<td colspan='8' size=8>Amount Chargeable (in Words)".$space_t."".$space_t."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E & O.E</td>";
+              $profo_inv.="</tr>";
+              if($sun_data[0]->country != 'India')
+              {
+                $f_total1 = $final;
+              }
+              else
+              {
+                $f_total1 = $f_total;
+              }
+              //$a="2,123";
+              $b = str_replace( ',', '', $f_total1 );
+
+              if( is_numeric( $b ) ) {
+              $f_total1 = $b;
+              }
+              //echo $a;
+              $word_total = (new invoiceController)->word_nu($f_total1);
+              $profo_inv.="<tr>";
+              $profo_inv.= "<td colspan='8'><b>INR ".$word_total." Only</b></td>";
+              $profo_inv.="</tr>";
+              $profo_inv.= "</table>";
+              //tax section
+              $profo_inv.= "<table style='font-size: 8pt; border:1px solid black;border-collapse:collapse;' width='100%'>";
+              $profo_inv.="<tr>";
+              $profo_inv.= "<td width='241.5' style='border:1px solid black;' rowspan='2' align='center' valign='top'> HSN/SAC</td>";
+              $profo_inv.= "<td width='75' style='border:1px solid black;' align='center' valign='top' rowspan='2'>Taxable<br>Value</td>";
+              foreach($tax AS $t1key => $t1value)
+              {
+                  $profo_inv.= "<td style='border:1px solid black;' align='center' valign='top' colspan='2'>".$t1value."</td>";
+              }
+              $profo_inv.= "<td style='border:1px solid black;' align='center' valign='top' rowspan='2'>Total<br>Tax Amount</td>";
+              $profo_inv.="</tr>";
+              $profo_inv.="<tr>";
+              foreach($tax AS $t1key => $t1value)
+              {
+              $profo_inv.= "<td style='border:1px solid black;' align='center' valign='top'>Rate</td>";
+              $profo_inv.= "<td style='border:1px solid black;' align='center' valign='top'>Amount</td>";
+              }
+              $profo_inv.="</tr>";
+              $profo_inv.="<tr>";
+              $profo_inv.= "<td style='border:1px solid black;' align='right' valign='top'>".$final_procode."</td>";
+              $profo_inv.= "<td style='border:1px solid black;' align='right'>".$final_d1.".00</td>";
+              foreach($gst AS $t1key => $t1value)
+              {
+                if($sun_data[0]->country =='India')
+                {
+                  $profo_inv.= "<td style='border:1px solid black;' align='right'>".$rate_g."</td>";
+                  $profo_inv.= "<td style='border:1px solid black;' align='right'>".$t1value.".00</td>";
+                }
+                else
+                {
+                  $profo_inv.= "<td style='border:1px solid black;' align='right'>0%</td>";
+                  $profo_inv.= "<td style='border:1px solid black;' align='right'>00</td>";
+                }
+              }
+              if($sun_data[0]->country =='India')
+              {
+                $profo_inv.= "<td style='border:1px solid black;' align='right'>".$rate_T.".00</td>";
+              }
+              else
+              {
+                $profo_inv.= "<td style='border:1px solid black;' align='right'>00</td>";
+              }
+              $profo_inv.="</tr>";
+              $profo_inv.="<tr>";
+              $profo_inv.= "<td style='border:1px solid black;' valign='top' align='right'><b>Total</b></td>";
+              $profo_inv.= "<td style='border:1px solid black;' align='right'><b>".$final_d1.".00</b></td>";
+
+              foreach($gst AS $t1key => $t1value)
+              {
+
+              $profo_inv.= "<td style='border:1px solid black;' align='right'></td>";
+                  if($sun_data[0]->country =='India')
+                  {
+                   $profo_inv.= "<td style='border:1px solid black;' align='right'><b>".$t1value.".00</b></td>";
+                  }
+                  else
+                  {
+                    $profo_inv.= "<td style='border:1px solid black;' align='right'><b>00</b></td>";
+                  }
+              }
+              if($sun_data[0]->country =='India')
+              {
+                $profo_inv.= "<td style='border:1px solid black;' align='right'><b>".$rate_T.".00</b></td>";
+              }
+              else
+              {
+                $profo_inv.= "<td style='border:1px solid black;' align='right'><b>00</b></td>";
+              }
+              $profo_inv.="</tr>";
+              $profo_inv.= "</table>";
+
+              $t_space = $space_t;
+              $t_space.= "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+              $f_space="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+
+
+              $f_space1="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+              $tax_word = $rate_T;
+              //$a="2,123";
+              $b = str_replace( ',', '', $tax_word );
+
+              if( is_numeric( $b ) ) {
+              $tax_word = $b;
+              }
+              //echo $a;
+              $word_tax = (new invoiceController)->word_nu($tax_word);
+              $profo_inv.= "<table  style='font-size: 8pt; border:1px solid black;border-collapse:collapse;' width='100%'>";
+              $profo_inv.= "<tr>";
+              if($sun_data[0]->country =='India')
+              {
+                $profo_inv.= "<td colspan='2'>Tax Amount (in words) : <b>INR ".$word_tax." Only</b>&nbsp;</td>";
+              }
+              else
+              {
+                $profo_inv.= "<td colspan='2'>Tax Amount (in words) : <b>INR ZERO Only</b>&nbsp;</td>";
+              }
+              $profo_inv.= "</tr>";
+              $profo_inv.= "<tr>";
+              $profo_inv.= "<td colspan='2'>".$t_space."Company's Bank Details</td>";
+              $profo_inv.= "</tr>";
+              $profo_inv.= "<tr>";
+              $profo_inv.= "<td colspan='2'>".$t_space."Bank Name".$f_space.": &nbsp;&nbsp;<b>HDFC BANK LTD</b></td>";
+              $profo_inv.= "</tr>";
+              $profo_inv.= "<tr>";
+              $profo_inv.= "<td colspan='2'>".$t_space."A/c No.".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<b>50200043607180</b></td>";
+              $profo_inv.= "</tr>";
+              $profo_inv.= "<tr>";
+              $profo_inv.= "<td colspan='2'>Company's PAN ".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;:<b>&nbsp;&nbsp;ADZFS2704B</b>".$f_space."".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Branch & IFS Code&nbsp;&nbsp;:&nbsp;&nbsp;<b>NARODA & HDFC0000958</b></td>";
+              $profo_inv.= "</tr>";
+              $profo_inv.= "<tr>";
+              $profo_inv.= "<td><u>Declaration</u><br>We declare that this invoice shows the actual price of the goods<br>described and that all particulars are true and correct.</td>";
+              $profo_inv.= "<td style='border:1px solid black;' width='325' align='right'><b>for Super Metal Industries</b><br>Authorised Signatory</td>";
+              $profo_inv.= "</tr>";
+              $profo_inv.= "</table>";
+              $profo_inv.= "<table style='font-size: 7pt;' width='100%'>";
+              $profo_inv.= "<tr>";
+              $profo_inv.= "<td align='center'>SUBJECT TO AHMEDABAD JURISDICTION<br><br>This is Computer Generated Invoice</td>";
+              $profo_inv.= "</tr>";
+              $profo_inv.= "</table>";
+              $m = new Merger();//new class of merger for merging multiple pdf
+              $view = view('DispatchMail.profo')->with(compact('profo_inv'));//data pass to view for invoice and tc
+              $html .= $view->render();
+              $pdf = PDF::loadHTML($html);
+              $sheet = $pdf->setPaper('c','A4','','','19.5','14');
+              $m->addRaw($pdf->stream());
+             
+              ob_start();
+              ob_clean();
+              $public_path = public_path();
+              $filepath    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$p_no.'.pdf';
+
+              file_put_contents($filepath , $m->merge());
+
+              //open pdf
+              $content = file_get_contents($filepath);
+             
+              return Response::make($content, 200, array('content-type'=>'application/pdf'));
+          
+              }
+
+
+
+              //Send code starts here
+            //===============================================================================================================================  
             if($main == 'send')
             {
               error_reporting(0);
+
+              if($request->so_cmb1 !='')
+                  {
+                    $paid_type_data = DB::table('sales_orders')
+                                    ->where('id', $request->so_cmb1)
+                                    ->get();
+                    $paid_type = $paid_type_data[0]->paid;
+                  }
+                  else
+                  {
+                    $paid_type = '';
+                  }
+
+                  
                   $i=1;
                   while(1)
                   {
