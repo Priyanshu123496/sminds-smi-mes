@@ -75,7 +75,7 @@ label {
 
                             foreach ($sundry as $key => $value)
                             {
-                              echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
+                              echo "<option value='".$sundry[$key]->name."' >".$sundry[$key]->name."</option>";
                             }
 
                             ?>
@@ -137,7 +137,7 @@ label {
               					  <label class="col-md-4 control-label"></label>
               					  <div class="col-md-12">
                           <!-- Anjali Omkar : 06-06-2023 : SMI-189 : Use of only send button is done now and view button functinality is merged with it -->
-              						<!-- <button type="submit" class="btn btn-warning" name="submit" value="view" onclick="return validateProforma();" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button> -->
+              						<button type="submit" class="btn btn-warning" name="submit" value="view" onclick="return validateProforma();" style='font-size:16px'>View<span class="glyphicon glyphicon-send"></span></button>
               						<button type="submit" class="btn btn-warning" name="submit" value="send" onclick="return validateProforma();" style='font-size:16px'>Send<span class="glyphicon glyphicon-send"></span></button>
               					  </div>
               	</div>
@@ -213,7 +213,7 @@ label {
                                   xmlhttp.onreadystatechange=function() {
                                     if (this.readyState==4 && this.status==200) {
                                      
-                                      if(this.responseText != '0')
+                                     // if(this.responseText != '0')
                                       {
                                         //insert row starts
                                         var temp = this.responseText;
@@ -290,13 +290,13 @@ label {
                                         //insert row ends
                                           
                                       }
-                                      else
+                                      /* else
                                       {
                                         document.getElementById('company1').value = '';
                                         document.getElementById('company1').focus();
                                         alert('No pending Sales order for this Party! Please select another party');
                                         return false;
-                                      }
+                                      } */
                                     
                                     }
                                   }
@@ -494,14 +494,7 @@ var company = document.getElementById('company1').value;
                             var x   = document.getElementById("myTable").rows[i].cells  ;
                             var row = $(x).closest('tr');
                             //1   
-                            if(row.find('.so').val() == '') //anjali Omkar : 06-06-2023 : SMI-189 : validate sales order details 
-                            {
-                              alert('Please Select sales order');
-                              $(row.find('.so')).focus();
-                              flag = flag + 1;
-                              return false;
-                            }                         
-                            else if(row.find('.modelcode').val() == '')
+                            if(row.find('.modelcode').val() == '')
                             {
                               alert('Please Select Composition');
                               $(row.find('.modelcode')).focus();
@@ -593,7 +586,7 @@ var company = document.getElementById('company1').value;
                 var company_flag = 0;
                 for(var i=0; i < companyarray.length; i++)
                 {
-                  if(companyarray[i].party_name == company)
+                  if(companyarray[i].name == company)
                   {
                     company_flag = 1;
                     $("#myTable > tbody").empty();
