@@ -28,17 +28,17 @@ background-color: BC8F8F;
 </div>
 
 <div>
-<a  href="{{ url ('/work_order/bun_trans') }}"><b> Bundle Transfer </b></a>	
+<a  href="{{ url ('/work_order/bun_trans') }}"><b> Bundle Transfer </b></a>
 </div>
 
 <div>
-<a  href="{{ url ('/uts') }}"><b> Uts Testing Entry </b></a>	
+<a  href="{{ url ('/uts') }}"><b> Uts Testing Entry </b></a>
 </div>
 
 <div>
      <a  href="{{ route('logout') }}"  onclick="event.preventDefault();
        document.getElementById('logout-form').submit();">
-      <b> {{ __('Logout') }} </b></a>	
+      <b> {{ __('Logout') }} </b></a>
 </div>
 
 <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
@@ -48,11 +48,7 @@ background-color: BC8F8F;
 </div>
 
 
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<body>
-	  
 <br>
 
 <center><h2>UTS Testing Entry</h2></center>
@@ -64,7 +60,7 @@ background-color: BC8F8F;
 <div class="modal-body" style='width:50%;float:left'>
 
 		<div class="form-group row ">
-				<label class="col-form-label col-md-2" style='font-size:24px'>WO No.</label> 
+				<label class="col-form-label col-md-2" style='font-size:24px'>WO No.</label>
 				<div class="col-md-3">
 						<select name="w_id" style="width:130px; height:50px;font-size:24px" onchange="showUser(this);" required >
 						<option value="no">Select WO</option>
@@ -73,62 +69,62 @@ background-color: BC8F8F;
 								@endforeach
 						</select>
 				</div>
-			
+
 
 		</div>
 
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Bundle No.</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Bundle No.</label>
 				<div class="col-md-3">
 				<input type="number" step="0.01" name="bundle_no" style="width:130px; height:50px; font-size:24;" autocomplete="off" required>
 				</div>
-			
+
 		</div>
 
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Wire Size</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Wire Size</label>
 				<div class="col-md-3">
 				<input type="number" step="0.01" name="f_size" style="width:130px; height:50px; font-size:24;" autocomplete="off" required>
 				</div>
-			
+
 		</div>
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Get Values</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Get Values</label>
 				<div class="col-md-3">
-				<button type="button" name="read_uts" style="font-size:24; height:50px;" id="read_uts" onclick="get_uts();">START</button>
+				<button type="button" name="read_uts" style="font-size:24; height:50px;" id="read_uts" onclick="get_uts(this.value);">START</button>
 				</div>
-			
+
 		</div>
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Max Load</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Max Load</label>
 				<div class="col-md-3">
 				<input type="number" step="0.01" name="m_load" style="width:130px; height:50px; font-size:24;" autocomplete="off" required>
 				</div>
 		</div>
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Max Elogation</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Max Elogation</label>
 				<div class="col-md-3">
 				<input type="number" step="0.01" name="m_elog" style="width:130px; height:50px; font-size:24;" autocomplete="off" required>
 				</div>
-			
+
 		</div>
 
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Break Load</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Break Load</label>
 				<div class="col-md-3">
 				<input type="number" step="0.01" name="b_load" style="width:130px; height:50px; font-size:24;" autocomplete="off" required> </td>
 				</div>
-			
+
 		</div>
 
 		<div class="form-group row ">
-		<label class="col-form-label col-md-2" style='font-size:24px'>Break Elogation</label> 
+		<label class="col-form-label col-md-2" style='font-size:24px'>Break Elogation</label>
 				<div class="col-md-3">
 				<input type="number" step="0.01" name="b_elog" style="width:130px; height:50px; font-size:24;" autocomplete="off" required></td>
 				</div>
@@ -141,7 +137,7 @@ background-color: BC8F8F;
 		</div>
         </div>
 
-	
+
 
 </div>
 
@@ -152,8 +148,8 @@ background-color: BC8F8F;
 
 
 
-</body>
-@endsection
+
+
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
@@ -181,30 +177,53 @@ background-color: BC8F8F;
   xmlhttp.open("GET", "uts/uts_detail?q=" + str.value,true);
   xmlhttp.send();
 }
-</script>
-<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
-<script type="text/javascript">
+
 function get_uts()
 {
 		//$.get('net_weight/pytn_wht', function(data)
 			//{
 //$(document).ready(function(){
   //      $('#read_uts').click(function(){
-					alert('Clicked');
-            $.get('uts/get_utsvalues', function(data) {
-		if(data==6 || data==7)
-		{
-			alert('Error');
-		}
-		else
-		{
-			uts = data.split("|");
-			$('[name=m_load]').val(uts[0]);
-			$('[name=m_elog]').val(uts[1]);
-			$('[name=b_load]').val(uts[2]);
-			$('[name=b_elog]').val(uts[3]);
-		}
-});
+				 alert('Clicked');
+    $.get('uts/get_utsvalues', function(data) {
+
+			//alert(data);
+
+				if(data ==6 || data ==7)
+				{
+					alert('Error');
+				}
+				else
+				{
+					uts = data.split("|");
+					$('[name=m_load]').val(uts[0]);
+					$('[name=m_elog]').val(uts[1]);
+					$('[name=b_load]').val(uts[2]);
+					$('[name=b_elog]').val(uts[3]);
+				}
+		});
 }
-//})
+
+// function get_uts(btn)
+// {
+//   var btn = 1;
+// 	//alert(btn);
+// 	if (window.XMLHttpRequest) {
+//         // code for IE7+, Firefox, Chrome, Opera, Safari
+//         xmlhttp=new XMLHttpRequest();
+//       }
+// 	else
+// 			{ // code for IE6, IE5
+//         xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+//       }
+// 			xmlhttp.onreadystatechange=function() {
+//          if (this.readyState==4 && this.status==200) {
+//            alert(this.responseText);
+//
+//          }
+//        }
+// 		       xmlhttp.open("GET", "uts/get_utsvalues" , true);
+// 		       xmlhttp.send();
+// }
+
 </script>

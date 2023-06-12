@@ -2556,8 +2556,8 @@ class ewaybillController extends Controller
 
                                       $r_tc.="</td></tr>";
                                       $r_tc.="</table>";
-                                      $r_tc.= "<br>";
-                                      $r_tc.="<table border='1' width='90%'>";
+                                      //$r_tc.= "<br>";
+                                      $r_tc.="<table border='1' width='90%' cellpadding='0' >";
                                       $r_tc.= "<tr>";
                                       $r_tc.= "<td style=bold><b>Sr No</b></td>";
                                       $r_tc.= "<td style=bold><b>Particulars</b></td>";
@@ -2641,7 +2641,7 @@ class ewaybillController extends Controller
                                          $r_tc.="</table>";
 
                                          //  print_r(count($chem_compo));
-                                      $r_tc.="<br><table border='1' width='90%'>";
+                                      $r_tc.="<table border='1' width='90%' style='margin-top:8px' cellpadding='0' >";
                                       $r_tc.= "<tr>";
                                       $r_tc.= "<td style=bold><b>B.<b></td>";
                                       $r_tc.= "<td style=bold><b>Mechanical Properties</b></td>";
@@ -2879,7 +2879,7 @@ class ewaybillController extends Controller
                   <?php
                                 //packing list data formatting
                                 $pack_hed1 = "";
-                                $pack_hed1 = "<table style='font-size: 10.5pt;' width='100%'>";
+                                $pack_hed1.= "<table style='font-size: 10.5pt;' width='100%'>";
 
                                 $pack_hed1.= "<tr>";
                                 $pack_hed1.= "<td>";
@@ -2933,8 +2933,8 @@ class ewaybillController extends Controller
                                       $sub_nw_total = 0; // sales order wise net_weight total
                                       $sub_gw_total = 0; //sales order wise gross_weight total
                                       ///$pack_hed1.= "<br>";
-                                      $pack_hed1.= "<br><div>";
-                                      $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%'>";
+                                      $pack_hed1.= "<div>";
+                                      $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%' cellspadding='0'>";
                                       $pack_hed1.="<tr>";
                                       $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>WO_NO</b></td>";
                                       $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>GRADE</b></td>";
@@ -2966,7 +2966,7 @@ class ewaybillController extends Controller
                                           $i++;
                                       }//end so_wo foreach
                                       $pack_hed1.= "<div>";
-                                      $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%'>";
+                                      $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%'  cellspadding='0'>";
                                       $pack_hed1.="<tr>";
                                       $pack_hed1.= "<td width='98' style='border:1px solid black;'valign='top' align='center'><b>".$combined_wo."</b></td>";
                                       $pack_hed1.= "<td width='95' style='border:1px solid black; 'valign='top' align='center' ><b>".$compo_so."</b></td>";
@@ -2976,7 +2976,7 @@ class ewaybillController extends Controller
                                       $pack_hed1.= "</table>";
                                       $pack_hed1.= "</div>";
                                       $pack_hed1.= "<div>";
-                                      $pack_hed1.= "<table style='font-size: 12pt; border:1px solid black;' width='100%'>";
+                                      $pack_hed1.= "<table style='font-size: 12pt; border:1px solid black;' width='100%'  cellspadding='0'>";
                                       $pack_hed1.="<tr>";
                                       $pack_hed1.= "<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>B.No</b></th>";
                                       $pack_hed1.= "<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>Actual<br>Size</b></th>";
@@ -3009,7 +3009,7 @@ class ewaybillController extends Controller
                                                         if(is_array($cvalue))
                                                         {
                                                               $pack_hed1.= "<div>";
-                                                              $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black; ' width='100%'>";
+                                                              $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black; ' width='100%' cellspadding='0'>";
                                                               $pack_hed1.="<tr>";
                                                               $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>&nbsp;&nbsp;&nbsp;".$bun_sno."&nbsp;&nbsp;</b></th>";
                                                               $bun_sno++;
@@ -3029,7 +3029,7 @@ class ewaybillController extends Controller
                                                         else
                                                         {
                                                               $pack_hed1.= "<div>";
-                                                              $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
+                                                              $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%' cellspadding='0'>";
                                                               $pack_hed1.="<tr>";
                                                               $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>&nbsp;&nbsp;&nbsp;".$bun_sno."&nbsp;&nbsp;</b></th>";
                                                               $bun_sno++;
@@ -3052,7 +3052,7 @@ class ewaybillController extends Controller
 
                                       }
                                       $pack_hed1.= "<div>";
-                                      $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
+                                      $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%' cellspadding='0'>";
                                       $pack_hed1.="<tr>";
                                       $pack_hed1.= "<th width='60px'  style='border:1px solid black;'rowspan='2' align='left' valign='top'><center>Total<br><b>".($bun_sno - 1) ."</b></center></th>";
                                       $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
@@ -3070,7 +3070,7 @@ class ewaybillController extends Controller
                                       $j++;
                             }
                             ///$pack_hed1.= "<br>";
-                            $pack_hed1.= "<br><table style='font-size: 11pt; border:1px solid black;' width='100%'>";
+                            $pack_hed1.= "<br><table style='font-size: 11pt; border:1px solid black;' width='100%' cellspadding='0'>";
                             $pack_hed1.="<tr>";
                             $pack_hed1.= "<th width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Final<br><center>$final_bun</center></b></td>";
                             $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";

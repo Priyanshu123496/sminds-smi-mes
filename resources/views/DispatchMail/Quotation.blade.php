@@ -36,9 +36,10 @@
 label {
    font-weight: normal;
    font-size: 13px;
-  
+
 }
 </style>
+
 
 <form method="post" action="{{url('/Quotation')}}" target="_blank" class="form-inline" name="form" enctype="multipart/form-data">
 
@@ -59,7 +60,7 @@ label {
                                     }
 
                             ?>
-                  </datalist>  
+                  </datalist>
    </center>
 
 
@@ -67,7 +68,7 @@ label {
 
 <br>
 
-      
+
 
 <div class="tableFixHead" style='padding:0px'>
 <table class='table table-bordered'  id="myTable" name='myTable'>
@@ -88,17 +89,17 @@ label {
 					<br><br>
           <center>
 					<div class="form-group">
-           
+
 					  <div class="col-md-12">
 						<button type="submit" class="btn btn-warning" name="submit" value="view" style='font-size:16px' onclick="return validateQuotation();" >View<span class="glyphicon glyphicon-send"></span></button>
 						<button type="submit" class="btn btn-warning" name="submit" value="send" style='font-size:16px' onclick="return validateQuotation();" >Send<span class="glyphicon glyphicon-send"></span></button>
 					  </div>
-           
+
 					</div>
           </center>
             </div>
-				
-				
+
+
 
 
 </form>
@@ -134,7 +135,7 @@ label {
                       {
                                 var x   = document.getElementById("myTable").rows[i].cells  ;
                                 var row = $(x).closest('tr');
-                                //1                            
+                                //1
                                 if(row.find('.modelcode').val() == '')
                                 {
                                   alert('Please Select Composition');
@@ -174,13 +175,13 @@ label {
                       {
                         return false;
                       }
-              
+
               }
-              
+
             }
 
    }
-   
+
     var size_array = <?php echo $size_list;?>;
     function insertRow()
     {
@@ -188,8 +189,8 @@ label {
        var index = document.getElementById("myTable").rows.length;
       var compo = <?php echo$compo; ?>;
       var nooftableRows = document.getElementById("myTable").rows.length;
-      
-           
+
+
             var x = document.getElementById("myTable").rows[ nooftableRows- 1].cells;
             var row = $(x).closest('tr');
             var company = document.getElementById('company1').value;
@@ -235,7 +236,7 @@ label {
       if(flag == 1)   // added by anjali omkar
       {
         //alert('in else');
-            
+
         var markup = "<tr class='success'><td><input onfocus='this.select();'  list='modelcode"+index+"' name='modelcode"+index+"' id='model_code"+index+"'  class='form-control input-sm modelcode'   style='width:80%'  onfocusout='compovalidation(this)' autofocus required><datalist id='modelcode"+index+"' name='modelcode"+index+"'>";
         markup += "<option value=' '>Select Model Code</option>";
         for(i = 0; i < compo.length; i++)
@@ -251,41 +252,41 @@ label {
           markup += "<option>"+ size_array[i].size_mmw +"</option>";
           markup += "<option>"+ size_array[i].size_th +"</option>";
           markup += "<option>"+ size_array[i].size_thw +"</option>";  */
-          if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
-                                { 
-                                                //markup += "<option>"+ size_array[i].shape +"</option>";  
+          if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105)
+                                {
+                                                //markup += "<option>"+ size_array[i].shape +"</option>";
                                               if(size_array[i].size_mm  !='' && size_array[i].size_mm > 0)
-                                              { 
+                                              {
                                               markup += "<option>"+ size_array[i].size_mm +"</option>";
                                               }
-                                              
+
                                               if(size_array[i].size_th  !='' &&  size_array[i].size_th > 0)
-                                              { 
+                                              {
                                               markup += "<option>"+ size_array[i].size_th +"</option>";
                                               }
-                                              
+
                                               if(size_array[i].SWG  !='' &&  size_array[i].SWG > 0)
-                                              { 
+                                              {
                                               markup += "<option>"+ size_array[i].SWG +"</option>";
                                               }
-                                              
+
 
                                 }
                        if(size_array[i].shape == 'Shape')
                               {
                                   if(size_array[i].size_mm  !='' && size_array[i].size_mm > 0  && size_array[i].size_mmw !='' && size_array[i].size_mmw > 0 )
-                                  { 
+                                  {
                                     markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
                                   }
                                   if(size_array[i].size_th  !='' && size_array[i].size_thw !=''  &&  size_array[i].size_th > 0 &&  size_array[i].size_thw > 0)
-                                  { 
+                                  {
                                   markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
-                                  } 
+                                  }
                                   if(size_array[i].SWG  !='' && size_array[i].size_SWGw !='' && size_array[i].SWG > 0 &&  size_array[i].size_SWGw > 0)
-                                  { 
+                                  {
                                   markup += "<option>"+ size_array[i].SWG +  " X "  + size_array[i].SWGw + "</option>";
                                   }
-                              
+
                               }
         }
         markup += "</select></td><td><input type='number'  name='qty"+index+"' id='qty"+index+"' step='0.001' class='form-control input-sm qty'  required/></td><td><input type='number'  class='form-control input-sm rate'    name='rate"+index+"' id='rate"+index+"' step='0.001'  required/></td>";
@@ -295,7 +296,7 @@ label {
         index++;
       }
 
-      
+
 
     }
 
@@ -306,7 +307,7 @@ label {
   var index = document.getElementById("myTable").rows.length;
         var current_row_no = x.parentNode.parentNode.rowIndex;
         var row = $(x).closest('tr');
-       
+
         //var j=0,i;
         for(var i = current_row_no;i < index; i++)
         {
@@ -320,7 +321,7 @@ label {
             var nxt_row_no = document.getElementById("myTable").rows[j].cells;
             var nxt_tr = $(nxt_row_no).closest('tr');
             current_tr.find('.modelcode').val(nxt_tr.find('.modelcode').val());
-            current_tr.find('.size').val(nxt_tr.find('.size').val());          
+            current_tr.find('.size').val(nxt_tr.find('.size').val());
             current_tr.find('.qty').val(nxt_tr.find('.qty').val());
             current_tr.find('.rate').val(nxt_tr.find('.rate').val());
           }
@@ -332,10 +333,10 @@ label {
          last_tr.remove();
 }
 
- //============================================================================================================    
+ //============================================================================================================
 </script>
 <script>
-//Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width   
+//Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width
 function validsize(size)
 {
   //alert('in function validsize');
@@ -346,12 +347,12 @@ function validsize(size)
 
         let text      = row.find('.size').val();
         let finaltext = text.replace(" ", "");   //   console.log(finaltext);
-       
+
         let position1 = finaltext.search("X");
         let position2 = finaltext.search("\\*");
-        
+
         //console.log(position1);  console.log(position2);
-        
+
         const myArray = [];
 
         var selected_thickness = '';
@@ -368,47 +369,47 @@ function validsize(size)
            else
             {
               console.log('round');
-            }  
+            }
 
-           
+
 
   if(position1 > 0 || position2 > 0)  // if shape is shape
         {
-         
-            selected_thickness = myArray[0][0].replace(" ", ""); 
-            selected_width     = myArray[0][1].replace(" ", ""); 
+
+            selected_thickness = myArray[0][0].replace(" ", "");
+            selected_width     = myArray[0][1].replace(" ", "");
 
         // alert('in position1 > 0 || position2 > 0');
           for(var size_for=0; size_for < size_array.length;size_for++)
           {
-            
-           
+
+
               if((size_array[size_for].size_mm == selected_thickness) && (size_array[size_for].size_mmw == selected_width))
                   {
-                   
+
                         //alert('data matching');
                         size_flag = 1;
                         break;
-                       
+
                   }
                else if((size_array[size_for].size_th == selected_thickness) && (size_array[size_for].size_thw == selected_width))
                   {
-                   
+
                         //alert('data matching');
                         size_flag = 1;
                         break;
-                       
+
                   }
                 else
                {
                  size_flag = 0;
-               } 
+               }
           }
-              
-        } 
+
+        }
     else{   // if shape is round
           for(var size_for=0; size_for < size_array.length;size_for++)
-            {      
+            {
 
                       if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
                       {
@@ -419,11 +420,11 @@ function validsize(size)
                       {
                         size_flag = 0;
                       }
-                
-                
+
+
             }
-        }    
-   
+        }
+
     if(size_flag == 0 && row.find('.size').val() != '')
     {
       alert('please Enter Valid size');

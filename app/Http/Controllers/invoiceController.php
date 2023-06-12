@@ -479,8 +479,12 @@ public function bunupdate(Request $request,$id,$bno)
 
           //print_r($woid[0]); exit;
           //Anjali Omkar:05-06-2023: Add last invoice transport to this invoice of same party
+          $fetch_party_name_data = DB::table('work_orders')
+                                    ->where('id' , $woid[0])
+                                    ->get();
+
           $last_inv_data = DB::table('invoice_det')
-                      ->where('party_name', $woid[0]->party_name )
+                      ->where('party_name',$fetch_party_name_data[0]->party_name )
                       ->orderby('id','desc')
                       ->take(1)
                       ->get();
@@ -2074,9 +2078,9 @@ else {
           }
           catch(Exception $e){
             // do nothing
-           
+
           } */
-          
+
           //anjali Omkar : 15-05-2023 : SMI-183 : Download xml file if mailing fails because of no internet connection
           $MailFailures = 0;
           Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
@@ -3940,7 +3944,7 @@ else {
          $message->attach($data['a_file']);
        });
 
-       
+
 
         //Anjali Omkar : 14-05-2022 : Send email to customer with attached copy of invoice (1 n 2 page) , TEST CERTIFICATE code , packing list
         //code ends here
