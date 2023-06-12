@@ -59,10 +59,10 @@ class spectro_reportController extends Controller
                               work_orders.id IN (SELECT wo_id FROM bun_data where net_wt > 0
                               AND inv_status !='yes' AND inv_no <= 0) ";
 
-      $work_orders = DB::select(DB::raw($work_orders_qry_txt));                           
+      $work_orders = DB::select(DB::raw($work_orders_qry_txt));
 
-     /*  $work_orders = DB::table('work_orders') 
-                    ->where('WO_status', '!=', 'delete') 
+     /*  $work_orders = DB::table('work_orders')
+                    ->where('WO_status', '!=', 'delete')
                     ->Where('invoice_status', '!=', 'yes')
                     ->where('batch_no',0)
                     ->get(); */
@@ -86,13 +86,13 @@ class spectro_reportController extends Controller
                       ->select('id','Grade')
                       ->get();
 
-      //Anjali Omkar : 17-05-2023 : 
+      //Anjali Omkar : 17-05-2023 :
       $qry_txt = "SELECT melting_batch_wt.batch_no AS MeltingBatchNo , coalesce(spectro_report.batch_no,0) AS SPBATCHNO
-                  FROM `melting_batch_wt` 
-                  LEFT JOIN spectro_report ON spectro_report.batch_no = melting_batch_wt.batch_no 
-                  ORDER by melting_ba_wid desc limit 10 ";     
-                  
-      $no_batch_nos_data = DB::select(DB::raw($qry_txt));   
+                  FROM `melting_batch_wt`
+                  LEFT JOIN spectro_report ON spectro_report.batch_no = melting_batch_wt.batch_no
+                  ORDER by melting_ba_wid desc limit 10 ";
+
+      $no_batch_nos_data = DB::select(DB::raw($qry_txt));
 
       $NULL_COUNTER = 0;
 
@@ -102,10 +102,10 @@ class spectro_reportController extends Controller
             {
               $NULL_COUNTER++;
             }
-            
+
         }
 
-      
+
 
 
     //print_r($batch_array);
@@ -143,13 +143,13 @@ class spectro_reportController extends Controller
                                         ->where('id', $casting_id)
                                         ->get();
 
-                      
+
 
                       //Anjali Omkar : 12-05-2023 : SMI-182 : Commented by Anjali Omkar :
-                      //Previous code was in work_orders table spectro_id was saved in batch_no column 
+                      //Previous code was in work_orders table spectro_id was saved in batch_no column
                       //Now the casting id is saved in batch number column of work_orders table
 
-                       /*                         
+                       /*
                        $spectro = DB::table('spectro_report')
                       //->where('batch_no', $request->$batchid)
                       ->where('batch_no', $fetch_batch_no[0]->Batch_No)
@@ -157,7 +157,7 @@ class spectro_reportController extends Controller
                       ->orderBy('Spectro_id', 'desc')
                       ->get();
 
-                       
+
                        if(count($spectro) > 0 )
                         {
                             $spectro_id = $spectro[0]->Spectro_id;
@@ -186,7 +186,7 @@ class spectro_reportController extends Controller
 
 
                       //Anjali Omkar : 12-05-2023 : SMI-182 :
-                      //Previous code was in work_orders table spectro_id was saved in batch_no column 
+                      //Previous code was in work_orders table spectro_id was saved in batch_no column
                       //Now the casting id is saved in batch number column in work orders table
 
                             DB::table('work_orders')
@@ -194,8 +194,8 @@ class spectro_reportController extends Controller
                               ->update([
                                     'batch_no' => $casting_id
                                    ]);
-                        
-                               
+
+
 
 
 
@@ -525,27 +525,29 @@ class spectro_reportController extends Controller
         $composition = DB::table('compositions')
                      ->get();
 
-        $pending_mso = 0;     
-        
-        
-        $parser = new \Smalot\PdfParser\Parser(); 
+        $pending_mso = 0;
 
-        $PDFfile = 'C:\Users\Dell\Downloads\email_invoice_1.pdf';
-        $PDF = $parser->parseFile($PDFfile);
-        $PDFContent = $PDF->getText();
 
-        $batch_nos_data = DB::table('melting_batch_wt')                         
+        // $parser = new \Smalot\PdfParser\Parser();
+        //
+        // $PDFfile = 'C:\Users\Dell\Downloads\email_invoice_1.pdf';
+        // $PDF = $parser->parseFile($PDFfile);
+        // $PDFContent = $PDF->getText();
+
+        $PDFContent ='';
+
+        $batch_nos_data = DB::table('melting_batch_wt')
                           ->OrderBy('Batch_No','desc')
                           ->take(10)
                           ->get();
-        
+
       //print_r($Crucible_id);
         if($request->isMethod('get'))
         return view('spectro.index',compact('batch_nos_data','PDFContent','pending_mso' ,'sub_type','composition','Crucible_id','batch_id','access_pages'));
         else
         {
          //if($request->sample_no =='no'||$request->crucible_no =='no'|| $request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100
-         if($request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100        
+         if($request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100
          ||$request->Mn > 100 || $request->Bi > 100 ||$request->Si > 100 || $request->As > 100 ||$request->S > 100 || $request->Cu > 100)
           {
             //Commented by Anjali Omkar
@@ -641,7 +643,7 @@ class spectro_reportController extends Controller
                                       ->where('sample_no', $request->sample_no)
                                       ->get();
 
-            if(count($check_spectro_report) <= 0)   
+            if(count($check_spectro_report) <= 0)
               {
                 DB::insert('insert into spectro_report (Crucible_No,batch_no,sample_no,compo,test_ts,sn,pb,zn,ni,fe,p,al,mn,bi,si,ars,s,cu)
                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',['1', $request->batch_no , $request->sample_no,$request->compo,$request->date_s,
@@ -654,7 +656,7 @@ class spectro_reportController extends Controller
                                                       $request->Cu]);
                 return \App::make('redirect')->back();
 
-              }       
+              }
             else
               {
                 DB::table('spectro_report')
@@ -662,15 +664,15 @@ class spectro_reportController extends Controller
                 ->where('sample_no', $request->sample_no)
                 ->update([
                       'compo' => $request->compo , 'test_ts' => $request->date_s , 'sn' => $request->Sn , 'pb' => $request->Pb ,
-                      'zn' => $request->Zn ,'ni' => $request->Ni, 'fe' =>$request->Fe , 'p' =>$request->P, 
+                      'zn' => $request->Zn ,'ni' => $request->Ni, 'fe' =>$request->Fe , 'p' =>$request->P,
                       'al' =>$request->Al , 'mn' =>$request->Mn , 'bi' =>$request->Bi , 'si' => $request->Si,
-                       'ars' => $request->As , 's' =>$request->S, 'cu' =>$request->Cu 
+                       'ars' => $request->As , 's' =>$request->S, 'cu' =>$request->Cu
                      ]);
                 return \App::make('redirect')->back();
 
-              }                   
+              }
 
-           
+
           }
 
         }//end else

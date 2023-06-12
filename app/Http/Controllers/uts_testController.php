@@ -256,16 +256,16 @@ class uts_testController extends Controller
                                 //Anjali Omkar : 28-05-2022 : SMI-140 :if no bundles are present for relevant wo then change its status to draw
                                 $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
                                 $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
-                                
+
                                 if($NoOfBundles <= 0)
                                 {
                                      //Anjali Omkar :25-05-2023 : Select max of drawid for relevant work order and update its die size
-                                    
+
                                      $draw_data         = DB::table('draw')
-                                                          ->where('id', $w_id)  
+                                                          ->where('id', $w_id)
                                                           ->orderby('draw_id', 'DESC')
                                                           ->take(1)
-                                                          ->get();  
+                                                          ->get();
 
                                       DB::table('work_orders')
                                       ->where('id', $w_id)
@@ -361,25 +361,68 @@ class uts_testController extends Controller
         }
 }
 
-public function getutsvalues(Request $request)//getting weight data from to weighing machine for net weight and gross weight
+public function getutsvalues(Request $request)//getting uts data from to uts machine
 {
-    exec("C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
-    //exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
-    //$out[] = [100,100,100,100];
-    //$out = "1|2|3|4";
-    $output = explode("|", $out[0]);
-    $max_weight = $output[0]/10;
+    //exec("C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
+  //  exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
+
+      exec("C:\Python34\python C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
+
+     //Print the $out right now
+    // print_r($out);exit;
+
+    //$out = print_r($out); exit
+
+    //$out = json_decode($out);
+
+
+
+    $output = array_map(function($val) {
+    return explode(',', $val);
+}, $out);
+
+   $max_weight = str_replace( '[' , ''  , $output[0][0] );
+
+   $break_elongation = str_replace( ']' , ''  , $output[0][3]);
+
+    //print_r($output);
+
+    //$output = explode("|", $out);
+
+    //echo $max_weight; echo '<br>' ; echo $output[0][1] ; echo '<br>' ; echo $output[0][2]; echo '<br>' ; echo $break_elongation;
+
+    //$max_weight = $output[0]/10;
+    $max_weight = $max_weight/10;
     //$out[0]/10;
     if($max_weight == 6 || $max_weight == 7)
     {
       echo $max_weight;
     }
     else {
-      $max_elongation = $output[1]/100;
+      if($output[0][1])
+      {
+        $max_elongation = $output[0][1]/100;
+      }
+      else {
+        $max_elongation = 0;
+      }
       //$out[1]/100;
-      $break_weight = $output[2]/10;
-      //$out[2]/10;
-      $break_elongation = $output[3]/100;
+      if($output[0][2])
+      {
+        $break_weight = $output[0][2]/10;
+      }
+      else {
+        $break_weight = 0;
+      }
+
+      if($output[0][3])
+      {
+        $break_elongation = $break_elongation/100;
+      }
+      else {
+        $break_elongation = 0;
+      }
+
       //$out[3]/100;
       $value = $max_weight."|".$max_elongation."|".$break_weight."|".$break_elongation;
       echo $value;
@@ -1200,17 +1243,17 @@ public function grosswt(request $request)// display gross weight record after wo
 
               $name=''; $size =''; $sizedisplay ='';$compo_name ='';  $mst_rcd_uts ='';
             //  dd($request);
-            if($request->isMethod('get')) 
+            if($request->isMethod('get'))
             {
                //return view('uts.master',compact('sub_type','sizelist','sundry','compo','access_pages'));
             return view('uts.master',compact('sub_type','sundry','compo','name','sizelist','size','sizedisplay','mst_rcd_uts','compo_name','access_pages'));
 
             }
-           
+
             else
             {
-              if($request->isMethod('post')) 
-             
+              if($request->isMethod('post'))
+
               {
                 $n=1;
                 $name = $request->p_name;
@@ -1234,7 +1277,7 @@ public function grosswt(request $request)// display gross weight record after wo
                 return view('uts.master',compact('sub_type','sundry','compo','name','sizelist','size','sizedisplay','mst_rcd_uts','compo_name','access_pages'));
 
               }
-                   
+
             }//end else
 
   }

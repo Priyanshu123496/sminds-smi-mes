@@ -947,7 +947,7 @@ class MailController extends Controller
             					<td width='3%' rowspan='2'><img src='.$src.'></td>
             					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Company Name</center></td>
             					<td></td>
-            					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Quote:SMI/".$q_no."/21-22</center></td>
+            					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Quote:SMI/".$q_no."/".$YrRef."</center></td>
             				</tr>
             				<tr>
 
@@ -973,8 +973,8 @@ class MailController extends Controller
             			<table width='100%' style='font-size: 10pt; border:1 solid black;border-collapse:collapse;'>
             				<tr><td style='border:1px solid black;' bgcolor='gray'><center><b>Billing Address</b></center></td><td style='border:1px solid black;' bgcolor='gray'><center><b>Shipping Address</b></center></td></tr>
             				<tr>
-            					<td style='border:1px solid black;'>".$address."<br>".$city."<br>".$state."<br>India<br>GSTIN/PAN : ".$gstp." (Do Not Consider.It Is Dummy)</td>
-            					<td style='border:1px solid black;'>".$address."<br>".$city."<br>".$state."<br>India<br>GSTIN/PAN : ".$gstp." (Do Not Consider.It Is Dummy)</td>
+            					<td style='border:1px solid black;'>".$p_name."<br>".$address."<br>".$city."<br>".$state."<br>India<br>GSTIN/PAN : ".$gstp." (Do Not Consider.It Is Dummy)</td>
+            					<td style='border:1px solid black;'>".$p_name."<br>".$address."<br>".$city."<br>".$state."<br>India<br>GSTIN/PAN : ".$gstp." (Do Not Consider.It Is Dummy)</td>
             				</tr>
             			</table>
 
@@ -1125,23 +1125,33 @@ class MailController extends Controller
   public function get_sodata(Request $request)
   {
     $soid = intval($request->q);
-    $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , SUM(`net_wt`) AS quantity FROM `bun_data` 
-                        LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
-                        LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
-                        WHERE  work_orders.inv_no <= 0 AND sales_orders.id = '".$soid."' 
+    $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , coalesce(SUM(`net_wt`),0) AS quantity
+                        FROM  sales_orders
+                        LEFT JOIN work_orders ON work_orders.so_id = sales_orders.id
+                        LEFT JOIN `bun_data` ON work_orders.id = bun_data.wo_id
+                        WHERE sales_orders.id = '".$soid."'
                         GROUP BY SOID
                         ORDER BY SOID";
 
-     $so_data = DB::select(DB::raw($sales_order_txt));      
-    
+     $so_data = DB::select(DB::raw($sales_order_txt));
+
+     if(count($so_data) <= 0)
+      {
+        $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , 0 AS quantity FROM `sales_orders`
+                            WHERE sales_orders.id = '".$soid."'
+                            GROUP BY SOID
+                            ORDER BY SOID";
+         $so_data = DB::select(DB::raw($sales_order_txt));
+      }
+
     if(count($so_data) > 0)
-      {       
+      {
        echo json_encode($so_data) ;
-      }        
+      }
       else
       {
         echo '0';
-      }       
+      }
   }
 
   //=================================================================================================================================
@@ -1150,23 +1160,36 @@ class MailController extends Controller
   public function get_party_salesorders(Request $request)
   {
     $party_name = $request->pname;
-    $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , SUM(`net_wt`) AS quantity FROM `bun_data` 
-                        LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
-                        LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
-                        WHERE sales_orders.SO_status = 'pending'  AND work_orders.inv_no <= 0 AND sales_orders.name = '". $party_name."' 
+    $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate ,
+                        coalesce(SUM(`net_wt`),0) AS quantity
+                        FROM `sales_orders`
+                        LEFT JOIN work_orders ON work_orders.so_id = sales_orders.id
+                        LEFT JOIN bun_data ON work_orders.id =  bun_data.wo_id
+                        WHERE sales_orders.SO_status = 'pending'  AND sales_orders.name = '".$party_name."'
                         GROUP BY SOID
                         ORDER BY SOID";
 
-     $so_data = DB::select(DB::raw($sales_order_txt));      
-    
+     $so_data = DB::select(DB::raw($sales_order_txt));
+
+    if(count($so_data) <=0)
+     {
+       $sales_order_txt = "SELECT sales_orders.id AS SOID ,  sales_orders.composition , sales_orders.size ,  sales_orders.rate , '0' AS quantity FROM `sales_orders`
+                           WHERE sales_orders.SO_status = 'pending'  AND  sales_orders.name = '".$party_name."'
+                           GROUP BY SOID
+                           ORDER BY SOID";
+                             $so_data = DB::select(DB::raw($sales_order_txt));
+
+     }
+
+
     if(count($so_data) > 0)
-      {       
+      {
        echo json_encode($so_data) ;
-      }        
+      }
       else
       {
         echo '0';
-      }       
+      }
 
   }
 
@@ -1204,7 +1227,7 @@ class MailController extends Controller
       // code...
       $sub_type[]=$access_pages[$key]->sub_type;
     }
-      
+
       // $sundry=DB::table('sundry_debtors')
       //        ->orderby('party_name','asc')
       //        ->get();
@@ -1218,7 +1241,7 @@ class MailController extends Controller
        $p_no = DB::table('proforma')
                ->orderby('id','desc')
                ->take(1)
-               ->pluck('id'); 
+               ->pluck('id');
        $p_no = $p_no[0]+1;  //proforma number
 
 
@@ -1228,15 +1251,15 @@ class MailController extends Controller
                      ->orderBy('id','asc')
                      ->get();
 
-       $sales_order_txt = "SELECT sales_orders.id AS SOID , `wo_id` , SUM(`net_wt`)  FROM `bun_data` 
+       $sales_order_txt = "SELECT sales_orders.id AS SOID , `wo_id` , SUM(`net_wt`)  FROM `bun_data`
                            LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
                            LEFT JOIN sales_orders ON work_orders.so_id = sales_orders.id
-                           WHERE net_wt > 0 AND work_orders.inv_no <=0
+                           WHERE  work_orders.inv_no <=0
                            GROUP BY SOID
                            ORDER BY SOID";
 
        $sales_orders     =  DB::select(DB::raw($sales_order_txt));
-                      
+
        if ($request->isMethod('get'))
        return view('DispatchMail.Proforma',compact('sales_orders','size_list','sub_type','sundry','compo','access_pages','sub_type'));
        else
@@ -1256,13 +1279,13 @@ class MailController extends Controller
             $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
           }
 
-            
+
             $main = $request->submit;
             $p_name = $request->company;
 
             //Anjali Omkar : 08-06-2023 : Posted value of added freight amount
 
-            $paid =  $request->fri_paid;// 
+            $paid =  $request->fri_paid;//
             if($paid == '') { $paid = 0;}
             $test = "modelcode";
             $test1 = "size";
@@ -1288,7 +1311,7 @@ class MailController extends Controller
             {
               $paid_type = '';
             }
-             
+
 
             $sun_data = DB::table('sundry_debtors')
                       ->where('party_name',$p_name)
@@ -1301,15 +1324,15 @@ class MailController extends Controller
             $pin = $sun_data[0]->pincode;
             $email = $sun_data[0]->email_id;
             $codeg = substr($gstp,0,2);
-            //$paid = 500;  
+            //$paid = 500;
 
-            
+
             if($main=="view")
               {
                 $p_no = DB::table('proforma')
                ->orderby('id','desc')
                ->take(1)
-               ->pluck('id'); 
+               ->pluck('id');
                 $p_no = $p_no[0]+1;  //proforma number
 
                 error_reporting(0);
@@ -1332,7 +1355,7 @@ class MailController extends Controller
                   $test3="rate";
                   $test3.= $i;
                   $t_rate[] = $request->$test3;
-                  
+
                   //Added by Anjali Omkar : submit sales order id in proforma table
                   $test4="so_cmb";
                   $test4.= $i;
@@ -1357,8 +1380,8 @@ class MailController extends Controller
                   $dqty.=$t_qty[$i];
                   $drate.=$t_rate[$i];
                   $sub = ($t_qty[$i] * $t_rate[$i]);
-                  $final = $final + $sub;                   
-                  
+                  $final = $final + $sub;
+
                    //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
                    if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
                    {
@@ -1368,7 +1391,7 @@ class MailController extends Controller
                    {
                      $final = $final ;
                    }
-                  $f_total = $f_total + $final;                 
+                  $f_total = $f_total + $final;
 
 
                   if($i+1 < $flag)
@@ -1389,7 +1412,7 @@ class MailController extends Controller
                   {
                     $nsize[$i].= " MM";
                   }
-                  
+
                 }
 
 
@@ -1409,11 +1432,11 @@ class MailController extends Controller
                   $total=$final+$pers+$perc+$peri;
                 }
 
-              
+
                 //pdf generate for proforma
                 /* $proforma_data = DB::table('proforma')
                             ->where('id',$p_no)
-                            ->get(); 
+                            ->get();
                 $timestamp = $proforma_data[0]->time; */
 
                 $timestamp =  date("Y-m-d h:i:s");
@@ -1640,7 +1663,7 @@ class MailController extends Controller
                   $t8.= $sub.".00<br><br>";
                   $tt++;
                   $final = $final + $sub;
-                 
+
                   //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
                   if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
                   {
@@ -1650,7 +1673,7 @@ class MailController extends Controller
                   {
                     $final = $final ;
                   }
-                  
+
                   $f_total = $f_total + $final;
                   $t_qty = $t_qty + $quantity1[$i];
                   $f_total = $f_total + $final;
@@ -1708,11 +1731,11 @@ class MailController extends Controller
               }
               unset($gst);
               unset($gname);
-            
+
               if($paid > 0)
                 {
                   if($paid_type != 'Paid_Inclusive')
-                     {       
+                     {
                        $t1.= "";
                        $t2.= "";
                        $t3.= "<br><b><i>S Freight Outward aa</i></b>";
@@ -1720,10 +1743,10 @@ class MailController extends Controller
                        $t5.= "";
                        $t6.= "";
                        $t7.= "";
-                       $t8.= "<b>".$paid.".00<b><br>"; 
+                       $t8.= "<b>".$paid.".00<b><br>";
                     }
                 }
-              
+
               //$code=24;
               if($codeg == '24')
               {
@@ -1972,7 +1995,7 @@ class MailController extends Controller
               $pdf = PDF::loadHTML($html);
               $sheet = $pdf->setPaper('c','A4','','','19.5','14');
               $m->addRaw($pdf->stream());
-             
+
               ob_start();
               ob_clean();
               $public_path = public_path();
@@ -1982,15 +2005,15 @@ class MailController extends Controller
 
               //open pdf
               $content = file_get_contents($filepath);
-             
+
               return Response::make($content, 200, array('content-type'=>'application/pdf'));
-          
+
               }
 
 
 
               //Send code starts here
-            //===============================================================================================================================  
+            //===============================================================================================================================
             if($main == 'send')
             {
               error_reporting(0);
@@ -2007,7 +2030,7 @@ class MailController extends Controller
                     $paid_type = '';
                   }
 
-                  
+
                   $i=1;
                   while(1)
                   {
@@ -2027,7 +2050,7 @@ class MailController extends Controller
                     $test3="rate";
                     $test3.= $i;
                     $t_rate[] = $request->$test3;
-                    
+
                     //Added by Anjali Omkar : submit sales order id in proforma table
                     $test4="so_cmb";
                     $test4.= $i;
@@ -2053,8 +2076,8 @@ class MailController extends Controller
                     $drate.=$t_rate[$i];
                     $sub = ($t_qty[$i] * $t_rate[$i]);
                     $final = $final + $sub;
-                     
-                    
+
+
                      //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
                      if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
                      {
@@ -2066,7 +2089,7 @@ class MailController extends Controller
                      }
                     $f_total = $f_total + $final;
 
-                   
+
 
 
                     if($i+1 < $flag)
@@ -2109,7 +2132,7 @@ class MailController extends Controller
                   //echo $dsoid; exit;
                   DB::insert('insert into proforma (salesorder_id,party_name,Composition,Size,Rate,quantity,subtotal,SGST,CGST,IGST,total,ddate,freight)
                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?)',[$dsoid, $p_name,$dcompo,$dsize,$drate,$dqty,$final,$pers,$perc,$peri,$total,$request->ddate , $paid]);
-                 
+
                   //08-06-2023 : Anjali Omkar : proforma no will be last insert id from now
                   $p_no = DB::getPdo()->lastInsertId();
                   //pdf generate for proforma
@@ -2341,7 +2364,7 @@ class MailController extends Controller
                 		$t8.= $sub.".00<br><br>";
                 		$tt++;
                 		$final = $final + $sub;
-                   
+
                     //Anjali Omkar : SMI-189:code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
                     if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
                     {
@@ -2351,7 +2374,7 @@ class MailController extends Controller
                     {
                       $final = $final ;
                     }
-                    
+
                     $f_total = $f_total + $final;
                 		$t_qty = $t_qty + $quantity1[$i];
                 		$f_total = $f_total + $final;
@@ -2409,11 +2432,11 @@ class MailController extends Controller
               	}
               	unset($gst);
               	unset($gname);
-              
+
                 if($paid > 0)
                   {
                     if($paid_type != 'Paid_Inclusive')
-                       {       
+                       {
                          $t1.= "";
                          $t2.= "";
                          $t3.= "<br><b><i>S Freight Outward aa</i></b>";
@@ -2421,10 +2444,10 @@ class MailController extends Controller
                          $t5.= "";
                          $t6.= "";
                          $t7.= "";
-                         $t8.= "<b>".$paid.".00<b><br>"; 
+                         $t8.= "<b>".$paid.".00<b><br>";
                       }
                   }
-                
+
               	//$code=24;
               	if($codeg == '24')
               	{
@@ -2691,8 +2714,8 @@ class MailController extends Controller
 
                 //Commented by Anjali Omkar:06-06-2023 : opening pdf is not required
                 //return Response::make($content, 200, array('content-type'=>'application/pdf'));
-            
-            //Anjali Omkar:06-06-2023: Only Send button is used now View button functionality is merged in it.    
+
+            //Anjali Omkar:06-06-2023: Only Send button is used now View button functionality is merged in it.
             /* }//end view
             elseif ($main == 'send')
             { */
@@ -2719,10 +2742,10 @@ class MailController extends Controller
               <br>Pinky
               <br>CRM Team";
               $public_path = public_path();
-            
-             //Commented by Anjali Omkar:08-06-2023:p_no-1 will not be taken as only one button is there 
+
+             //Commented by Anjali Omkar:08-06-2023:p_no-1 will not be taken as only one button is there
              // $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
-            
+
              $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no).'.pdf';
 
                // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';

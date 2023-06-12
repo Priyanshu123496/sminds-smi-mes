@@ -35,7 +35,7 @@
 label {
    font-weight: normal;
    font-size: 13px;
-  
+
 }
 
 /* Style the active class, and buttons on mouse-over */
@@ -64,12 +64,12 @@ label {
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-<center><font size='5px'><b>Proforma</b></font><br><br> 
+<center><font size='5px'><b>Proforma</b></font><br><br>
 
 <center>
 <div>
                     <label style='font-weight: normal;font-size: 13px;'> Party Name :&nbsp;</label>
-                    <input type="list" list="company" name="company" id="company1" onchange='companyvalidation();'  class="form-control input-sm" onchange=''>
+                    <input type="list" list="company" name="company" id="company1" onchange='companyvalidation();'  class="form-control input-sm" autocomplete="off">
                     <datalist id="company" name="company">
                             <?php
 
@@ -79,28 +79,28 @@ label {
                             }
 
                             ?>
-                  </datalist>  
+                  </datalist>
         </div>
 
 </center><br>
 
-<div class="userflex-container">          
+<div class="userflex-container">
 
         <div>
           <label>Place Of Supply(If Outside India)</label>
           <input type='text' id='place' name="place" class="form-control input-sm">
         </div>
 
-        
+
         <div>
           <label>LCS(If Outside India)</label>
           <input  type='text'  id='lcs' name="lcs" class="form-control input-sm">
-        </div>        
-        
+        </div>
+
         <div>
           <label>Delivery Date</label>
           <input type='date' id='ddate' name="ddate"  class="form-control input-sm">
-        </div>   
+        </div>
 
         <div>
           <label>Freight</label>
@@ -128,8 +128,8 @@ label {
                         </tbody>
               					</table>
               					<br>
-              					
-              				
+
+
                 </div>
                 <br><br>
                 <center>
@@ -156,11 +156,11 @@ label {
                   {
                     var flag = 1;
                     var index = document.getElementById("myTable").rows.length;
-                    var compo = <?php echo $compo; ?>; 
+                    var compo = <?php echo $compo; ?>;
                     //var vsales_orders = JSON.parse('<?php echo json_encode($sales_orders); ?>');
-                    //console.log(vsales_orders); 
+                    //console.log(vsales_orders);
                     var nooftableRows = document.getElementById("myTable").rows.length;
-                    
+
                           var x = document.getElementById("myTable").rows[index - 1].cells;
                           var row = $(x).closest('tr');
                           var company = document.getElementById('company1').value;
@@ -200,8 +200,8 @@ label {
                             return false;
                           }
                   if(flag == 1) // added by anjali omkar
-                     {         
-                              // alert('flag is one'); 
+                     {
+                              // alert('flag is one');
                               //ajax call code starts
                               var company = document.getElementById('company1').value;
                               if (window.XMLHttpRequest) {
@@ -212,26 +212,29 @@ label {
                                   }
                                   xmlhttp.onreadystatechange=function() {
                                     if (this.readyState==4 && this.status==200) {
-                                     
+                                      //  alert(this.responseText) ;
                                      // if(this.responseText != '0')
                                       {
                                         //insert row starts
                                         var temp = this.responseText;
-                                        var tempobject = JSON.parse(temp);                
-                                       
-                                    
+                                        var tempobject = JSON.parse(temp);
+
+
                                       // alert( tempobject.length);
 
-                                        
+
                                         var markup = "<tr class='success'><td><select name='so_cmb"+index+"' id ='so_cmb"+index+"' onchange ='copy_so_details(this , "+index+");' class='form_control input-sm so'><option value=''>Select</option>";
                                                for(i = 0; i < tempobject.length; i++)
                                                 {
-                                                var otxt= tempobject[i].SOID + ' - ' +tempobject[i].composition + '-' + tempobject[i].size  + '(mm/th)- '  + tempobject[i].rate  + '(Rs)- '  + tempobject[i].quantity + '(Kg)';
+                                                  var qty_rounded = tempobject[i].quantity ;
+                                                   qty_rounded    =  qty_rounded.toFixed(2);
+
+                                                var otxt= tempobject[i].SOID + ' - ' +tempobject[i].composition + '-' + tempobject[i].size  + '(mm/th)- '  + tempobject[i].rate  + '(Rs)- '  + qty_rounded + '(Kg)';
                                                 var ovalue = tempobject[i].SOID;
                                                 markup += "<option value= '"+tempobject[i].SOID +"'>"+ otxt +"</option>";
-                                                } 
+                                                }
                                         markup += "</select></td><td><input onfocus='this.select();'  class='form-control input-sm modelcode' list='modelcode"+index+"' name='modelcode"+index+"' id='model_code"+index+"' style='width:80%' class='modelcode' onfocusout='compovalidation(this)' autofocus required><datalist id='modelcode"+index+"' name='modelcode"+index+"'>";
-                                              
+
                                         for(i = 0; i < compo.length; i++)
                                         {
                                         var item=compo[i];
@@ -245,41 +248,41 @@ label {
                                           markup += "<option>"+ size_array[i].size_mmw +"</option>";
                                           markup += "<option>"+ size_array[i].size_th +"</option>";
                                           markup += "<option>"+ size_array[i].size_thw +"</option>";*/
-                                          if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105) 
-                                                  { 
-                                                                  //markup += "<option>"+ size_array[i].shape +"</option>";  
+                                          if(size_array[i].shape == 'Round') // code changed by anjali omkar:26/02/2022: [JIRA] (SMI-105)
+                                                  {
+                                                                  //markup += "<option>"+ size_array[i].shape +"</option>";
                                                                 if(size_array[i].size_mm  !='' && size_array[i].size_mm  > 0)
-                                                                { 
+                                                                {
                                                                 markup += "<option>"+ size_array[i].size_mm +"</option>";
                                                                 }
-                                                                
+
                                                                 if(size_array[i].size_th  !='' && size_array[i].size_th > 0)
-                                                                { 
+                                                                {
                                                                 markup += "<option>"+ size_array[i].size_th +"</option>";
                                                                 }
-                                                                
+
                                                                 if(size_array[i].SWG  !='' && size_array[i].SWG > 0)
-                                                                { 
+                                                                {
                                                                 markup += "<option>"+ size_array[i].SWG +"</option>";
                                                                 }
-                                                                
+
 
                                                   }
                                                 if(size_array[i].shape == 'Shape')
                                                         {
                                                             if(size_array[i].size_mm  !=''  && size_array[i].size_mm  !='' > 0  && size_array[i].size_mmw !='' && size_array[i].size_mmw > 0)
-                                                            { 
+                                                            {
                                                               markup += "<option>"+ size_array[i].size_mm +  " X "  + size_array[i].size_mmw + "</option>";
                                                             }
                                                             if(size_array[i].size_th  !='' && size_array[i].size_th > 0 && size_array[i].size_thw !='' && size_array[i].size_thw > 0)
-                                                            { 
+                                                            {
                                                             markup += "<option>"+ size_array[i].size_th +  " X "  + size_array[i].size_thw + "</option>";
-                                                            } 
+                                                            }
                                                             if(size_array[i].SWG  !='' &&  size_array[i].SWG > 0  && size_array[i].size_SWGw !='' &&  size_array[i].size_SWGw > 0)
-                                                            { 
+                                                            {
                                                             markup += "<option>"+ size_array[i].SWG +  " X "  + size_array[i].SWGw + "</option>";
                                                             }
-                                                        
+
                                                         }
                                           }
                                             markup += "</select></td><td><input type='number'  name='qty"+index+"' id='qty"+index+"' step='0.001' class='qty form-control input-sm' required/></td><td><input type='number'  name='rate"+index+"' id='rate"+index+"' step='0.001' class='rate form-control input-sm' required/></td>";
@@ -288,7 +291,7 @@ label {
                                             index++;
 
                                         //insert row ends
-                                          
+
                                       }
                                       /* else
                                       {
@@ -297,23 +300,23 @@ label {
                                         alert('No pending Sales order for this Party! Please select another party');
                                         return false;
                                       } */
-                                    
+
                                     }
                                   }
                                   xmlhttp.open("GET","/Proforma/get_party_salesorders?pname="+company,true);
                                   xmlhttp.send();
-  
+
                               // ajax call code ends
 
 
-                          
+
                     }
 
                   }
 </script>
 <script>
 
- //anjali Omkar : 06-06-2023 : SMI-189 : Ajax call function for fetching sales order details 
+ //anjali Omkar : 06-06-2023 : SMI-189 : Ajax call function for fetching sales order details
 function copy_so_details(so_obj , indexval)
 {
   var y = so_obj.parentNode.parentNode.rowIndex;
@@ -353,19 +356,21 @@ function copy_so_details(so_obj , indexval)
 
           document.getElementById(compoid).value  = tempobject[0].composition;
           document.getElementById(sizeid ).value  = tempobject[0].size;
-          document.getElementById(qtyid).value  = tempobject[0].quantity;
+          var qty_rounded = tempobject[0].quantity;
+          qty_rounded = qty_rounded.toFixed(2);
+          document.getElementById(qtyid).value  = qty_rounded;
           document.getElementById(rateid).value  = tempobject[0].rate;
 
-          } 
+          }
         }
       }
       xmlhttp.open("GET","/Proforma/get_sodata?q="+so_num ,true);
       xmlhttp.send();
-  
+
 
 }
 
-//Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width   
+//Anjali Omkar :12-05-2022 : SMI-142 : Changed validation function for size with thickness and width
 
 function validsize(size)
 {
@@ -377,12 +382,12 @@ function validsize(size)
 
         let text      = row.find('.size').val();
         let finaltext = text.replace(" ", "");   //   console.log(finaltext);
-       
+
         let position1 = finaltext.search("X");
         let position2 = finaltext.search("\\*");
-        
+
         //console.log(position1);  console.log(position2);
-        
+
         const myArray = [];
 
         var selected_thickness = '';
@@ -399,47 +404,47 @@ function validsize(size)
            else
             {
               console.log('round');
-            }  
+            }
 
-           
+
 
   if(position1 > 0 || position2 > 0)  // if shape is shape
         {
-         
-            selected_thickness = myArray[0][0].replace(" ", ""); 
-            selected_width     = myArray[0][1].replace(" ", ""); 
+
+            selected_thickness = myArray[0][0].replace(" ", "");
+            selected_width     = myArray[0][1].replace(" ", "");
 
         // alert('in position1 > 0 || position2 > 0');
           for(var size_for=0; size_for < size_array.length;size_for++)
           {
-            
-           
+
+
               if((size_array[size_for].size_mm == selected_thickness) && (size_array[size_for].size_mmw == selected_width))
                   {
-                   
+
                         //alert('data matching');
                         size_flag = 1;
                         break;
-                       
+
                   }
                else if((size_array[size_for].size_th == selected_thickness) && (size_array[size_for].size_thw == selected_width))
                   {
-                   
+
                         //alert('data matching');
                         size_flag = 1;
                         break;
-                       
+
                   }
                 else
                {
                  size_flag = 0;
-               } 
+               }
           }
-              
-        } 
+
+        }
     else{   // if shape is round
           for(var size_for=0; size_for < size_array.length;size_for++)
-            {      
+            {
 
                       if(size_array[size_for].size_mm == row.find('.size').val() || size_array[size_for].size_mmw == row.find('.size').val() || size_array[size_for].size_th == row.find('.size').val() || size_array[size_for].size_thw == row.find('.size').val() )
                       {
@@ -450,11 +455,11 @@ function validsize(size)
                       {
                         size_flag = 0;
                       }
-                
-                
+
+
             }
-        }    
-   
+        }
+
     if(size_flag == 0 && row.find('.size').val() != '')
     {
       alert('please Enter Valid size');
@@ -468,7 +473,7 @@ function validsize(size)
 //=========================================================================================================================================
 //Anjali Omkar : 02-06-2022 : SMI-142 : add validation function to view and send button
 
-function validateProforma() 
+function validateProforma()
  {
   var nooftableRows = document.getElementById("myTable").rows.length;
 
@@ -493,7 +498,7 @@ var company = document.getElementById('company1').value;
                   {
                             var x   = document.getElementById("myTable").rows[i].cells  ;
                             var row = $(x).closest('tr');
-                            //1   
+                            //1
                             if(row.find('.modelcode').val() == '')
                             {
                               alert('Please Select Composition');
@@ -533,9 +538,9 @@ var company = document.getElementById('company1').value;
                   {
                     return false;
                   }
-          
+
           }
-          
+
         }
  }
 
@@ -547,7 +552,7 @@ var company = document.getElementById('company1').value;
         var index = document.getElementById("myTable").rows.length;
         var current_row_no = x.parentNode.parentNode.rowIndex;
         var row = $(x).closest('tr');
-       
+
         //var j=0,i;
         for(var i = current_row_no;i < index; i++)
         {
@@ -562,7 +567,7 @@ var company = document.getElementById('company1').value;
             var nxt_tr = $(nxt_row_no).closest('tr');
             current_tr.find('.so').val(nxt_tr.find('.so').val());
             current_tr.find('.modelcode').val(nxt_tr.find('.modelcode').val());
-            current_tr.find('.size').val(nxt_tr.find('.size').val());          
+            current_tr.find('.size').val(nxt_tr.find('.size').val());
             current_tr.find('.qty').val(nxt_tr.find('.qty').val());
             current_tr.find('.rate').val(nxt_tr.find('.rate').val());
           }
@@ -572,10 +577,10 @@ var company = document.getElementById('company1').value;
         var last_tr = $(last_row_no).closest('tr');
         //alert('last:'+last_tr.find('.modelcode').val());
          last_tr.remove();
-      
+
 }
 
- //============================================================================================================ 
+ //============================================================================================================
               </script>
               <script type='text/javascript'>
               function companyvalidation()

@@ -63,7 +63,7 @@
 
 @endsection
 @section('section')
-<?php //echo $last_inv_data[0]->party_name;?>
+<?php //print_r($woid) ;?>
 <div class="modal fade" id="modalForm" tabindex="-1" role="dialog" data-backdrop="static">
     <div class="modal-dialog" role="document">
         <div class="modal-content" id="modal_content"></div>
@@ -116,12 +116,12 @@
               {{request()->session()->get('field')=='party_name'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
           <th style="vertical-align: middle;text-align:left" colspan="2" >
-                            
+
                <!--  //  Anjali Omkar : 13-05-2022 : Added new frieght charge option 'Paid_Inclusive' in validation  same as main sales order and set min to 1    -->
-             
-              <?php 
+
+              <?php
               $f_paid = $_SESSION['f_paid'];
-              echo "Fr.Type &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Net Wt &nbsp;&nbsp;&nbsp;Rate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Freight";  //echo $f_paid; 
+              echo "Fr.Type &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Net Wt &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Freight";  //echo $f_paid;
 
               ?>
               <br>
@@ -131,19 +131,19 @@
                   <option value="Paid" <?php if($f_paid == "Paid") { ?> selected <?php } ?>>Paid</option>
                   <option value="Paid_Inclusive" <?php if($f_paid == "Paid_Inclusive") { ?> selected <?php } ?>>Paid_Inclusive</option>
              </select>
-             <input type="number" id='fr_netwt' step='any' class='form-control input-sm' readonly style='width:50px;display:inline'/>&nbsp;
-             <input type="number" id='fr_rate' step='any' class='form-control input-sm' value='1.5' oninput='return validateCheckbox_selection2();' style='width:50px;display:inline'/>
+             <input type="number" id='fr_netwt' step='any' class='form-control input-sm' readonly style='width:70px;display:inline'/>&nbsp;&nbsp;
+             <input type="number" id='fr_rate' step='any' class='form-control input-sm' value='1.5' oninput='return validateCheckbox_selection2();' style='width:70px;display:inline'/>
              <?php
-                    if($f_paid == "Paid" || $f_paid == "Paid_Inclusive") 
-                    {  ?>              
-                      <input type='number' name='fri_paid' id='fri_paid' step='any'  class='form-control input-sm' style='width:50px;display:inline' required min='0'  oninput='return validateCheckbox_selection3();'>
-                      <?php 
+                    if($f_paid == "Paid" || $f_paid == "Paid_Inclusive")
+                    {  ?>
+                      <input type='number' name='fri_paid' id='fri_paid' step='any'  class='form-control input-sm' style='width:100px;display:inline' required min='0'  oninput='return validateCheckbox_selection3();'>
+                      <?php
                     }
                     else
-                    {     ?>          
-                      <input type='number' name='fri_paid' id='fri_paid' step='any' class='form-control input-sm' style=' width:150px;display:inline' value='0'  oninput='return validateCheckbox_selection3();'>
-                      <?php 
-                    }   
+                    {     ?>
+                      <input type='number' name='fri_paid' id='fri_paid' step='any' class='form-control input-sm' style=' width:100px;display:inline' value='0'  oninput='return validateCheckbox_selection3();'>
+                      <?php
+                    }
              ?>
 </center>     <!-- echo $f_paid; -->
               {{request()->session()->get('field')=='Size'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
@@ -188,7 +188,7 @@
   @php
             $net=0;
             $gross=0;
-           
+
 @endphp
 <?php $index = 0;
 
@@ -274,7 +274,7 @@ function validateForm(x) {
   if(f_paid != "To_Pay" && (freight_value == '' || freight_value <=0 ))
   {
     alert('Please add  freight value');
-    document.getElementById("fri_paid").value 
+    document.getElementById("fri_paid").value
     return false;
   }
   var freight = document.forms["form"]["trans"].value;
@@ -308,7 +308,7 @@ function select_all()
     }
 
     //08-06-2023 : Anjali Omkar : add/subtract net wt onclick of select all checkbox
-    add_netwt(); 
+    add_netwt();
     // set all checked checkbox count
     $("#select_count").html($("input.checkboxes:checked").length+" Selected");
 }
@@ -317,75 +317,82 @@ function select_all()
 </script>
 
 <script>
-//function added by Anjali Omkar0:15/05/2023: 
-//check if at least one checkbox is checked if del button is clicked  
+//function added by Anjali Omkar0:15/05/2023:
+//check if at least one checkbox is checked if del button is clicked
 function validateCheckbox_selection()
 {
- 
+
         var chkcountern1 = 0;
         var checkboxs=document.getElementsByClassName("checkboxes");
         //alert(checkboxs.length);
-                  
+
         for(var i=0,l=checkboxs.length;i<l;i++)
           {
                       if(checkboxs[i].checked)
                       {
-                        chkcountern1++; 
-                        
+                        chkcountern1++;
+
                       }
           }
         if(chkcountern1 <=0)
-          {           
+          {
             document.getElementById("checkall").checked = false;
-            alert("Please check at least one checkbox"); 
+            alert("Please check at least one checkbox");
             return false;
           }
        else
           {
             let text = "Are you sure  ?";
-            if (confirm(text) == true) 
+            if (confirm(text) == true)
                 {
                   return true;
-                }   
+                }
             else{
                   return false;
-                }    
-          } 
-          
+                }
+          }
+
 
 }
 
 //Added by Anjali Omkar:01-06-2023:SMI-187:freight paid calculation
 function validateCheckbox_selection2()
 {
- 
+
         var chkcountern1 = 0;
         var checkboxs=document.getElementsByClassName("checkboxes");
         //alert(checkboxs.length);
-                  
+
         for(var i=0,l=checkboxs.length;i<l;i++)
           {
                       if(checkboxs[i].checked)
                       {
-                        chkcountern1++; 
-                        
+                        chkcountern1++;
+
                       }
           }
         if(chkcountern1 <=0)
           {
-           
+
             document.getElementById("checkall").checked = false;
-            document.getElementById("fr_rate").value = 1.5; 
-            document.getElementById("fri_paid").value = 0; 
-            alert("Please check at least one checkbox"); 
+            document.getElementById("fr_rate").value = 1.5;
+            document.getElementById("fri_paid").value = 0;
+            alert("Please check at least one checkbox");
             return false;
           }
        else
           {
-            document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+            if(document.getElementById("fr_type_cmb").value != 'To_Pay')
+            {
+              //document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+              var product = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+              product = product.toFixed(2);
+              document.getElementById("fri_paid").value = product ;
+            }
+
             return true;
-          } 
-          
+          }
+
 
 }
 
@@ -393,34 +400,34 @@ function validateCheckbox_selection2()
 //Added by Anjali Omkar:01-06-2023:SMI-187:function called onchange of freight paid amount
 function validateCheckbox_selection3()
 {
- 
+
         var chkcountern1 = 0;
         var checkboxs=document.getElementsByClassName("checkboxes");
         //alert(checkboxs.length);
-                  
+
         for(var i=0,l=checkboxs.length;i<l;i++)
           {
                       if(checkboxs[i].checked)
                       {
-                        chkcountern1++; 
-                        
+                        chkcountern1++;
+
                       }
           }
         if(chkcountern1 <=0)
           {
-           
+
             document.getElementById("checkall").checked = false;
-            document.getElementById("fr_rate").value = 1.5; 
+            document.getElementById("fr_rate").value = 1.5;
             document.getElementById("fri_paid").value = 0;
-            alert("Please check at least one checkbox");  
+            alert("Please check at least one checkbox");
             return false;
           }
        else
           {
             //document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
             return true;
-          } 
-          
+          }
+
 
 }
 
@@ -432,37 +439,43 @@ function add_netwt()
   var chkcountern1 = 0;
         var checkboxs=document.getElementsByClassName("checkboxes");
         //alert(checkboxs.length);
-                  
+
         for(var i=0,l=checkboxs.length;i<l;i++)
           {
                       if(checkboxs[i].checked)
                       {
-                        
-                        chkcountern1++;  
+
+                        chkcountern1++;
                         var id = checkboxs[i].id;
                         var tempid = "netwt" + id;
                         total_netwt = parseFloat(total_netwt) + parseFloat(document.getElementById(tempid).value) ;
-                       
+                        total_netwt = total_netwt.toFixed(2);   
                       }
           }
           if(chkcountern1 <=0)
           {
-               
-            document.getElementById("checkall").checked = false;         
-            document.getElementById("fri_paid").value = 0; 
+
+            document.getElementById("checkall").checked = false;
+            document.getElementById("fri_paid").value = 0;
             document.getElementById('fr_netwt').value = 0;
-            document.getElementById("fr_rate").value = 1.5; 
+            document.getElementById("fr_rate").value = 1.5;
             alert("Please check at least one checkbox");
             return false;
           }
        else
-          {           
-            document.getElementById('fr_netwt').value = parseFloat(total_netwt);            
-            document.getElementById("fri_paid").value = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
-            return true;
-          } 
+          {
+            document.getElementById('fr_netwt').value = parseFloat(total_netwt);
+              if(document.getElementById("fr_type_cmb").value != 'To_Pay')
+              {
+                var product = parseFloat(document.getElementById('fr_netwt').value) *  parseFloat(document.getElementById('fr_rate').value);
+                product = product.toFixed(2);
+                document.getElementById("fri_paid").value = product ;
+              }
 
-       
+            return true;
+          }
+
+
           //alert('total_netwt =' + total_netwt);
 }
 </script>
