@@ -479,6 +479,28 @@ class spectro_reportController extends Controller
         }//end else
 
      } //end spectro_record function
+     //=========================================================================================
+
+      public function get_compo_specification(request $request)
+      {
+        $composition = $request->q;
+
+        $compo_data = DB::table('compositions')
+                      ->where( 'compo_name', $composition)
+                      ->get();
+
+        if(count($compo_data) > 0)
+        {
+          echo $compo_data;
+        }
+        else
+        {
+          echo '0';
+        }
+        
+      }
+
+     //=========================================================================================
 
    //function for entering spectro data
      public function spectro(request $request)

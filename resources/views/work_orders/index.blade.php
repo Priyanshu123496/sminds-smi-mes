@@ -145,69 +145,69 @@ $work_order->id }} "  >
   </form>
 
 <div id="DivIdToPrint" class="details" style="display:none">
-<table border='1' id='test' >
+<table style='width:100%;border-right:1px solid #000;border-top: 1px solid #000;border-bottom: 1px solid #000;' id='test' cellpadding='5' cellspacing='0'>
 
 
       <thead class="bg-dark" style="color: white">
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:7%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=so_id&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
                   सेल्स आर्डर न.
               </a>
               {{request()->session()->get('field')=='so_id'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:7%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=id&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
                 वर्क आर्डर न.
               </a>
               {{request()->session()->get('field')=='id'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
 
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:16%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=party_name&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
                 पार्टी नाम
               </a>
               {{request()->session()->get('field')=='party_name'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:5%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=booking&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
                 बुकिंग
               </a>
               {{request()->session()->get('field')=='booking'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:5%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=Composition&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
                 रेश्यो
               </a>
               {{request()->session()->get('field')=='Composition'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:5%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=rate&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
               रेट
               </a>
               {{request()->session()->get('field')=='rate'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:5%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=Size&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
-                फाइनल साइज
+                फाइ.साइज
               </a>
               {{request()->session()->get('field')=='Size'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:5%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=semi_final&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
-                सेमि फाइनल साइज
+                सेमि फाइ.साइज
               </a>
               {{request()->session()->get('field')=='semi_final'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:10%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=Quantity&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
                 क्वांटिटी(Kg)
               </a>
               {{request()->session()->get('field')=='Quantity'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
           </th>
-          <th style="vertical-align: middle">
+          <th style="vertical-align: middle;border: 1px solid #000;border-top: 1px solid #000;width:10%">
               <a href="javascript:ajaxLoad('{{url('work_order?field=wo_dispatched&sort='.(request()->session()->get('sort')=='asc'?'desc':'asc'))}}')">
               Note
               </a>
@@ -225,16 +225,16 @@ $work_order->id }} "  >
 
       @foreach($work_orders as $work_order)
         <tr>
-        <td style="vertical-align: middle" align="center">{!! Form::label("so_id",$work_order->so_id,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("id",($work_order->id) % 1000,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("party_name",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("booking",$work_order->booking,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("Composition",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("rate",$work_order->rate,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("Size",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("semi_final",$work_order->semi_final,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("$work_order->Quantity",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
-        <td style="vertical-align: middle" align="center">{!! Form::label("$work_order->note",$work_order->note,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("so_id",$work_order->so_id,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("id",($work_order->id) % 1000,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="left">{!! Form::label("party_name",$work_order->party_name,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("booking",$work_order->booking,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("Composition",$work_order->Composition,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("rate",$work_order->rate,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("Size",$work_order->Size,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("semi_final",$work_order->semi_final,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="right">{!! Form::label("$work_order->Quantity",$work_order->Quantity,['id'=>'focus','readonly']) !!}</td>
+        <td style="vertical-align: middle;border-bottom: 1px solid #000;border-left: 1px solid #000" align="center">{!! Form::label("$work_order->note",$work_order->note,['id'=>'focus','readonly']) !!}</td>
         <?php
 
             $quantity = $quantity + $work_order->Quantity;
@@ -242,8 +242,8 @@ $work_order->id }} "  >
             </tr>
         @endforeach
         <tr>
-          <td style="vertical-align: middle" align="center">Total</td><td></td><td></td><td></td><td></td><td></td>
-          <td></td><td></td><td style="vertical-align: middle" ><?php echo $quantity; ?></td><td></td>
+          <td style="vertical-align: middle;border-left: 1px solid #000;" align="center">Total</td><td></td><td></td><td></td><td></td><td></td>
+          <td></td><td></td><td style="vertical-align: middle;border-left: 1px solid #000;" align="right"><?php echo $quantity; ?></td><td></td>
         </tr>
         </tbody>
 

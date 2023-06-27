@@ -1294,8 +1294,8 @@ foreach($compo_uni AS $ckey => $cvalue)
         $t2.= $f_bun[$m-1]."<br><br>";
         $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;<b>".$cvalue." ".$size3[$n]."&nbsp;</b> <br><b>"; // TO BE CHANGED
         $t4.= $sum1[$n]." Kgs<br><br>";
-        $t5.= $rate[$m-1].".00<br><br>";
-        $t6.= $sub[$m-1].".00<br><br>";
+        $t5.= $rate[$m-1]."<br><br>";
+        $t6.= $sub[$m-1]."<br><br>";
         $tt++;
       }
     }
@@ -1333,7 +1333,7 @@ if($tt > 1)
   $t3.= "<br>".$space_t."SUB TOTAL</b>";
   $t4.= "<br>&nbsp;";
   $t5.= "<br>&nbsp;";
-  $t6.= "_______________<br><font align='right'><b>".$final_d1.".00</b><br>";
+  $t6.= "_______________<br><font align='right'><b>".$final_d1."</b><br>";
   //$test_inv.= "</tr>";
 }
 else
@@ -1356,7 +1356,7 @@ if($paid > 0 && $paid_type != 'Paid_Inclusive') //
   $t3.= "<b><i><br>S Freight Outward"."</i></b><br>";
 
 
-    $t6.="<b>".$paid.".00</b><br>";
+    $t6.="<b>".$paid."</b><br>";
 
 }
 //calculating gst calculation based on the state code
@@ -1415,7 +1415,7 @@ if(strtoupper($sun_data[0]->country) == 'INDIA')
     $t4.= "<br>";
     $t5.= "<br>";
 
-    $t6.= "<b>".$gst[$t].".00</b><br>";
+    $t6.= "<b>".$gst[$t]."</b><br>";
     //$test_inv.= "</tr>";
   }
 }
@@ -1452,7 +1452,7 @@ if($tcs_value > 0)
   $t3.= "<b><i>".$space_t."TCS ON SALES </i></b><br>";
   $t4.= "<br>";
   $t5.= "<br>";
-  $t6.= "<b>".$tcs_value.".00</b><br>";
+  $t6.= "<b>".$tcs_value."</b><br>";
 }
 
 //$test_inv.= "<tr>";
@@ -1483,11 +1483,11 @@ $test_inv.= "<td  style='border:1px solid black;width:10%'><b>".$t_qty." Kgs</b>
 $test_inv.= "<td  style='border:1px solid black;width:10%'></td>";
 if(strtoupper($sun_data[0]->country) == 'INDIA')
 {
-$test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_tot.".00</b></td>";
+$test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_tot."</b></td>";
 }
 else
 {
-  $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final.".00</b></td>";
+  $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final."</b></td>";
 }
 $test_inv.="</tr>";
 $test_inv.= "</table>";
@@ -1716,21 +1716,21 @@ else {
                 <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
                 <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                 <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                <AMOUNT>-'.$aftergstamt.'</AMOUNT>
                 <BILLALLOCATIONS.LIST>
                  <NAME>SMI/'.$inv.'/'.$year.'</NAME>
                  <BILLTYPE>New Ref</BILLTYPE>
                  <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
-                 <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                 <AMOUNT>-'.$aftergstamt.'</AMOUNT>
                </BILLALLOCATIONS.LIST>
                </LEDGERENTRIES.LIST>';
                               // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
 
                               //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
-                              if(strtoupper($paid_type) == 'PAID')
-                              //if($paid > 0) //Commented by Anjali Omkar : 09-05-2023
+                              //if(strtoupper($paid_type) == 'PAID')
+                              if($paid > 0 && $paid_type != 'Paid_Inclusive') //Commented by Anjali Omkar : 09-05-2023
                               {
-                                $request_xml .= '<LEDGERENTRIES.LIST>
+                                $request_xml.= '<LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
                                   <OLDAUDITENTRYIDS>-1</OLDAUDITENTRYIDS>
                                  </OLDAUDITENTRYIDS.LIST>
@@ -1744,8 +1744,8 @@ else {
                                  <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                 <AMOUNT>'.$paid.'.00</AMOUNT>
-                                 <VATEXPAMOUNT>'.$paid.'.00</VATEXPAMOUNT>
+                                 <AMOUNT>'.$paid.'</AMOUNT>
+                                 <VATEXPAMOUNT>'.$paid.'</VATEXPAMOUNT>
                                  <RATEDETAILS.LIST>
                                   <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
                                   <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
@@ -1788,8 +1788,8 @@ else {
                                  <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                  <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                                  <ROUNDLIMIT> 1</ROUNDLIMIT>
-                                 <AMOUNT>'.$gst[$t].'.00</AMOUNT>
-                                 <VATEXPAMOUNT>'.$gst[$t].'.00</VATEXPAMOUNT>
+                                 <AMOUNT>'.$gst[$t].'</AMOUNT>
+                                 <VATEXPAMOUNT>'.$gst[$t].'</VATEXPAMOUNT>
                                  </LEDGERENTRIES.LIST>';
                                }
                               }
@@ -1904,7 +1904,7 @@ else {
                                        $pro = "Tin Wire";
                                        $pro_code= "740829";
                                      }
-                                     elseif (strpos($cvalue, 'Cop') !== false)
+                                     elseif (strpos($cvalue, 'Cop') !== false || strpos($cvalue, 'COP') !== false)
                                      {
                                        $pro = "Copper Wire";
                                        $pro_code= "740819";
@@ -1920,9 +1920,17 @@ else {
                                        $size3[$n].= " MM";
                                      }
                                      //display in invoice
-                                     $request_xml .='<ALLINVENTORYENTRIES.LIST>
-                                      <BASICUSERDESCRIPTION.LIST TYPE="String">
-                                       <BASICUSERDESCRIPTION>'.$cvalue.' '.$size3[$n].'</BASICUSERDESCRIPTION>
+
+
+                                      //21-06-2023 : Commented by Anjali Omkar : In <BASICUSERDESCRIPTION> tag display only size
+
+                          /*  $request_xml.='<ALLINVENTORYENTRIES.LIST>
+                           <BASICUSERDESCRIPTION.LIST TYPE="String">
+                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size.'</BASICUSERDESCRIPTION> */
+                           
+                            $request_xml.='<ALLINVENTORYENTRIES.LIST>
+                            <BASICUSERDESCRIPTION.LIST TYPE="String">
+                             <BASICUSERDESCRIPTION>'.$size.'</BASICUSERDESCRIPTION> 
                                       </BASICUSERDESCRIPTION.LIST>
                                       <STOCKITEMNAME>'.$pro.'</STOCKITEMNAME>
                                       <BASICNUMPACKAGES>'.$f_bun[$m-1].'</BASICNUMPACKAGES>
@@ -1934,8 +1942,8 @@ else {
                                       <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
                                       <ISPRIMARYITEM>No</ISPRIMARYITEM>
                                       <ISSCRAP>No</ISSCRAP>
-                                      <RATE>'.$rate[$m-1].'.00/kgs</RATE>
-                                      <AMOUNT>'.$sub[$m-1].'.00</AMOUNT>
+                                      <RATE>'.$rate[$m-1].'/kgs</RATE>
+                                      <AMOUNT>'.$sub[$m-1].'</AMOUNT>
                                       <ACTUALQTY> '.$sum1[$n].' kgs</ACTUALQTY>
                                       <BILLEDQTY> '.$sum1[$n].' kgs</BILLEDQTY>
                                       <BATCHALLOCATIONS.LIST>
@@ -1945,7 +1953,7 @@ else {
                                        <ORDERNO/>
                                        <TRACKINGNUMBER/>
                                        <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
-                                       <AMOUNT>'.$sub[$m-1].'.00</AMOUNT>
+                                       <AMOUNT>'.$sub[$m-1].'</AMOUNT>
                                        <ACTUALQTY> '.$sum1[$n].' kgs</ACTUALQTY>
                                        <BILLEDQTY> '.$sum1[$n].' kgs</BILLEDQTY>
                                      </BATCHALLOCATIONS.LIST>
@@ -1962,7 +1970,7 @@ else {
                                        <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                                        <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                                        <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                                       <AMOUNT>'.$sub[$m-1].'.00</AMOUNT>';
+                                       <AMOUNT>'.$sub[$m-1].'</AMOUNT>';
 
                                        if($paid > 0 ||  $CO_count > 1  ||  $codeg == '24' )
                                           {
@@ -2083,7 +2091,7 @@ else {
 
           //anjali Omkar : 15-05-2023 : SMI-183 : Download xml file if mailing fails because of no internet connection
           $MailFailures = 0;
-          Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+           Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
           {
             //var_dump($message);
             $message->to($data['to_email']);
@@ -2093,7 +2101,7 @@ else {
           });
 
           $MailFailures = count(Mail::failures());
-
+ 
           //insert data in invoice_det table
          DB::insert('insert into invoice_det ( inv_no,date,transport,
                                                 Frieght_paid,auto_no,
@@ -2734,9 +2742,9 @@ else {
                                        $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$cvalue." ".$size3[$n]."<br><b>";
                                        $t4.= "<center>".$pro_code."</center><br><br>";
                                        $t5.= $Quantity1[$m-1]." Kgs<br><br>";
-                                       $t6.= $Rate1[$m-1].".00<br><br>";
+                                       $t6.= $Rate1[$m-1]."<br><br>";
                                        $t7.= "Kgs<br><br>";
-                                       $t8.= $Sub_total1[$m-1].".00<br><br>";
+                                       $t8.= $Sub_total1[$m-1]."<br><br>";
                                        $tt++;
                                       //print_r($bundle);
                                      }
@@ -2778,7 +2786,7 @@ else {
                                     $t5.= "<br>&nbsp;";
                                     $t6.= "<br>&nbsp;";
                                     $t7.= "<br>&nbsp;";
-                                    $t8.= "_______________<br><font align='right'>".$final_d1.".00<br>";
+                                    $t8.= "_______________<br><font align='right'>".$final_d1."<br>";
                                     //$test_inv.= "</tr>";
                                     }
                                     else
@@ -2806,7 +2814,7 @@ else {
                                           $t5.= "";
                                           $t6.= "";
                                           $t7.= "";
-                                          $t8.= "<b>".$fr_paid.".00<b><br>";
+                                          $t8.= "<b>".$fr_paid."<b><br>";
                                       }
                                     }
 
@@ -2827,7 +2835,7 @@ else {
                                     $t5.= "<br>";
                                     $t6.= "<br>";
                                     $t7.= "<br>";
-                                    $t8.= "<b>".$gst[$t].".00</b><br>";
+                                    $t8.= "<b>".$gst[$t]."</b><br>";
                                     //$test_inv.= "</tr>";
                                     }
                                     //$test_inv.= "<tr>";
@@ -2861,7 +2869,7 @@ else {
                                     $test_inv.= "<td style='border:1px solid black;' width='14.5%'><center><b>".$final_qty."Kgs</b></center></td>";
                                     $test_inv.= "<td style='border:1px solid black;' width='8%'></td>";
                                     $test_inv.= "<td style='border:1px solid black;' width='6%'></td>";
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_amount.".00</b></td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_amount."</b></td>";
                                     $test_inv.="</tr>";
                                     $test_inv.="<tr>";
                                     $test_inv.= "<td colspan='8' size=8>Amount Chargeable (in Words)".$space_t."".$space_t."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E & O.E</td>";
@@ -2899,27 +2907,27 @@ else {
                                     $test_inv.="</tr>";
                                     $test_inv.="<tr>";
                                     $test_inv.= "<td style='border:1px solid black;' align='right' valign='top'>".$pro_code."</td>";
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'>".$final_d1.".00</td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'>".$final_d1."</td>";
 
                                     foreach($gst AS $t1key => $t1value)
                                     {
                                     $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_g."</td>";
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'>".$t1value.".00</td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'>".$t1value."</td>";
 
                                     }
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_T.".00</td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_T."</td>";
                                     $test_inv.="</tr>";
                                     $test_inv.="<tr>";
                                     $test_inv.= "<td style='border:1px solid black;' valign='top' align='right'><b>Total</b></td>";
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$final_d1.".00</b></td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$final_d1."</b></td>";
 
                                     foreach($gst AS $t1key => $t1value)
                                     {
                                     $test_inv.= "<td style='border:1px solid black;' align='right'></td>";
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$t1value.".00</b></td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$t1value."</b></td>";
 
                                     }
-                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$rate_T.".00</b></td>";
+                                    $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$rate_T."</b></td>";
                                     $test_inv.="</tr>";
                                     $test_inv.= "</table>";
 

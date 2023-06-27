@@ -1,11 +1,11 @@
 @if(isset($mst_rcd_uts))
-    {!! Form::model($mst_rcd_uts,['method'=>'put','id'=>'frm']) !!}
+    {!! Form::model($mst_rcd_uts,['method'=>'post','id'=>'frm']) !!}
 @else
     {!! Form::open(['id'=>'frm']) !!}
 @endif
 <!-- insert or update uts master record -->
 <?php error_reporting(0);?>
-<?php // echo $exi_data;?> 
+<?php // echo $exi_data;?>
 
 <div class="modal-header">
     <h5 class="modal-title">{{isset($mst_rcd_uts)?'Edit':'New'}} Master Record</h5>
@@ -99,7 +99,7 @@
 <div class="modal-footer">
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
     <!-- <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="return checkduplicaterecord();"> Save</button> -->
-    {!! Form::submit("Save",["onclick"=>"return checkduplicaterecord();","class"=>"btn btn-primary"])!!}
+    {!! Form::submit("Save",["class"=>"btn btn-primary"])!!}
 </div>
 {!! Form::close() !!}
 @section('js')
@@ -124,41 +124,41 @@ function checkduplicaterecord()
    var existingcombos = <?php echo $exi_data;?>;
 
    for(var i = 0; i < existingcombos.length; i++)
-    {     
+    {
         if(existingcombos[i].party_name == vpname)
-            {          
+            {
                   //Commnted by Anjali Omkar:29-05-2023
-                  //for(var j = 0; j < existingcombos.length; j++) 
+                  //for(var j = 0; j < existingcombos.length; j++)
                   {
                         if(existingcombos[i].composition == vcomposition)
                         {
                            //Commnted by Anjali Omkar:29-05-2023
                            //for(var k = 0; k < existingcombos.length; k++)
-                              { 
+                              {
                                   if(parseFloat(existingcombos[i].size) == parseFloat(vsize))
                                   {
                                     ex_flag = 1;
                                     break;
-                                  }                        
+                                  }
 
                               }
 
                         }
                   }
-            } 
+            }
     }
 
     if(ex_flag == 1)
       {
-        alert('This combination of Party, composition and size Already Exists');     
+        alert('This combination of Party, composition and size Already Exists');
         return false;
       }
-    
-
- } 
 
 
- 
+ }
+
+
+
 
 function partyvalidation(x,array)
 {

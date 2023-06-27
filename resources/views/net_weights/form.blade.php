@@ -5,7 +5,19 @@ body{
 	background-color: BC8F8F;
 }
 </style>
-<!-- net weight Entry -->
+<!-- net weight Entry
+
+.11 10
+.12 10
+.13 15
+.14 15
+.16 15
+.17 15
+.18 20
+.19 20
+
+
+-->
 <li style="font-Size:20px">
 		<a class="dropdown-item" href="{{ url ('/net_weight') }}">
 					 <b> Net Weight </b>
@@ -88,7 +100,7 @@ body{
 -->
 	<!--
 	Priyanshu : new weighing module is installed -->
-	<td><input type="number" step="any" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
+	<td><input type="number" step="any" name="wt" id="wt" readOnly= 'true'  style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
 
 	</tr>
 	<tr>
@@ -174,6 +186,7 @@ function weight(x)
 									alert('Weighing machine is Off');
 									}
 									// Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
+									
 									else if(data > 655)
 									{
 									x.value = 0;

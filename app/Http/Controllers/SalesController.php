@@ -1526,9 +1526,107 @@ public function update(Request $request, $id)// updating sales order data
     }
   }
 
+  //======================================================================================================
+
+  public function status(request $request)
+  {
+      $mso_data = DB::table('main_sales_orders')
+      ->where('SO_status','pending')
+      ->get();
+
+      $pending_mso = 0;
+
+      if(count($mso_data) > 0)
+      {
+      $pending_mso = 1;
+      }
+
+      $sundry = DB::table('sundry_debtors')
+                ->orderby('party_name','asc')
+                ->get();
+
+      $access_pages = $sub_type  = $from = $to =$pname = $so_data =$wo_data = '';       
+      if($request->isMethod('get'))
+          {
+            return view('sales_orders.status',compact('access_pages','sub_type','sundry','from','to','pname','so_data','wo_data','pending_mso'));          
+          }
+      else{
+
+            //dd($request);
+
+             $from   = $request->from;
+             $to     = $request->to;
+             $pname  = $request->party_name;
+             $status = $request->status;
+
+             $so_data = DB::table('sales_orders')
+                        ->where('name',$pname);
+
+              if($status == 'All')
+              {
+                $so_data->where('SO_status', '!=' , 'delete');
+              }
+              if($status == 'pending')
+              {
+                $so_data->where('SO_status','pending');
+              }
+              if($status == 'dispatch')
+              {
+                $so_data->where('SO_status','dispatch');
+              }
+              if($from != "" && $to != "")
+              {
+                if($from > $to)
+                {
+                  echo "<script>alert(' From Date To Date કરતાં ઓછી હોવી જોઈએ');
+                        window.location.replace('/sales_order/status');
+                  </script>";
+                }
+                else
+                {
+                  $so_data->whereBetween('so_date',array($from,$to));
+                }
+                
+              }          
+              else if($from != "" && $to == "")
+              {
+               // $so_data->where('so_date', 'like', $from);
+               $current_date = date('Y-m-d');
+               $so_data->whereBetween('so_date', array($from , $current_date));
+              }
+              else if($from == "" && $to != "")
+              {
+               // $so_data->where('so_date', 'like', $to);
+               $qry_text    = "SELECT MIN(so_date) AS MINso_date FROM sales_orders WHERE SO_status != 'delete' AND name = '".$pname."'";
+               $minrec_data =  DB::select(DB::raw($qry_text));
+   
+               whereBetween('so_date', array($from , $minrec_data[0]->MINso_date));
+              }
+              $so_data = $so_data->orderBy('id','asc')
+                      ->get(); 
+
+              //$wo_data = '';   
+              
+              $wo_data= DB::table('work_orders')
+                  ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
+                  ->leftjoin('draw', 'draw.wo_no', '=', 'work_orders.id')
+                  ->leftjoin('invoice_det','invoice_det.inv_no','=','work_orders.inv_no')
+                  ->select('work_orders.*','draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size','invoice_det.date','invoice_det.final_qty')                  
+                  ->where('work_orders.party_name', $pname)   
+                  ->where('work_orders.WO_status', '!=' , 'delete')          
+                  ->groupby('work_orders.id')
+              ->get();
+
+              return view('sales_orders.status',compact('sundry','from','to','pname','so_data','wo_data','pending_mso'));
+
+      }          
+
+  }
+  
+  //=================================================================================================
 
   //party wise order HISTORY
-  public function status(request $request)
+  /* public function status(request $request)
   {
 
     $mso_data=DB::table('main_sales_orders')
@@ -1587,7 +1685,7 @@ public function update(Request $request, $id)// updating sales order data
 				$so_data->where('so_date', 'like', $to);
 			}
       $so_data=$so_data->orderBy('id','asc')
-              ->get();
+              ->get(); 
 
       $wo_data= DB::table('work_orders')
                   ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
@@ -1596,6 +1694,7 @@ public function update(Request $request, $id)// updating sales order data
                   ->select('work_orders.*','draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size','invoice_det.date','invoice_det.final_qty')
                   ->where('work_orders.WO_status','pending')
                   ->orwhere('work_orders.WO_status','dispatch')
+                  ->groupby('work_orders.id')
               ->get();
               $user_party = DB::table('users')
                           ->where('name',Auth::user()->name)
@@ -1632,14 +1731,20 @@ public function update(Request $request, $id)// updating sales order data
     return view('sales_orders.status',compact('access_pages','sub_type','sundry','from','to','pname','so_data','wo_data','pending_mso'));
     else
     {
-      if($pname == "")
+      //Commented by Anjali Omkar : 17:06:2023 : Client order history not working  
+       if($pname == "")
       {
         echo "<script>alert('please Enter Party Name')
                       window.location.replace('/sales_order/status');
              </script>";
-      }
+      } 
       //print_r($wo_data);
-       return view('sales_orders.status',compact('sundry','from','to','pname','so_data','wo_data','pending_mso'));
+
+       //dd($req);
+       //return view('sales_orders.status',compact('sundry','from','to','pname','so_data','wo_data','pending_mso'));
     }
   }//end status function
+  */
+
+
 }//end controller
