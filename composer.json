@@ -13,7 +13,8 @@
         "laravel/tinker": "^1.0",
         "laravelcollective/html": "^5.4.0",
         "rguedes/pdfmerger": "^1.0",
-        "spatie/laravel-permission": "^2.21"
+        "spatie/laravel-permission": "^2.21",
+        "twilio/sdk": "^7.4"
     },
     "require-dev": {
         "filp/whoops": "^2.0",

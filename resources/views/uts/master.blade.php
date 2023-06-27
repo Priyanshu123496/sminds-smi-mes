@@ -64,7 +64,7 @@ label {
 
 
 <div>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display' onclick="saveformmethod();">
+    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display' >
     </div>
 
     <div>
@@ -225,7 +225,7 @@ document.getElementById("myform").method = "post";
 
 document.getElementById("_method").disabled = true;
 //alert(document.getElementById("myform").method);
-return false;
+return true;
 }
 //===================================================================================
 function companyvalidation()

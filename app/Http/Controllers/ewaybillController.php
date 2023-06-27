@@ -947,9 +947,24 @@ class ewaybillController extends Controller
                               $ncompo   = "";
                               $len      = count($compo);
                               $space    = 1;
+
+                             
                               //=============================================================
+                              //Anjali Omkar : 19-06-2023 : Error reported by Priyanshu G. : 0 value of gst printed in xml file  
+                              $final = $invoice_data[0]->final_total;
+                              if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+                              {
+                                $final = $final + $paid;
+                              }
+                              else
+                              {
+                                $final = $final ;
+                              }
+                               //=============================================================
+
                               if($codeg == '24')
                                {
+                                
                                  $rate_g = "9%";
                                  $tax1 = (9 * $final) / 100;
                                  $tax1 = round($tax1);
@@ -985,6 +1000,8 @@ class ewaybillController extends Controller
 
 
 
+                             // print_r($gst);
+                             // exit;
                               //==============================================================
                               if(strtoupper($sun_data[0]->country) == 'INDIA')
                               {
@@ -1206,19 +1223,20 @@ class ewaybillController extends Controller
                          <ISLASTDEEMEDPOSITIVE>Yes</ISLASTDEEMEDPOSITIVE>
                          <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                          <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                         <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                         <AMOUNT>-'.$aftergstamt.'</AMOUNT>
                          <BILLALLOCATIONS.LIST>
                           <NAME>SMI/'.$inv.'/'.$year.'</NAME>
                           <BILLTYPE>New Ref</BILLTYPE>
                           <TDSDEDUCTEEISSPECIALRATE>No</TDSDEDUCTEEISSPECIALRATE>
-                          <AMOUNT>-'.$aftergstamt.'.00</AMOUNT>
+                          <AMOUNT>-'.$aftergstamt.'</AMOUNT>
                         </BILLALLOCATIONS.LIST>
                         </LEDGERENTRIES.LIST>';
 
                         // Nagashree 23-09-2021 : following if condition is added to add S Freight Outward tag in XML
 
-                        if(strtoupper($paid_type) == 'PAID')  //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
+                        //if(strtoupper($paid_type) == 'PAID')  //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
                         //if($paid > 0) //Commented by Anjali Omkar : 09-05-2023
+                        if($paid > 0 && $paid_type != 'Paid_Inclusive')
                         {
                           $request_xml .= '<LEDGERENTRIES.LIST>
                            <OLDAUDITENTRYIDS.LIST TYPE="Number">
@@ -1234,8 +1252,8 @@ class ewaybillController extends Controller
                            <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                            <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                            <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                           <AMOUNT>'.$paid.'.00</AMOUNT>
-                           <VATEXPAMOUNT>'.$paid.'.00</VATEXPAMOUNT>
+                           <AMOUNT>'.$paid.'</AMOUNT>
+                           <VATEXPAMOUNT>'.$paid.'</VATEXPAMOUNT>
                            <RATEDETAILS.LIST>
                             <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
                             <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
@@ -1276,8 +1294,8 @@ class ewaybillController extends Controller
                            <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                            <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
                            <ROUNDLIMIT> 1</ROUNDLIMIT>
-                           <AMOUNT>'.$gst[$t].'.00</AMOUNT>
-                           <VATEXPAMOUNT>'.$gst[$t].'.00</VATEXPAMOUNT>
+                           <AMOUNT>'.$gst[$t].'</AMOUNT>
+                           <VATEXPAMOUNT>'.$gst[$t].'</VATEXPAMOUNT>
                            </LEDGERENTRIES.LIST>';
                          }
                         }
@@ -1323,7 +1341,7 @@ class ewaybillController extends Controller
                              $pro = "Tin Wire";
                              $pro_code= "740829";
                            }
-                           elseif (strpos($cvalue, 'Cop') !== false)
+                           elseif (strpos($cvalue, 'Cop') !== false || strpos($cvalue, 'COP') !== false)
                            {
                              $pro = "Copper Wire";
                              $pro_code= "740819";
@@ -1339,9 +1357,15 @@ class ewaybillController extends Controller
                              $size.= " MM";
                            }
 
-                           $request_xml.='<ALLINVENTORYENTRIES.LIST>
+                           //21-06-2023 : Commented by Anjali Omkar : In <BASICUSERDESCRIPTION> tag display only size
+
+                          /*  $request_xml.='<ALLINVENTORYENTRIES.LIST>
                            <BASICUSERDESCRIPTION.LIST TYPE="String">
-                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size.'</BASICUSERDESCRIPTION>
+                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size.'</BASICUSERDESCRIPTION> */
+                           
+                            $request_xml.='<ALLINVENTORYENTRIES.LIST>
+                            <BASICUSERDESCRIPTION.LIST TYPE="String">
+                             <BASICUSERDESCRIPTION>'.$size.'</BASICUSERDESCRIPTION> 
                            </BASICUSERDESCRIPTION.LIST>
                            <STOCKITEMNAME>'.$pro.'</STOCKITEMNAME>
                            <BASICNUMPACKAGES></BASICNUMPACKAGES>
@@ -1353,10 +1377,10 @@ class ewaybillController extends Controller
                            <ISTRACKPRODUCTION>No</ISTRACKPRODUCTION>
                            <ISPRIMARYITEM>No</ISPRIMARYITEM>
                            <ISSCRAP>No</ISSCRAP>
-                           <RATE>'.$rate.'.00/kgs</RATE>
-                           <AMOUNT>'.$sub.'.00</AMOUNT>
-                           <ACTUALQTY> '.$sum1.' kgs</ACTUALQTY>
-                           <BILLEDQTY> '.$sum1.' kgs</BILLEDQTY>
+                           <RATE>'.$rate.'/kgs</RATE>
+                           <AMOUNT>'.$sub.'</AMOUNT>
+                           <ACTUALQTY>'.$sum1.' kgs</ACTUALQTY>
+                           <BILLEDQTY>'.$sum1.' kgs</BILLEDQTY>
                            <BATCHALLOCATIONS.LIST>
                             <GODOWNNAME>Main Location</GODOWNNAME>
                             <BATCHNAME>Primary Batch</BATCHNAME>
@@ -1364,9 +1388,9 @@ class ewaybillController extends Controller
                             <ORDERNO/>
                             <TRACKINGNUMBER/>
                             <DYNAMICCSTISCLEARED>No</DYNAMICCSTISCLEARED>
-                            <AMOUNT>'.$sub.'.00</AMOUNT>
-                            <ACTUALQTY> '.$sum1.' kgs</ACTUALQTY>
-                            <BILLEDQTY> '.$sum1.' kgs</BILLEDQTY>
+                            <AMOUNT>'.$sub.'</AMOUNT>
+                            <ACTUALQTY>'.$sum1.' kgs</ACTUALQTY>
+                            <BILLEDQTY>'.$sum1.' kgs</BILLEDQTY>
                           </BATCHALLOCATIONS.LIST>
                            <ACCOUNTINGALLOCATIONS.LIST>
                             <OLDAUDITENTRYIDS.LIST TYPE="Number">
@@ -1381,7 +1405,7 @@ class ewaybillController extends Controller
                             <ISLASTDEEMEDPOSITIVE>No</ISLASTDEEMEDPOSITIVE>
                             <ISCAPVATTAXALTERED>No</ISCAPVATTAXALTERED>
                             <ISCAPVATNOTCLAIMED>No</ISCAPVATNOTCLAIMED>
-                            <AMOUNT>'.$sub.'.00</AMOUNT>';
+                            <AMOUNT>'.$sub.'</AMOUNT>';
 
                             if($paid > 0 ||  $CO_count > 1  ||  $codeg == '24' )
                             {
@@ -1426,15 +1450,21 @@ class ewaybillController extends Controller
 
                      $public_path  = public_path();
                      $file_name    = $public_path.'\Upload\xml\invoice_'.$inv.'.xml';
+                    
+                     $file_name; 
+                     $request_xml; 
 
                      //$file_name    = 'C:\Users\Dell\Downloads\invoice_'.$inv.'.xml';
                      file_put_contents($file_name, $request_xml);
 
+                     header("Content-disposition: attachment; filename=\"" . basename($file_name) . "\"");
+                     header('Content-type: "text/xml"; charset="utf8"');
+                     readfile($file_name);
 
-                      header('Content-Type: application/octet-stream');
+                     /*  header('Content-Type: application/octet-stream');
                       header("Content-Transfer-Encoding: Binary");
                       header("Content-disposition: attachment; filename=\"" . basename($file_name) . "\"");
-                      readfile($file_name);
+                      readfile($file_name); */
                        //=======================================================================
                    //xml ends here
 
@@ -1444,7 +1474,7 @@ class ewaybillController extends Controller
                  $eway_datas = $_SESSION['eway_datas'];
 
                    //print_r($sundry_data);
-                   return view('invoice.list',compact('request_xml','eflag','sundry_data','eway_datas','from','to','inv_no','pname','access_pages','sub_type'));
+                 //  return view('invoice.list',compact('request_xml','eflag','sundry_data','eway_datas','from','to','inv_no','pname','access_pages','sub_type'));
              }
 
 
@@ -1958,9 +1988,9 @@ class ewaybillController extends Controller
                                      $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$cvalue." ".$size3[$n]."<br><b>";
                                      $t4.= "<center>".$pro_code."</center><br><br>";
                                      $t5.= $Quantity1[$m-1]." Kgs<br><br>";
-                                     $t6.= $Rate1[$m-1].".00<br><br>";
+                                     $t6.= $Rate1[$m-1]."<br><br>";
                                      $t7.= "Kgs<br><br>";
-                                     $t8.= $Sub_total1[$m-1].".00<br><br>";
+                                     $t8.= $Sub_total1[$m-1]."<br><br>";
                                      $tt++;
                                     //print_r($bundle);
                                    }
@@ -2000,7 +2030,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br>&nbsp;";
                                   $t6.= "<br>&nbsp;";
                                   $t7.= "<br>&nbsp;";
-                                  $t8.= "_______________<br><font align='right'>".$final_d1.".00<br>";
+                                  $t8.= "_______________<br><font align='right'>".$final_d1."<br>";
                                   //$test_inv.= "</tr>";
                                   }
                                   else
@@ -2028,7 +2058,7 @@ class ewaybillController extends Controller
                                             $t5.= "";
                                             $t6.= "";
                                             $t7.= "";
-                                            $t8.= "<b>".$fr_paid.".00<b><br>";
+                                            $t8.= "<b>".$fr_paid."<b><br>";
                                         }
                                       }
                                   $space_t = "";
@@ -2048,7 +2078,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br>";
                                   $t6.= "<br>";
                                   $t7.= "<br>";
-                                  $t8.= "<b>".$gst[$t].".00</b><br>";
+                                  $t8.= "<b>".$gst[$t]."</b><br>";
                                   //$test_inv.= "</tr>";
                                   }
                                   //$test_inv.= "<tr>";
@@ -2065,7 +2095,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br> ";
                                   $t6.= "<br> ";
                                   $t7.= "<br> ";
-                                  $t8.= "<b>".$tcs_value.".00</b><br>";
+                                  $t8.= "<b>".$tcs_value."</b><br>";
                                   }
 
 
@@ -2105,7 +2135,7 @@ class ewaybillController extends Controller
                                   $test_inv.= "<td style='border:1px solid black;' width='14.5%'><center><b>".$final_qty."Kgs</b></center></td>";
                                   $test_inv.= "<td style='border:1px solid black;' width='8%'></td>";
                                   $test_inv.= "<td style='border:1px solid black;' width='6%'></td>";
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_amount.".00</b></td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_amount."</b></td>";
                                   $test_inv.="</tr>";
                                   $test_inv.="<tr>";
                                   $test_inv.= "<td colspan='8' size=8>Amount Chargeable (in Words)".$space_t."".$space_t."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E & O.E</td>";
@@ -2143,27 +2173,27 @@ class ewaybillController extends Controller
                                   $test_inv.="</tr>";
                                   $test_inv.="<tr>";
                                   $test_inv.= "<td style='border:1px solid black;' align='right' valign='top'>".$pro_code."</td>";
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'>".$final_d1.".00</td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'>".$final_d1."</td>";
 
                                   foreach($gst AS $t1key => $t1value)
                                   {
                                   $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_g."</td>";
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'>".$t1value.".00</td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'>".$t1value."</td>";
 
                                   }
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_T.".00</td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_T."</td>";
                                   $test_inv.="</tr>";
                                   $test_inv.="<tr>";
                                   $test_inv.= "<td style='border:1px solid black;' valign='top' align='right'><b>Total</b></td>";
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$final_d1.".00</b></td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$final_d1."</b></td>";
 
                                   foreach($gst AS $t1key => $t1value)
                                   {
                                   $test_inv.= "<td style='border:1px solid black;' align='right'></td>";
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$t1value.".00</b></td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$t1value."</b></td>";
 
                                   }
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$rate_T.".00</b></td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$rate_T."</b></td>";
                                   $test_inv.="</tr>";
                                   $test_inv.= "</table>";
 

@@ -241,8 +241,7 @@
           Analytics
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-             <li><a class="dropdown-item" href="{{ url ('/') }}">Melting Graph </a></li>
-             <li><a class="dropdown-item"  href="{{ url ('/') }}"> Sales Graph</a></li>
+            
               <!-- Anjali Omkar :21-04-2022 : SMI-128 : changed position of sub menu for screen Annealing Profileset -->
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/Profileset') }}"> Annealing Profileset</a></li>
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : changed position of sub menu for screen Annealing map -->

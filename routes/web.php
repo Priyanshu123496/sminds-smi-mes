@@ -348,6 +348,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'Spectro'], function () {
           Route::match(['get','post'],'/', 'spectro_reportController@spectro');
           Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list');
+          Route::match(['get', 'post'], 'get_compo_specification','spectro_reportController@get_compo_specification');
         });
 
         Route::group(['prefix' =>'die'], function () {
@@ -357,6 +358,12 @@ Route::group(['middleware' => ['auth']], function ()
         Route::match(['get', 'post'], 'update/{id}', 'dieController@update')->middleware('Permission');
         Route::delete('delete/{id}', 'dieController@delete');
         });
+
+        Route::group(['prefix' =>'testwatsapp'], function () {
+          Route::match(['get', 'post'],'/', 'testwatsappController@index');
+
+        });
+
         Route::group(['prefix' =>'Inward'], function () { //invoicedata
         Route::match(['get','post'],'/', 'InwardController@partycreate')->middleware('Permission');
         Route::get('data', 'InwardController@partydata')->middleware('Permission')->middleware('Permission');

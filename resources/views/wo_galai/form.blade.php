@@ -11,7 +11,7 @@
 
 <?php
 //print_r($no_batch_nos_data); echo '<br>';
-//echo $NULL_COUNTER;
+ $NULL_COUNTER = 0;
 ?>
 <br>
 <fieldset>

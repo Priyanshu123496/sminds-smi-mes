@@ -23,12 +23,12 @@
 label {
     font-weight: normal;
     font-size: 13px;
-   
+
 }
 
 
 
- 
+
 </style>
 <form method="post" action="{{action('SalesController@status')}}" class="form-inline">
 
@@ -38,34 +38,30 @@ label {
 
 <div class="userflex-container">
 
-   
-  
-	<div><label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'></div>	
-	<div><label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm"   value='<?php echo $to;?>' name="to" value='<?php echo $to;?>' ></div>
-     
 
 
-  
-  <div>
-  
- <label for="CrucibleNo">Party Name : </label>&nbsp;<input list="party_name" name="party_name"  id="party_name1" value='<?php echo $pname?>' onfocus='this.select()' class="form-control input-sm" onfocusout="companyvalidation();">
-                			<datalist id="party_name" name="party_name">
-
-
-                <?php
-                foreach ($sundry as $key => $value)
-                {
-                	echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
-                }
-                ?>
-                </datalist>
+	<div>
+    <label for="from">From Date :&nbsp; </label><input type="date" class="form-control input-sm" name="from" id="from" value='<?php echo $from;?>'>
   </div>
 
-  
+	<div>
+    <label for="from">To Date :&nbsp;</label><input type="date" class="form-control input-sm"   value='<?php echo $to;?>' name="to" value='<?php echo $to;?>' >
+  </div>
 
   <div>
+      <label for="CrucibleNo">Party Name : </label>&nbsp;
+      <input list="party_name" name="party_name"  id="party_name1" value='<?php echo $pname?>' onfocus='this.select()' class="form-control input-sm" onfocusout="companyvalidation();">
+      <datalist id="party_name" name="party_name">
+                  <?php
+                  foreach ($sundry as $key => $value)
+                  {
+                    echo "<option value='".$sundry[$key]->party_name."' >".$sundry[$key]->party_name."</option>";
+                  }
+                  ?>
+      </datalist>
+  </div>
 
-         
+  <div>
   <label for="CrucibleNo">Status : </label>&nbsp;
               <select name="status" id="status" class="form-control input-sm" style='line-height:17px'>
               <option value="All"><?php echo "All"?></option>
@@ -80,7 +76,9 @@ label {
   <button type="submit" id="login-button" class="btn btn-primary" style='margin-top:0px' >Submit</button>
   </div>
 
-
+  <div>
+      <a href="{{url('/sales_order/status')}}"><input type="button" style='margin-top:0px'  name="submit" value="Clear Selection" id="login-button" class="btn btn-primary" ></a>
+  </div>
 
 
 
@@ -89,55 +87,28 @@ label {
 <br><br>
 
 
-<div class="tableFixHead" style='padding:0px'>
-<table class="table table-bordered table-responsive" style='border:1px solid #ddd;word-wrap: break-word;'  id='demo'>
-
+<div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0.5%;padding:0px;min-height:60em'>
+    <table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word' id='sotable'>
+    <thead>
     <tr>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th>
-              Sales_Order<br> No
-            </th>
-        <th>
-              Date
-            </th>
-        <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
-        <th>
-              Booking
-              </th>
-      <th>
-                    Composition
-                    </th>
-      <th>
-                      Rate
-                          </th>
-      <th>
-         Final Size
-        </th>
-      <th>
-        Semi FInal Size
-                        </th>
-      <th>Total order(In Kgs.)
-      </th>
 
-      <th>
-                Total Dispatch
-      </th>
-        <th>
-                      Pending Order
-        </th>
-        <th>
-              Work Order Quantity
-        </th>
-        <th>
-                  So Status
-        </th>
-        <th>
-                  Work Order remain
-        </th>
+        <th style='vertical-align:top'>SO No.</th>
+        <th style='vertical-align:top'>Date</th>
+        <th style='vertical-align:top'>Booking</th>
+        <th style='vertical-align:top'>Composition</th>
+        <th style='vertical-align:top'>Rate</th>
+        <th style='vertical-align:top'>Final Size</th>
+        <th style='vertical-align:top'>Semi FInal Size</th>
+        <th style='vertical-align:top'>Total order(In Kgs.)</th>
+        <th style='vertical-align:top'>Total Dispatch</th>
+        <th style='vertical-align:top'>Pending Order</th>
+        <th style='vertical-align:top'>Work Order Quantity</th>
+        <th style='vertical-align:top'>So Status</th>
+        <th style='vertical-align:top'>Work Order remain</th>
 
-          </tr>
+    </tr>
     </thead>
-    
+
 
     <tbody>
 <?php
@@ -148,7 +119,9 @@ $so_total_pending=0;
 $so_total_wo_qty=0;
 $so_total_wo_remain=0;
 $i=0;
-if(empty($so_data[0]))
+
+//echo $so_data; exit;
+if(($so_data == ''))
 {
   ?>
   <tr>
@@ -156,7 +129,12 @@ if(empty($so_data[0]))
 </tr>
 <?php
 }
+else
+{
  ?>
+  <?php
+
+   ?>
 @foreach($so_data as $final_data)
       <tr>
 
@@ -186,6 +164,7 @@ if(empty($so_data[0]))
 			$so_total_wo_remain = $so_total_wo_remain + $final_data->work_order_pending_to_dispatch;
 @endphp
     </tr>
+    <?php if($wo_data !='') {?>
     @if($final_data->quantity != $final_data->work_order_pending_to_dispatch)
     <tr>
 											<th></th>
@@ -206,21 +185,22 @@ if(empty($so_data[0]))
     @php
     $total=0;
     @endphp
+
     @foreach($wo_data as $final_wo_data)
     @if($final_wo_data->so_id == $final_data->id)
     <tr>
+    <td style="vertical-align: middle" align="center"><?php //echo $final_wo_data->so_id ; echo '<br>'; echo $final_data->id; ?></td>
     <td style="vertical-align: middle" align="center"></td>
-    <td style="vertical-align: middle" align="center"></td>
-    <td style="vertical-align: middle" align="center">{{$final_wo_data->id % 1000}}</td>
+    <td style="vertical-align: middle" align="center">{{$final_wo_data->id}}</td>
     <td style="vertical-align: middle" align="center">{{date('d-m-Y',strtotime($final_wo_data->created_at))}}</td>
     <td style="vertical-align: middle" align="center">{{$final_wo_data->Quantity}}</td>
-    @if($final_wo_data->WT != 0 && $final_wo_data->wo_no != '' && $final_wo_data->Size == $final_wo_data->Die_size && $final_wo_data->inv_no =='0')
+    @if($final_wo_data->WT != 0 && $final_wo_data->wo_no != '' && $final_wo_data->wo_no > 0 && $final_wo_data->Size == $final_wo_data->Die_size && $final_wo_data->inv_no =='0')
     <td style="vertical-align: middle" align="center"><font color='Green'><b>{{$final_wo_data->WT.'(kgs.)  Ready to Dispatch'}}</b></font></td>
-    @elseif($final_wo_data->WT != 0 && $final_wo_data->wo_no != '' && $final_wo_data->Size != $final_wo_data->Die_size && $final_wo_data->inv_no =='0')
+    @elseif($final_wo_data->WT != 0 && $final_wo_data->wo_no != '' && $final_wo_data->wo_no > 0 && $final_wo_data->Size != $final_wo_data->Die_size && $final_wo_data->inv_no =='0')
       <td style="vertical-align: middle" align="center"><font color='BLUE'><b>{{$final_wo_data->WT}}(Kgs.) In Under Process</b></font></td>
-    @elseif($final_wo_data->WT != 0 && $final_wo_data->wo_no != '' && $final_wo_data->Size != $final_wo_data->Die_size && $final_wo_data->inv_no !='0')
+    @elseif($final_wo_data->WT != 0 && $final_wo_data->wo_no != '' && $final_wo_data->wo_no > 0 && $final_wo_data->Size != $final_wo_data->Die_size && $final_wo_data->inv_no !='0')
       <td style="vertical-align: middle" align="center"><font color='BLUE'><b>{{$final_wo_data->final_qty.'(kgs.)  Dispatched'}}</b></font></td>
-    @elseif($final_wo_data->WT == 0 && $final_wo_data->wo_no != '')
+    @elseif($final_wo_data->WT == 0 && $final_wo_data->wo_no != '' && $final_wo_data->wo_no > 0 )
       <td style="vertical-align: middle" align="center"><font color='purple'><b>{{'It is Running in Draw Machine No.'.$final_wo_data->Machine_no}}</b></font></td>
     @else
     <td style="vertical-align: middle" align="center"><font color='RED'><b>{{'Not In Process'}}</b></font></td>
@@ -250,6 +230,7 @@ if(empty($so_data[0]))
     @endif
 
     @endforeach
+
     @if($final_data->quantity != $final_data->work_order_pending_to_dispatch)
     <tr>
       <td style="vertical-align: middle" align="center"><b>WO<br>TOTAL<b></td>
@@ -268,9 +249,11 @@ if(empty($so_data[0]))
 
       <tr>
 @endif
+     <?php } ?>
 
 @endforeach
 <?php
+}
 if(!empty($so_data[0]))
 {
    ?>

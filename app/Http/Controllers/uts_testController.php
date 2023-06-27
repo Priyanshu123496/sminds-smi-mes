@@ -832,7 +832,7 @@ public function grosswt(request $request)// display gross weight record after wo
                         			$flagb=0;
                             }
 
-                      	if($flagb == 0)
+                      	if($flagb == 0) // if record exists 
                       	{
                       		if($f_size > 15)
                       		{
