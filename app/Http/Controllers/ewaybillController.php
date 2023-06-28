@@ -865,6 +865,9 @@ class ewaybillController extends Controller
                    $final_tot = $invoice_data[0]->final_total;
                    $paid      = $invoice_data[0]->Frieght_paid;
                    $tcs_value = $invoice_data[0]->tcs_on_sales;
+                   $paid_type = $invoice_data[0]->freight_type;
+
+                   
 
                    $transport     = $invoice_data[0]->transport;
 
@@ -888,6 +891,7 @@ class ewaybillController extends Controller
                    {
                    $WOSArr       = (int)$wo_id_Combo;
                    }
+                  
                    //=================================================
                    if (strpos($compo_Combo, ' & ') !== false)
                    {
@@ -947,6 +951,24 @@ class ewaybillController extends Controller
                               $ncompo   = "";
                               $len      = count($compo);
                               $space    = 1;
+                     
+                     //echo $temp_woid ; exit;
+                    //=================================================
+                    //for old entries
+                    if($paid_type == '')
+                    {
+                     
+                     $fetch_so_id_data = DB::table('work_orders')
+                                             ->where('id', $temp_woid)
+                                             ->get();
+                     $fetched_so_id  =   $fetch_so_id_data[0]->so_id;                      
+ 
+                     $paid_type_data = DB::table('sales_orders')
+                                             ->where('id', $fetched_so_id )
+                                             ->get();
+                     $paid_type = $fetchpaidstatus[0]->paid;
+                         
+                    }            
 
                              
                               //=============================================================
@@ -1365,7 +1387,7 @@ class ewaybillController extends Controller
                            
                             $request_xml.='<ALLINVENTORYENTRIES.LIST>
                             <BASICUSERDESCRIPTION.LIST TYPE="String">
-                             <BASICUSERDESCRIPTION>'.$size.'</BASICUSERDESCRIPTION> 
+                             <BASICUSERDESCRIPTION>'.$cvalue.' '.$size.'</BASICUSERDESCRIPTION> 
                            </BASICUSERDESCRIPTION.LIST>
                            <STOCKITEMNAME>'.$pro.'</STOCKITEMNAME>
                            <BASICNUMPACKAGES></BASICNUMPACKAGES>

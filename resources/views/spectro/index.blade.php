@@ -60,7 +60,7 @@
         <label class="control-label col-sm-3">Batch No</label>
         
         <div class="col-sm-9" style='text-align:left'>
-		    <select name='batch_no' id='batch_no' class='form-control' required>
+		    <select name='batch_no' id='batch_no' class='form-control' required onchange='get_composition(this);'>
           <option value="">Select</option>
           <?php foreach($batch_nos_data as $key=>$value) { ?>
                 <option value="<?php echo $batch_nos_data[$key]->batch_no ;?>"><?php  echo $batch_nos_data[$key]->batch_no ;?></option>
@@ -122,8 +122,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Silicon (Si)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Si" name="Si" step="any" class='form-control input-sm' autocomplete="off" style='width:48%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='SiMinMax' class='form-control input-sm' style='width:49%;display:inline'>
+		<input type="number" step="any" id="Si" name="Si" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline'>&nbsp;
+                <input type="text" readonly='true' id='SiMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -134,8 +134,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Manganese (Mn)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Mn" name="Mn" step="any" class='form-control input-sm' style='width:48%;display:inline' autocomplete="off" >&nbsp;
-                <input type="text" readonly='true' id='MnMinMax' class='form-control input-sm' style='width:49%;display:inline'>
+		<input type="number" step="any" id="Mn" name="Mn" step="any" class='form-control input-sm' style='width:69%;display:inline' autocomplete="off" >&nbsp;
+                <input type="text" readonly='true' id='MnMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -147,8 +147,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Phosphorus (P)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="P" name="P"  step="any"  class='form-control input-sm' autocomplete="off" style='width:49%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='PMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="P" name="P"  step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline'>&nbsp;
+                <input type="text" readonly='true' id='PMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -160,8 +160,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Nickel (Ni)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Ni" name="Ni" step="any"  class='form-control input-sm'  autocomplete="off" style='width:49%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='NiMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Ni" name="Ni" step="any"  class='form-control input-sm'  autocomplete="off" style='width:69%;display:inline'>&nbsp;
+                <input type="text" readonly='true' id='NiMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -172,8 +172,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">copper (Cu)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Cu" name="Cu"  step="any"  class='form-control input-sm' autocomplete="off" style='width:49%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='CuMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Cu" name="Cu"  step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline'>&nbsp;
+                <input type="text" readonly='true' id='CuMinMax' class='form-control input-sm' style='width:28%;display:inline'>
                 
         </div>
 </div>
@@ -186,8 +186,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Iron (Fe)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Fe" name="Fe" step="any" class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='FeMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Fe" name="Fe" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='FeMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -198,8 +198,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Lead (Pb)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Pb" name="Pb" step="any"  class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='PbMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Pb" name="Pb" step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='PbMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -209,8 +209,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Tin (Sn)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Sn" name="Sn" step="any" class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='SnMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Sn" name="Sn" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='SnMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -219,8 +219,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Zinc (Zn)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Zn" name="Zn" step="any" class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='ZnMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Zn" name="Zn" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='ZnMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -229,8 +229,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Arsenic (As)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="As" name="As" step="any" class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='AsMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="As" name="As" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='AsMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -240,8 +240,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Alluminium (Al)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Al" name="Al" step="any"  class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='AlMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Al" name="Al" step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='AlMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -252,8 +252,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Bismuth (Bi)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Bi" name="Bi" step="any" class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='BiMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="Bi" name="Bi" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='BiMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -263,8 +263,8 @@
 <div class='form-group' >
         <label class="control-label col-sm-3">Sulfur (S)</label>        
         <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="S" name="S" step="any" class='form-control input-sm' autocomplete="off" style='width:49%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='SMinMax' class='form-control input-sm' style='width:48%;display:inline'>
+		<input type="number" step="any" id="S" name="S" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
+                <input type="text" readonly='true' id='SMinMax' class='form-control input-sm' style='width:28%;display:inline'>
         </div>
 </div>
 
@@ -351,6 +351,33 @@ function selectbatch(x)
 }
 </script>
 <script>
+//28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no 
+function get_composition(batchnoobj)
+{
+        var batch_no = batchnoobj.value;
+
+        if(batch_no == '' )
+        {
+           return;
+        }
+      
+	if (window.XMLHttpRequest) {
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} else { // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+	xmlhttp.onreadystatechange=function() {
+		if (this.readyState==4 && this.status==200) {			
+                        document.getElementById('composition').value = this.responseText;		
+		}
+	}
+	xmlhttp.open("GET", "Spectro/get_composition?q=" + batch_no ,true);
+	xmlhttp.send();
+
+
+}        
+ //=============================================================================================       
 function validcompo()
 {
   	var compo = document.getElementById('composition').value;
@@ -399,176 +426,256 @@ function validcompo()
                                      var tempobject = JSON.parse(temp);   
                                      
                                      
+                                        //alert(isNaN(parseFloat(tempobject[0].simin)));
+                                        var vsimin = parseFloat(tempobject[0].simin);
+                                        //alert(typeof(vsimin));
+
+                                        var tnan1 = tempobject[0].simin ;
+                                        var vsimin = parseFloat(tempobject[0].simin);
+                                        var vsimax = parseFloat(tempobject[0].simax);
 
                                      
-                                     if(typeof parseFloat(tempobject[0].simin) == 'number' &&  typeof parseFloat(tempobject[0].simax) == 'number')
-                                     {
-                                        document.getElementById("Si").min = parseFloat(tempobject[0].simin);
-                                        document.getElementById("Si").max = parseFloat(tempobject[0].simax);                                        
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Si").min = 0;
-                                        document.getElementById("Si").max = 0;   
-                                     }
+                                        if(isNaN(vsimin) == false && isNaN(vsimax) == false)
+                                        {
+                                                document.getElementById("Si").min = vsimin;
+                                                document.getElementById("Si").max = vsimax;   
+                                                document.getElementById("SiMinMax").value = tempobject[0].simin + '-' + tempobject[0].simax;                                     
+                                        }
+                                        else
+                                        {
+                                                document.getElementById("Si").min = 0;
+                                                document.getElementById("Si").max = 0;   
+                                                document.getElementById("SiMinMax").value = tnan1  ;
+                                        }
+                                        
                                     
-                                     document.getElementById("SiMinMax").value = tempobject[0].simin + '-' +tempobject[0].simax;
-                                    
+                                        var tnan2 = tempobject[0].mnmin ;
+                                        var vmnmin = parseFloat(tempobject[0].mnmin);
+                                        var vmnmax = parseFloat(tempobject[0].mnmax);
 
                                     
-                                     if(typeof parseFloat(tempobject[0].mnmin) == 'number' &&  typeof parseFloat(tempobject[0].mnmax) == 'number')
-                                     {
-                                        document.getElementById("Mn").min = parseFloat(tempobject[0].mnmin);
-                                        document.getElementById("Mn").max = parseFloat(tempobject[0].mnmax);                                      
-                                     }   
-                                     else
-                                     {
-                                        document.getElementById("Mn").min = 0;
-                                        document.getElementById("Mn").max = 0;   
-                                     }
-                                     document.getElementById("MnMinMax").value = tempobject[0].mnmin + '-' +tempobject[0].mnmax;
+                                        if(isNaN(vmnmin) == false && isNaN(vmnmax) == false)
+                                        {
+                                                document.getElementById("Mn").min = parseFloat(tempobject[0].mnmin);
+                                                document.getElementById("Mn").max = parseFloat(tempobject[0].mnmax);  
+                                                document.getElementById("MnMinMax").value = tempobject[0].mnmin + '-' +tempobject[0].mnmax;                                    
+                                        }   
+                                        else
+                                        {
+                                                document.getElementById("Mn").min = 0;
+                                                document.getElementById("Mn").max = 0;   
+                                                document.getElementById("MnMinMax").value =  tnan2 ;
+                                        }
+                                    
 
+                                        var tnan3 = tempobject[0].pmin ;
+                                        var vpmin = parseFloat(tempobject[0].pmin);
+                                        var vpmax = parseFloat(tempobject[0].pmax);
 
-                                     if(typeof parseFloat(tempobject[0].pmin) == 'number' &&  typeof parseFloat(tempobject[0].pmax) == 'number')
-                                     {
-                                     document.getElementById("P").min = parseFloat(tempobject[0].pmin);
-                                     document.getElementById("P").max = parseFloat(tempobject[0].pmax);
-                                     }   
-                                     else
-                                     {
-                                     document.getElementById("P").min = 0;
-                                     document.getElementById("P").max = 0;
-                                     }
-                                     document.getElementById("PMinMax").value = tempobject[0].pmin + '-' +tempobject[0].pmax;
+                                        if(isNaN(vpmin) == false && isNaN(vpmax) == false)
+                                                {
+                                                document.getElementById("P").min = parseFloat(tempobject[0].pmin);
+                                                document.getElementById("P").max = parseFloat(tempobject[0].pmax);
+                                                document.getElementById("PMinMax").value = tempobject[0].pmin + '-' +tempobject[0].pmax;
+                                                }   
+                                        else
+                                                {
+                                                document.getElementById("P").min = 0;
+                                                document.getElementById("P").max = 0;
+                                                document.getElementById("PMinMax").value = tnan3 ;
+                                                }
+                                    
 
+                                     var tnan4 = tempobject[0].nimin ;                                    
+                                     var vnimin = parseFloat(tempobject[0].nimin);
+                                     var vnimax =  parseFloat(tempobject[0].nimax);
 
-
-                                     if(typeof parseFloat(tempobject[0].nimin) == 'number' &&  typeof parseFloat(tempobject[0].nimax) == 'number')
+                                     if(isNaN(vnimin) == false && isNaN(vnimax) == false)
                                      {
                                      document.getElementById("Ni").min = parseFloat(tempobject[0].nimin);
                                      document.getElementById("Ni").max = parseFloat(tempobject[0].nimax);
+                                     document.getElementById("NiMinMax").value = tempobject[0].nimin + '-' + tempobject[0].nimax;
                                      }
                                      else
                                      {
                                      document.getElementById("Ni").min = 0;
                                      document.getElementById("Ni").max = 0;
+                                     document.getElementById("NiMinMax").value = tnan4 ;
                                      }
-                                     document.getElementById("NiMinMax").value = tempobject[0].nimin + '-' +tempobject[0].nimax;
-
-
-
                                     
-                                     if(typeof parseFloat(tempobject[0].cumin == 'number') &&  typeof parseFloat(tempobject[0].cumax == 'number'))
+
+
+                                     var tnan5 = tempobject[0].cumin ;                                    
+                                     var vcumin = parseFloat(tempobject[0].cumin);
+                                     var vcumax = parseFloat(tempobject[0].cumax);
+                                    
+                                     if(isNaN(vcumin) == false && isNaN(vcumax) == false)
                                      {
                                      document.getElementById("Cu").min = parseFloat(tempobject[0].cumin);
                                      document.getElementById("Cu").max = parseFloat(tempobject[0].cumax);
+                                     document.getElementById("CuMinMax").value = tempobject[0].cumin + '-' +tempobject[0].cumax;
                                      }
                                      else
                                      {
                                      document.getElementById("Cu").min = 0;
                                      document.getElementById("Cu").max = 0;
+                                     document.getElementById("CuMinMax").value = tnan5 ;
                                      }
-                                     document.getElementById("CuMinMax").value = tempobject[0].cumin + '-' +tempobject[0].cumax;
+                                     
 
+                                     var tnan6 = tempobject[0].femin ;                                    
+                                     var vfemin = parseFloat(tempobject[0].femin);
+                                     var vfemax = parseFloat(tempobject[0].femax);
 
-
-                                     if(typeof parseFloat(tempobject[0].femin == 'number') &&  typeof parseFloat(tempobject[0].femax == 'number'))
+                                     if(isNaN(vfemin) == false && isNaN(vfemax) == false)
                                      {
-                                     document.getElementById("Fe").min = parseFloat(tempobject[0].femin);
-                                     document.getElementById("Fe").max = parseFloat(tempobject[0].femax);
+                                        document.getElementById("Fe").min = parseFloat(tempobject[0].femin);
+                                        document.getElementById("Fe").max = parseFloat(tempobject[0].femax);
+                                        document.getElementById("FeMinMax").value = tempobject[0].femin + '-' +tempobject[0].femax;
                                      }
                                      else
                                      {
                                         document.getElementById("Fe").min = 0;
                                         document.getElementById("Fe").max = 0;
+                                        document.getElementById("FeMinMax").value = tnan6 ;
                                      }
-                                     document.getElementById("FeMinMax").value = tempobject[0].femin + '-' +tempobject[0].femax;
+                                     
 
-                                     if(typeof parseFloat(tempobject[0].pbmin) == 'number' &&  typeof parseFloat(tempobject[0].pbmax) == 'number')
+
+                                     var tnan7 = tempobject[0].pbmin ;                                    
+                                     var vpbmin = parseFloat(tempobject[0].pbmin);
+                                     var vpbmax = parseFloat(tempobject[0].pbmax);
+
+                                     if(isNaN(vpbmin) == false && isNaN(vpbmax) == false)
                                      {
-                                     document.getElementById("Pb").min = parseFloat(tempobject[0].pbmin);
-                                     document.getElementById("Pb").max = parseFloat(tempobject[0].pbmax);
+                                        document.getElementById("Pb").min = parseFloat(tempobject[0].pbmin);
+                                        document.getElementById("Pb").max = parseFloat(tempobject[0].pbmax);
+                                        document.getElementById("PbMinMax").value = tempobject[0].pbmin + '-' +tempobject[0].pbmax;
                                      }
                                      else
                                      {
                                         document.getElementById("Pb").min = 0;
                                         document.getElementById("Pb").max = 0;
+                                        document.getElementById("PbMinMax").value = tnan7 ;
                                      }
-                                     document.getElementById("PbMinMax").value = tempobject[0].pbmin + '-' +tempobject[0].pbmax;
                                     
-                                     if(typeof parseFloat(tempobject[0].snmin) == 'number' &&  typeof parseFloat(tempobject[0].snmax) == 'number')
+                                    
+
+
+                                     var tnan8 = tempobject[0].snmin ;                                    
+                                     var vsnmin = parseFloat(tempobject[0].snmin);
+                                     var vsnmax = parseFloat(tempobject[0].snmax);
+
+                                     if(isNaN(vsnmin) == false && isNaN(vsnmax) == false)
                                      {
-                                     document.getElementById("Sn").min = parseFloat(tempobject[0].snmin);
-                                     document.getElementById("Sn").max = parseFloat(tempobject[0].snmax);
+                                        document.getElementById("Sn").min = parseFloat(tempobject[0].snmin);
+                                        document.getElementById("Sn").max = parseFloat(tempobject[0].snmax);
+                                        document.getElementById("SnMinMax").value = tempobject[0].snmin + '-' +tempobject[0].snmax;
                                      }
                                      else
                                      {
                                         document.getElementById("Sn").min = 0;
                                         document.getElementById("Sn").max = 0;
+                                        document.getElementById("SnMinMax").value = tempobject[0].snmin ;
                                      }
-                                     document.getElementById("SnMinMax").value = tempobject[0].snmin + '-' +tempobject[0].snmax;
 
-                                     if(typeof parseFloat(tempobject[0].znmin == 'number') &&  typeof parseFloat(tempobject[0].znmax == 'number'))
+
+
+
+                                     var tnan9 = tempobject[0].znmin ;                                    
+                                     var vznmin = parseFloat(tempobject[0].znmin);
+                                     var vznmax = parseFloat(tempobject[0].znmax);
+                                     
+                                     
+                                     if(isNaN(vznmin) == false && isNaN(vznmax) == false)
                                      {
-                                     document.getElementById("Zn").min = parseFloat(tempobject[0].znmin);
-                                     document.getElementById("Zn").max = parseFloat(tempobject[0].znmax);
+                                        document.getElementById("Zn").min = parseFloat(tempobject[0].znmin);
+                                        document.getElementById("Zn").max = parseFloat(tempobject[0].znmax);
+                                        document.getElementById("ZnMinMax").value = tempobject[0].znmin + '-' +tempobject[0].znmax;
+                                        
                                      }
                                      else
                                      {
-                                        ocument.getElementById("Zn").min = 0;
+                                        document.getElementById("Zn").min = 0;
                                         document.getElementById("Zn").max = 0;
+                                        document.getElementById("ZnMinMax").value = tnan9 ;
                                      }
-                                     document.getElementById("ZnMinMax").value = tempobject[0].znmin + '-' +tempobject[0].znmax;
+                                     
 
-                                    
-                                     if(typeof parseFloat(tempobject[0].Arsmin) == 'number' &&  typeof parseFloat(tempobject[0].Arsmax) == 'number')
+                                     var tnan10 = tempobject[0].Arsmin ;                                    
+                                     var vArsmin = parseFloat(tempobject[0].Arsmin);
+                                     var vArsmax = parseFloat(tempobject[0].Arsmax);
+
+                                     if(isNaN(vArsmin) == false && isNaN(vArsmax) == false)
                                      {
-                                     document.getElementById("As").min = parseFloat(tempobject[0].Arsmin);
-                                     document.getElementById("As").max = parseFloat(tempobject[0].Arsmax);
+                                        document.getElementById("As").min = parseFloat(tempobject[0].Arsmin);
+                                        document.getElementById("As").max = parseFloat(tempobject[0].Arsmax);
+                                        document.getElementById("AsMinMax").value = tempobject[0].Arsmin + '-' +tempobject[0].Arsmax;
                                      }
                                      else
                                      {
-                                        ocument.getElementById("As").min = 0;
+                                        document.getElementById("As").min = 0;
                                         document.getElementById("As").max = 0;
+                                        document.getElementById("AsMinMax").value = tnan10 ;
                                      }
-                                     document.getElementById("AsMinMax").value = tempobject[0].Arsmin + '-' +tempobject[0].Arsmax;
+
+
+
+
+                                     var tnan11 = tempobject[0].Arsmin ;                                    
+                                     var valmin = parseFloat(tempobject[0].almin);
+                                     var valmax = parseFloat(tempobject[0].almax);                                     
                                     
-                                     if(typeof parseFloat(tempobject[0].almin) == 'number' &&  typeof parseFloat(tempobject[0].almax) == 'number')
+                                     if(isNaN(valmin) == false && isNaN(valmax) == false)
                                      {
-                                     document.getElementById("Al").min = parseFloat(tempobject[0].almin);
-                                     document.getElementById("Al").max = parseFloat(tempobject[0].almax);
+                                        document.getElementById("Al").min = parseFloat(tempobject[0].almin);
+                                        document.getElementById("Al").max = parseFloat(tempobject[0].almax);
+                                        document.getElementById("AlMinMax").value = tempobject[0].almin + '-' +tempobject[0].almax;
                                      }
                                      else
                                      {
                                         document.getElementById("Al").min = 0;
                                         document.getElementById("Al").max = 0;
-
+                                        document.getElementById("AlMinMax").value = tnan11 ;
                                      }
-                                     document.getElementById("AlMinMax").value = tempobject[0].almin + '-' +tempobject[0].almax;
                                     
-                                     if(typeof parseFloat(tempobject[0].bimin) == 'number' &&  typeof parseFloat(tempobject[0].bimax) == 'number')
+                                        
+                                     //alert(tempobject[0].bimin);   
+                                     var tnan12 = tempobject[0].bimin ;                                    
+                                     var vbimin = parseFloat(tempobject[0].bimin);
+                                     var vbimax = parseFloat(tempobject[0].bimax);  
+                                    
+                                     if(isNaN(vbimin) == false && isNaN(vbimax) == false)
                                      {
-                                     document.getElementById("Bi").min = parseFloat(tempobject[0].bimin);
-                                     document.getElementById("Bi").max = parseFloat(tempobject[0].bimax);
+                                        document.getElementById("Bi").min = parseFloat(tempobject[0].bimin);
+                                        document.getElementById("Bi").max = parseFloat(tempobject[0].bimax);
+                                        document.getElementById("BiMinMax").value = tempobject[0].bimin + '-' +tempobject[0].bimax;
                                      }
                                      else
                                      {
                                         document.getElementById("Bi").min = 0;
                                         document.getElementById("Bi").max = 0;
+                                        document.getElementById("BiMinMax").value = tnan12 ;
                                      }
-                                     document.getElementById("BiMinMax").value = tempobject[0].bimin + '-' +tempobject[0].bimax;
                                     
-                                     if(typeof parseFloat(tempobject[0].smin) == 'number' &&  typeof parseFloat(tempobject[0].smax) == 'number')
+                                    
+
+                                     var tnan13 = tempobject[0].smin ;                                    
+                                     var vsmin = parseFloat(tempobject[0].smin);
+                                     var vsmax = parseFloat(tempobject[0].smax);  
+                                     if(isNaN(vsmin) == false && isNaN(vsmax) == false)
                                      {
-                                     document.getElementById("S").min = parseFloat(tempobject[0].smin);
-                                     document.getElementById("S").max = parseFloat(tempobject[0].smax);
+                                        document.getElementById("S").min = parseFloat(tempobject[0].smin);
+                                        document.getElementById("S").max = parseFloat(tempobject[0].smax);
+                                        document.getElementById("SMinMax").value = tempobject[0].smin + '-' +tempobject[0].smax; 
                                      }
                                      else
                                      {
                                         document.getElementById("S").min = 0;
                                         document.getElementById("S").max = 0;
+                                        document.getElementById("SMinMax").value = tnan13 ;
                                      }
-                                     document.getElementById("SMinMax").value = tempobject[0].smin + '-' +tempobject[0].smax;                           
+                                                              
 
 
                                     

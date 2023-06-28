@@ -480,6 +480,23 @@ class spectro_reportController extends Controller
 
      } //end spectro_record function
      //=========================================================================================
+     //28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no 
+     public function get_composition(request $request)
+     {
+      $batch_no = $request->q;
+      $composition_data = DB::table('melting_batch_wt')  
+                          ->where( 'batch_no', $batch_no)
+                          ->get();
+      if(count($composition_data) > 0)
+                          {
+                            echo $composition_data[0]->compo;
+                          }
+                          else
+                          {
+                            echo '0';
+                          }                    
+     }
+     //=========================================================================================
 
       public function get_compo_specification(request $request)
       {
