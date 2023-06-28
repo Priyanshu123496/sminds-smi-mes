@@ -527,6 +527,7 @@ public function bunupdate(Request $request,$id,$bno)
                         $_SESSION['date'] = $date;
                         $_SESSION['trans'] = $trans;
                         $_SESSION['veh_no'] = $veh_no;
+                        $_SESSION['fr_type_cmb'] = $request->fr_type_cmb;
                         echo"<script type='text/javascript'>
                         location='/invoice/final_generate_inv';
                         </script>";
@@ -656,6 +657,8 @@ public function generate_invoice(Request $request)
           $inv       = $_SESSION['invoice'];
           $paid      = $_SESSION['fri_paid'];
           $woid      = $_SESSION['chklistbun'];
+
+          $session_paid_type = $_SESSION['fr_type_cmb']; 
 
           $fetch_transport_id = DB::table('transporter_details')
           ->where('name', $transport)
@@ -936,8 +939,12 @@ public function generate_invoice(Request $request)
                     //nagashree 230921: Adding freight charges to final_d
                     $sub_total_display = $final;
 
+                    //Commented by Anjali Omkar : 27-06-2023 : Compare paid type from generate bundle page control
+
                     //Anjali Omkar : SMI-138 : Changing code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
-                    if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+                    //if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
+
+                    if($paid > 0 &&  $session_paid_type != 'Paid_Inclusive')  //Anjali Omkar : 27-06-2023 : Compare paid type from generate bundle page control                
                     {
                       $final = $final + $paid;
                     }
@@ -1351,7 +1358,9 @@ unset($gst);
 unset($gname);
 //$code=24;
  // Anjali Omkar : SMI-138 : Changing code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
-if($paid > 0 && $paid_type != 'Paid_Inclusive') //
+//if($paid > 0 && $paid_type != 'Paid_Inclusive') //Commented by Anjali Omkar : 27-06-2023
+
+if($paid > 0 && $session_paid_type != 'Paid_Inclusive') //Compare with generate bundle page control freight type
 {
   $t3.= "<b><i><br>S Freight Outward"."</i></b><br>";
 
@@ -1728,7 +1737,8 @@ else {
 
                               //Anjali Omkar : 09-05-2023 : if paid status is 'paid' then display these tags
                               //if(strtoupper($paid_type) == 'PAID')
-                              if($paid > 0 && $paid_type != 'Paid_Inclusive') //Commented by Anjali Omkar : 09-05-2023
+                              //if($paid > 0 && $paid_type != 'Paid_Inclusive') //Commented by Anjali Omkar : 09-05-2023
+                              if($paid > 0 && $session_paid_type != 'Paid_Inclusive') //27-06-2023
                               {
                                 $request_xml.= '<LEDGERENTRIES.LIST>
                                  <OLDAUDITENTRYIDS.LIST TYPE="Number">
@@ -1930,7 +1940,7 @@ else {
                            
                             $request_xml.='<ALLINVENTORYENTRIES.LIST>
                             <BASICUSERDESCRIPTION.LIST TYPE="String">
-                             <BASICUSERDESCRIPTION>'.$size.'</BASICUSERDESCRIPTION> 
+                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size3[$n].'</BASICUSERDESCRIPTION> 
                                       </BASICUSERDESCRIPTION.LIST>
                                       <STOCKITEMNAME>'.$pro.'</STOCKITEMNAME>
                                       <BASICNUMPACKAGES>'.$f_bun[$m-1].'</BASICNUMPACKAGES>
@@ -2001,7 +2011,8 @@ else {
                              }
 
                              //Anjali Omkar : 09-05-2023 :SMI-182 : For paid inclusive paid type add these tags
-                             if($paid_type == 'Paid_Inclusive')
+                             //if($paid_type == 'Paid_Inclusive') // 27-06-2023
+                             if($session_paid_type == 'Paid_Inclusive')
                              {
                               $request_xml.='<INVOICEDELNOTES.LIST>
                               <BASICSHIPPINGDATE>'.date('Ymd', strtotime($date)).'</BASICSHIPPINGDATE>
@@ -2109,12 +2120,12 @@ else {
                                                 po_number,po_date,
                                                 compo,size,quantity,
                                                 rate,final_qty,total_bundle,
-                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id)
-                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id,freight_type)
+                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                 [$inv,$date,$transport,$paid,
                                                 $veh_no,$pname,$booking,$ponum,$podate,
                                                 $ncompo,$nsize,$nabc,$nrate,$t_qty,$t_bun,
-                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo]);
+                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo,$session_paid_type]);
 
           //Anjali Omkar : 13-05-2022 : SMI-138 : fetch the id of invoice
           $latest_generated_invoice_id = DB::getPdo()->lastInsertId();

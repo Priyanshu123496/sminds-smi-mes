@@ -28,6 +28,7 @@
 @endsection
 @section('section')
 
+<?php $view_freight_type = $_SESSION['fr_type_cmb'];?>
 
 
 <form method="post" action="{{url('/invoice/final_generate_inv')}}" class="form" onsubmit="return validateForm();" name="form">
@@ -68,7 +69,7 @@
       @if($paid == 0)
       <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;NO</b></td>
       @else
-      <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;{{$paid}}</b></td>
+      <td valign='top' style='border:1px solid black;'><b>Freight Paid&nbsp;:&nbsp;{{$paid}} <?php echo '('.$view_freight_type.')';?></b></td>
       @endif
       <td valign='top' style='border:1px solid black;'><b>Auto/Tempo No&nbsp;:&nbsp;{{$veh_no}}</b></td>
       </tr>
