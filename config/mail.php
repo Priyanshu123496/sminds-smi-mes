@@ -16,7 +16,9 @@ return [
     |
     */
 
-    'driver' => env('MAIL_DRIVER', 'smtp'),
+    'driver' => env('MAIL_DRIVER', 'smtp'), //Copper06metal 89804 74757
+
+    //app password usweappttloidqvl 
 
     /*
     |--------------------------------------------------------------------------
@@ -56,7 +58,7 @@ return [
     */
 
     'from' => [
-        'address' =>'crmteam.smi@gmail.com' ,
+        'address' =>'info@supermetalind.com' ,
         'name' =>'CRM TEAM'
     ],
 

@@ -269,7 +269,8 @@ class lead_ModuleController extends Controller {
                //var_dump($message);
                $message->to($data['to_email']);
                $message->subject($data['subject']);
-               $message->from('crmteam.smi@gmail.com');
+               //$message->from('crmteam.smi@gmail.com');
+               $message->from('info@supermetalind.com');
                $message->attach($data['a_file']->getRealPath(),array(
                  'as'=>'Attachment' . $data['a_file']->getClientOriginalExtension())
                );
