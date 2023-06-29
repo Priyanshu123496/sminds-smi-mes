@@ -489,7 +489,8 @@ class InwardController extends Controller
                           }
 
                         $subject = "XML File For Purchase Invoice No "."SMI/".$temp_party_inv_no."/".$year;
-                        $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                        //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                        $headers = "From: info@supermetalind.com" . "\r\n";
                         $comment = "Dear Madam/Sir," . "<br>"."<br>"."
 
                         Please find the attachment ( XML file )" . "<br>"."<br>"."                        
@@ -530,7 +531,8 @@ class InwardController extends Controller
                             //var_dump($message);
                             $message->to($data['to_email']);
                             $message->subject($data['subject']);
-                            $message->from('crmteam.smi@gmail.com');
+                           // $message->from('crmteam.smi@gmail.com');
+                           $message->from('info@supermetalind.com');
                             $message->attach($data['a_file']);
                           });
 

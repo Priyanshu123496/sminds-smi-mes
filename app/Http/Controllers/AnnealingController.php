@@ -509,8 +509,9 @@ public function overallprocess(request $request)
           }
 
           $subject = "Annealing Error Message(s)";
-         // $headers = "From: devteam.sminds@gmail.com" . "\r\n";
-          $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+        
+          //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+          $headers = "From: info@supermetalind.com" . "\r\n";
 
           $data=array(
             'to_email'=>'sfapps.smi@gmail.com',
@@ -1765,7 +1766,8 @@ public function EMappingdata(request $request)
                    $final_mail = "Quantity is less then 600 in annealing no = $tapai_no";
                    $admin_email = "sfapps.smi@gmail.com";
                    $subject = "Melting reading alerts";
-                   $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                  // $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                   $headers = "From: info@supermetalind.com" . "\r\n";
                    mail($admin_email, $subject, $final_mail, $headers);
                  }
                  $db_status = "";
@@ -1824,7 +1826,8 @@ public function EMappingdata(request $request)
                        $final_mail = "There is an annealing size mismatch in = $tapai_no";
                        $subject = "Annealing size error alert";
                        $admin_email = "sfapps.smi@gmail.com";
-                       $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                      // $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                       $headers = "From: info@supermetalind.com" . "\r\n";
                        mail($admin_email, $subject, $final_mail, $headers);
                        }
                      }
@@ -1877,7 +1880,8 @@ public function EMappingdata(request $request)
                  $final_mail = "There is an annealing composition mismatch in = $tapai_no";
                  $subject = "Annealing mismatch alert";
                  $admin_email = "sfapps.smi@gmail.com";
-                 $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                 //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                 $headers = "From: info@supermetalind.com" . "\r\n";
                  mail($admin_email, $subject, $final_mail, $headers);
                  //break;
                }
@@ -1887,7 +1891,8 @@ public function EMappingdata(request $request)
                  $final_mail = "There is an annealing hardness mismatch in = $tapai_no";
                  $admin_email = "sfapps.smi@gmail.com";
                  $subject = "Annealing mismatch alert";
-                 $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                // $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                $headers = "From: info@supermetalind.com" . "\r\n";
                  mail($admin_email, $subject, $final_mail, $headers);
                  //break;
                }
@@ -1897,7 +1902,8 @@ public function EMappingdata(request $request)
                  $final_mail = "There is an annealing profile mismatch in = $tapai_no";
                  $admin_email = "sfapps.smi@gmail.com";
                  $subject = "Annealing mismatch alert";
-                 $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                // $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                $headers = "From: info@supermetalind.com" . "\r\n";
                  mail($admin_email, $subject, $final_mail, $headers);
                  //break;
                }
@@ -2488,7 +2494,8 @@ public function EMappingdata(request $request)
                 if((float)$time_span < 90)
                    {
                          $subject = "Annealing time ";
-                         $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                         //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                         $headers = "From: info@supermetalind.com" . "\r\n";
                          $comment = "Annealing finished in less than 90 minutes";
                          $email = "sfapps.smi@gmail.com";
                          $data=array(
@@ -2504,7 +2511,9 @@ public function EMappingdata(request $request)
 
                                $message->to($data['to_email']);
                                $message->subject($data['subject']);
-                               $message->from('crmteam.smi@gmail.com');
+                              // $message->from('crmteam.smi@gmail.com');
+
+                              $message->from('info@supermetalind.com');
 
                              });
                          }

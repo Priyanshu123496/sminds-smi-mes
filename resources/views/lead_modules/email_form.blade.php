@@ -16,7 +16,7 @@
   <div class="form-group row required">
       {!! Form::label("from_email","From",["class"=>"col-form-label col-md-3"]) !!}
       <div class="col-md-9">
-          {!! Form::text("from_email",'crmteam.smi@gmail.com',["class"=>"form-control".($errors->has('email_id')?" is-invalid":""),'placeholder'=>'Email']) !!}
+          {!! Form::text("from_email",'info@supermetalind.com',["class"=>"form-control".($errors->has('email_id')?" is-invalid":""),'placeholder'=>'Email']) !!}
           <span id="error-email" class="invalid-feedback"></span>
       </div>
   </div>

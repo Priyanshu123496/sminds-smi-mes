@@ -2073,7 +2073,8 @@ else {
 
           //send the xml file to officestaff to upload
           $subject = "Invoice:".$inv;
-          $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+          //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+          $headers = "From: info@supermetalind.com" . "\r\n";
           $comment = "Please Find Attached the xml file for upload";
           $email = "officestaff.smi@gmail.com";
           $data=array(
@@ -2106,8 +2107,9 @@ else {
           {
             //var_dump($message);
             $message->to($data['to_email']);
-            $message->subject($data['subject']);
-            $message->from('crmteam.smi@gmail.com');
+            $message->subject($data['subject']); 
+            //$message->from('crmteam.smi@gmail.com');
+            $message->from('info@supermetalind.com');
             $message->attach($data['a_file']);
           });
 
@@ -3910,7 +3912,8 @@ else {
 
      //emailing part starts here
      $subject = "Invoice/Tc/Packing List of Invoice No "."SMI/".$value."/".$year;
-     $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+     //$headers = "From: crmteam.smi@gmail.com" . "\r\n"; 
+     $headers = "From: info@supermetalind.com" . "\r\n";
      $comment = "Dear Madam/Sir," . "<br>"."<br>"."
 
      Please find the following attachments " . "<br>"."<br>"."
@@ -3959,7 +3962,8 @@ else {
          //var_dump($message);
          $message->to($data['to_email']);
          $message->subject($data['subject']);
-         $message->from('crmteam.smi@gmail.com');
+        // $message->from('crmteam.smi@gmail.com');
+         $message->from('info@supermetalind.com');
          $message->attach($data['a_file']);
        });
 

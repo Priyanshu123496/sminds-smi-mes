@@ -154,7 +154,8 @@ class MailController extends Controller
                   //making array of email, mobile no and name of the party
                 for($n_key=0;$n_key<count($uni_fname);$n_key++)
                 {
-                  $admin_email[$n_key]="crmteam.smi@gmail.com";
+                 // $admin_email[$n_key]="crmteam.smi@gmail.com";
+                 $admin_email[$n_key]="info@supermetalind.com";
                   $admin_phn[$n_key]="918866902281";
                   $admin[$n_key]="";
                   foreach($sundry AS $s_key => $s_value)
@@ -351,7 +352,8 @@ class MailController extends Controller
                   //echo $comment.$admin_email[$j]."<br><br><br>";
 
                   $subject = "Pre Dispatch Details";
-                  $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                  //$headers = "From: crmteam.smi@gmail.com" . "\r\n"; 
+                  $headers = "From: info@supermetalind.com" . "\r\n";
                   //mailinf functifon
                   mail($admin_email[$j], $subject, $comment, $headers);
                   //msging part- M/s.: ".$admin[$j]."
@@ -497,7 +499,8 @@ class MailController extends Controller
                               ->get();
                     if($sundry[0]->email_id == '')
                     {
-                      $admin_email = 'crmteam.smi@gmail.com';
+                      //$admin_email = 'crmteam.smi@gmail.com'; 
+                      $admin_email = 'info@supermetalind.com';
                     }
                     else {
                       $admin_email=$sundry[0]->email_id;
@@ -512,7 +515,8 @@ class MailController extends Controller
                     }
 										if($admin_email == "" || $admin_email == "no" ||!filter_var($admin_email, FILTER_VALIDATE_EMAIL))
 										{
-											$admin_email="crmteam.smi@gmail.com";
+											//$admin_email="crmteam.smi@gmail.com";
+                      $admin_email = 'info@supermetalind.com';
 										}
 										if (!filter_var($admin_email, FILTER_VALIDATE_EMAIL))
 										{
@@ -571,8 +575,9 @@ class MailController extends Controller
                     Note:- This reminder mail is being sent automatically.";
 
 										$subject = "Post Dispatch Details";
-										$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+									//	$headers = "From: crmteam.smi@gmail.com" . "\r\n";
                   //  $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$key1.'.pdf';
+                  $headers = "From: info@supermetalind.com" . "\r\n";
                     $data=array(
                       'to_email'=>$admin_email,
                       'messages'=>$comment,
@@ -635,7 +640,8 @@ class MailController extends Controller
                           //var_dump($message);
                           $message->to($data['to_email']);
                           $message->subject($data['subject']);
-                          $message->from('crmteam.smi@gmail.com');
+                         // $message->from('crmteam.smi@gmail.com'); 
+                         $message->from('info@supermetalind.com');
                           //$message->attach($data['a_file']);
                         });
                       } catch (\Exception $e) {
@@ -1112,7 +1118,8 @@ class MailController extends Controller
           //var_dump($message);
           $message->to($data['to_email']);
           $message->subject($data['subject']);
-          $message->from('crmteam.smi@gmail.com');
+         //$message->from('crmteam.smi@gmail.com'); 
+          $message->from('info@supermetalind.com');
           $message->attach($data['a_file']);
         });
         return \App::make('redirect')->back();
@@ -2760,7 +2767,8 @@ class MailController extends Controller
                   //var_dump($message);
                   $message->to($data['to_email']);
                   $message->subject($data['subject']);
-                  $message->from('crmteam.smi@gmail.com');
+                 //$message->from('crmteam.smi@gmail.com'); 
+                  $message->from('info@supermetalind.com');
                   $message->attach($data['a_file']);
                 });
                 return \App::make('redirect')->back();

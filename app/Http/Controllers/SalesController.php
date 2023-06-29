@@ -134,7 +134,8 @@ class SalesController extends Controller {
               ->get();
       if($to_email[0]->email_id == '')
       {
-        $to_email[0]->email_id = 'crmteam.smi@gmail.com';
+       // $to_email[0]->email_id = 'crmteam.smi@gmail.com';
+       $to_email[0]->email_id = 'info@supermetalind.com';
       }
       for($j=0;$j<$count;$j++)
       {
@@ -176,8 +177,9 @@ class SalesController extends Controller {
     <br>CRM Team
     <br>Super Metal Industries";
 
-    $subject = "Purchase order confirmation";
-    $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+    $subject = "Purchase order confirmation"; 
+    //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+    $headers = "From: info@supermetalind.com" . "\r\n";
     $data=array(
       'to_email'=>$to_email[0]->email_id,
       'messages'=>$comment,
@@ -557,7 +559,8 @@ public function dielist(Request $request)// display all pending sales order
       <br>Super Metal Industries";
 
       $subject = "Die Purchase order";
-      $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+     //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+     $headers = "From: info@supermetalind.com" . "\r\n";
       $data=array(
         'to_email'=>'sfapps.smi@gmail.com',
         'messages'=>$comment,
@@ -571,7 +574,8 @@ public function dielist(Request $request)// display all pending sales order
         $message->to($data['to_email']);
         $message->subject($data['subject']);
         //$message->body($data['messages']);
-        $message->from('crmteam.smi@gmail.com');
+       // $message->from('crmteam.smi@gmail.com');
+       $message->from('info@supermetalind.com');  
 
       });
 
@@ -1240,7 +1244,8 @@ $to_email = DB::table('sundry_debtors')
           ->get();
   if($to_email[0]->email_id == '')
   {
-    $to_email[0]->email_id = 'crmteam.smi@gmail.com';
+    //$to_email[0]->email_id = 'crmteam.smi@gmail.com';
+    $to_email[0]->email_id = 'info@supermetalind.com';
   }
   $count = count($final_compo) - 1;
   $concat_size = "";
@@ -1272,7 +1277,8 @@ $comment = "Greetings!
 <br>Super Metal Industries";
 
 $subject = "Purchase order confirmation";
-$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+//$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+$headers = "From: info@supermetalind.com" . "\r\n";
 $data=array(
   'to_email'=>$to_email[0]->email_id,
   //'to_email'=>'sfapps.smi@gmail.com',
@@ -1330,7 +1336,8 @@ try {
     $message->to($data['to_email']);
     $message->subject($data['subject']);
     //$message->body($data['messages']);
-    $message->from('crmteam.smi@gmail.com');
+    //$message->from('crmteam.smi@gmail.com');
+    $message->from('info@supermetalind.com');   
 
   });
 } catch (\Exception $e) {

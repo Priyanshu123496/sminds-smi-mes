@@ -151,6 +151,10 @@ class MainSalesController extends Controller {
       {
         $to_email[0]->email_id = 'crmteam.smi@gmail.com';
       }*/
+      if($to_email[0]->email_id == '')
+      {
+        $to_email[0]->email_id = 'info@supermetalind.com';
+      }
       for($j=0;$j<$count;$j++)
       {
         if($j < $count-1)
@@ -192,7 +196,8 @@ $comment = "Greetings!
 <br>Super Metal Industries";
 
     $subject = "Purchase order confirmation";
-    $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+    //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+    $headers = "From: info@supermetalind.com" . "\r\n";
     $data=array(
       'to_email'=>$to_email[0]->email_id,
       'messages'=>$comment,

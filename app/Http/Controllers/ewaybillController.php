@@ -3358,7 +3358,8 @@ class ewaybillController extends Controller
 
                         //getting file
                         $subject = "Invoice/Tc/Packing List of Invoice No "."SMI/".$value."/".$year;
-                        $headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                        //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                        $headers = "From: info@supermetalind.com" . "\r\n";
                         $comment = "Dear Madam/Sir," . "<br>"."<br>"."
 
                         Please find the following attachments " . "<br>"."<br>"."
@@ -3415,7 +3416,8 @@ class ewaybillController extends Controller
                             //var_dump($message);
                             $message->to($data['to_email']);
                             $message->subject($data['subject']);
-                            $message->from('crmteam.smi@gmail.com');
+                           // $message->from('crmteam.smi@gmail.com');
+                           $message->from('info@supermetalind.com');                          
                             $message->attach($data['a_file']);
                           });
                         }

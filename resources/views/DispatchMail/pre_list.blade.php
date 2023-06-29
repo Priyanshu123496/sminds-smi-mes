@@ -143,7 +143,7 @@ if(empty($pre_data[0]))
  ?>
   @foreach($pre_data as $final_data)
   <?php
-      $email="crmteam.smi@gmail.com";
+      $email= "info@supermetalind.com";//"crmteam.smi@gmail.com";
       $phn="9727515795";
   ?>
   @foreach($sunry_data as $p_name)

@@ -153,7 +153,7 @@
 			echo $result;
 		///if($emailid == '')
 		///{
-		$emailid = 'crmteam.smi@gmail.com';
+		$emailid = 'info@supermetalind.com' ;//'crmteam.smi@gmail.com';
 		///}
 		$concat_size = "";
 		for($j=0;$j<$count;$j++)
@@ -197,7 +197,7 @@
 		<br>Super Metal Industries";
 
 		$subject = "Purchase order confirmation";
-		$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+		$headers = "From: info@supermetalind.com" . "\r\n";
 		$data=array(
 		  'to_email'=>$emailid,
 		  'messages'=>$comment,
