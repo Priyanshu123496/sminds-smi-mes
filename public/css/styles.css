@@ -9204,3 +9204,17 @@ table.print td,table.print th
 }
 
 /*# sourceMappingURL=styles.css.map */
+
+/* Anjali Omkar: 30-06-2023: Remove arrows / spinners from input type numbers */
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}

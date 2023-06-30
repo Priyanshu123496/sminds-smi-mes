@@ -114,7 +114,7 @@
             <div style='width:50px;'>फाइनल साइज</div>
                 </th>
             <th >
-            <div style='width:70px;'>सेमि फाइनल साइज</div>
+            <div style='width:40px;'>सेमि फाइनल साइज</div>
               </th>
             <th class='numericvalcol'>
             <div  style='width:50px;'>टोटल आर्डर(Kg)</div>
@@ -132,7 +132,7 @@
             <div style='width:50px;'>वर्क आर्डर बाकी</div>
               </th>
             <th class='numericvalcol'>
-            <div style='width:50px;'>न्यू वर्क आर्डर</div>
+            <div style='width:80px;'>न्यू वर्क आर्डर</div>
                 </th>
             <th>
             <div style='width:60px;'>नोट</div>
@@ -284,8 +284,8 @@
                   <td class='numericvalcol'>{!! Form::label("$sales_order->Pending_order",$sales_order->Pending_order,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->work_order_qauntity",$sales_order->work_order_qauntity,['id'=>'focus','readonly']) !!}</td>
                   <td class='numericvalcol'>{!! Form::label("$sales_order->work_order_pending_to_dispatch",$sales_order->work_order_pending_to_dispatch,['id'=>'focus','readonly']) !!}</td>
-                  <td class='numericvalcol'  ><div style='width:50px;'>
-                  <input class="form-control input-sm WO" id="focus<?php echo $sales_order->id;?>" step="0.01" name="text_id[]" type="number" oninput="Change_inputstatus1(<?php echo $sales_order->id;?>);">
+                  <td class='numericvalcol'  ><div style='width:80px;'>
+                  <input class="form-control input-sm WO" id="focus<?php echo $sales_order->id;?>" step="any" name="text_id[]" type="number" oninput="Change_inputstatus1(<?php echo $sales_order->id;?>);">
                  <?php // {!! Form::number("text_id[]",null,["class"=>"form-control input-sm WO".($errors->has('person_name')?" is-invalid":""),'id'=>'focus','step'=>'0.01']) !!}  ?>
                         {!! Form::hidden("hide[]",$sales_order->id,['id'=>'focus','readonly']) !!}</div></td>
                 <td>{!! Form::label("$sales_order->note",$sales_order->note,['id'=>'focus','readonly']) !!}</td>

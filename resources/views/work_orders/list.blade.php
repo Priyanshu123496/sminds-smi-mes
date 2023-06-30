@@ -32,6 +32,10 @@
     text-decoration: underline;
 	text-decoration-style: double;
 }
+
+ th {
+  vertical-align:top
+}
     </style>
 @endsection
 
@@ -72,40 +76,59 @@
     </div>  
     <br>
 
-<?php
-//error_reporting(0);
 
-echo "<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #ddd;width:96%;margin:2%;padding:0px'>
+
+
+<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #ddd;width:96%;margin:2%;padding:0px'>
 <table id='demo' class='table table-bordered'>
 
-      <thead >";
+    <thead>    
+    <tr>
+    <th ><div style='width:60px'>SO No</div></th>
+    <th ><div style='width:60px'>Wo No</div></th>
+    <th><div style='width:120px'>पार्टी नाम</div></th>
+    <th><div style='width:60px'>Booking</div></th>
+
+    <th class='numericvalcol'><div style='width:60px'>Rate</div></th>
+    <th class='numericvalcol'><div style='width:60px'>रेश्यो</div></th>
+    <th class='numericvalcol'><div style='width:60px'>फाइनल साइज</div></th>
+    <th class='numericvalcol'><div style='width:60px'>सेमि फाइनल साइज</div></th>
+    <th class='numericvalcol'><div style='width:60px'>पेंडिंग आर्डर</div></th>
+
+    <th><div style='width:60px'>डिस्पैच(Kgs)</div></th>
+   
+    <th align='center'><div style='width:60px'> प्रायॉरिटी </div></th>
+    <th align='center' ><div style='width:60px'>Note</div></th>
+    </tr>
+    </thead>
+
+    <?php
+    //for printing $html1 and $html  
     $htmml1 = "";
-    echo "<tr>";
-    echo "<th ><div style='width:60px'>SO No</div></th>";
-    echo "<th ><div style='width:60px'>Wo No</div></th>";
-    echo "<th><div style='width:120px'>पार्टी नाम</div></th>";
-    echo "<th><div style='width:60px'>Booking</div></th>";
+    $htmml1 = "<table border='1' id='test' cellpadding = '5'  cellspacing='0' >";
+    $htmml1.= "<thead><tr>";
 
-    echo "<th class='numericvalcol'><div style='width:60px'>Rate</div></th>";
-    echo "<th class='numericvalcol'><div style='width:60px'>रेश्यो</div></th>";
-    echo "<th class='numericvalcol'><div style='width:60px'>फाइनल साइज</div></th>";
-    echo "<th class='numericvalcol'><div style='width:60px'>सेमि फाइनल साइज</div></th>";
-    echo "<th class='numericvalcol'><div style='width:60px'>पेंडिंग आर्डर</div></th>";
+    $htmml1.= "<th style='vertical-align:top' >સેલ્સ ઓર્ડર ન.</th>";
+    $htmml1.= "<th style='vertical-align:top'>વર્ક ઓર્ડર ન.</th>";
+    $htmml1.= "<th style='vertical-align:top'>પાર્ટી નામ</th>";
+    $htmml1.= "<th style='vertical-align:top'>बुकिंग</th>";
+    $htmml1.= "<th style='vertical-align:top'>રેશિયો</th>";
+    $htmml1.= "<th style='vertical-align:top'>ફાઇનલ સાઈઝ</th>";
+    $htmml1.= "<th style='vertical-align:top'>સેમી ફાઇનલ સાઈઝ</th>";
+    $htmml1.= "<th style='vertical-align:top'>ટોટલ (Kg)</th>";
+    $htmml1.= "<th style='vertical-align:top'>Note</th>";
+    $htmml1.= "<th style='vertical-align:top'>ડીસ્પેચડ કવોન્ટીટી</th>";
+    $htmml1.= "<th style='vertical-align:top'>प्रायॉरिटी </th>";
 
-    echo "<th><div style='width:60px'>डिस्पैच(Kgs)</div></th>";
-    echo "<th><div style='width:60px'>डिस्पैच</div></th>";
-    echo "<th align='center'><div style='width:60px'>डिलीट</div></th>";
-    echo "<th align='center' ><div style='width:60px'>Note</div></th>";
-    echo "</tr>";
-    echo "</thead>";
-
-    $htmml1 = "<table border='1' id='test' ><tr><td>સેલ્સ ઓર્ડર ન.</td><td>વર્ક ઓર્ડર ન.</td><td>પાર્ટી નામ</td><td>बुकिंग</td><td>रेट</td><td>રેશિયો</td><td>ફાઇનલ સાઈઝ</td><td>સેમી ફાઇનલ સાઈઝ</td><td>ટોટલ (Kg)</td><td>Note</td><td>ડીસ્પેચડ કવોન્ટીટી</td></tr>";
+    $htmml1.= "</tr></thead><tbody>";
     $final_t = 0;
+    
+
     if(empty($cwo_array[0]))
     {
       ?>
       <tr>
-        <td style="vertical-align: middle" align="center" colspan="12"><font color='RED'><h2><b>No Data Found</b></h2></font></td>
+        <td style="vertical-align: middle" align="center" colspan="11"><font color='RED'><h2><b>No Data Found</b></h2></font></td>
         <tr>
     <?php
 
@@ -130,33 +153,32 @@ echo "<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #
               {
                 if($cwo_array[$akey]->Quantity != 0)
                 {
-                  echo "<tr class='normalRow'>";
-                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->so_id."</b></font></td>";
-                  $round_wo = $cwo_array[$akey]->id % 1000;
-                  echo "<td><font color='RED'><b>".$round_wo."</b></font></td>";
-                  echo "<td><font color='RED'><b>".$cwo_array[$akey]->party_name."</b></font></td>";
-
-                  echo "<td><font color='RED'><b>".$sarray[$sale]->booking."</b></font></td>";
-
-                  echo "<td class='numericvalcol'><font color='RED'><b>".$sarray[$sale]->rate."</b></font></td>";
-                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->Composition."</b></font></td>";
-                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->Size."</b></font></td>";
-                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->semi_final."</b></font></td>";
-                  echo "<td class='numericvalcol'><font color='RED'><b>".$cwo_array[$akey]->Quantity."</b></font></td>";
                   ?>
+                  <tr class='normalRow'>
+                  <td><font color='RED'><b><?php echo $cwo_array[$akey]->so_id ; ?></b></font></td>
+                        <?php $round_wo = $cwo_array[$akey]->id % 1000;?>
+                  <td><font color='RED'><b><?php echo $round_wo ; ?></b></font></td>
+                  <td><font color='RED'><b><?php echo $cwo_array[$akey]->party_name ; ?></b></font></td>
+
+                  <td><font color='RED'><b><?php echo $sarray[$sale]->booking; ?></b></font></td>
+
+                  <td class='numericvalcol'><font color='RED'><b><?php echo $sarray[$sale]->rate; ?></b></font></td>
+                  <td class='numericvalcol'><font color='RED'><b><?php echo $cwo_array[$akey]->Composition; ?></b></font></td>
+                  <td class='numericvalcol'><font color='RED'><b><?php echo $cwo_array[$akey]->Size; ?></b></font></td>
+                  <td class='numericvalcol'><font color='RED'><b><?php echo $cwo_array[$akey]->semi_final; ?></b></font></td>
+                  <td class='numericvalcol'><font color='RED'><b><?php echo $cwo_array[$akey]->Quantity; ?></b></font></td>
+                  
                   <td>{!! Form::number("text_id[]",$cwo_array[$akey]->wo_dispatched,["class"=>"form-control input-sm".($errors->has('wo_dispatched')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
                     {!! Form::hidden("hide[]",$cwo_array[$akey]->id,['id'=>'focus','readonly']) !!}</td>
 
-                  <td style="vertical-align: middle" align="center">
-                    <input type="checkbox"  name= "chklistitem[]" id="chklistitem"  class="form-control input-sm" value= "{{
-          $cwo_array[$akey]->id }} " >
-                  </td>
-                  <td style="vertical-align: middle" align="center">
-                      <input type='checkbox' name='chklistdel[]' id='chklistdel[]'  class="form-control input-sm" value= "{{
-          $cwo_array[$akey]->id }} " >
-                  </td>
+                  <td><input type='number'  min='1' step="1" class='form-control input-sm' id='<?php echo $cwo_array[$akey]->id ;?>' onkeypress="return event.charCode >= 48 && event.charCode <= 57" title="Numbers only" onchange='copy_priority(this);'  /></td>
+                               
+                  <td><font color='RED'><b><?php echo $sarray[$sale]->note; ?></b></font></td>
+                  </tr>
+
+
+
                   <?php
-                  echo "<td><font color='RED'><b>".$sarray[$sale]->note."</b></font></td>";
                   $d = $d + $cwo_array[$akey]->Quantity;
                   $round_wo = $cwo_array[$akey]->id % 1000;
                   $htmml1.= "<tr><td>".$cwo_array[$akey]->so_id."</td><td>".$round_wo."</td>
@@ -168,10 +190,11 @@ echo "<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #
                                  <td>".$cwo_array[$akey]->semi_final."</td>
                                  <td>".$cwo_array[$akey]->Quantity."</td>
                                  <td>".$sarray[$sale]->note."</td>
-                                 <td></td>
+                                 <td id='PriorityColtabOne".$cwo_array[$akey]->id."'></td>
+                                
                               </tr>";
 
-                  echo "</tr>";
+                 
                   $count++;
                 }
               }
@@ -179,58 +202,88 @@ echo "<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #
           }
         }
         if($d!=0 && $count>0)
-        {
-          echo "<tr>";
-          echo "<td align='center' colspan='8'><font color='Blue'><b>Total ($cvalue) ($svalue)</b></font></td>";
+        {?>
+            <tr>
+            <td align='center' colspan='8'><font color='Blue'><b>Total ( <?php echo $cvalue; ?>) (<?php echo $svalue; ?>)</b></font></td>
 
-          echo "<td class='numericvalcol'><font color='Blue'><u><b>".$d."</b></u></font></td>";
-          echo "<td></td><td></td><td></td><td></td>";
+            <td class='numericvalcol'><font color='Blue'><u><b><?php echo $d; ?></b></u></font></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            
+            </tr>
+
+        <?php
           $htmml1.= "<tr>
-          <td align='center' colspan='8'><font color='Blue'><b>Total ($cvalue )($svalue)</b></font></td>
+          <td align='center' colspan='8'><font color='Blue'><b>Total (".$cvalue." )(".$svalue.")</b></font></td>
 
           <td class='numericvalcol'><font color='Blue'><u><b>".$d."</b></u></font></td>
               <td></td>
+              <td></td>
               </tr>";
-          echo "</tr>";
+          
         }
         $t=$t+$d;
         $s_count++;
       }
-      echo "<tr>";
-      echo "<td align='center' colspan='8'><font color='green'><b>Total ($cvalue)</b></font></td>";
-      echo "<td class='numericvalcol'><font color='green'><u><b>".$t."</b></u></font></td>";
-      echo "<td></td>";
-      echo "<td></td>";
-      echo "<td></td>";
-      echo "<td></td>";
+      ?>
+
+      <tr>
+      <td align='center' colspan='8'><font color='green'><b>Total (<?php echo $cvalue; ?>)</b></font></td>
+      <td class='numericvalcol'><font color='green'><u><b><?php echo $t ; ?></b></u></font></td>
+      <td></td>
+      <td></td>
+      <td></td>
+      
+      </tr>
+
+      <?php
       $htmml1.= "<tr>
-      <td align='center' colspan='8'><font color='green'><b>Total ($cvalue)</b></font></td>
+      <td align='center' colspan='8'><font color='green'><b>Total (".$cvalue.")</b></font></td>
       <td class='numericvalcol'><font color='green'><u><b>".$t."</b></u></font></td>
             <td></td>
             <td></td>
 
           </tr>";
-      echo "</tr>";
+      
       $final_t = $final_t+$t;
     }
-    echo "<tr>";
-    echo "<td align='center' colspan='8'><b>Total WO</b></td>";
-    echo "<td class='numericvalcol'><font color='Red'><u><b>".$final_t."</b></u></font></td>";
-    echo "<td></td>";
+    ?>
+
+    <tr>
+    <td align='center' colspan='8'><b>Total WO</b></td>
+    <td class='numericvalcol'><font color='Red'><u><b><?php echo $final_t ; ?></b></u></font></td>
+    <td colspan='3'></td>
+    </tr>
+    </table></div>
+
+    <?php
     $htmml1.= "<tr>
             <td align='center' colspan='8'><b>Total WO</b></td>
 
             <td><font color='Red'><u><b>".$final_t."</b></u></font></td>
             <td></td>
+            <td></td>
 
         </tr>";
-        $htmml1.= "</table>";
-    echo "</tr>";
-    echo "</table></div>";
+        $htmml1.= "</tbody></table>";
+
+        /*=============================================================================================================================================================================================  */
  ?>
+ 
+ <div id='DivIdToPrint' style='display:none'>
  <?php
- echo "<div id='DivIdToPrint' style='display:none'>";
- $htmml = "<table border='1' style='width:100%;' ><tr><td>WO ID</td><td>રેશિયો</td><td>ફાઇનલ સાઈઝ</td><td>સેમી ફાઇનલ સાઈઝ</td><td>QTY</td><td>Priority</td><td>Note</td></tr>";
+ $htmml = "<table border='1' style='width:100%;' cellpadding = '5'  cellspacing='0'  >";
+ $htmml.="<tr>";
+ $htmml.="<td>WO ID</td>";
+ $htmml.="<td>રેશિયો</td>";
+ $htmml.="<td>ફાઇનલ સાઈઝ</td>";
+ $htmml.="<td>સેમી ફાઇનલ સાઈઝ</td>";
+ $htmml.="<td>QTY</td>";
+ $htmml.="<td>Note</td>";
+ $htmml.="<td>प्रायॉरिटी </td>";
+ $htmml.="</tr>";
+
  		$final_t=0;
  		foreach($compo1 AS $ckey => $cvalue)
  		{
@@ -254,7 +307,7 @@ echo "<div class='tableFixHead'  style='overflow-x:auto;border-right:1px solid #
 
  							$htmml.= "<tr><td>".$wo."</td><td>".$ratio."</td><td>".$final_size."</td>
               <td>".$semi_final_size."</td><td>".$cwo_array[$akey]->Quantity."</td>
-              <td></td><td></td></tr>";
+              <td></td><td id='PriorityColtabtwo".$cwo_array[$akey]->id."'></td></tr>";
  							$count++;
  						}
  					}
@@ -310,8 +363,45 @@ echo "</div>";
 </div>
 
 <script>
+const idarr = [];
+  
+function copy_priority(probj)
+{
+ var tempid = parseInt(probj.id);
+idarr.push(tempid);
+} 
+
+//============================================================================
+//this function works as array_unique in php
+function unique(array){
+  return array.filter(function(el, index, arr) {
+      return index == arr.indexOf(el);
+  });
+}
+
+
+//============================================================================
+
 function printDiv()
 {
+
+  //Anjali Omkar :30-06-2023 : Copy priority textbox values in print
+  //Code starts here
+  const uniqueArray = unique(idarr);
+
+  for (var i = 0 ; i < uniqueArray.length ; i++)
+      {
+        var maintableid = uniqueArray[i];
+        var table1id    = 'PriorityColtabOne' + maintableid;
+        var table2id    = 'PriorityColtabtwo' + maintableid;
+    
+        document.getElementById(table1id).innerHTML =  document.getElementById(maintableid).value;
+        document.getElementById(table2id).innerHTML =  document.getElementById(maintableid).value;
+
+      }
+
+  //Code ends here
+
 
   var divToPrint=document.getElementById('DivIdToPrint');
 
@@ -330,6 +420,23 @@ function printDiv()
 <script>
 	function printDivsf()
 	{
+    
+     //Anjali Omkar :30-06-2023 : Copy priority textbox values in print
+     //Code starts here
+    const uniqueArray = unique(idarr);
+
+    for (var i = 0 ; i < uniqueArray.length ; i++)
+      {
+        var maintableid = uniqueArray[i];
+        var table1id    = 'PriorityColtabOne' + maintableid;
+        var table2id    = 'PriorityColtabtwo' + maintableid;
+    
+        document.getElementById(table1id).innerHTML =  document.getElementById(maintableid).value;
+        document.getElementById(table2id).innerHTML =  document.getElementById(maintableid).value;
+
+      }
+
+    //Code ends here   
 
 	  var divToPrint=document.getElementById('sfDivIdToPrint');
 
