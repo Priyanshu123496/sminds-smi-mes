@@ -100,7 +100,7 @@ if($_SESSION['favcolor'] != "")
 
 		</div>
 </body>
-@endsection
+
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
@@ -139,6 +139,9 @@ function weight(x)
 						{
 								$.get('net_weight/pytn_wht', function(data)
 								{
+									//alert(data);
+									data = parseFloat(data);
+									//alert(data);
 										if(x.value <= 0.5)
 										{
 														if(data>200 && data<250)
@@ -161,13 +164,14 @@ function weight(x)
 																	}
 										}
 								});
-						}  
-						
-						
+						}
+
+
 						if(deviceid == 4) //uts_testController - casted_pytnweight_4 function
 						{
 									$.get('casted_weight/pytn_wht', function(data)
 										{
+													data = parseFloat(data);
 										if(data>1500 && data<1550)
 											{
 											alert('Overloaded WT');
@@ -191,11 +195,12 @@ function weight(x)
 											}
 
 										});
-						}   
+						}
 						if(deviceid == 5) //uts_testController - pytnweight function
 						{
 								$.get('melting/m_index/pytn_wht', function(data)
 													{
+																data = parseFloat(data);
 														if(data > 200 && data < 250)
 														{
 															alert('Overloaded WT'); return false;
@@ -213,6 +218,6 @@ function weight(x)
 														x.value = data ;
 														}
 												  });
-						}   					
+						}
 }
 </script>

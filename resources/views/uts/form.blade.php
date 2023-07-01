@@ -189,6 +189,8 @@ function get_uts()
 
 			//alert(data);
 
+			
+
 				if(data ==6 || data ==7)
 				{
 					alert('Error');

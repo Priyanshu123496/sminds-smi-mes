@@ -20,11 +20,11 @@
 </tr>
 <tr>
   <td>    Neight Weight: </td>
-  <td>  <input type='number' step='0.001' name='nwt' id='nwt' value='{{ $data[0]->net_wt }}'></td>
+  <td>  <input type='number' step='any' name='nwt' id='nwt' value='<?php echo (float)$data[0]->net_wt;?>'></td>
 </tr>
 <tr>
   <td>      Gross Weight : </td>
-  <td>  <input type='number' step='0.001'name='gwt' id='gwt' value='{{ $data[0]->gross_weight }}'>
+  <td>  <input type='number' step='any' name='gwt' id='gwt' value='<?php echo (float)$data[0]->gross_weight;?>'>
   </td>
 </tr>
 </div>

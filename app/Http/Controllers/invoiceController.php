@@ -406,9 +406,14 @@ public function bunupdate(Request $request,$id,$bno)
   }
   else
   {
-    if($request->gwt > ($request->nwt+0.200))
+    $posted_gross_wt = (float)$request->gwt;
+    $posted_net_wt   = (float)$request->nwt;
+
+    /* if($posted_gross_wt > ($posted_net_wt + 0.200)) */    
+    
+    if($posted_gross_wt > ($posted_net_wt + 0.200)) //Anjali Omkar :30-06-2023: posted values need to be typecasted for comparison
     {
-      echo "<script>alert('gross weight is more than 200 kgs')
+      echo "<script>alert('Difference between gross weight and net weight is more than 200 gms')
       window.location.replace('/invoice/inv_generate_bun')
                   </script>";
 
