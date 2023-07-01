@@ -262,7 +262,7 @@ class uts_testController extends Controller
                                      //Anjali Omkar :25-05-2023 : Select max of drawid for relevant work order and update its die size
 
                                      $draw_data         = DB::table('draw')
-                                                          ->where('id', $w_id)
+                                                          ->where('wo_no', $w_id)
                                                           ->orderby('draw_id', 'DESC')
                                                           ->take(1)
                                                           ->get();

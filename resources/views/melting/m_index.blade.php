@@ -846,7 +846,7 @@ function weight(x)
 {
 						$.get('m_index/pytn_wht', function(data)
 							{
-
+                data = parseFloat(data);  
                 if(parseFloat(data)>200 && parseFloat(data)<250)
 															 {
 															 alert('Overloaded WT');

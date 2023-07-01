@@ -5,19 +5,7 @@ body{
 	background-color: BC8F8F;
 }
 </style>
-<!-- net weight Entry
 
-.11 10
-.12 10
-.13 15
-.14 15
-.16 15
-.17 15
-.18 20
-.19 20
-
-
--->
 <li style="font-Size:20px">
 		<a class="dropdown-item" href="{{ url ('/net_weight') }}">
 					 <b> Net Weight </b>
@@ -65,11 +53,11 @@ body{
 	<td><p style="width:200px; font-size:30;">Weighing Scale No <br>वजन काटा नं.</p></td>
 	<td>
 	<select name="d_id" id='d_id' style="width:150px; font-size:24; height:100px;" required >
-	
+
 	<option value="2">2</option>
 	<option value="4">4</option>
 	<option value="5">5</option>
-	
+
     </select>
     </td>
 	</tr>
@@ -162,21 +150,66 @@ if (woid =="")
 		if (this.readyState==4 && this.status==200) {
 			//alert(this.responseText);
 		document.getElementById("bundle_no").value = this.responseText;
-		document.getElementById("bundle_no").max = this.responseText;   
+		document.getElementById("bundle_no").max = this.responseText;
 		}
 	}
 	xmlhttp.open("GET", "net_weight/getbundlenumber?q=" + woid ,true);
 	xmlhttp.send();
 }
 
+//=====================================================================================
+//Anjali Omkar : 30-06-2023: the function replaces the last two numbers after decimal point of weight fetched
+
+/* net weight Entry  .11 10  .12 10  .13 15   .14 15  .16 15 .17 15  .18 20  .19 20 */
+
+function change_lasttwo_decimals(data)
+{
+	data = parseFloat(data);
+	var strdata = data.toString();
+	let part = strdata.slice(4,5);										
+
+	if(parseInt(part) == 1 || parseInt(part) == 2)
+		{
+		var  strdata2 = strdata.slice(0, -1) + '0';	
+		}
+	if(parseInt(part) >= 3 && parseInt(part) <=7 )
+		{
+		var  strdata2 = strdata.slice(0, -1) + '5';
+		}	
+	if(parseInt(part) == 8 || parseInt(part) == 9)
+		{												
+			var part2 = strdata.slice(3,5);
+			if(parseInt(part) == 8)
+				{
+				var part2inc = parseInt(part2) + 2;
+				}
+			else
+				{
+                  var part2inc = parseInt(part2) + 1 ;
+				}
+			var  strdata2 = strdata.slice(0,-2) +  part2inc;
+		}	
+											
+	data = strdata2;
+	//alert(data);	
+	return data;
+}
+//=====================================================================================
 function weight(x)
-{  
+{
+	
 	var deviceid = document.getElementById("d_id").value;
 
-	                    if(deviceid == 2)
+	        if(deviceid == 2)
 						{
 									$.get('net_weight/pytn_wht', function(data)
+									{								
+									
+									data = parseFloat(data);				//Parse the data as it is in string form
+									if(data % 100 == data)
 									{
+									  data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																											    	
+									}	
 									if(data>200 && data<250)
 									{
 									alert('Overloaded WT');
@@ -186,7 +219,7 @@ function weight(x)
 									alert('Weighing machine is Off');
 									}
 									// Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
-									
+
 									else if(data > 655)
 									{
 									x.value = 0;
@@ -197,11 +230,18 @@ function weight(x)
 									}
 
 									});
-						}	
+						}
 						if(deviceid == 4) //uts_testController - casted_pytnweight_4 function
 						{
 									$.get('casted_weight/pytn_wht', function(data)
 										{
+										data = parseFloat(data);
+
+										if(data % 100 == data)
+										{
+										data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																											    	
+										}
+
 										if(data>1500 && data<1550)
 											{
 											alert('Overloaded WT');
@@ -225,11 +265,16 @@ function weight(x)
 											}
 
 										});
-						}   
+						}
 						if(deviceid == 5) //uts_testController - pytnweight function
 						{
 								$.get('melting/m_index/pytn_wht', function(data)
 													{
+														data = parseFloat(data);
+														if(data % 100 == data)
+														{
+														data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																											    	
+														}
 														if(data > 200 && data < 250)
 														{
 															alert('Overloaded WT'); return false;
@@ -247,6 +292,6 @@ function weight(x)
 														x.value = data ;
 														}
 												  });
-						}   
+						}
 }
 </script>

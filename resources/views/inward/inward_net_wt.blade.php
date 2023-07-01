@@ -198,7 +198,7 @@ function weight(x , deviceid)
      {
         $.get('net_weight/pytn_wht', function(data)
 				{
-                   
+					data = parseFloat(data);
                     if(parseFloat(data)>200 && parseFloat(data)<250)
                         {
                             alert('Overloaded WT');
@@ -227,6 +227,7 @@ function weight(x , deviceid)
         $.get('casted_weight/pytn_wht', function(data)
 							{
 
+												data = parseFloat(data);
 												 if(parseFloat(data) > 1500 && parseFloat(data) < 1550)
 															 {
 															 alert('Overloaded WT');
@@ -255,6 +256,7 @@ function weight(x , deviceid)
      {
         $.get('melting/m_index/pytn_wht', function(data)
 							{
+								data = parseFloat(data);
                                  if(parseFloat(data)> 200 && parseFloat(data)< 250)
                                  {
 							        alert('Overloaded WT'); return false;
