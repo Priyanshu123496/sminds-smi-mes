@@ -162,10 +162,11 @@ label {
                    <th style='vertical-align:top'><div style='width:120px;'>Annealing No</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>Date</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>Heat on Time</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat on</div></th>
+									<!--  <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat on</div></th> -->
 									 <th style='vertical-align:top'><div style='width:120px;'>Heat off Time</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat off</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 1</div></th>
+									<!--  <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat off</div></th> -->
+									<th style='vertical-align:top'><div style='width:120px;'>Total</div></th> 
+                  <th style='vertical-align:top'><div style='width:120px;'>M_O No 1</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>Size 1</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>WT 1</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 2</div></th>
@@ -180,8 +181,8 @@ label {
 									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 6</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>Size 6</div></th>
 									 <th style='vertical-align:top'><div style='width:120px;'>WT 6</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Total</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Total AMP consumed</div></th>
+									 
+								<!-- 	 <th style='vertical-align:top'><div style='width:120px;'>Total AMP consumed</div></th> -->
 									</tr>
 
 								</thead>
@@ -207,9 +208,10 @@ label {
                     echo "<td><font color='RED'><center><b>".$record[$key]->An_no."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->date."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Heat_on_Time."</b></center></font></td>";
-                    echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_on."</b></center></font></td>";
+                 /*    echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_on."</b></center></font></td>"; */
                     echo "<td><font color='RED'><center><b>".$record[$key]->Heat_off_Time."</b></center></font></td>";
-                    echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_off."</b></center></font></td>";
+    /*                 echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_off."</b></center></font></td>"; */
+                    echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->M_O_No_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Size_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->W_T_1."</b></center></font></td>";
@@ -225,8 +227,8 @@ label {
                     echo "<td><font color='RED'><center><b>".$record[$key]->M_O_No_5."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Size_5."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->W_T_5."</b></center></font></td>";
-                    echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
-                    echo "<td><font color='RED'><center><b>".$record[$key]->Total_AMP_consumed."</b></center></font></td>";
+                   
+                    /* echo "<td><font color='RED'><center><b>".$record[$key]->Total_AMP_consumed."</b></center></font></td>"; */
                     $sum = $sum + $record[$key]->Total;
                   echo "</tr>";
                 }
@@ -236,25 +238,27 @@ label {
                     echo "<td></td>";
                     echo "<td></td>";
                     echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
-                    echo "<td></td>";
+                   /*  echo "<td></td>"; */
+                   
                     echo "<td><font color='RED'><b>".$sum."</b></font></td>";
                     echo "<td></td>";
+                  /*   echo "<td></td>"; */
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
+                   
+                   /*  echo "<td></td>"; */
                     echo "</tr>";
 
             }

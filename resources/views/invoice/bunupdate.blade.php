@@ -20,17 +20,44 @@
 </tr>
 <tr>
   <td>    Neight Weight: </td>
-  <td>  <input type='number' step='any' name='nwt' id='nwt' value='<?php echo (float)$data[0]->net_wt;?>'></td>
+  <td>  <input type='number' step='any' name='nwt' id='nwt' value='<?php echo (float)$data[0]->net_wt;?>' onchange='chk_netwt_grosswt_diff();'></td>
 </tr>
 <tr>
   <td>      Gross Weight : </td>
-  <td>  <input type='number' step='any' name='gwt' id='gwt' value='<?php echo (float)$data[0]->gross_weight;?>'>
+  <td>  <input type='number' step='any' name='gwt' id='gwt' value='<?php echo (float)$data[0]->gross_weight;?>' onchange='chk_netwt_grosswt_diff();'>
   </td>
 </tr>
 </div>
 </table>
 <div class="modal-footer">
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
-  <input type='submit' name='submit' id='submit' value='save' class="btn btn-primary">
+  <input type='submit' name='submit' id='submit' value='save' class="btn btn-primary" onclick='return chk_netwt_grosswt_diff();'>
 </div>
 </form>
+
+
+<script>
+function chk_netwt_grosswt_diff()
+{
+  var nwt = document.getElementById('nwt').value ;
+  var gwt = document.getElementById('gwt').value ;
+
+  var sum = parseFloat(nwt) + parseFloat(0.200);
+
+  if(parseFloat(gwt) > sum)
+    {
+      alert('Difference between gross weight and net weight is more than 200 gms');
+      return false;
+    }
+  else if(parseFloat(gwt) < parseFloat(nwt))
+    {
+      alert('Gross can not be less than net weight');
+      return false;
+    }  
+  else
+    {
+      return true;
+    }   
+
+}
+</script>
