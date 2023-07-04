@@ -1563,8 +1563,8 @@ public function record(request $request)
   $flag = 0;
     if($request->isMethod('get'))
     {
-       $from = ''; $to = ''; $qry_txt = '';
-      return view('Draw.record',compact('qry_txt','access_pages','sub_type' , 'flag','from','to'));
+       $from = ''; $to = ''; $qry_txt = $shift = '';
+      return view('Draw.record',compact('shift','qry_txt','access_pages','sub_type' , 'flag','from','to'));
     }
     else
     {
@@ -1580,6 +1580,7 @@ public function record(request $request)
         $machine_no = $request->draw;
         $from       = $request->from;
         $to         = $request->to;
+        $shift      = $request->shiftcmb;
         $record = '';
         $n = 0;
 
@@ -1605,9 +1606,27 @@ public function record(request $request)
           $qry_txt.= " AND Machine_no = ".$machine_no;
         }
 
-         $qry_txt.= " ORDER BY draw_id DESC";
+        if($shift == 2)
+        {
+          $qry_txt.=" AND Time(Start_Time) >= '08:00:00' AND Time(End_Time) <='19:59:59'";
+        }
+
+        if($shift == 2)
+          {
+            $qry_txt.=" AND Time(Start_Time) >= '20:00:00' AND Time(End_Time) <= '07:59:59'";
+          }
+
+         $qry_txt.= " ORDER BY draw_id , Time DESC";
 
         $record =  DB::select(DB::raw($qry_txt));
+
+        /* 
+        SELECT draw_id , Machine_no , Start_Time , End_Time , 
+        TIMESTAMPDIFF(hour, Start_Time, End_Time) as Total_Hours FROM `draw` 
+        WHERE date(Time) BETWEEN '2023-04-29' AND '2023-07-02' 
+        AND Time(Start_Time) >= '19:00:00' AND Time(End_Time) <= '07:59:59' 
+        ORDER BY `draw_id` , Machine_no DESC LIMIT 20        
+        */
 
             /* if($request->from == "" && $request->to != "" )
                               {
@@ -1648,7 +1667,7 @@ public function record(request $request)
 
             $from = $request->from;
             $to   = $request->to;
-                 return view('Draw.record',compact('qry_txt','record','flag','n','from','to','access_pages','sub_type'));
+                 return view('Draw.record',compact('shift','qry_txt','record','flag','n','from','to','access_pages','sub_type'));
     }
 }
 

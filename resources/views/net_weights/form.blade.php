@@ -202,14 +202,23 @@ function weight(x)
 
 	        if(deviceid == 2)
 						{
-									$.get('net_weight/pytn_wht', function(data)
+									$.get('net_weight/pytn_wht', function(data)									
 									{								
 									
 									data = parseFloat(data);				//Parse the data as it is in string form
-									if(data % 100 == data)
+									data2 = parseFloat(data);
+
+									var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
+									if(result)
 									{
-									  data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																											    	
+									  data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
 									}	
+									else
+									{
+									   data = data2;
+									}
+									
+
 									if(data>200 && data<250)
 									{
 									alert('Overloaded WT');
@@ -235,12 +244,18 @@ function weight(x)
 						{
 									$.get('casted_weight/pytn_wht', function(data)
 										{
-										data = parseFloat(data);
+											data = parseFloat(data);				//Parse the data as it is in string form
+											data2 = parseFloat(data);
 
-										if(data % 100 == data)
-										{
-										data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																											    	
-										}
+											var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
+											if(result)
+											{
+											data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
+											}	
+											else
+											{
+											data = data2;
+											}
 
 										if(data>1500 && data<1550)
 											{
@@ -270,11 +285,19 @@ function weight(x)
 						{
 								$.get('melting/m_index/pytn_wht', function(data)
 													{
-														data = parseFloat(data);
-														if(data % 100 == data)
+														data = parseFloat(data);				//Parse the data as it is in string form
+														data2 = parseFloat(data);
+
+														var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
+														if(result)
 														{
-														data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																											    	
+														data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
+														}	
+														else
+														{
+														data = data2;
 														}
+
 														if(data > 200 && data < 250)
 														{
 															alert('Overloaded WT'); return false;

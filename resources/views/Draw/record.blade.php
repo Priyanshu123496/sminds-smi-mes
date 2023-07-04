@@ -55,6 +55,14 @@
 </select>
 </div>
 
+<div>  
+  <select name="shiftcmb" id="shiftcmb" class="form-control input-sm">
+            <option value="">Select</option>
+            <option value="1" <?php if($shift == 1) { ?> selected <?php } ?>>Shift I</option> 
+            <option value="2" <?php if($shift == 2) { ?> selected <?php } ?>>Shift II</option> 
+  </select>
+</div>
+
 <div>
 <input type="submit" id="submit" name="submit" class="btn btn-primary" style="margin-top:0px" value="OK">
 
@@ -116,6 +124,8 @@
             error_reporting(0);
 
 
+
+
             if($flag != 1 && $n == 0)
             {
 
@@ -128,14 +138,23 @@
                 for($i=1;$i<=8;$i++)
   							{
       								$sum=0;
+                      $total_time_takenby_machine = 0;
+                      $index = 1;
+
+                      $timespan_txt_total = '';
+                      $total_days =  0;
+                      $total_hours = 0;
+                      $total_minutes = 0;
+
       								foreach($record as $key=>$value)
       								{
+                        $datetime1 = ''; $datetime2 = '';
         									if($record[$key]->Machine_no == $i)
           									{
 
           										  echo "<tr class='normalRow'>";
           											echo "<td><center>".$record[$key]->Machine_no."</center></td>";
-          											echo "<td><center>".date('d-m-Y:h:m',strtotime($record[$key]->Time))."</center></td>";
+          											echo "<td><center>".date('d-m-Y',strtotime($record[$key]->Time))."</center></td>";
           											$round_wo1 = (int)$record[$key]->wo_no % 1000;
           											echo "<td><center>".$round_wo1.$record[$key]->Melting_Batch_No."</center></td>";
           											echo "<td><center>".$record[$key]->Inlet_wire_size."</center></td>";
@@ -143,6 +162,9 @@
           											echo "<td><center>".$record[$key]->WT."</center></td>";
           											echo "<td><center>".$record[$key]->Start_Time."</center></td>";
           											echo "<td><center>".$record[$key]->End_Time."</center></td>";
+
+                                array_push($timeframe_arr ,$record[$key]->Start_Time);
+                                array_push($timeframe_arr ,$record[$key]->End_Time);
 
                                  if(($record[$key]->Start_Time) == '0' &&  ($record[$key]->End_Time) =='0')
                                  {
@@ -152,7 +174,7 @@
                                  {
                                  $timespan_txt = 'Not finished';
                                  }
-                                 else if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !='0')
+                                 else if($record[$key]->End_Time !='' &&  $record[$key]->End_Time !=0)
                                  {
                                    $Fetched_Start_Time  ='';
                                    $Fetched_Stop_Time   ='';
@@ -177,9 +199,6 @@
 
                                     if($old_time_format == 1)  // with am pm format
                                       {
-
-
-
                                               $Start_Time_arr =  explode(":",$Fetched_Start_Time);
                                               if($Start_Time_arr[0] > 12)
                                                 {
@@ -210,7 +229,27 @@
                                               $datetime1 = new DateTime($Fetched_Stop_Time);
                                               $datetime2 = new DateTime($Fetched_Start_Time);
                                               $interval  = $datetime1->diff($datetime2);
-                                              $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+
+                                              $timespan_txt = '';
+
+                                              if($interval->format("%a") != '0')
+                                              {
+                                                $timespan_txt.= $interval->format('%adays');
+                                              }
+                                              if($interval->format("%h") != '0' || $interval->format("%h") != '00')
+                                              {
+                                                $timespan_txt.= $interval->format(' %hhour(s)');
+                                              }
+                                              if($interval->format("%i") != '0' || $interval->format("%i") != '00')
+                                              {
+                                                $timespan_txt.= $interval->format(' %iminute(s)');
+                                              }
+
+                                              $total_days    = $total_days + intval($interval->format("%a"));
+                                              $total_hours   = $total_hours +  intval($interval->format("%h"));
+                                              $total_minutes = $total_minutes + intval($interval->format("%i"));
+
+
 
                                               //$timespan_txt  = 'odd time format';
                                             }
@@ -219,7 +258,25 @@
                                               $datetime1 = new DateTime($Fetched_Start_Time);
                                               $datetime2 = new DateTime($Fetched_Stop_Time);
                                               $interval  = $datetime1->diff($datetime2);
-                                              $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+                                             // $timespan_txt = $interval->format('%adays %hhour(s) %iminute(s)');
+                                             $timespan_txt = '';
+
+                                              if($interval->format("%a") != '0')
+                                              {
+                                                $timespan_txt.= $interval->format('%adays');
+                                              }
+                                              if($interval->format("%h") != '0' || $interval->format("%h") != '00')
+                                              {
+                                                $timespan_txt.= $interval->format(' %hhour(s)');
+                                              }
+                                              if($interval->format("%i") != '0' || $interval->format("%i") != '00')
+                                              {
+                                                $timespan_txt.= $interval->format(' %iminute(s)');
+                                              }
+
+                                              $total_days    = $total_days +  $interval->format("%a");
+                                              $total_hours   = $total_hours +  $interval->format("%h");
+                                              $total_minutes = $total_minutes + $interval->format("%i");
                                             }
 
 
@@ -230,58 +287,125 @@
                                         $datetime1 = new DateTime($record[$key]->Start_Time);
                                         $datetime2 = new DateTime($record[$key]->End_Time);
                                         $interval  = $datetime1->diff($datetime2);
-                                        $timespan_txt = $interval->format('%hhour(s) %iminute(s)');
+                                        $timespan_txt = '';
 
-                                        // $Fetched_Start_Time  = strtotime($record[$key]->Start_Time);
-                                        // $Fetched_Stop_Time   = strtotime($record[$key]->End_Time);
-                                        //
-                                        //   $difference  = round(abs($Fetched_Stop_Time - $Fetched_Start_Time) / 3600,2);
-                                        //
-                                        //   $position =  strpos($difference ,".");
-                                        //
-                                        //   if($position !='')
-                                        //   {
-                                        //     $diffarr = explode(".",$difference);
-                                        //     $hour    = $diffarr[0];
-                                        //     $minutes = $diffarr[1] - 2;
-                                        //   }
-                                        //   else {
-                                        //     $hour = $difference;
-                                        //     $minutes = '00';
-                                        //   }
-                                        //
-                                        //
-                                        //
-                                        //   $timespan_txt = $hour. ' hour(s) '.$minutes.' minutes(s)';
+                                              if($interval->format("%a") != '0')
+                                              {
+                                                $timespan_txt.= $interval->format('%adays');
+                                              }
+                                              if($interval->format("%h") != '0' || $interval->format("%h") != '00')
+                                              {
+                                                $timespan_txt.= $interval->format(' %hhour(s)');
+                                              }
+                                              if($interval->format("%i") != '0' || $interval->format("%i") != '00')
+                                              {
+                                                $timespan_txt.= $interval->format(' %iminute(s)');
+                                              }
+
+                                        $total_days    = $total_days +  $interval->format("%a");
+                                        $total_hours   = $total_hours +  $interval->format("%h");
+                                        $total_minutes = $total_minutes + $interval->format("%i");
+
                                       }
+
+
+
+
 
                                 }
 
 
-                                echo "<td>". $timespan_txt."</td>";
+
+                                echo "<td >".$timespan_txt."</td>";
 
           											$qty=$record[$key]->WT;
           											if($qty != "")
           											{
           												$sum = $sum + $qty;
           											}
-          										  echo "</tr>";
+                                $index++;
+
+          										 /*  echo "</tr>";
                                 echo "<tr class='normalRow'>";
-                                echo "<td colspan='5'><center>Total QTY on MAchine no. ".$i."</center></td>";
+                                echo "<td colspan='5'><center>Total QTY on Machine no. ".$i."</center></td>";
                                 echo "<td><center>".$sum."</center></td>";
                                 echo "<td><center></center></td>";
-                                echo "</tr>";
+                                echo "</tr>"; */
           									} //end if
+
       								}//end foreach
-                      /* if($record[$key]->Machine_no == $i)
+                      // if($record[$key]->Machine_no == $i)
+                      if($sum != '' &&  $sum > 0)
                       {
+                        $tempcount = count($timeframe_arr)-1;
+
+                        $tempcount = intval($tempcount);
+
+                        $temptimestr1 = (string)$timeframe_arr[0];
+
+
+                        $temptimestr2 = $timeframe_arr[$tempcount];
+                        $temptimestr2 = (string)$temptimestr2;
+
+                        if($temptimestr1 !='0' && $temptimestr2 !='0')
+                        {
+                          $datetime1 = new DateTime($temptimestr1);
+                          $datetime2 = new DateTime($temptimestr2);
+
+
+                          $interval  = $datetime1->diff($datetime2);
+                          $timespan_txt_total = $interval->format('%adays %hhour(s) %iminute(s)');
+                        }
+                        else
+                        {
+                          $timespan_txt_total = '__';
+                        }
+
+                         if($total_minutes > 59)
+                         {
+                           $new_hours = (int)$total_minutes / 60;
+                           $new_minutes = fmod($total_minutes, 60) ;
+                           $total_minutes = $new_minutes ;
+                           $total_hours   =  (int)($total_hours + $new_hours);
+                         }
+                      
+                        if($total_days > 0)
+                          {
+                            $new_hours = $total_days * 24;
+                            $total_hours = $total_hours +   $new_hours ;
+                          }
+                          $total_days = 0;
+
       								echo "<tr class='normalRow'>";
-      								echo "<td colspan='5'><center>Total QTY on MAchine no. ".$i."</center></td>";
-      								echo "<td><center>".$sum."</center></td>";
-      								echo "<td><center></center></td>";
+      								echo "<td colspan='5' style='text-align:right;padding:5px'>Total QTY on Machine no. ".$i."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>";
+      								echo "<td style='padding:10px'><center>".$sum."</center></td>";
+
+                      echo "<td colspan='2' style='text-align:right'>Total Time Taken By Machine no. ".$i."</td>";
+      								echo "<td style='padding:10px;font-weight:bold'>";
+                      if($total_days > 0)
+                      {
+                        echo $total_days." days ";
+                      }
+                      if($total_hours > 0)
+                      {
+                        echo  $total_hours." hours ";
+                      }
+                      if($total_minutes > 0)
+                      {
+                        echo  $total_minutes." minute(s)";
+                      }
+
+
+                      echo "</td>";
+
       								echo "</tr>";
-                    } */
-  								}//endif
+
+
+                      }
+
+  								}//endfor
+                  //unset($timeframe_arr);
+                  $total_days = $total_hours = $total_minutes = 0;
             }
             else
             {
