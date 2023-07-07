@@ -187,12 +187,15 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('batch', 'spectro_reportController@getbatch');
 
           });
+
           Route::group(['prefix' =>'transporter'], function () {
           Route::match(['get', 'post','delete'],'/', 'TransportController@index')->middleware(['AdminAnalyst']);
           Route::match(['get', 'post'], 'create', 'TransportController@create')->middleware(['AdminAnalyst']);
           Route::match(['get', 'put'], 'update/{id}', 'TransportController@update')->middleware(['AdminAnalyst']);
           Route::delete('delete/{id}', 'TransportController@delete')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post'], 'paidlist', 'TransportController@transportpaid_list');
           });
+
           Route::group(['prefix' =>'melting'], function () {
           Route::match(['get', 'post'],'/', 'meltingController@index');
           Route::match(['get', 'post'],'m_index', 'meltingController@m_index');

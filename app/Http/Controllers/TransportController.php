@@ -160,4 +160,56 @@ class TransportController extends Controller {
             ]);
         }
     }
+
+//==========================================================================================================================
+//Anjali Omkar:06-07-2023:SMI-192:Display transport paid list
+    public function transportpaid_list(request $request)
+    {
+     
+      
+      $transporter_details = DB::table('transporter_details')
+                                ->orderBy('name','asc')
+                                ->get();
+
+
+      if($request->isMethod('get'))
+        {
+          $fromdate = $todate = $transport = '';  $transport_ledger_data = '';
+          return view('transporter_details.paidlist', compact('transporter_details' ,'transport','transport_ledger_data', 'fromdate' , 'todate'));
+        }
+      else
+        {
+            //dd($request);
+            $fromdate = $request->fromdate;
+            $todate   = $request->todate;
+            $transport = $request->trans;
+
+            $transport_ledger_data = DB::table('transport_ledger')
+                                      ->where('id', '!=' , '-1');
+                if($transport != '')
+                {
+                  $transport_ledger_data->where('transporter_name', $transport );
+                }
+                if($fromdate != '' &&  $todate=='')
+                {
+                  $transport_ledger_data->whereBetween('time_c',array($fromdate.' 00:00:00',$fromdate.' 23:59:59'));
+                }
+                else if($fromdate =='' && $todate !='')
+                {
+                  $transport_ledger_data->whereBetween('time_c',array($todate.' 00:00:00',$todate.' 23:59:59'));
+                }
+                else if($fromdate !='' && $todate !='')
+                {
+                  $transport_ledger_data->whereBetween('time_c',array($fromdate.' 00:00:00',$todate.' 23:59:59'));
+                } 
+
+                $transport_ledger_data = $transport_ledger_data->orderBy('id','asc')
+                ->get(); 
+
+               
+               
+
+                return view('transporter_details.paidlist', compact('transporter_details' ,'transport','transport_ledger_data', 'fromdate' , 'todate'));
+        }   
+    }
 }
