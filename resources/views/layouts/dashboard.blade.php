@@ -167,7 +167,7 @@
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration/weight_calibration_report') }}">Weight Calibration List</a></li>
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
             <li><a class="dropdown-item" href="{{ url ('/cctv_footages/display_footages') }}"> Purchase CCTV Footage List</a></li>
-
+            <li><a class="dropdown-item" href="{{ url ('/transporter/paidlist') }}"> Transport Paid List</a></li>
           </ul>
         </li>
         @endif

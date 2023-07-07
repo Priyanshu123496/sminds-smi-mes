@@ -2108,7 +2108,7 @@ else {
 
           //anjali Omkar : 15-05-2023 : SMI-183 : Download xml file if mailing fails because of no internet connection
           $MailFailures = 0;
-           Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+         /*   Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
           {
             //var_dump($message);
             $message->to($data['to_email']);
@@ -2116,7 +2116,7 @@ else {
             //$message->from('crmteam.smi@gmail.com');
             $message->from('info@supermetalind.com');
             $message->attach($data['a_file']);
-          });
+          }); */
 
           $MailFailures = count(Mail::failures());
  
@@ -2150,6 +2150,19 @@ else {
             ->update([
                     'cumulative_invoice_value'=> $update_value
                     ]);
+
+          //Anjali Omkar : 06-07-2023 : Add freight amount to transporter_ledger with name, inv_no.
+
+          $transporter_data = DB::table('transporter_details')
+                              ->where('name', $transport)
+                              ->get();
+          
+          $fetched_transporter_id = $transporter_data[0]->id;
+          $fetched_transporter_name = $transporter_data[0]->name;
+
+          DB::insert('insert into transport_ledger (	transporter_id , transporter_name , 	paid_amount , sales_invoice_number) 
+            values(?,?,?,?)',[$fetched_transporter_id ,  $fetched_transporter_name , $paid ,  $latest_generated_invoice_id  ]);
+
 
           /* if($fetched_inv_no == '' || $fetched_inv_no <=0)
             {

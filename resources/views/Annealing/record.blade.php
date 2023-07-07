@@ -211,7 +211,8 @@ label {
                  /*    echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_on."</b></center></font></td>"; */
                     echo "<td><font color='RED'><center><b>".$record[$key]->Heat_off_Time."</b></center></font></td>";
     /*                 echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_off."</b></center></font></td>"; */
-                    echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
+
+    echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->M_O_No_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Size_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->W_T_1."</b></center></font></td>";
