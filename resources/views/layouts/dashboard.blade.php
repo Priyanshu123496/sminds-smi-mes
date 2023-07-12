@@ -115,7 +115,7 @@
             <li><a class="dropdown-item"  href="{{ url ('/ewaybill') }}"> EwayBill Generate </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/invoice/list') }}">EwayBill No.Update</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/invoice/list') }}">Cancel EwayBill</a></li>
-            <li><a class="dropdown-item"  href="{{ url ('/invoice/list') }}"> Change LR No. </a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/invoice/update_lrno') }}"> Change/Update LR No. </a></li>
           </ul>
         </li>
         @endif

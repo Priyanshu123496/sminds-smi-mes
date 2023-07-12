@@ -976,12 +976,14 @@ public function to_trans(Request $request)
                 else if($status == 'ready')
                 {
                   $work_orders->where('work_orders.WO_process_status','ready');
-                  $work_orders->groupBy('work_orders.id');
+                  //$work_orders->groupBy('work_orders.id');
                 }
                 else if($status == 'invoice_gen')
                 {
                   $work_orders->where('work_orders.inv_no', '!=' , '0');
                 }
+
+                $work_orders->groupBy('work_orders.id');
               
             }
          

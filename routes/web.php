@@ -124,6 +124,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'list/update/{inv_no}', 'invoiceController@update')->middleware('Permission');
           Route::get('updatenwt','invoiceController@updatenwt')->middleware('Permission');
           Route::get('updategwt','invoiceController@updategwt')->middleware('Permission');
+          Route::match(['get', 'post'], 'update_lrno', 'invoiceController@update_lrno')->middleware('Permission');
           });
 
           Route::group(['prefix' =>'ewaybill'], function () {

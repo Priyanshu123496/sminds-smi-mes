@@ -86,9 +86,12 @@ body{
 		Priyanshu : new weighing module is installed so commenting
 	<td><input type="number" step="0.001" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required></td>
 -->
-	<!--
+	<!-- weighing scale no wo no/casting no bun no/coilno sensor wt manual wt wttype molten metal wt casted wt
 	Priyanshu : new weighing module is installed -->
-	<td><input type="number" step="any" name="wt" id="wt" readOnly= 'true'  style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
+
+	<td>
+	<input type="hidden" name='sensor_net_wt' id='sensor_net_wt' value='22'/>	
+	<input type="number" step="any" name="wt" id="wt"  style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
 
 	</tr>
 	<tr>
@@ -164,12 +167,19 @@ if (woid =="")
 
 function change_lasttwo_decimals(data)
 {
-	data = parseFloat(data);
-	var strdata = data.toString();
-	let part = strdata.slice(4,5);										
-
-	if(parseInt(part) == 1 || parseInt(part) == 2)
+	
+	var strdata = data.toString();		
+	let part = strdata.slice(4,5);
+	
+	if(part == '')	
 		{
+			strdata = strdata + '0';
+			var  strdata2 = strdata;
+		}								
+		
+	if(parseInt(part) == 1 || parseInt(part) == 2 )
+		{
+			
 		var  strdata2 = strdata.slice(0, -1) + '0';	
 		}
 	if(parseInt(part) >= 3 && parseInt(part) <=7 )
@@ -203,40 +213,54 @@ function weight(x)
 	        if(deviceid == 2)
 						{
 									$.get('net_weight/pytn_wht', function(data)									
-									{								
-									
-									data = parseFloat(data);				//Parse the data as it is in string form
-									data2 = parseFloat(data);
-
-									var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
-									if(result)
+									{															
+									if(data)
 									{
-									  data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
-									}	
+										data = parseFloat(data);				//Parse the data as it is in string form
+										data2 = parseFloat(data);
+
+										//var result = data % 100;
+
+										var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
+										if(result)
+										{
+										data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
+										}	
+										else
+										{
+										data = data2;
+										}
+									
+
+										if(data>200 && data<250)
+										{
+										alert('Overloaded WT');
+										}
+										else if(data == 600)
+										{
+										alert('Weighing machine is Off');
+										}
+										// Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
+
+										else if(data > 655)
+										{
+										x.value = 0;
+										}
+										else
+										{
+										document.getElementById("sensor_net_wt").value =  data ;	
+										x.value = data ;
+										
+										}
+
+									}
 									else
 									{
-									   data = data2;
+										document.getElementById("sensor_net_wt").value = -1;
+										alert("Didn't receive net weight from weighing scale machine!");
 									}
 									
-
-									if(data>200 && data<250)
-									{
-									alert('Overloaded WT');
-									}
-									else if(data == 600)
-									{
-									alert('Weighing machine is Off');
-									}
-									// Date:14-10-2020 Shradhanjali sahu :: changed data == 655.35  to data > 655 to solve 0 -->
-
-									else if(data > 655)
-									{
-									x.value = 0;
-									}
-									else
-									{
-									x.value = data ;
-									}
+									
 
 									});
 						}
@@ -244,39 +268,47 @@ function weight(x)
 						{
 									$.get('casted_weight/pytn_wht', function(data)
 										{
-											data = parseFloat(data);				//Parse the data as it is in string form
-											data2 = parseFloat(data);
-
-											var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
-											if(result)
+											
+											if(data)
 											{
-											data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
+												data = parseFloat(data);				//Parse the data as it is in string form
+												data2 = parseFloat(data);
+
+												var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
+												if(result)
+												{
+												data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
+												}	
+												else
+												{
+												data = data2;
+												}
+
+												if(data>1500 && data<1550)
+													{
+													alert('Overloaded WT');
+													return false;
+													}
+												else if(data == 60000)
+													{
+													alert('Weighing machine is Off');
+													return false;
+													}
+													// zero value -->
+												else if(data > 65553)
+													{
+													x.value = 0;
+													}
+												else
+													{
+													document.getElementById("sensor_net_wt").value =  data ;	
+													x.value = data ;
+													}
 											}	
-											else
+										 else
 											{
-											data = data2;
-											}
-
-										if(data>1500 && data<1550)
-											{
-											alert('Overloaded WT');
-											return false;
-											}
-										else if(data == 60000)
-											{
-											alert('Weighing machine is Off');
-											return false;
-											}
-											// zero value -->
-										else if(data > 65553)
-											{
-											x.value = 0;
-											}
-										else
-											{
-
-											x.value = data ;
-
+												document.getElementById("sensor_net_wt").value = -1;
+												alert("Didn't receive net weight from weighing scale machine!");
 											}
 
 										});
@@ -285,35 +317,45 @@ function weight(x)
 						{
 								$.get('melting/m_index/pytn_wht', function(data)
 													{
-														data = parseFloat(data);				//Parse the data as it is in string form
-														data2 = parseFloat(data);
+														
+														if(data)
+															{
+																data = parseFloat(data);				//Parse the data as it is in string form
+																data2 = parseFloat(data);
 
-														var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
-														if(result)
-														{
-														data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
-														}	
-														else
-														{
-														data = data2;
-														}
+																var result = (data - Math.floor(data)) !== 0 // check if number is decimal 
+																if(result)
+																{
+																data = change_lasttwo_decimals(data);	//Anjali Omkar : 30-06-2023:Change last two numbers after decimal point																							    
+																}	
+																else
+																{
+																data = data2;
+																}
 
-														if(data > 200 && data < 250)
-														{
-															alert('Overloaded WT'); return false;
-														}
-														else if(data == 600)
-														{
-															alert('Weighing machine is Off'); return false;
-														}
-														else if(data > 655)
-														{
-														x.value = 0;
-														}
+																if(data > 200 && data < 250)
+																{
+																	alert('Overloaded WT'); return false;
+																}
+																else if(data == 600)
+																{
+																	alert('Weighing machine is Off'); return false;
+																}
+																else if(data > 655)
+																{
+																x.value = 0;
+																}
+																else
+																{
+																	document.getElementById("sensor_net_wt").value =  data ;		
+																x.value = data ;
+																}
+															}	
 														else
-														{
-														x.value = data ;
-														}
+															{
+																document.getElementById("sensor_net_wt").value = -1;
+																alert("Didn't receive net weight from weighing scale machine!");
+															}	
 												  });
 						}
 }
