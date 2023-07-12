@@ -131,38 +131,53 @@ if($_SESSION['favcolor'] != "")
 </script>
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 <script type="text/javascript">
-function weight(x)
+function weight(x , id)
 {
+	var sensor_gross_wt_ctrlid   = "sensor_gross_wt" + id;
 	var deviceid = document.getElementById("d_id").value;
+	
+	var old_sensor_gross_wt = document.getElementById(sensor_gross_wt_ctrlid).value;
+	if(old_sensor_gross_wt == '' || old_sensor_gross_wt== 0)
+		{
+			old_sensor_gross_wt = '-1';
+			document.getElementById(sensor_gross_wt_ctrlid).value = old_sensor_gross_wt;
+		}
+		
 
 						if(deviceid == 2)
 						{
 								$.get('net_weight/pytn_wht', function(data)
-								{
-									//alert(data);
-									data = parseFloat(data);
-									//alert(data);
-										if(x.value <= 0.5)
+								{									
+										if(data)
 										{
-														if(data>200 && data<250)
-																	{
-																	alert('Overloaded WT');
-																	}
-																	else if(data == 600)
-																	{
-																	alert('Weighing machine is Off');
-																	}
-																	else if(data == 655.35)
-																	{
-																			x.value = 0;
-																	}
-																	else
-																	{
-
-																			x.value = data ;
-
-																	}
+											data = parseFloat(data);									
+											if(x.value <= 0.5)
+											{
+												if(data>200 && data<250)
+													{
+														alert('Overloaded WT');
+													}
+												else if(data == 600)
+													{
+														alert('Weighing machine is Off');
+													}
+												else if(data == 655.35)
+													{
+														x.value = 0;
+													}
+												else
+													{
+														x.value = data ;
+														document.getElementById(sensor_gross_wt_ctrlid).value = data;
+													}
+											}
 										}
+										else
+										{
+											document.getElementById(sensor_gross_wt_ctrlid).value = old_sensor_gross_wt;
+											alert("Didn't receive gross weight from weighing scale machine!");
+										}
+										
 								});
 						}
 
@@ -171,28 +186,36 @@ function weight(x)
 						{
 									$.get('casted_weight/pytn_wht', function(data)
 										{
-													data = parseFloat(data);
-										if(data>1500 && data<1550)
+										if($data)
 											{
-											alert('Overloaded WT');
-											return false;
-											}
-										else if(data == 60000)
-											{
-											alert('Weighing machine is Off');
-											return false;
-											}
-											// zero value -->
-										else if(data > 65553)
-											{
-											x.value = 0;
-											}
-										else
-											{
+												data = parseFloat(data);
+												if(data>1500 && data<1550)
+													{
+													alert('Overloaded WT');
+													return false;
+													}
+												else if(data == 60000)
+													{
+													alert('Weighing machine is Off');
+													return false;
+													}
+													// zero value -->
+												else if(data > 65553)
+													{
+													x.value = 0;
+													}
+												else
+													{
 
-											x.value = data ;
+													x.value = data ;
 
-											}
+													}
+											}										
+											else
+											{
+												document.getElementById(sensor_gross_wt_ctrlid).value = old_sensor_gross_wt;
+												alert("Didn't receive gross weight from weighing scale machine!");
+											}												
 
 										});
 						}
@@ -200,23 +223,30 @@ function weight(x)
 						{
 								$.get('melting/m_index/pytn_wht', function(data)
 													{
+														if($data)
+															{
 																data = parseFloat(data);
-														if(data > 200 && data < 250)
-														{
-															alert('Overloaded WT'); return false;
-														}
-														else if(data == 600)
-														{
-															alert('Weighing machine is Off'); return false;
-														}
-														else if(data > 655)
-														{
-														x.value = 0;
-														}
-														else
-														{
-														x.value = data ;
-														}
+																if(data > 200 && data < 250)
+																{
+																	alert('Overloaded WT'); return false;
+																}
+																else if(data == 600)
+																{
+																	alert('Weighing machine is Off'); return false;
+																}
+																else if(data > 655)
+																{
+																x.value = 0;
+																}
+																else
+																{
+																x.value = data ;
+																}
+															}
+														else{
+																document.getElementById(sensor_gross_wt_ctrlid).value = old_sensor_gross_wt;
+																alert("Didn't receive gross weight from weighing scale machine!");
+														    }		
 												  });
 						}
 }

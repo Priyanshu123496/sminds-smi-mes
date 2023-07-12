@@ -4012,4 +4012,120 @@ else {
     }
   }
  }
+
+ //============================================================================================
+ public function update_lrno(request $request)
+ {
+   $Pending_lrno_inv_data = DB::table('invoice_det')
+                            ->where('lr', '0')
+                            ->orwhere('ebn','0')
+                            ->orderby('id', 'desc')
+                            ->take(10)
+                            ->get();
+
+                            $from = '';
+                            $to = '';
+
+   if($request->isMethod('get'))
+    {
+      return view('invoice.update_lrno', compact('Pending_lrno_inv_data', 'from' , 'to'));
+    }  
+   else
+   {
+     
+    $main=$request->submit;
+     
+      $inv_arr = $request->lr;
+      $ebn_arr = $request->ebn; 
+
+    if($main == 'Display')
+      {
+        //dd($request);
+           $from = $request->from;
+           $to   = $request->to;
+
+           if( $from == '' && $to == '')
+           {
+            $Pending_lrno_inv_data = DB::table('invoice_det')
+            ->where('lr', '0')
+            ->where('ebn','!=' ,'-1')
+            ->orderby('id', 'desc')
+            ->get();
+           }
+
+           else if($from == '' && $to != '')
+           {
+            $Pending_lrno_inv_data = DB::table('invoice_det')
+            ->where('lr', '0')
+            ->where('ebn','!=' ,'-1')
+            ->where('date' , $to)
+            ->orderby('id', 'desc')
+            ->get();
+           }
+
+           else if($from != '' && $to == '')
+           {
+            $Pending_lrno_inv_data = DB::table('invoice_det')
+            ->where('lr', '0')
+            ->where('ebn','!=' ,'-1')
+            ->where('date' , $from)
+            ->orderby('id', 'desc')
+            ->get();
+           }
+           else
+           {
+            //echo 'in';
+            $Pending_lrno_inv_data = DB::table('invoice_det')
+            ->where('lr', '0')
+            ->where('ebn','!=' ,'-1')
+            ->whereBetween('date', array($from,$to))
+            ->orderby('id', 'desc')
+            ->get();
+
+            //echo $Pending_lrno_inv_data ; exit;
+           }
+          
+
+           return view('invoice.update_lrno', compact('Pending_lrno_inv_data', 'from' , 'to'));
+      }
+    else
+      {
+            foreach($inv_arr as $key =>$value )
+            {
+              DB::table('invoice_det')
+              ->where('id',$key)
+              ->update([
+                      'lr' => (float)$value                
+                      ]);
+            }
+          foreach($ebn_arr as $nkey =>$nvalue )
+            {
+              DB::table('invoice_det')
+              ->where('id',$nkey)
+              ->update([
+                      'ebn' => $nvalue                
+                      ]);
+            }  
+
+            $Pending_lrno_inv_data = DB::table('invoice_det')
+            ->where('lr', '0')
+            ->orwhere('ebn','0')
+            ->orderby('id', 'desc')
+            ->take(10)
+            ->get();
+
+
+            echo '<script>alert("LR No(s) / EwayBill No(s) updated successfully");</script>';
+            return view('invoice.update_lrno', compact('Pending_lrno_inv_data', 'from' , 'to'));
+          //  return \App::make('redirect')->back();
+      }  
+      
+
+
+
+       
+   }        
+ }
+
+ //============================================================================================
 }//end controller

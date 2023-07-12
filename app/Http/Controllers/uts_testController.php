@@ -70,12 +70,19 @@ class uts_testController extends Controller
         if ($request->isMethod('get'))
             return view('net_weights.form', compact('sub_type','work_orders','access_pages'));
         else {
+         
                       $flag=1;
                       $flag1=1;
                       $d_id = $request->d_id;
                       $w_id = $request->w_id;
                       $bundle_no = $request->bundle_no;
-                      $wt = $request->wt;
+                      $wt        = $request->wt;
+                      $sensor_net_wt = $request->sensor_net_wt;
+                      if($sensor_net_wt == '')
+                       {
+                        $sensor_net_wt = '-1';
+                       }
+                      
                       if($w_id == 'no')
                       {
                         echo "<script>alert('Select Work Order Number');
@@ -126,7 +133,8 @@ class uts_testController extends Controller
                                             ->where('wo_id', $w_id)
                                             ->where('id',$uts_tests[$nkey]->id)
                                             ->update([
-                                                      'net_wt' => $wt
+                                                      'net_wt' => $wt,
+                                                      'sensor_net_wt' => $sensor_net_wt
                                                     ]);
                                                   $flag1=0;
                                           }
@@ -139,8 +147,8 @@ class uts_testController extends Controller
                                         }
                                         if($flag1==1)
                                         {
-                                          DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status)
-                                                                        values(?,?,?,?)',[$w_id,$bundle_no,$wt,'no']);
+                                          DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status, sensor_net_wt)
+                                                                        values(?,?,?,?,?)',[$w_id,$bundle_no,$wt,'no', $sensor_net_wt]);
                                            //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
 
                                            $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
@@ -164,8 +172,8 @@ class uts_testController extends Controller
                                       }
                                       else // if bundles are present for relevant wo record
                                       {
-                                        DB::insert('insert into bun_data (wo_id,bundle_no,net_wt)
-                                                                      values(?,?,?)',[$w_id,$bundle_no,$wt]);
+                                        DB::insert('insert into bun_data (wo_id, bundle_no, net_wt, sensor_net_wt)
+                                                                      values(?,?,?,?)',[$w_id, $bundle_no, $wt ,$sensor_net_wt]);
                                         DB::table('work_orders')
                                             ->where('id',$w_id)
                                             ->update([
@@ -642,6 +650,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
             if(isset($request->submit))
             {
+              //dd($request);
               	$q = $request->id;
               $uts_tests = DB::table('bun_data')
                             ->where('wo_id', '=', $q)
@@ -650,6 +659,36 @@ public function grosswt(request $request)// display gross weight record after wo
 
               $wt = $request->wt;
           		$wo_id = $request->wo_id;
+              $sensor_gwt = $request->sensor_gross_wt;
+             
+
+              $sg_wo = array_combine($wo_id,$sensor_gwt);
+
+              
+              foreach($sg_wo AS $key => $value)
+          		{
+          			if($value != "")
+          			{
+          				foreach($uts_tests AS $nkey => $nvalue)
+          				{
+                    //print_r($uts_tests[$nkey]->wo_id);
+          					if($q[0] == $uts_tests[$nkey]->wo_id)
+          					{
+
+          						if($key == $uts_tests[$nkey]->bundle_no)
+                        {
+                          DB::table('bun_data')
+                          ->where('bundle_no',$key)
+                          ->where('wo_id',$q)
+                          ->update([
+                                  'sensor_gross_wt' => $value
+                                  ]);
+                        }
+                    }
+                  }
+                }
+              }          
+
 
           		$wt_wo = array_combine($wo_id,$wt);
               $abc=0;
@@ -667,26 +706,29 @@ public function grosswt(request $request)// display gross weight record after wo
 
           						if($key == $uts_tests[$nkey]->bundle_no)
           						{
-          							$abc = $uts_tests[$nkey]->net_wt + 0.200;
+          							$abc = (float)$uts_tests[$nkey]->net_wt + (float)0.200;
                         //echo $abc.'<br>';
                         //echo $value.'<br>';
           						}
           					}
           				}
-                  if($abc >= $value)
+                  $netwtlimit = (float)$abc;
+                  $temp_grosswt = (float)$value;
+
+                  if($netwtlimit >= $temp_grosswt)
                   {
-
-
+                    
                       DB::table('bun_data')
                         ->where('bundle_no',$key)
                         ->where('wo_id',$q)
                         ->update([
-                                'gross_weight' => $value
+                                'gross_weight' => $temp_grosswt
                                 ]);
                   }
                   else
                   {
-                    $alert.="Bundle No ".$key." has more then 200g gross wt";
+                    $alert.="Bundle No ".$key." net wet and gross weight has difference more than 200g ";
+                    
                   }
                 }
               }
