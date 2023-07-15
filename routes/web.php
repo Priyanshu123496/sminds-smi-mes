@@ -125,6 +125,8 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('updatenwt','invoiceController@updatenwt')->middleware('Permission');
           Route::get('updategwt','invoiceController@updategwt')->middleware('Permission');
           Route::match(['get', 'post'], 'update_lrno', 'invoiceController@update_lrno')->middleware('Permission');
+          
+          
           });
 
           Route::group(['prefix' =>'ewaybill'], function () {
@@ -386,6 +388,9 @@ Route::group(['middleware' => ['auth']], function ()
         Route::match(['get','post'],'getInwardSerialNo', 'InwardController@get_InwardSerialNo');
         Route::get('NetWtdata', 'InwardController@netwtdata')->middleware('Permission')->middleware('Permission');
         Route::get('get_inv_porders','InwardController@get_inv_porders')->middleware('Permission')->middleware('Permission');
+
+        Route::match(['get','post'],'gw_create/{invid}/{poid}/{devid}', 'InwardController@gw_create');
+       
 
         Route::match(['get','post'],'getInwardNetWtSerialNo', 'InwardController@get_InwardNetwtSerialNo');
         Route::match(['get','post'],'getctualGrossWt', 'InwardController@getctualGrossWt');

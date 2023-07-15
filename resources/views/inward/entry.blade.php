@@ -81,7 +81,7 @@
 	<tr>
 		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Purchase Order</p></td>
 		<td>
-		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="getInwardSerialNo(this);showUser(this);"   >
+		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="change_datahref();"   >
 
 
 		</select><br><br></td>
@@ -100,7 +100,7 @@
 	</tr>
 
 
-	<tr>
+	<!-- <tr>
 	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Sr_No</p></td>
 	<td><input type="number" step="1" name="sr_no" id="sr_no"  class="form-control"  style="width:160px; height:50px; font-size:16;"  autocomplete="off" min="1"><br><br></td>
 	</tr>
@@ -127,6 +127,18 @@
 
 	    </center>
 	    </td>
+	</tr> -->
+
+	
+	<tr>
+		<td colspan='2' align='center'>
+		<br>	
+		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+		<a href="#modalForm" id="modallink" data-toggle="modal" 
+           class="btn btn-primary">Add weight</a>
+   
+	    
+	    </td>
 	</tr>
 
 	</table>
@@ -151,93 +163,21 @@ else {
 @endsection
 <script>
 ///==============================================================================================================
-function validateStop()
+function change_datahref()
 {
-	var inw_id = document.getEle
+	var invid  = document.getElementById("pname").value;
+	var poid   = document.getElementById("pocmb").value;  
+	var vdeviceid = document.getElementById("deviceid").value;  
+	if(invid > 0 && poid >0)
+	{
+		var temphref = "gw_create/" + invid + "/" + poid + "/" + vdeviceid;
+
+		document.getElementById("modallink").setAttribute("data-href", temphref); 
+		//alert(document.getElementById("modallink").getAttribute("data-href"));
+	}
+	
 }
 
-function weight(x , deviceid)
-{
-	if(deviceid == 2) //uts_testController - pytnweight_2 function
-     {
-        $.get('net_weight/pytn_wht', function(data)
-				{
-
-                    if(parseFloat(data)>200 && parseFloat(data)<250)
-                        {
-                            alert('Overloaded WT');
-                            return false;
-                        }
-                    else if(parseFloat(data) == 600)
-                        {
-                        alert('Weighing machine is Off');
-                        return false;
-                        }
-					else if(parseFloat(data) > 655)
-						{
-						x.value = 0;
-					    }
-					else
-						{
-						x.value = parseFloat(data) ;
-
-						}
-                });
-
-
-     }
-  if(deviceid == 4) //uts_testController - casted_pytnweight_4 function
-     {
-        $.get('casted_weight/pytn_wht', function(data)
-							{
-
-												 if(parseFloat(data)>1500 && parseFloat(data)<1550)
-															 {
-															 alert('Overloaded WT');
-                               return false;
-															 }
-															 else if(parseFloat(data) == 60000)
-															 {
-															 alert('Weighing machine is Off');
-                               return false;
-															 }
-															 <!--  // zero value -->
-															 else if(parseFloat(data) > 65553)
-															 {
-																	x.value = 0;
-															 }
-															 else
-															 {
-
-																	x.value = parseFloat(data) ;
-
-															 }
-
-                          });
-     }
-  if(deviceid == 5) //uts_testController - pytnweight function
-     {
-        $.get('melting/m_index/pytn_wht', function(data)
-							{
-                                 if(parseFloat(data) > 200 && parseFloat(data) < 250)
-                                 {
-							        alert('Overloaded WT'); return false;
-								 }
-								else if(parseFloat(data) == 600)
-								 {
-								    alert('Weighing machine is Off'); return false;
-								 }
-                                else if(parseFloat(data) > 655)
-								{
-								   x.value = 0;
-								}
-								else
-								{
-								  x.value = parseFloat(data) ;
-								}
-                          });
-     }
-}
 
 
 //========================================================================================
@@ -436,49 +376,6 @@ function get_inv_porders(str)
 
 
 //=================================================================================================
-function getInwardSerialNo(str)
-{
-	var inwid = document.getElementById("pname").value;
-	if (str.value=="")
-	 {
-      return;
-     }
 
-	 if (window.XMLHttpRequest) {
-    // code for IE7+, Firefox, Chrome, Opera, Safari
-    xmlhttp=new XMLHttpRequest();
-		} else { // code for IE6, IE5
-			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-		}
-		xmlhttp.onreadystatechange=function() {
-			if (this.readyState==4 && this.status==200) {
-			document.getElementById("sr_no").value=this.responseText;
-			}
-		}
-		xmlhttp.open("GET","/Inward/getInwardSerialNo?q=" + str.value + "&inwid=" + inwid ,true);
-		xmlhttp.send();
-	}
 
-//=====================================================================================
-function showUser(str) {
-	var inwid = document.getElementById("pname").value;
-  if (str.value=="" && str.value=="no") {
-    document.getElementById("txtHint").innerHTML="";
-    return;
-  }
-
-  if (window.XMLHttpRequest) {
-    // code for IE7+, Firefox, Chrome, Opera, Safari
-    xmlhttp=new XMLHttpRequest();
-  } else { // code for IE6, IE5
-    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-  }
-  xmlhttp.onreadystatechange=function() {
-    if (this.readyState==4 && this.status==200) {
-      document.getElementById("txtHint").innerHTML=this.responseText;
-    }
-  }
-  xmlhttp.open("GET","/Inward/data?q=" + str.value + "&inwid=" + inwid ,true);
-  xmlhttp.send();
-}
 </script>

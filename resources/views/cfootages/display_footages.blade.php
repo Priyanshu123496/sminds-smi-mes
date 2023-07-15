@@ -144,7 +144,9 @@ else
             xmlhttp.onreadystatechange=function() {
               if (this.readyState == 4 && this.status == 200) 
                 {
-                        //alert(this.responseText);
+                       // alert(this.responseText);
+                       if(this.responseText)
+                       {
                         var temp       = this.responseText;
                         var tempobject = JSON.parse(temp);
                         var x = document.getElementById('inv_cmb');
@@ -165,12 +167,23 @@ else
                                             var option = document.createElement('option');
                                                 option.innerHTML = tempobject[ancounter].inv_no +'_'+ tempobject[ancounter].party_name ;
                                                 option.value = tempobject[ancounter].id ;
+
+                                              
+                           // alert(option);     
+                                               
+                                               
+                                                
+                                                
                             x.appendChild(option);
                         } 
-
-
+                       }  
+                       else
+                       {
+                        alert('No records found!');
+                       }                    
 
                 }
+               
               
        
 

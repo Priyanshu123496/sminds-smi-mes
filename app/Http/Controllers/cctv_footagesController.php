@@ -77,6 +77,8 @@ class cctv_footagesController extends Controller
             $invoice_data   = DB::table('inw_inv')
                               ->where('id' , $invoice_number)
                               ->get();
+
+                              
             return view('cfootages.display_footages', compact('from' , 'to' ,  'pending_mso' ,'invoice_data' ));                  
 
         }    
