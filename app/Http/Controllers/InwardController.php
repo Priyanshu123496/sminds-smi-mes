@@ -3595,6 +3595,23 @@ public function inwardupdate(Request $request , $id)
 
       }          
 }
+
+//===========================================================================================
+
+public function gw_create(request $request , $inv_id , $poid , $dev_id)
+{
+  if ($request->isMethod('get'))
+{
+  return view('inward.gwform' , compact('inv_id', 'poid' , 'dev_id'));
+}
+else
+{
+
+}
+  //return view('inward.gwform');
+}
+
+//===========================================================================================
         
 public function inwardEntry(Request $request) // actual gross weight entry
 {
@@ -3616,7 +3633,8 @@ public function inwardEntry(Request $request) // actual gross weight entry
 
       if($request->isMethod('get'))
       {
-        return view('inward.entry',compact('wo_data','latest_sr_no','po_data'));
+        //return view('inward.entry',compact('wo_data','latest_sr_no','po_data'));
+        return view('inward.ajax',compact('wo_data','latest_sr_no','po_data'));
       }   
       else
       {
