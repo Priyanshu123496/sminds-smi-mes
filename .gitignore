@@ -2,10 +2,13 @@
 /public/hot
 /public/storage
 /storage/*.key
-/vendor
+/vendor/
 /.idea
 /.vscode
 /.vagrant
+/app/Http/Controllers/Auth/
+/app/config/
+/resources/auth/
 Homestead.json
 Homestead.yaml
 npm-debug.log
