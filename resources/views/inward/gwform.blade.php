@@ -3,7 +3,7 @@
 echo $poid ; echo '<br>'; echo $dev_id; */
 
 ?>
-<form method = 'post' id = 'from'>
+{!! Form::open(['id'=>'frm']) !!}
 
 <input type="hidden" name='inv_id' id ="inv_id" value='<?php echo $inv_id; ?>'>
 <input type="hidden" name='poid' id ="poid"  value='<?php echo $poid; ?>'>
@@ -35,7 +35,7 @@ echo $poid ; echo '<br>'; echo $dev_id; */
 <div class="form-group row required">
     <label for='User Name'  class='col-form-label col-md-5' >Pcs *</label>  
     <div class="col-md-7">
-    <input type="number" step="1" name="pcs"   class="form-control" autocomplete="off" value=0  > 
+    <input type="number" step="1" name="pcs"  id='pcs' class="form-control" autocomplete="off" value="0" required  > 
         <span id="error-srno" class="invalid-feedback"></span>
     </div>
 </div>
@@ -44,7 +44,7 @@ echo $poid ; echo '<br>'; echo $dev_id; */
 <div class="form-group row required">
     <label for='User Name'  class='col-form-label col-md-5' >Gross WT *</label>  
     <div class="col-md-7">
-    <input type="number" step="any"  name="wt" id="wt"  class="form-control"   autocomplete="off"  onclick="weight(this,document.getElementById('deviceid').value);">
+    <input type="number" step="any"  name="wt" id="wt"  class="form-control"   autocomplete="off" ><!--  onclick="weight(this,document.getElementById('deviceid').value);" -->
         <span id="error-srno" class="invalid-feedback"></span>
     </div>
 </div>
@@ -55,7 +55,7 @@ echo $poid ; echo '<br>'; echo $dev_id; */
 </div>
 <div class="modal-footer">   
     <!-- {!! Form::submit("Save",["class"=>"btn btn-primary"])!!} -->
-    <button type="submit" class="btn btn-primary" name="submit" id="submit" >Save</button>
+    <button type="button" class="btn btn-primary" name="submit" id="submit" onclick='submit_gwform();'>Save</button>
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
 </div>
 </form>
@@ -65,9 +65,41 @@ echo $poid ; echo '<br>'; echo $dev_id; */
  $( document ).ready(function() {   
    getInwardSerialNo(document.getElementById("poid"));
    showUser(document.getElementById("poid"));
+   document.getElementById("pcs").focus();
+  
+   
 });
 
+//===================================================================================================
+function submit_gwform()
+{
+      var vinv_id = document.getElementById("inv_id").value;
+      var vpoid   = document.getElementById("poid").value;
+      var vdevid  = document.getElementById("dev_id").value;
 
+      var vsr_no =  document.getElementById("sr_no").value;
+      var vpcs    =   document.getElementById("pcs").value;
+      var vwt     =  document.getElementById("wt").value;
+
+      //alert(vinv_id , vpoid , vdevid , vsr_no );
+
+      if (window.XMLHttpRequest) {
+          // code for IE7+, Firefox, Chrome, Opera, Safari
+          xmlhttp=new XMLHttpRequest();
+        } else { // code for IE6, IE5
+          xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+        }
+        xmlhttp.onreadystatechange=function() {
+          if (this.readyState==4 && this.status==200) {
+
+                  $('#modalForm').modal('hide'); 
+                  location.reload();
+                
+          }
+        }
+        xmlhttp.open("GET","gw_create_post?inv_id="+vinv_id +"&poid="+ vpoid +"&devid="+ vdevid + "&sr_no=" + vsr_no + "&pcs=" +  vpcs + "&wt=" + vwt , true);
+        xmlhttp.send();
+}
  //==================================================================================================   
 function getInwardSerialNo(str)
 {

@@ -64,11 +64,13 @@
 		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);changeStopbtnStatus(this);"   >
         <option value=''>Select</option>
 		<?php
+		$latest_inv_id = $latest_inv_no_data[0]->inw_inv_id;
 		foreach ($wo_data as $key => $value)
 		{
 			$inw_id=$wo_data[$key]->id;
-
-			echo "<option value='".$wo_data[$key]->id."' >".$wo_data[$key]->inv_no."-".$wo_data[$key]->party_name."</option>";
+			?>
+			<option value='<?php echo $wo_data[$key]->id;?>' <?php if($latest_inv_id == $inw_id) { ?> selected <?php  }?>><?php echo $wo_data[$key]->inv_no."-".$wo_data[$key]->party_name ;?></option>
+			<?php
 		}
 
 	        echo "<input type='hidden' name='hide[]' id='hide[]' value=".$inw_id.">";
@@ -82,7 +84,7 @@
 		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Purchase Order</p></td>
 		<td>
 		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="change_datahref();"   >
-
+		<option value="<?php echo $latest_po_details[0]->id;?> "><?php echo $latest_po_details[0]->id.' - '.date('d/m/Y', strtotime($latest_po_details[0]->date)).' - '.$latest_po_details[0]->item.' - '.$latest_po_details[0]->item_qty.' - '.$latest_po_details[0]->item_rate; ?></option>
 
 		</select><br><br></td>
 	</tr>
@@ -132,9 +134,9 @@
 	
 	<tr>
 		<td colspan='2' align='center'>
-		<br>	
+		<br>	 
 		&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-		<a href="#modalForm" id="modallink" data-toggle="modal" 
+		<a href="#modalForm" id="modallink" data-toggle="modal" data-href="{{url('Inward/gw_ajax/'.$latest_inv_id.'/'.$latest_po_details[0]->id.'/2')}}"
            class="btn btn-primary">Add weight</a>
    
 	    
@@ -170,7 +172,7 @@ function change_datahref()
 	var vdeviceid = document.getElementById("deviceid").value;  
 	if(invid > 0 && poid >0)
 	{
-		var temphref = "gw_create/" + invid + "/" + poid + "/" + vdeviceid;
+		var temphref = "gw_ajax/" + invid + "/" + poid + "/" + vdeviceid;
 
 		document.getElementById("modallink").setAttribute("data-href", temphref); 
 		//alert(document.getElementById("modallink").getAttribute("data-href"));
@@ -188,13 +190,13 @@ function check_inw()
 	if(vpname == '')
 	{
         alert('Please select party name (invoice)');
-		document.getElementById("pname").focus();
+		//document.getElementById("pname").focus();
         return false;
 	}
 	else if(vpoid == '')
 	{
 		alert('Please select purchase order .');
-		document.getElementById("pocmb").focus();
+		//document.getElementById("pocmb").focus();
         return false;
 	}
 	else
@@ -220,27 +222,27 @@ var vwt    = document.getElementById("wt");
 if(vpname.value == '')
 {
 	alert('Please select Party name (invoice)');
-	vpname.focus();
+	//vpname.focus();
     return false;
 }
 
 else if(vsr_no.value == '')
 {
 	alert('Please enter sr no.');
-	vsr_no.focus();
+	//vsr_no.focus();
 	return false;
 }
 
 else if(vpcs.value == '' || vpcs.value <=0)
 {
 	alert('Please enter pcs');
-	vpcs.focus();
+	//vpcs.focus();
 	return false;
 }
 else if(vwt.value == '' )
 {
 	alert("Please enter weight");
-	vwt.focus();
+	//vwt.focus();
 	return false;
 }
 else
@@ -309,6 +311,11 @@ function get_inv_porders(str)
 	var po_data = <?php echo $po_data?>;
 
 	console.log(po_data);
+
+	while(x.length != 0) // remove old
+                            {
+                              x.remove(x.length-1);
+                            }
 
 	if (str.value=="")
 	 {
