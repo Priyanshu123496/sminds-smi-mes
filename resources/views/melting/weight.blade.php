@@ -323,6 +323,12 @@ function validate_meltingwt()
   document.getElementById("compo").focus();
   return false;
  }
+ else
+ {
+  return true;
+ }
+ //Commented by Anjali Omkar :24-07-2023 : accept zeros in individual weights
+ /*
  else if(vtxtcompo < 0)
  {
   alert("वैध तांबा की मात्रा एंटर करिये");
@@ -418,6 +424,8 @@ function validate_meltingwt()
           }
 
  }
+
+ */
 } 
 //========================================================================================== 
 function calc_totalmetal()

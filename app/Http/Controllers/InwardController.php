@@ -1852,6 +1852,16 @@ class InwardController extends Controller
                   $user_entered_Value1       =  $request->Value1;
                   $user_entered_Value2       =  $request->Value2;
                   $user_entered_value_added_final_total = $request->ValueAddedFinalTotal;
+                  $user_entered_vROUNDOFF    =  $request->ROUNDOFF;
+
+                  if($user_entered_Description1 == '')
+                     {
+                      $user_entered_Description1 = 'NA';
+                     }
+                  if($user_entered_Description2 == '')
+                     {
+                      $user_entered_Description2 = 'NA';
+                     }   
 
                   if($user_entered_Value1 == '') 
                       {
@@ -1863,9 +1873,9 @@ class InwardController extends Controller
                       }
 
                    
-                   DB::insert('insert into inw_inv (inv_no,date, party_name,party_id,purchase_order_id,party_net_wt,party_gross_wt,item_description,status,party_no_pcs,po_rate,inw_inv_rate,sub_total,final_total,final_total_qty,gst,final_amount , Difference_Found, hsn_code , CGSTamt , SGSTamt , 	IGSTamt , actual_gross_wt,actual_no_pcs , actual_net_wt,   returned_wt ,   total_tare  , tare_rejection_no_pcs , process_status , description1 , description2, value1 , value2 , value_added_final_total)
-                   values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',                         
-                        [ $inv_no, $date , $pname ,  $party_id , $concat_purchase_order_id , $concat_netwt ,  $concat_grosswt , $concat_description ,'pending' , $concat_pcs , $concat_ratehidden , $concat_rate , $concat_subtotal , $user_entered_finaltotal,$final_total_qty,$gst_total,$user_entered_grandtotal , $difference_found_final , $concat_hsn_code , $user_CGST , $user_SGST , $user_IGST,$concat_actual_gross_wt,$concat_actual_no_pcs,$concat_actual_net_wt,   $concat_returned_wt ,   $concat_total_tare  , $concat_tare_rejection_no_pcs , $concat_process_status , $user_entered_Description1 , $user_entered_Description2 , $user_entered_Value1 , $user_entered_Value2 , $user_entered_value_added_final_total ]);       
+                   DB::insert('insert into inw_inv (inv_no,date, party_name,party_id,purchase_order_id,party_net_wt,party_gross_wt,item_description,status,party_no_pcs,po_rate,inw_inv_rate,sub_total,final_total,final_total_qty,gst,final_amount , Difference_Found, hsn_code , CGSTamt , SGSTamt , 	IGSTamt , actual_gross_wt,actual_no_pcs , actual_net_wt,   returned_wt ,   total_tare  , tare_rejection_no_pcs , process_status , description1 , description2, value1 , value2 , value_added_final_total , round_off)
+                   values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',                         
+                        [ $inv_no, $date , $pname ,  $party_id , $concat_purchase_order_id , $concat_netwt ,  $concat_grosswt , $concat_description ,'pending' , $concat_pcs , $concat_ratehidden , $concat_rate , $concat_subtotal , $user_entered_finaltotal,$final_total_qty,$gst_total,$user_entered_grandtotal , $difference_found_final , $concat_hsn_code , $user_CGST , $user_SGST , $user_IGST,$concat_actual_gross_wt,$concat_actual_no_pcs,$concat_actual_net_wt,   $concat_returned_wt ,   $concat_total_tare  , $concat_tare_rejection_no_pcs , $concat_process_status , $user_entered_Description1 , $user_entered_Description2 , $user_entered_Value1 , $user_entered_Value2 , $user_entered_value_added_final_total , $user_entered_vROUNDOFF ]);       
                  
                    $lastInsertIdid = DB::getPdo()->lastInsertId();
 
@@ -3423,6 +3433,30 @@ public function inwardupdate(Request $request , $id)
                 */
 
                 $difference_found_final =   substr($difference_found, 0, strlen($difference_found)-1);
+                $user_entered_Description1 =  $request->Description1;
+                  $user_entered_Description2 =  $request->Description2;
+                  $user_entered_Value1       =  $request->Value1;
+                  $user_entered_Value2       =  $request->Value2;
+                  $user_entered_value_added_final_total = $request->ValueAddedFinalTotal;
+                  $user_entered_vROUNDOFF    =  $request->ROUNDOFF;
+
+                  if($user_entered_Description1 == '')
+                     {
+                      $user_entered_Description1 = 'NA';
+                     }
+                  if($user_entered_Description2 == '')
+                     {
+                      $user_entered_Description2 = 'NA';
+                     }   
+
+                  if($user_entered_Value1 == '') 
+                      {
+                        $user_entered_Value1 = 0;
+                      }
+                  if($user_entered_Value2 == '') 
+                      {
+                        $user_entered_Value2 = 0;
+                      }
 
                  DB::table('inw_inv')
                  ->where('id',$inwid)
@@ -3446,7 +3480,13 @@ public function inwardupdate(Request $request , $id)
                            'hsn_code' => $concat_hsn_code,
                            'CGSTamt' => $user_CGST, 
                            'SGSTamt' => $user_SGST, 	
-                           'IGSTamt' => $user_IGST
+                           'IGSTamt' => $user_IGST,
+                           'description1' => $user_entered_Description1,
+                           'description2' => $user_entered_Description2,
+                           'value1' =>  $user_entered_Value1,
+                           'value2' =>  $user_entered_Value2,
+                           'value_added_final_total' => $user_entered_value_added_final_total,
+                           'round_off' => $user_entered_vROUNDOFF
                  ]);   
              
 
