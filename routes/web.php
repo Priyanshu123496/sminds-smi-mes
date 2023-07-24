@@ -125,8 +125,8 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('updatenwt','invoiceController@updatenwt')->middleware('Permission');
           Route::get('updategwt','invoiceController@updategwt')->middleware('Permission');
           Route::match(['get', 'post'], 'update_lrno', 'invoiceController@update_lrno')->middleware('Permission');
-          
-          
+
+
           });
 
           Route::group(['prefix' =>'ewaybill'], function () {
@@ -174,7 +174,7 @@ Route::group(['middleware' => ['auth']], function ()
 
           });
 
-         
+
           Route::group(['prefix' =>'MasterRecord'], function () {
           Route::match(['get'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
           Route::match(['post'],'/', 'uts_testController@utsmaster')->middleware(['AdminAnalyst']);
@@ -349,12 +349,12 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'put'], 'pdf/{id}', 'MailController@proforma_pdf')->middleware('Permission');
           Route::match(['get','post'],'get_sodata', 'MailController@get_sodata')->middleware('Permission');
           Route::match(['get','post'],'get_party_salesorders', 'MailController@get_party_salesorders')->middleware('Permission');
-          
+
           });
           Route::group(['prefix' =>'Spectro'], function () {
           Route::match(['get','post'],'/', 'spectro_reportController@spectro');
           Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list');
-          Route::match(['get', 'post'], 'get_composition','spectro_reportController@get_composition'); ////28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no 
+          Route::match(['get', 'post'], 'get_composition','spectro_reportController@get_composition'); ////28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no
           Route::match(['get', 'post'], 'get_compo_specification','spectro_reportController@get_compo_specification');////25-06-2023 :  anjali Omkar : SMI-190 : Fetch composition elements min max values
         });
 
@@ -370,6 +370,14 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'],'/', 'testwatsappController@index');
 
         });
+
+        Route::group(['prefix' =>'size_list'], function ()
+        {
+        Route::match(['get', 'post','delete'],'/', 'size_listController@index')->middleware(['AdminAnalyst']);
+        Route::match(['get', 'post'], 'create', 'size_listController@create')->middleware(['AdminAnalyst']);
+        Route::match(['get', 'put'], 'update/{id}', 'size_listController@update')->middleware(['AdminAnalyst']);
+        Route::delete('delete/{id}', 'size_listController@delete')->middleware(['AdminAnalyst']);
+       });
 
         Route::group(['prefix' =>'Inward'], function () { //invoicedata
         Route::match(['get','post'],'/', 'InwardController@partycreate')->middleware('Permission');
@@ -389,8 +397,11 @@ Route::group(['middleware' => ['auth']], function ()
         Route::get('NetWtdata', 'InwardController@netwtdata')->middleware('Permission')->middleware('Permission');
         Route::get('get_inv_porders','InwardController@get_inv_porders')->middleware('Permission')->middleware('Permission');
 
-        Route::match(['get','post'],'gw_create/{invid}/{poid}/{devid}', 'InwardController@gw_create');
-       
+        Route::match(['get','post'],'gw_ajax/{invid}/{poid}/{devid}', 'InwardController@gw_ajax');
+
+        Route::match(['get'],'gw_create', 'InwardController@gw_create');
+        Route::match(['get'],'gw_create_post', 'InwardController@gw_create_post');
+
 
         Route::match(['get','post'],'getInwardNetWtSerialNo', 'InwardController@get_InwardNetwtSerialNo');
         Route::match(['get','post'],'getctualGrossWt', 'InwardController@getctualGrossWt');
