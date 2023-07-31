@@ -511,8 +511,11 @@ public function bunupdate(Request $request,$id,$bno)
                                   ->get();
                     }
 
+          $paymentdays_data = DB::table('sundry_debtors')
+                              ->where('party_name',$fetch_party_name_data[0]->party_name )
+                              ->get();  
 
-       return view('invoice.generate_bun',compact('last_inv_data','transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
+          return view('invoice.generate_bun',compact('paymentdays_data', 'last_inv_data','transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
         }
         else {
 
@@ -526,6 +529,7 @@ public function bunupdate(Request $request,$id,$bno)
                         $sdel = $request->chklistdel;
                         $f_paid = $request->fri_paid;
                         $net_wt = $request->netwt;
+                        $NoOfPaymentDays = $request->NoOfPaymentDays;
                         $_SESSION['chklistbun'] = $sdel;
                         $_SESSION['wo'] = $woid;
                         $_SESSION['fri_paid'] = $f_paid;
@@ -533,6 +537,7 @@ public function bunupdate(Request $request,$id,$bno)
                         $_SESSION['trans'] = $trans;
                         $_SESSION['veh_no'] = $veh_no;
                         $_SESSION['fr_type_cmb'] = $request->fr_type_cmb;
+                        $_SESSION['NoOfPaymentDays'] = $request->NoOfPaymentDays;
                         echo"<script type='text/javascript'>
                         location='/invoice/final_generate_inv';
                         </script>";
@@ -662,6 +667,7 @@ public function generate_invoice(Request $request)
           $inv       = $_SESSION['invoice'];
           $paid      = $_SESSION['fri_paid'];
           $woid      = $_SESSION['chklistbun'];
+          $NoOfPaymentDays = $_SESSION['NoOfPaymentDays'];
 
           $session_paid_type = $_SESSION['fr_type_cmb']; 
 
@@ -2108,7 +2114,7 @@ else {
 
           //anjali Omkar : 15-05-2023 : SMI-183 : Download xml file if mailing fails because of no internet connection
           $MailFailures = 0;
-         /*   Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+            Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
           {
             //var_dump($message);
             $message->to($data['to_email']);
@@ -2116,7 +2122,7 @@ else {
             //$message->from('crmteam.smi@gmail.com');
             $message->from('info@supermetalind.com');
             $message->attach($data['a_file']);
-          }); */
+          }); 
 
           $MailFailures = count(Mail::failures());
  
@@ -2127,12 +2133,12 @@ else {
                                                 po_number,po_date,
                                                 compo,size,quantity,
                                                 rate,final_qty,total_bundle,
-                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id,freight_type)
-                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id,freight_type , NoOfPaymentDays)
+                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                 [$inv,$date,$transport,$paid,
                                                 $veh_no,$pname,$booking,$ponum,$podate,
                                                 $ncompo,$nsize,$nabc,$nrate,$t_qty,$t_bun,
-                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo,$session_paid_type]);
+                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo,$session_paid_type , $NoOfPaymentDays]);
 
           //Anjali Omkar : 13-05-2022 : SMI-138 : fetch the id of invoice
           $latest_generated_invoice_id = DB::getPdo()->lastInsertId();
@@ -3055,8 +3061,8 @@ else {
 
         $so_wo  = array_combine($wo_id1,$so);//combing sales order no and wo number
         $so_uni = array_unique($so);//getting unique so id
-        print_r($wo_id1);
-        print_r($so);
+        //print_r($wo_id1);
+        //print_r($so);
         $m=0;
 
         foreach($so_uni AS $sskey => $ssvalue)//for loop for unique so id

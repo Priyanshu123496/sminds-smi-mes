@@ -113,6 +113,8 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'list', 'work_orderController@comb_list')->middleware('Permission');
 
           });
+
+
           Route::group(['prefix' =>'invoice'], function () {
           Route::get('/', 'invoiceController@index');
           Route::match(['get', 'post'], 'c_invoice_data', 'ewaybillController@c_invoice_data')->middleware('Permission');
@@ -125,8 +127,12 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('updatenwt','invoiceController@updatenwt')->middleware('Permission');
           Route::get('updategwt','invoiceController@updategwt')->middleware('Permission');
           Route::match(['get', 'post'], 'update_lrno', 'invoiceController@update_lrno')->middleware('Permission');
+          });
 
-
+          Route::group(['prefix' =>'payment'], function () {
+            Route::match(['get', 'post'], '/', 'paymentController@payment_trs')->middleware('Permission');
+            Route::match(['get', 'post'], 'list', 'paymentController@index')->middleware('Permission');
+           // Route::get('get_party_invoice', 'paymentController@get_party_invoice');
           });
 
           Route::group(['prefix' =>'ewaybill'], function () {
