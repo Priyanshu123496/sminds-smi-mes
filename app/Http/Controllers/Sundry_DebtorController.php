@@ -61,6 +61,8 @@ class Sundry_DebtorController extends Controller {
           return view('sundry_debtors.ajax', compact('sundry_debtor_data','searchdata','sundry_debtors','sundry_debtorss','pname','email','mobile','cntperson','gst'));
       }
 
+//===================================================================================================================================================================
+
       public function create(Request $request)//create new party record
       {
 
@@ -70,49 +72,53 @@ class Sundry_DebtorController extends Controller {
           if ($request->isMethod('get'))
               return view('sundry_debtors.form',compact('exi_data'));
           else {
-            $ex_flag = 0;
-               //print_r($ex_flag);
-                  foreach ($exi_data as $key => $value)
-                  {
-
-                    if($exi_data[$key]->email_id == $request->email_id)
+                  $ex_flag = 0;
+                  //print_r($ex_flag);
+                    foreach ($exi_data as $key => $value)
                     {
-                      foreach ($exi_data as $key => $value)
-                      {
-                        if($exi_data[$key]->party_name == strtoupper($request->party_name))
-                        {
-                          $ex_flag = 1;
-                        }
-                      }
+
+                        if($exi_data[$key]->email_id == $request->email_id)
+                            {
+                              foreach ($exi_data as $key => $value)
+                              {
+                                if($exi_data[$key]->party_name == strtoupper($request->party_name))
+                                {
+                                  $ex_flag = 1;
+                                }
+                              }
+                            }
                     }
-                  }
-                  if($ex_flag == 1)
-                  {
-                    echo "<script>window.location.replace('/sundry_debtor')</script>";
-                  }
-                  else
-                  {
-                      $sundry_debtors = new sundry_debtor();
-                      $sundry_debtors->party_name = strtoupper($request->party_name);
-                      $sundry_debtors->email_id = $request->email_id;
-                      $sundry_debtors->Mobile = $request->Mobile;
-                      $sundry_debtors->Address = strtoupper($request->Address);
-                      $sundry_debtors->city = strtoupper($request->city);
-                      $sundry_debtors->country = $request->country;
-                      $sundry_debtors->pincode = $request->pincode;
-                      $sundry_debtors->state = $request->state;
-                      $sundry_debtors->GST = $request->GST;
-                      $sundry_debtors->distance = $request->distance;
-                      $sundry_debtors->tencrclub = $request->tencrclub;
-                      $sundry_debtors->save();
-                      DB::table('lead_modules')->whereIn('company_name', [$request->party_name])->update(['status' => 'converted lead']);
-                      return response()->json([
-                          'fail' => false,
-                          'redirect_url' => url('sundry_debtor')
-                      ]);
-            }
+                    if($ex_flag == 1)
+                    {
+                         echo "<script>window.location.replace('/sundry_debtor')</script>";
+                    }
+                    else
+                    {
+                        $sundry_debtors = new sundry_debtor();
+                        $sundry_debtors->party_name = strtoupper($request->party_name);
+                        $sundry_debtors->email_id = $request->email_id;
+                        $sundry_debtors->Mobile = $request->Mobile;
+                        $sundry_debtors->Address = strtoupper($request->Address);
+                        $sundry_debtors->city = strtoupper($request->city);
+                        $sundry_debtors->country = $request->country;
+                        $sundry_debtors->pincode = $request->pincode;
+                        $sundry_debtors->state = $request->state;
+                        $sundry_debtors->GST = $request->GST;
+                        $sundry_debtors->distance = $request->distance;
+                        $sundry_debtors->tencrclub = $request->tencrclub;
+                        $sundry_debtors->NoOfPaymentDays = $request->NoOfPaymentDays;
+
+                        $sundry_debtors->save();
+                        DB::table('lead_modules')->whereIn('company_name', [$request->party_name])->update(['status' => 'converted lead']);
+                        return response()->json([
+                            'fail' => false,
+                            'redirect_url' => url('sundry_debtor')
+                        ]);
+                    }
           }
       }
+
+//========================================================================================================================================================
 
       public function delete($id)//delete record
       {
@@ -154,28 +160,31 @@ class Sundry_DebtorController extends Controller {
           }
       }
 
-      public function update(Request $request, $id)// update record
+//===========================================================================================================================
+public function update(Request $request, $id)// update record
     {
         if ($request->isMethod('get'))
             return view('sundry_debtors.form', ['sundry_debtor' =>sundry_debtor::find($id)]);
         else {
-            $sundry_debtors = sundry_debtor::find($id);
-            $sundry_debtors->party_name = $request->party_name;
-            $sundry_debtors->email_id = $request->email_id;
-            $sundry_debtors->Mobile = $request->Mobile;
-            $sundry_debtors->Address = $request->Address;
-            $sundry_debtors->city = $request->city;
-            $sundry_debtors->country = $request->country;
-            $sundry_debtors->pincode = $request->pincode;
-            $sundry_debtors->state = $request->state;
-            $sundry_debtors->GST = $request->GST;
-            $sundry_debtors->distance = $request->distance;
-            $sundry_debtors->tencrclub = $request->tencrclub;
-            $sundry_debtors->save();
-            return response()->json([
-                'fail' => false,
-                'redirect_url' => url('sundry_debtor')
-            ]);
+                  $sundry_debtors = sundry_debtor::find($id);
+                  $sundry_debtors->party_name = $request->party_name;
+                  $sundry_debtors->email_id = $request->email_id;
+                  $sundry_debtors->Mobile = $request->Mobile;
+                  $sundry_debtors->Address = $request->Address;
+                  $sundry_debtors->city = $request->city;
+                  $sundry_debtors->country = $request->country;
+                  $sundry_debtors->pincode = $request->pincode;
+                  $sundry_debtors->state = $request->state;
+                  $sundry_debtors->GST = $request->GST;
+                  $sundry_debtors->distance = $request->distance;
+                  $sundry_debtors->tencrclub = $request->tencrclub;
+                  $sundry_debtors->NoOfPaymentDays = $request->NoOfPaymentDays;
+                  $sundry_debtors->save();
+                  return response()->json([
+                      'fail' => false,
+                      'redirect_url' => url('sundry_debtor')
+                  ]);
         }
     }
+//==============================================================================================================================    
 }

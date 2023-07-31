@@ -2019,7 +2019,7 @@ function fetch_POnumber(x)
 
                   const ratecollection = document.getElementsByClassName("rate");
 
-                  alert(ratecollection.length);
+                  //alert(ratecollection.length);
 
                   /* for(var r=1 ; r <= nooftablerows ; r++)
                   {

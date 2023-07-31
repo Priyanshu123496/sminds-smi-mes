@@ -330,6 +330,15 @@
         </div>
     </div>
 
+    <div class='form-group row'>
+          {!! Form::label("NoOfPaymentDays","Payment Days Limit",["class"=>"col-form-label col-md-3"]) !!}
+              <div class="col-md-9">
+              {!! Form::number("NoOfPaymentDays",null,["onfocus"=>"this.select();" ,"onkeypress"=>"return isNumber(event)",  "min"=>"1", "class"=>"form-control".($errors->has('NoOfPaymentDays')?" is-invalid":""),'placeholder'=>'Payment Days','id'=>'focus']) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+              </div>
+
+    </div>
+
 </div>
 <div class="modal-footer">
 
