@@ -312,6 +312,8 @@ function get_inv_porders(str)
 
 	console.log(po_data);
 
+	var x = document.getElementById('pocmb');
+
 	while(x.length != 0) // remove old
                             {
                               x.remove(x.length-1);

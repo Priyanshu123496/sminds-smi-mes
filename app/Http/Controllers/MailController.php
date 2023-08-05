@@ -1105,7 +1105,7 @@ class MailController extends Controller
         $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
         //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name
         //Anjali Omkar : 26-05-2020 : SMI-142 : Add relative path to quotation code
-        $file    = $public_path.'\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
+        $file    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
        // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
         $data=array(
           'to_email'=>$email,
@@ -2974,7 +2974,7 @@ class MailController extends Controller
           $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
         }
 
-        $filename    = $public_path.'\public\Upload\Quote\Quote_'.$YrRef.'_'.$id.'.pdf';
+        $filename    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.$id.'.pdf';
 
      // $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
       if(file_exists($filename))

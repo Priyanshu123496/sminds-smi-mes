@@ -104,7 +104,7 @@
 
   <div align='right'>
       <b><font >Total:</font> </b>
-      <input type="number" step='any' onkeypress='return isNumber(event)'  class='finaltotal" name="finaltotal" id="finaltotal"  style="width:130px;display:inline" value='0'  onchange="return calc_final_total();" />
+      <input type="number" step='any' onkeypress='return isNumber(event)'  class='finaltotal' name="finaltotal" id="finaltotal"  style="width:130px;display:inline" value='0'  onchange="return calc_final_total();" />
   </div>
   
   <center>

@@ -529,7 +529,7 @@ public function bunupdate(Request $request,$id,$bno)
                         $sdel = $request->chklistdel;
                         $f_paid = $request->fri_paid;
                         $net_wt = $request->netwt;
-                        $NoOfPaymentDays = $request->NoOfPaymentDays;
+                        //$NoOfPaymentDays = $request->NoOfPaymentDays;
                         $_SESSION['chklistbun'] = $sdel;
                         $_SESSION['wo'] = $woid;
                         $_SESSION['fri_paid'] = $f_paid;
@@ -537,7 +537,7 @@ public function bunupdate(Request $request,$id,$bno)
                         $_SESSION['trans'] = $trans;
                         $_SESSION['veh_no'] = $veh_no;
                         $_SESSION['fr_type_cmb'] = $request->fr_type_cmb;
-                        $_SESSION['NoOfPaymentDays'] = $request->NoOfPaymentDays;
+                        //$_SESSION['NoOfPaymentDays'] = $request->NoOfPaymentDays;
                         echo"<script type='text/javascript'>
                         location='/invoice/final_generate_inv';
                         </script>";
@@ -667,7 +667,7 @@ public function generate_invoice(Request $request)
           $inv       = $_SESSION['invoice'];
           $paid      = $_SESSION['fri_paid'];
           $woid      = $_SESSION['chklistbun'];
-          $NoOfPaymentDays = $_SESSION['NoOfPaymentDays'];
+         // $NoOfPaymentDays = $_SESSION['NoOfPaymentDays'];
 
           $session_paid_type = $_SESSION['fr_type_cmb']; 
 
@@ -2133,12 +2133,12 @@ else {
                                                 po_number,po_date,
                                                 compo,size,quantity,
                                                 rate,final_qty,total_bundle,
-                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id,freight_type , NoOfPaymentDays)
-                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                sub_total,final_total,gst,tcs_on_sales,final_amount,wo_id,freight_type )
+                                                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                 [$inv,$date,$transport,$paid,
                                                 $veh_no,$pname,$booking,$ponum,$podate,
                                                 $ncompo,$nsize,$nabc,$nrate,$t_qty,$t_bun,
-                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo,$session_paid_type , $NoOfPaymentDays]);
+                                                $nsub,$sub_total_display,$rate_T1,$tcs_value,$final_tot,$nwo,$session_paid_type ]);
 
           //Anjali Omkar : 13-05-2022 : SMI-138 : fetch the id of invoice
           $latest_generated_invoice_id = DB::getPdo()->lastInsertId();

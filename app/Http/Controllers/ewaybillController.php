@@ -1022,7 +1022,7 @@ class ewaybillController extends Controller
                               //==============================================================
                               if(strtoupper($sun_data[0]->country) == 'INDIA')
                               {
-                                $aftergstamt = $final_tot;
+                                $aftergstamt = $final_tot + $tcs_value;
                               }
                               else
                               {
