@@ -75,7 +75,7 @@
             <li><a class="dropdown-item" href="{{ url ('/work_order/status') }}">Wo Status </a></li>
             <li><a class="dropdown-item" href="{{ url ('/Quotation/list') }}"> Quotation List </a></li>
             <li><a class="dropdown-item" href="{{ url ('/Proforma/list') }}">  Proforma List </a></li>
-            <li><a class="dropdown-item" href="{{ url ('/payment') }}">  Payment New</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/payment') }}">  Payment Overdue</a></li>
            <!--  <li><a class="dropdown-item" href="{{ url ('/payment/list') }}">  Payment Overdue List</a></li> -->
 
           </ul>

@@ -145,8 +145,9 @@
                       <?php
                     }
              ?>
-</center>     <!-- echo $f_paid; -->
+                 <!-- echo $f_paid; -->
               {{request()->session()->get('field')=='Size'?(request()->session()->get('sort')=='asc'?'&#9652;':'&#9662;'):''}}
+              
           </th>
           <th style="vertical-align: middle" colspan="2">
                         <center>  Auto/Tempo No.
