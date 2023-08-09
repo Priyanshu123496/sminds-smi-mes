@@ -19,32 +19,51 @@
             <li>{!! \Session::get('success') !!}</li>
         </ul>
     </div>
+    
 @endif
 
-<div class="form-group">
+<!-- <div class="form-group">
         <label class="control-label col-sm-2">Party *</label>   
         <div class="col-sm-4">
         <select name='partycmb' id='partycmb' class='form-control input-sm' >
         <option value="">Select</option>
+        <option value="138">ORACLE INTERNATIONAL</option>
         <?php         
-        foreach($sundry_data as $key =>$value)
+       /*  foreach($sundry_data as $key =>$value)
             {
-                ?>
+                
                     <option value="<?php echo $sundry_data[$key]->id;?>" <?php if($posted_party_id == $sundry_data[$key]->id) { ?>selected <?php } ?> ><?php echo $sundry_data[$key]->party_name;?></option>
-                <?php
-            }
+               
+            } */
         ?>
         </select>
         </div>    
    
-</div>
+</div> -->
 
+
+<div class="form-group row">
+    <label class="control-label col-sm-2" >Party Name *</label>
+    <div class="col-sm-4"  >
+    <input name="partycmb" id="partycmb" type='hidden'>   
+	  <input list="p_name" name="p_name" id='p_name1' class='form-control' value="{{ $pname }}" onchange="validate_party(this);" required  autocomplete='off'>
+		<datalist id="p_name" name="p_name">
+   
+				<?php
+				foreach ($sundry_data as $key => $value)
+				{
+					echo "<option value='".$sundry_data[$key]->party_name."' >".$sundry_data[$key]->party_name."</option>";
+				}
+				?>
+			</datalist>
+    </div>
+  </div>
 <!------------------------------------------------------------------------------------------------------------>
 
 <div class="form-group">
     <label class="control-label col-sm-2">Upload File *</label>   
     <div class="col-sm-4">
-    <input type='file' name='file' id='file' onchange="fileReader(event);" > 
+    <input type='file' name='file' id='file'  > 
     </div>  
 </div>
 
@@ -53,8 +72,9 @@
 <div class="form-group">
         <label class="control-label col-sm-2"></label>   
         <div class="col-sm-4">
-       <input type="submit" name="submit" id="submit" value="View Pending Bills"  onclick='return validatePaymentrs();' class='btn btn-primary' style='margin-top:2%'   />
-       <input type="submit" name="submit" id="submit" value="Save" onclick='return validatePaymentrs();' class='btn btn-primary' style='margin-top:2%'  /> <!-- formtarget="_blank" -->
+       <input type="submit" name="submit" id="submit" value="View Pending Bills"  onclick='return validatePaymentrs();' class='btn btn-primary' style='margin-top:2%'  formtarget="_blank"  />
+       <input type="submit" name="submit" id="submit" value="View Last Uploaded Pending Bills"  onclick='return validatePaymentrs2("View");'   class='btn btn-primary' style='margin-top:2%'  formtarget="_blank"  />
+       <input type="submit" name="submit" id="submit" value="Send Mail" class='btn btn-primary' onclick='return validatePaymentrs2("Mail");' style='margin-top:2%'   /> <!--  -->
         </div>    
    
 </div>
@@ -155,11 +175,78 @@ function validatePaymentrs()
     }   
     else
     {
-        return true;
+      window.location.reload();
+      return true;
     }
 
 }
+
+
+function validatePaymentrs2(btnname)
+{
+    alert(btnname);
+    var partyid = document.getElementById('partycmb').value ;
+   
+    if(partyid == '')
+    {
+        alert('Please select Party');
+        return false;
+    }    
+    else
+    {
+        if(btnname == 'Mail')
+        {
+            if (confirm("Are you sure ?") == true)
+              {
+                return true;
+              }
+              else 
+              {
+                return false;
+              }
+        }
+      else
+        {
+          return true;
+        }  
+       
+    }
+
+}
+
+function validate_party(x)
+{
+    
+    var sundry_data_array = <?php echo $sundry_data ;?>;
+    console.log(sundry_data_array);
+    var counter = 0;
+    for(var j=0; j < sundry_data_array.length; j++)
+    {
+        if(sundry_data_array[j].party_name == x.value.trim())
+          {
+            document.getElementById('partycmb').value = sundry_data_array[j].id;
+            counter = 1;
+            break;
+          }  
+      }
+
+      if(counter == 0)
+        {
+          alert('Please select valid Party name.');
+          document.getElementById('partycmb').value = '';
+          document.getElementById('p_name1').value = '';
+          return false;
+        }
+        else
+        {
+          var xparty_id =  document.getElementById('partycmb').value ;
+        }
+
+}        
 </script>
+
+
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 
@@ -250,6 +337,9 @@ var ExcelToJSON = function() {
     reader.readAsBinaryString(file);
   };
 };
+
+
+
 </script> -->
 @section('js')
     <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
