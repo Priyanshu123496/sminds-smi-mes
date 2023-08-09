@@ -730,7 +730,6 @@ class ewaybillController extends Controller
                  {
 
                      $eway_datas[]= DB::table('invoice_det')
-
                                  ->where('inv_no','=',$value)
                                  ->orderBy('invoice_det.id','desc')
                                  ->get();
@@ -1498,8 +1497,11 @@ class ewaybillController extends Controller
            $content="";
             if($main == 'generate pdf' || $main == 'Email' ||  $main== 'generate transporter list') // 1499 to 3524
               {
-                //dd($request);
+               // dd($request);
+                //echo 'in1';exit;
                     $eway_datas =$_SESSION['eway_datas'];
+
+                    //print_r($eway_datas); exit;
 
                     if(!empty($eway_datas))
                     {
@@ -1512,16 +1514,22 @@ class ewaybillController extends Controller
                       }
 
                     }
+
+                    print_r($inv_no);
                     //    echo "<script>alert('select data')</script>";
 
-                    $text_inv_no=$request->textallinv;//store all selected invoice for invoice pdf
-                    $tc=$request->textalltc;//store all selected invoice for tc pdf
-                    $pack_list=$request->textallpack;//store all selected invoice for packing list pdf
-                    $envelop=$request->textallenve;//store all selected invoice for envelope pdf
-                    $transporter_list =$request->textalltrans;
+                    $text_inv_no  = $request->textallinv;//store all selected invoice for invoice pdf
+                    $tc           = $request->textalltc;//store all selected invoice for tc pdf
+                    $pack_list    = $request->textallpack;//store all selected invoice for packing list pdf
+                    $envelop      = $request->textallenve;//store all selected invoice for envelope pdf
+                    $transporter_list = $request->textalltrans;
                     $transporter_name_for_list = "";
-                    $date_for_list = "";
-                      $_SESSION['eway_datas']="";
+                    $date_for_list             = "";
+
+                    print_r($tc);
+                    print_r($envelop);
+                    //exit;
+                      $_SESSION['eway_datas']  ="";
                       ?>
                       <style>
                       .page-break {
@@ -2258,6 +2266,7 @@ class ewaybillController extends Controller
                       //tc function start
                       if (in_array($value,$tc))
                       {
+                        echo 'in_array($value,$tc)';
                         $pdf_generate_flag = 1;
                         $wo3=$so=$uts_min=$uts_max=$elog_min=$elog_max=$uts1=$uts=$elog=[];
                               $tc_result = DB::table('invoice_det')
@@ -3424,6 +3433,7 @@ class ewaybillController extends Controller
                         //nagashree $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf');
                         //$content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf');
 
+                        //echo 'in';exit;
                         $public_path = public_path();
                         $filepath    = $public_path.'\Upload\invoice'.$value.'.pdf';
 
@@ -3604,9 +3614,11 @@ class ewaybillController extends Controller
 		                        $pdf = PDF::loadHTML($html);//load data of invoice and tc into pdf
 		                        $sheet = $pdf->setPaper('c','A4','','','19.5','14');//paper size for invoice and tc
 		                        $m->addRaw($pdf->stream());//add data of invoice and tc into pdf
+
                             
-                             file_put_contents('C:\xampp\htdocs\laraSMI_APP_new\public\Upload\transporter.pdf',$m->merge());
-		                        $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP_new\\public\Upload\transporter.pdf');
+                            
+                            file_put_contents($public_path.'\Upload\transporter.pdf',$m->merge());
+		                        $content .= file_get_contents($public_path.'\Upload\transporter.pdf');
                              
 		                        /*file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\transporter.pdf',$m->merge());
 		                        $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\transporter.pdf');*/
