@@ -76,6 +76,7 @@
             <li><a class="dropdown-item" href="{{ url ('/Quotation/list') }}"> Quotation List </a></li>
             <li><a class="dropdown-item" href="{{ url ('/Proforma/list') }}">  Proforma List </a></li>
             <li><a class="dropdown-item" href="{{ url ('/payment') }}">  Payment Overdue</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/stock') }}"> Stock</a></li>
            <!--  <li><a class="dropdown-item" href="{{ url ('/payment/list') }}">  Payment Overdue List</a></li> -->
 
           </ul>
@@ -171,6 +172,7 @@
             <li><a class="dropdown-item"   href="{{ url ('/Inward/inwardlist') }}">Purchase List</a> </li>
             <li><a class="dropdown-item" href="{{ url ('/cctv_footages/display_footages') }}"> Purchase CCTV Footage List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/transporter/paidlist') }}"> Transport Paid List</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/stock/list') }}">Stock Entry List</a></li>
           </ul>
         </li>
         @endif

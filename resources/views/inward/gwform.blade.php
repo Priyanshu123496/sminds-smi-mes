@@ -44,7 +44,7 @@ echo $poid ; echo '<br>'; echo $dev_id; */
 <div class="form-group row required">
     <label for='User Name'  class='col-form-label col-md-5' >Gross WT *</label>  
     <div class="col-md-7">
-    <input type="number" step="any"  name="wt" id="wt"  class="form-control"   autocomplete="off" ><!--  onclick="weight(this,document.getElementById('deviceid').value);" -->
+    <input type="number" step="any"  name="wt" id="wt"  class="form-control"   autocomplete="off"  onclick="weight(this , document.getElementById('deviceid').value);" ><!--   -->
         <span id="error-srno" class="invalid-feedback"></span>
     </div>
 </div>

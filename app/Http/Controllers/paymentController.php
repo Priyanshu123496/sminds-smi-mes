@@ -75,6 +75,7 @@ class paymentController extends Controller
 
                   $new_pending_bill_arr = DB::table('pending_bills_temp')
                                           ->where('party_id', $posted_party_id)
+                                          ->orderby('id', 'desc')
                                           ->get();
 
                                          // print_r($new_pending_bill_arr);exit;
@@ -114,7 +115,7 @@ class paymentController extends Controller
                           
                             $headers = "From: info@supermetalind.com" . "\r\n";
                               $data=array(
-                                'to_email'=>'officialanjaliomkar2016@gmail.com',
+                                'to_email'=>'info@supermetalind.com',
                                 'messages'=>$comment,
                                 'subject'=>$subject,
                                 'a_file'=>$filepath
@@ -126,7 +127,7 @@ class paymentController extends Controller
                                 Mail::send('DispatchMail.post_mail_body',$data,function($message) use ($data)
                                 {
 
-                                  $message->to('officialanjaliomkar2016@gmail.com');
+                                  $message->to('info@supermetalind.com');
                                   $message->subject($data['subject']);
                                   $message->from('info@supermetalind.com');
                                   $message->attach($data['a_file']);
@@ -151,8 +152,9 @@ class paymentController extends Controller
                               $sale_amt_arr    = '';
                               $flag = 0;
                               $date_arr = '';
-                              return \App::make('redirect')->back();
-                              //return view('payment.payment_trs', compact('pname' , 'sundry_data', 'posted_party_id', 'pending_bill_no' , 'sale_amt_arr' , 'flag' , 'date_arr'));
+                              $pname='';
+                              //return \App::make('redirect')->back();
+                              return view('payment.payment_trs', compact('pname' , 'sundry_data', 'posted_party_id', 'pending_bill_no' , 'sale_amt_arr' , 'flag' , 'date_arr'));
                       //Save button code ends here
              ////=========================================================================================================
 
