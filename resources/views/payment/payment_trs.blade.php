@@ -22,30 +22,12 @@
     
 @endif
 
-<!-- <div class="form-group">
-        <label class="control-label col-sm-2">Party *</label>   
-        <div class="col-sm-4">
-        <select name='partycmb' id='partycmb' class='form-control input-sm' >
-        <option value="">Select</option>
-        <option value="138">ORACLE INTERNATIONAL</option>
-        <?php         
-       /*  foreach($sundry_data as $key =>$value)
-            {
-                
-                    <option value="<?php echo $sundry_data[$key]->id;?>" <?php if($posted_party_id == $sundry_data[$key]->id) { ?>selected <?php } ?> ><?php echo $sundry_data[$key]->party_name;?></option>
-               
-            } */
-        ?>
-        </select>
-        </div>    
-   
-</div> -->
 
 
 <div class="form-group row">
-    <label class="control-label col-sm-2" >Party Name *</label>
+    <label class="control-label col-sm-4" >Party Name *</label>
     <div class="col-sm-4"  >
-    <input name="partycmb" id="partycmb" type='hidden'>   
+    <input name="partycmb" id="partycmb" type='hidden' value='<?php echo $posted_party_id;?>'>   
 	  <input list="p_name" name="p_name" id='p_name1' class='form-control' value="{{ $pname }}" onchange="validate_party(this);" required  autocomplete='off'>
 		<datalist id="p_name" name="p_name">
    
@@ -61,7 +43,7 @@
 <!------------------------------------------------------------------------------------------------------------>
 
 <div class="form-group">
-    <label class="control-label col-sm-2">Upload File *</label>   
+    <label class="control-label col-sm-4">Upload File *</label>   
     <div class="col-sm-4">
     <input type='file' name='file' id='file'  > 
     </div>  
@@ -70,7 +52,7 @@
 <!------------------------------------------------------------------------------------------------------------>
 
 <div class="form-group">
-        <label class="control-label col-sm-2"></label>   
+        <label class="control-label col-sm-4"></label>   
         <div class="col-sm-4">
        <input type="submit" name="submit" id="submit" value="View Pending Bills"  onclick='return validatePaymentrs();' class='btn btn-primary' style='margin-top:2%'  formtarget="_blank"  />
        <input type="submit" name="submit" id="submit" value="View Last Uploaded Pending Bills"  onclick='return validatePaymentrs2("View");'   class='btn btn-primary' style='margin-top:2%'  formtarget="_blank"  />
@@ -80,73 +62,6 @@
 </div>
 
 <!------------------------------------------------------------------------------------------------------------>
-
-<div id='invoice_div'>
-<?php 
-//print_r($date_arr);
-//exit;
-if($flag > 0)
-{
-  
-?>
-
-<table class='table table-bordered table-condensed table-hover'   >
-<thead>
-    <tr>
-        <th style='width:50px'>Bill.No</th>
-        <th style='width:150px'>Amount To be Paid(INR)</th>
-        <th style='width:100px'>Final Payment Date</th>
-    </tr>
-</thead>
-<tbody>
-<?php
-foreach($pending_bill_no as $k=>$v)
-                        {
-                              foreach( $sale_amt_arr as $billno => $billamt)
-                              {
-                                      foreach($date_arr as $dkey => $dvalue)
-                                      {
-                                            if($v == $billno && $v == $dkey)
-                                            {      
-                                              
-                                              $date1   = date_create($dvalue);
-                                              $date2   = date_create(date('Y-m-d'));
-                                              $diff    = date_diff($date1,$date2);
-                                              $delay   = $diff->format("%R%a days");
-                                              $span    = $diff->format("%R%a");
-                                              $intspan = (int)$span;
-
-                                              if($intspan <= 5)
-                                              $color = 'background:yellow';
-                                              else if($intspan >= 6 && $intspan < 10)
-                                              $color = 'background:orange';
-                                              else if($intspan >= 10)
-                                              $color = 'background:red';
-                                              else
-                                              $color = 'background:green'; 
-                                                ?>
-                                                <tr>
-                                                  <td style="<?php echo $color; ?>"><?php echo $v ; ?></td>
-                                                  <td><?php echo number_format( $billamt, 2); ?></td>
-                                                  <td>
-                                                    <?php
-                                                      
-                                                          echo date('d-m-Y' , strtotime($dvalue)) ;
-                                                          echo '   (delayed by '.abs($delay).' days)';  
-                                                          
-                                                    ?>
-                                                  </td>
-                                                </tr>
-                                                <?php
-                                            }
-                                      
-                                      }
-                            }
-                        
-                        }?>
-                    </tbody></table>
-<?php } ?>                    
-</div>
 
 
 
@@ -184,7 +99,7 @@ function validatePaymentrs()
 
 function validatePaymentrs2(btnname)
 {
-    alert(btnname);
+    //alert(btnname);
     var partyid = document.getElementById('partycmb').value ;
    
     if(partyid == '')

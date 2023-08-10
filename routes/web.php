@@ -132,8 +132,17 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'payment'], function () {
             Route::match(['get', 'post'], '/', 'paymentController@payment_trs')->middleware('Permission');
             Route::match(['get', 'post'], 'list', 'paymentController@index')->middleware('Permission');
-           // Route::get('get_party_invoice', 'paymentController@get_party_invoice');
+         
           });
+
+          Route::group(['prefix' =>'stock'], function () {
+            Route::match(['get', 'post'], '/', 'stockController@stock')->middleware('Permission');
+            Route::match(['get', 'post'], 'updatestock/{id}', 'stockController@updatestock')->middleware('Permission');
+            Route::match(['get', 'post'], 'list', 'stockController@index')->middleware('Permission');
+          
+          
+          });
+
 
           Route::group(['prefix' =>'ewaybill'], function () {
           Route::match(['get', 'post'],'/', 'ewaybillController@index')->middleware('Permission');
