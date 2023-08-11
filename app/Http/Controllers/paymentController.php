@@ -86,7 +86,7 @@ class paymentController extends Controller
                             $comment.= "We request you to make payment immediately.<br><br>";
                            
 
-                            $comment.= "<table border='1' cellpadding='3'><thead><tr><th>Trs.No</th><th>Amount To be Paid(IN INR)</th></tr></thead><tbody>";
+                            $comment.= "<table border='1' cellpadding='3'><thead><tr><th>Bill No.</th><th>Amount To be Paid(IN INR)</th></tr></thead><tbody>";
 
                             $total = 0;
 
