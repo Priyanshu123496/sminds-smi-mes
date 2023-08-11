@@ -36,7 +36,7 @@
 
 <div>
       <label style='font-weight: normal;font-size: 13px;'>Composition :&nbsp;</label>
-      <input list="compo"onfocus='this.select()' name="compo" id="compo1" value='<?php echo $compo?>' onchange='compovalidation();' class="form-control input-sm">
+      <input list="compo"onfocus='this.select()' name="compo" id="compo1" value='<?php echo $compo?>'  class="form-control input-sm">
       <datalist id="compo" name="compo">
           <?php
           foreach ($compositions as $key => $value)
@@ -79,7 +79,7 @@
             <th style='vertical-align:top;width:45px;'>
                 <div>Hardness</div>
             </th>
-            <th style='vertical-align:top;width:45px;'>
+            <th style='vertical-align:top;width:45px;text-align:right'>
                 <div>Weight</div>
             </th>
       </tr>     
@@ -88,26 +88,68 @@
          <?php
         if($stock_data !='') 
             {
-                foreach($stock_data as $key => $value)
-                {
-                        ?>
-                        <tr>
-                        <td>
-                        <a class="btn btn-primary"
-                               href="{{url('stock/updatestock/'.$stock_data[$key]->id)}}">
-                              {{ $stock_data[$key]->id   }} </a>
-                            
-                        </td>
-                            <td><?php echo date('d-m-Y' , strtotime($stock_data[$key]->time_e));?> </td>
-                            <td><?php echo $stock_data[$key]->compositions ;?></td>
-                            <td><?php echo $stock_data[$key]->size ;?></td>
-                            <td><?php echo $stock_data[$key]->hardness ;?></td>
-                            <td><?php echo $stock_data[$key]->weight ;?></td>
-                        </tr>
+                $temptotal = 0;
+                $grandtotal = 0;
+               // print_r($distinct_compositions[0]);exit;
+               
+                foreach($distinct_compositions as $dvalue)
+                    {
+                        foreach($stock_data  as $key=>$value)
+                            {          
+                                        
+                                        if($dvalue->compositions == $stock_data[$key]->compositions)                      
+                                        {
+                                            
+                                            ?> <tr>
+                                                <td>
+                                                <a class="btn btn-primary"
+                                                    href="{{url('stock/updatestock/'.$stock_data[$key]->id)}}">
+                                                    {{ $stock_data[$key]->id   }} </a>
+                                                    
+                                                </td>
+                                                    <td><?php echo date('d-m-Y' , strtotime($stock_data[$key]->time_e));?> </td>
+                                                    <td><?php echo $stock_data[$key]->compositions ;?></td>
+                                                    <td><?php echo $stock_data[$key]->size ;?></td>
+                                                    <td><?php echo $stock_data[$key]->hardness ;?></td>
+                                                    <td style='text-align:right' ><?php echo $stock_data[$key]->weight ;?></td>
+                                                </tr>
+                                                <?php
+                                                $temptotal = $temptotal + $stock_data[$key]->weight;
+                                        }  
+                            }  
+                            ?>
+                            <tr>
+                                <td colspan='5' style='text-align:right'>Total</td>
+                                <td style='text-align:right;font-weight:bold'>
+                                <?php 
+                                echo number_format($temptotal,2); 
+                                 
+                                 $grandtotal = $grandtotal + $temptotal;
+                                 $temptotal = 0;
+                                 ?>
+                                </td>
+                            </tr>
+                            <?php
+                           
+                    }         
+                    ?>
+                    <tr>
+                        <td colspan='5' style='text-align:right;font-weight:bold'>Grand Total</td>
+                        <td style='text-align:right;font-weight:bold'>
                         <?php 
-                }
+                        echo number_format($grandtotal,2); 
+                        
+                         ?>
+                        </td>
+                    </tr>
+                    <?php   
+                ?>
+                
+               <?php
             }
         else{
+                 //$compstring = strncmp($dvalue->compositions , $stock_data[$key]->compositions, 4 );
+                          // if($compstring == 0)    
                 ?>    
                 <tr>
                     <td colspan='6' style='text-align:center;padding:5px;color:red'>No Records Found</td>

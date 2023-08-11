@@ -99,6 +99,7 @@ public function index(Request $request)
     {
         $compositions = DB::table('compositions')
         ->get(); 
+        
 
        
 
@@ -119,7 +120,7 @@ public function index(Request $request)
 
             if($compo != '')
                 {
-                  $stock_data->where('compositions', $compo );
+                  $stock_data->where('compositions', 'like' , '%' . $compo . '%' );
                 }
             if($fromdate != '' &&  $todate=='')
                 {
@@ -134,10 +135,42 @@ public function index(Request $request)
                     $stock_data->whereBetween('time_e',array($fromdate.' 00:00:00',$todate.' 23:59:59'));
                 }     
 
-                $stock_data = $stock_data->orderBy('id','asc')
-                ->get(); 
-    
-            return view('stock.index', compact('compositions', 'compo' , 'stock_data' , 'fromdate' , 'todate'));      
+                $stock_data = $stock_data
+                             ->orderBy('compositions','asc')
+                             ->orderBy('time_e', 'asc')
+                             ->get();
+
+
+                
+                $distinct_compositions_qry_txt = "SELECT distinct compositions from  stocks where 1 ";  
+                
+                if($compo != '')
+                {
+                    $distinct_compositions_qry_txt.= " AND compositions like  '%".$compo."%'";
+                }
+                if($fromdate != '' &&  $todate=='')
+                {
+                    $distinct_compositions_qry_txt.=" AND date(time_e) = '".$fromdate."'";
+                }
+                if($fromdate == '' &&  $todate !='')
+                {
+                    $distinct_compositions_qry_txt.=" AND date(time_e) = '".$todate."'";
+                }
+                if($fromdate != '' &&  $todate !='')
+                {                  
+                    $distinct_compositions_qry_txt.=" AND date(time_e)  between '".$fromdate."' AND '".$todate."'";
+                }
+
+                $distinct_compositions_qry_txt.=" order by time_e asc , compositions asc";
+
+                //echo $distinct_compositions_qry_txt;exit;
+
+                $distinct_compositions =  DB::select(DB::raw($distinct_compositions_qry_txt));
+               
+
+
+
+            return view('stock.index', compact('compositions', 'compo' , 'stock_data' , 'fromdate' , 'todate' , 'distinct_compositions'));      
         }    
     }
 //==========================================================    
