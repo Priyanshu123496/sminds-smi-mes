@@ -136,8 +136,8 @@ public function index(Request $request)
                 }     
 
                 $stock_data = $stock_data
-                             ->orderBy('compositions','asc')
-                             ->orderBy('time_e', 'asc')
+                             ->orderBy('time_e', 'asc')  
+                             ->orderBy('compositions','asc')                             
                              ->get();
 
 
@@ -161,7 +161,7 @@ public function index(Request $request)
                     $distinct_compositions_qry_txt.=" AND date(time_e)  between '".$fromdate."' AND '".$todate."'";
                 }
 
-                $distinct_compositions_qry_txt.=" order by time_e asc , compositions asc";
+                $distinct_compositions_qry_txt.=" order by date(time_e) asc , compositions asc ";
 
                 //echo $distinct_compositions_qry_txt;exit;
 

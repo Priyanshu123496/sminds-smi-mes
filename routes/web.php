@@ -203,6 +203,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get','post'],'/', 'spectro_reportController@create');
           Route::get('pytn_wht', 'uts_testController@pytnweight');
           Route::get('batch', 'spectro_reportController@getbatch');
+          Route::get('get_melting_batchno' , 'spectro_reportController@get_melting_batchno');
 
           });
 

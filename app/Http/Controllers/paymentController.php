@@ -33,7 +33,7 @@ class paymentController extends Controller
 {
   //==========================================================================================================
 
-  public function payment_trs(request $request)
+  public function payment_trs(request $request) // for payment overdue 
   {
      $sundry_data = DB::table('sundry_debtors')
     ->leftjoin('invoice_det', 'sundry_debtors.party_name', '=', 'invoice_det.party_name')
@@ -81,6 +81,8 @@ class paymentController extends Controller
                                          // print_r($new_pending_bill_arr);exit;
                     //=====================================Send mail to client================================================
 
+                    if(count($new_pending_bill_arr) > 0)
+                          {
                             $comment = "Dear Madam/Sir,<br>";
                             $comment.= "Payment for following transactions is due from your side.<br>";
                             $comment.= "We request you to make payment immediately.<br><br>";
@@ -103,8 +105,10 @@ class paymentController extends Controller
                             $comment.= "</tbody></table><br>";
 
                             $comment.= "Please find the account ledger for your reference.<br> ";
-                            $comment.= "Best Regards, <br> Accounts Team <br> Super Metal Industries<br><br>";
+
                             $comment.= "For any queries , please contact us at below mentioned contact.<br>";
+                            $comment.= "Best Regards, <br> Accounts Team <br> Super Metal Industries<br><br>";
+                          
                             $comment.= "Company website : www.supermetalind.com<br>";
                             $comment.= "Contact : +91 9979447790 <br>";
 
@@ -144,6 +148,12 @@ class paymentController extends Controller
                               {
                                 echo '<script>alert("Mail sent successfully to client!")</script>';
                               }
+
+                          }  
+                          else
+                          {
+                            echo '<script>alert("No Pending bills found for selected party!");</script>';
+                          }
                            
                              
 
@@ -235,7 +245,7 @@ class paymentController extends Controller
              else
              {
 
-              echo '<in';
+             
              $arrayCount = count($allDataInSheet); // Here get total count of row in that Excel sheet
 
              $header_row_number = 0;
@@ -691,7 +701,7 @@ class paymentController extends Controller
                   }
 
                   $payment_ovrdw.="<p style='font-size:10px;'>* Please refer color codes of cells for span.</p>";
-                  $payment_ovrdw.="<table border='1' cellspacing='0' cellpadding='3' style='font-size:10px;margin-left:30%' ><tr><th>Color</th><th>Span (In days)</th></tr";
+                  $payment_ovrdw.="<table border='1' cellspacing='0' cellpadding='3' style='font-size:10px;margin-left:30%' ><tr><th>Color</th><th>Overdue by(days)</th></tr";
                   $payment_ovrdw.="<tr><td style='background:yellow'></td><td>1-5</td></tr>";
                   $payment_ovrdw.="<tr><td style='background:orange'></td><td>6-9</td></tr>";
                   $payment_ovrdw.="<tr><td style='background:red'></td><td>10 & Above</td></tr>";
@@ -772,7 +782,16 @@ class paymentController extends Controller
                     }
                   else
                     {
-                      return redirect()->back()->with('success','No file was uploaded for this party previously.');
+                       echo '<script>alert("No other bills were uploaded previously! ");window.close();</script>';
+                      //return redirect()->back()->with('success','No file was uploaded for this party previously.');
+                                  
+                        $posted_party_id = '';
+                        $pending_bill_no = '-1';
+                        $sale_amt_arr    = '';
+                        $flag = 0;
+                        $date_arr = '';
+                        $pname = '';
+                        return view('payment.payment_trs', compact('pname','sundry_data', 'posted_party_id', 'pending_bill_no' , 'sale_amt_arr' , 'flag' , 'date_arr'));
                     }  
                   
             }
