@@ -52,6 +52,7 @@
 							<th style='width:20%'>WO</th>
 							<th style='width:20%'>Composition</th>
 							<th style='width:20%'>Casting ID</th>
+							<th style='width:20%'>Melting ID</th>
 							<th style='width:5%'>
 							<!-- Commented by Anjali Omkar : Only work orders from query output will be displayed -->
 							<!-- <input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input> -->
@@ -76,11 +77,14 @@
 							</td>
 
 							<td>
-							<input list="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" id="sample<?php echo $index;?>" class='batchno form-control input-sm' style="width:100%;" onfocus="getautobatch(this)" onfocusout='validbatch(this)' autocomplete="off" required>
-								<datalist id="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" class='batchno'>
+							<input list="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" id="sample<?php echo $index;?>" class='batchno form-control input-sm' style="width:100%;" onfocus="getautobatch(this)" onfocusout='validbatch(this)' onchange='get_melting_batchno(this.value, <?php echo $index;?>);' autocomplete="off" >
+								<datalist id="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>">
 
 								</datalist>
 							</td>		
+							<td>
+							<input type='text' readonly id='MELTINGBATCH_NO<?php echo $index;?>' class='MELTINGBATCH_NO form-control input-sm'/>	
+							</td>
 						     </tr>
 					<?php 
 				$index++;
@@ -153,6 +157,36 @@
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
 <script>
+//=====================================================================================	
+function get_melting_batchno(casting_id , index)
+{
+   var ctrl_id = 'MELTINGBATCH_NO'+ index;
+
+		if(ctrl_id=="" && ctrl_id=="no") 
+		{
+			document.getElementById(ctrl_id).value = 0;
+			return;
+		}
+
+
+		if (window.XMLHttpRequest) {
+			// code for IE7+, Firefox, Chrome, Opera, Safari
+			xmlhttp=new XMLHttpRequest();
+		} else 
+		{ // code for IE6, IE5
+			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+		}
+
+		xmlhttp.onreadystatechange=function() {
+			if (this.readyState==4 && this.status==200) {
+			document.getElementById(ctrl_id).value=this.responseText;
+			}
+		}
+		xmlhttp.open("GET", "wo_galai/get_melting_batchno?q=" + casting_id ,true);
+		xmlhttp.send();
+}	
+
+//======================================================================================
 //function added by Anjali Omkar0:15/05/2023: 
 //check if at least one checkbox is checked if del button is clicked  
 function validateCheckbox_selection()
@@ -193,17 +227,43 @@ function validateCheckbox_selection()
 }
 </script>
 <script>
-	function validatewo_galai()
+//=========================================================================	
+
+//Anjali Omkar : 14-08-2023
+function validatewo_galai()
 	{
 	  var index = document.getElementById("myTable").rows.length;
 
 	  var temp =  $(".post_row_count").val(index);
 
+	  var count = 0;
+		var nooftextboxes = document.querySelectorAll(".batchno");
+		for(var i = 0; i < nooftextboxes.length; i++) {
+				if(nooftextboxes[i].value > 0 )
+					{
+					count++;
+					}
+				}
+		//alert(count);   
+		if(nooftextboxes.length > 0)  
+		{
+			if(count <=  0)
+			{
+				alert('Please enter a non zero value at least in one textbox.');
+				return false;
+			}      
+		}
+		/* else
+		{    
+			return true;
+		} */
+
 	  //alert(index);
 	}
-	//==============================================================================
 
-	function showUser(str) {
+//============================================================================================
+function showUser(str)
+{
   if (str.value=="") {
     document.getElementById("txtHint").innerHTML="";
     return;
@@ -224,7 +284,9 @@ function validateCheckbox_selection()
   xmlhttp.open("GET","wo_galai/batch?q="+str.value,true);
   xmlhttp.send();
 }
+//====================================================================================================
 </script>
+
 <script>
 
     var item_array = <?php echo $work_order_composition;?>;

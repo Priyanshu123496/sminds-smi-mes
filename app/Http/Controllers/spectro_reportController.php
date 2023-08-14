@@ -21,6 +21,22 @@ use Auth;
 */
 class spectro_reportController extends Controller
 {
+    //======================================================================================
+    public function get_melting_batchno(Request $request)
+    {
+      $casting_id = $request->q;
+
+      $melting_batch_data = DB::table('melting')
+                            ->where('id' , $casting_id )
+                            ->get();
+                            
+      echo $melting_batch_data[0]->Batch_No;                       
+
+    }
+
+    //====================================================================================== 
+  
+  
     //
     public function create(Request $request) //display the page for work order galai
     {
@@ -113,6 +129,7 @@ class spectro_reportController extends Controller
             return view('wo_galai.form', compact('NULL_COUNTER' , 'no_batch_nos_data','batch_array','work_order_composition','sub_type','work_orders','access_pages'));
         else
          {
+          //dd($request);
                /*$ncompo[]= "";
                $nwo[]= "";
                $nbatch[]= "";*/
@@ -138,7 +155,8 @@ class spectro_reportController extends Controller
                       $casting_id = $request->$batchid;
 
 
-
+                      if($casting_id !='' && $casting_id > 0) //14-08-2023:Anjali Omkar: Only one entry for linkning wo/vs is mandatory.
+                      {
                       $fetch_batch_no = DB::table('melting')
                                         ->where('id', $casting_id)
                                         ->get();
@@ -195,7 +213,7 @@ class spectro_reportController extends Controller
                                     'batch_no' => $casting_id
                                    ]);
 
-
+                      }
 
 
 
@@ -244,10 +262,12 @@ class spectro_reportController extends Controller
                  $i++;
                } */
 
+               echo "<script>window.location.replace('/wo_galai');
+               </script>";
+
               }
 
-         echo "<script>window.location.replace('/wo_galai');
-             </script>";
+        
           //return \App::make('redirect')->back();
   }
 
