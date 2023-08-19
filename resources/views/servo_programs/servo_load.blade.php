@@ -1,5 +1,5 @@
 <!--Anjali Omkar :07-06-2022 : SMI-143 : Design servo_load page under shopfloor menu -->
-@include('shopfloor.shopfloorhome')
+@include('shopfloor.Shopfloorhome')
 
 <style>
 .col-sm-6  , .col-md-3 , label

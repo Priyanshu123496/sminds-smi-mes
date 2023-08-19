@@ -130,7 +130,7 @@ label {
               }
               else
               {
-                $flag = 0;
+                var flag = 0;
                 for(var i= 1 ; i< nooftableRows  ; i++)
                       {
                                 var x   = document.getElementById("myTable").rows[i].cells  ;

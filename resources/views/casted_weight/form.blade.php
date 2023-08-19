@@ -1,4 +1,4 @@
-@include ('shopfloor.shopfloorhome')
+@include('shopfloor.Shopfloorhome')
 
 <style>
 body{

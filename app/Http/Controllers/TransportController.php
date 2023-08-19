@@ -141,9 +141,13 @@ class TransportController extends Controller {
       public function update(Request $request, $id)//update records
     {
         if ($request->isMethod('get'))
-            return view('transporter_details.form', ['transporter_details' =>transporter_details::find($id)]);
+            {
+            
+               return view('transporter_details.form', ['transporter_details' =>transporter_details::find($id)]);
+            }
         else {
 
+           
             $transporter_details = transporter_details::find($id);
             $transporter_details->name = $request->name;
             $transporter_details->email = $request->email;

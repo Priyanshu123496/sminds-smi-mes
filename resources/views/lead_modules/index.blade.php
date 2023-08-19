@@ -3,7 +3,7 @@
 <style>
   
 </style>
-  <form method="post" action="{{action('lead_moduleController@index')}}" class="form">
+  <form method="post" action="{{action('lead_ModuleController@index')}}" class="form">
   
   <?php
   error_reporting(0);

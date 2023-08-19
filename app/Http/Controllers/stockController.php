@@ -38,6 +38,15 @@ public function stock(Request $request)
         $posted_hardness    = $request->hardness;
         $posted_wt          = $request->wt;
 
+        if($posted_size == '')
+        {
+          $posted_size = 0;
+        }
+        if($posted_hardness == '')
+        {
+          $posted_hardness = 0;
+        }
+
         DB::insert('insert into stocks(compositions,size,hardness,weight)
         values(?,?,?,?)',[$posted_composition , $posted_size , $posted_hardness , $posted_wt]);
 
@@ -75,6 +84,15 @@ public function updatestock(Request $request , $id)
             $posted_size        = $request->size;
             $posted_hardness    = $request->hardness;
             $posted_wt          = $request->wt;
+
+            if($posted_size == '')
+            {
+            $posted_size = 0;
+            }
+            if($posted_hardness == '')
+            {
+            $posted_hardness = 0;
+            }
 
             DB::table('stocks')
             ->where('id', $id)
