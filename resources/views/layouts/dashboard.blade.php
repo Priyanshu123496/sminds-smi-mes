@@ -12,8 +12,11 @@
 
 
 <link rel="stylesheet" href="/css/styles.css" />
-<link href="/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/bootstrap.min.css" rel="stylesheet"> 
 
+<!-- 
+<link rel="stylesheet" href="{{ asset('/css/styles.css') }}" />
+<link href="{{ asset('/css/bootstrap.min.css') }}" rel="stylesheet"> -->
 
 <style>
   a.btn{
@@ -183,7 +186,7 @@
            MES
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
-          <li><a class="dropdown-item"   href="{{ url ('/melting/svpv_alarm_setack') }}"> Melting Alarm Ackowledgment </a></li>
+         <!--  <li><a class="dropdown-item"   href="{{ url ('/melting/svpv_alarm_setack') }}"> Melting Alarm Ackowledgment </a></li> -->
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_tlist') }}">Melting SV Update List</a> </li>
           <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
           <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
@@ -219,7 +222,7 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
 
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
-              <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li>
+             <!--  <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li> -->
             
           </ul>
         </li>
@@ -254,12 +257,13 @@
 
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/overall_process') }}"> Overall Production Data </a></li>
              <li><a class="dropdown-item"   href="{{ url ('/Annealing/melting_data_process') }}"> Melting Production Data </a></li>
+
              <!-- <li><a class="dropdown-item"   href="{{ url ('/Annealing/annealing_data_process') }}"> Annealing Production Data </a></li> -->
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : Added sub menu for new screen Servo Programs -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs') }}"> Servo Programs </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_data_analysis') }}"> Melting Data Analysis </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/batch_melting_data_analysis') }}"> Melting Data Graph </a></li>
-              <li><a class="dropdown-item" href="{{ url ('/process_alarms/process_alarms_m') }}">Process Alarms</a></li>
+             <!--  <li><a class="dropdown-item" href="{{ url ('/process_alarms/process_alarms_m') }}">Process Alarms</a></li> -->
             </ul>
         </li>
         @endif
@@ -309,8 +313,8 @@
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> सर्वो लोड  (Servo Load)</a></li>
 
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> गलाइ एस व्ही <br> बदलाव  (Melting SV Change)</a></li>
-              <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">अलार्म जानकारी (Process Alarms Ackowledgment) </a></li>
-            
+             <!--  <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">अलार्म जानकारी (Process Alarms Ackowledgment) </a></li>
+             -->
           </ul>
         </li>
 

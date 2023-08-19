@@ -5,6 +5,8 @@
 @endif
 <?php
 error_reporting(0);
+
+//echo $item_ledger->SWG;
 ?>
 <div class="modal-header">
     <h5 class="modal-title">{{isset($item_ledger)?'Edit':'New'}} Item</h5>
@@ -40,13 +42,14 @@ error_reporting(0);
         </div>
     </div>
 
-
+    <?php //echo $item_ledger->SWG;?>
 
     <div class="form-group row">
         {!! Form::label("SWG","Size in Guage",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
-            {!! Form::number("SWG",0,["class"=>"form-control qty3".($errors->has('SWG')?" is-invalid":""),'placeholder'=>'Size in Guage','id'=>'swg','required','step'=>'0.001']) !!}
-            <span id="error-name" class="invalid-feedback"></span>
+          <input type='number' name='SWG' value='<?php echo $item_ledger->SWG;?>'  class='form-control qty3' placeholder='Size in Guage' id='swg' required step='any'/>
+          <!--   {!! Form::number("SWG",0,["class"=>"form-control qty3".($errors->has('SWG')?" is-invalid":""),'placeholder'=>'Size in Guage','id'=>'swg','required','step'=>'0.001']) !!}
+            <span id="error-name" class="invalid-feedback"></span> -->
         </div>
     </div>
 

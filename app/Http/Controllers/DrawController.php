@@ -92,7 +92,7 @@ public function rolling(request $request)
 
 if ($request->isMethod('get'))
   {
-   return view('draw.rolling' , compact('record' , 'DisplayWorkOrders' , 'existrollingid','existwoid'));
+   return view('Draw.rolling' , compact('record' , 'DisplayWorkOrders' , 'existrollingid','existwoid'));
   }
 else
   {
@@ -333,7 +333,7 @@ $WOsForMachine7 = DB::table('draw')
 
       if ($request->isMethod('get'))
         {
-          return view('draw.planning',compact('Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
+          return view('Draw.planning',compact('Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
         }
       else
         {//else1
@@ -797,7 +797,7 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
           $sub_type=array_unique($sub_type);
           if ($request->isMethod('get'))
             {
-               return view('draw.index',compact('draw_data','flag','access_pages','sub_type','DistinctMachineNo'));
+               return view('Draw.index',compact('draw_data','flag','access_pages','sub_type','DistinctMachineNo'));
             }
           //on submit code
           else

@@ -26,17 +26,19 @@
     </div>
 </div>
 
+
 <div class="form-group row" >
-    <label class="control-label col-sm-4" >Size*</label>
+    <label class="control-label col-sm-4" >Size</label>
     <div class="col-sm-4"  >
-        <input  type='number' id="size"  name='size' class="form-control" input-sm step='any' value='<?php echo $stock_data[0]->size;?>' >
+    <input  type='number' id="size"  name='size' class="form-control" input-sm step='any'  value='<?php echo $stock_data[0]->size;?>' >
     </div>
 </div>
 
+
 <div class="form-group row" >
-    <label class="control-label col-sm-4" >Hardness*</label>
+    <label class="control-label col-sm-4" >Hardness</label>
     <div class="col-sm-4"  >
-        <input  type='number' id="hardness"  name='hardness' class="form-control input-sm" step='any' value='<?php echo $stock_data[0]->hardness;?>' >
+    <input  type='text' id="hardness"  name='hardness' class="form-control input-sm"  value='<?php echo $stock_data[0]->hardness;?>' >
     </div>
 </div>
 
@@ -95,7 +97,7 @@ function validate_StockEntry()
         document.getElementById('searchcompo1').focus();
         return false;
     }
-    else if(document.getElementById('size').value == '' || document.getElementById('size').value <=0)
+    /* else if(document.getElementById('size').value == '' || document.getElementById('size').value <=0)
     {
         alert('Please enter size');
         document.getElementById('size').focus();
@@ -106,7 +108,7 @@ function validate_StockEntry()
         alert('Please enter hardness');
         document.getElementById('hardness').focus();
         return false;
-    }
+    } */
     else if(document.getElementById('wt').value == '' || document.getElementById('wt').value <=0)
     {
         alert('Please enter weight');

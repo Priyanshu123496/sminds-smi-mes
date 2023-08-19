@@ -1,4 +1,4 @@
-@include('shopfloor.shopfloorhome')  <!--Anjali Omkar : 18-06-2022 : SMI-148 : add meubar to casting page  -->
+@include('shopfloor.Shopfloorhome')  <!--Anjali Omkar : 18-06-2022 : SMI-148 : add meubar to casting page  -->
 
     <style>
     body

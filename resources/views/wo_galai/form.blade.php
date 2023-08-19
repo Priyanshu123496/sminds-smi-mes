@@ -1,4 +1,4 @@
-@extends('shopfloor.shopfloorhome')
+@extends('shopfloor.Shopfloorhome')
 @section('section')
 <!-- linking batch name with work order -->
 <form method="post" action="{{url('/wo_galai')}}" class="form" name="form" enctype="multipart/form-data">

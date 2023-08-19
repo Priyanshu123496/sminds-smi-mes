@@ -27,6 +27,7 @@ class AnnealingController extends Controller
 {
  public function cannealing(request $request)
  {
+   
     header("refresh: 60");
     $pending_mso = 0;
     $batch_last    = 0;
@@ -40,6 +41,7 @@ class AnnealingController extends Controller
     $Grade = 0 ;
     $flag = 0;
    // $tempid = 889;
+   error_reporting(0);
     //------------------------------- annealing data started ---------------------------------------------------------
     $annealing_data = DB::table('annealing')
                              //->where('status','started')
@@ -52,7 +54,7 @@ class AnnealingController extends Controller
       }
 
     //================================ annealing profile =======================================================
-
+     
       $sql_melting   =  DB::table('melting_batch_wt')
       ->orderBy('melting_ba_wid' , 'DESC')
       ->take(1)
@@ -310,6 +312,7 @@ public function overallprocess(request $request)
      header("refresh: 60");
     if($request->isMethod('get'))
     {
+      error_reporting(0);
       $batch_last    = 0;
       $total_casted_wt = 0;
       $CASTING_STATUS_PREV = 0;
@@ -582,7 +585,7 @@ public function overallprocess(request $request)
 //========================================================================================================
 public function melting_data_process(request $request)
 {
-     //error_reporting(0);
+     error_reporting(0);
      header("refresh: 60");
     if($request->isMethod('get'))
     {
@@ -1490,6 +1493,7 @@ public function EMappingdata(request $request)
    //Added by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
   public function Pdata(request $request)
   {
+    error_reporting(0);
     $q = intval($request->q);
     $aflag = 0;
 
@@ -2772,6 +2776,7 @@ public function EMappingdata(request $request)
 //dispay data format function
 public function data(request $request)
 {
+  error_reporting(0);
       $q = intval($request->q);
       $aflag=0;
 

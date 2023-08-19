@@ -1,4 +1,4 @@
-@extends('shopfloor.shopfloorhome')
+@extends('shopfloor.Shopfloorhome')
 @section('section')
 <form method="post" action="{{action('AnnealingController@start')}}" class="form">
 

@@ -116,10 +116,12 @@ class paymentController extends Controller
 
 
                             $subject = "Payment Overdue Reminder";
+
+                            $party_email_id = $party_data[0]->email_id ;
                           
                             $headers = "From: info@supermetalind.com" . "\r\n";
                               $data=array(
-                                'to_email'=>'info@supermetalind.com',
+                                'to_email'=>$party_email_id,
                                 'messages'=>$comment,
                                 'subject'=>$subject,
                                 'a_file'=>$filepath
@@ -131,7 +133,7 @@ class paymentController extends Controller
                                 Mail::send('DispatchMail.post_mail_body',$data,function($message) use ($data)
                                 {
 
-                                  $message->to('info@supermetalind.com');
+                                  $message->to($data['to_email']);
                                   $message->subject($data['subject']);
                                   $message->from('info@supermetalind.com');
                                   $message->attach($data['a_file']);

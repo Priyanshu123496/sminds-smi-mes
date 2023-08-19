@@ -42,7 +42,9 @@
     <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
 	<script src="{{ asset("assets/scripts/frontend.js") }}" type="text/javascript"></script>
-  <script src="/js/bootstrap.bundle.min.js"></script>
+   <script src="/js/bootstrap.bundle.min.js"></script>
+  <!-- <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script> -->
+
 
 </body>
 </html>

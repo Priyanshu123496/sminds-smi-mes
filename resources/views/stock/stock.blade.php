@@ -15,7 +15,7 @@
     <div class="col-sm-4"  >
         <input  list='searchcompo' id="searchcompo1"  class="form-control input-sm" name="searchcompo" autofocus onchange='compovalidation();' >
         <datalist id='searchcompo' name='searchcompo'>
-    
+
                     <?php
                     foreach ($compositions as $key => $value)
                         {
@@ -27,16 +27,16 @@
 </div>
 
 <div class="form-group row" >
-    <label class="control-label col-sm-4" >Size*</label>
+    <label class="control-label col-sm-4" >Size</label>
     <div class="col-sm-4"  >
         <input  type='number' id="size"  name='size' class="form-control" input-sm step='any'  >
     </div>
 </div>
 
 <div class="form-group row" >
-    <label class="control-label col-sm-4" >Hardness*</label>
+    <label class="control-label col-sm-4" >Hardness</label>
     <div class="col-sm-4"  >
-        <input  type='number' id="hardness"  name='hardness' class="form-control input-sm" step='any' >
+        <input  type='text' id="hardness"  name='hardness' class="form-control input-sm" >
     </div>
 </div>
 
@@ -58,7 +58,7 @@
 </form>
 
 <script>
-//================================================================================================================    
+//================================================================================================================
 function compovalidation()
 {
   var compo = document.getElementById('searchcompo1').value;
@@ -86,7 +86,7 @@ function compovalidation()
     $('#searchcompo1').focus();
   }
 }
-//==============================================================================================    
+//==============================================================================================
 function validate_StockEntry()
 {
     if(document.getElementById('searchcompo1').value == '')
@@ -95,18 +95,18 @@ function validate_StockEntry()
         document.getElementById('searchcompo1').focus();
         return false;
     }
-    else if(document.getElementById('size').value == '' || document.getElementById('size').value <=0)
-    {
-        alert('Please enter size');
-        document.getElementById('size').focus();
-        return false;
-    }
-    else if(document.getElementById('hardness').value == '' || document.getElementById('hardness').value <=0)
-    {
-        alert('Please enter hardness');
-        document.getElementById('hardness').focus();
-        return false;
-    }
+    // else if(document.getElementById('size').value == '' || document.getElementById('size').value <=0)
+    // {
+    //     alert('Please enter size');
+    //     document.getElementById('size').focus();
+    //     return false;
+    // }
+    // else if(document.getElementById('hardness').value == '' || document.getElementById('hardness').value <=0)
+    // {
+    //     alert('Please enter hardness');
+    //     document.getElementById('hardness').focus();
+    //     return false;
+    // }
     else if(document.getElementById('wt').value == '' || document.getElementById('wt').value <=0)
     {
         alert('Please enter weight');

@@ -24,7 +24,7 @@ Route::group(['middleware' => ['auth']], function ()
 
       //Route::view(‘uri’, ‘folder_name.view_name’)
 
-      Route::view('/Dashboard', 'shopfloor.shopfloorhome');
+      Route::view('/Dashboard', 'shopfloor.Shopfloorhome');
 
 
       Route::get('/ERP', 'erpController@index')->name('ERP');
@@ -32,11 +32,11 @@ Route::group(['middleware' => ['auth']], function ()
 
           Route::match(['get', 'post'], 'laravel-send-custom-email', 'EmailController@customEmail');
           Route::group(['prefix' => 'lead_module'], function () {
-          Route::match(['get', 'post','delete'],'/', 'lead_moduleController@index')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'post','delete'],'/', 'lead_ModuleController@index')->middleware(['AdminAnalyst']);;
           Route::match(['get', 'post'], 'create', 'lead_ModuleController@create')->middleware(['AdminAnalyst']);;
-          Route::match(['get', 'post'], 'email', 'lead_moduleController@email')->middleware(['AdminAnalyst']);;
-          Route::match(['get', 'put'], 'update/{id}', 'lead_moduleController@update')->middleware(['AdminAnalyst']);;
-          Route::delete('delete/{id}', 'lead_moduleController@delete')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'post'], 'email', 'lead_ModuleController@email')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'put'], 'update/{id}', 'lead_ModuleController@update')->middleware(['AdminAnalyst']);;
+          Route::delete('delete/{id}', 'lead_ModuleController@delete')->middleware(['AdminAnalyst']);;
     });
           Route::group(['prefix' =>'item_ledger'], function () {
           Route::get('/', 'item_ledgerController@index')->middleware(['AdminAnalyst']);
@@ -184,7 +184,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('pytn_wht', 'uts_testController@pytnweight');
           Route::get('get_utsvalues', 'uts_testController@getutsvalues');
           Route::get('uts_detail', 'uts_testController@utsdetail');
-          Route::match(['get','post'],'/Testing', 'uts_testController@wo_uts_rcd');
+          Route::match(['get','post'],'Testing', 'uts_testController@wo_uts_rcd');
 
 
           });
