@@ -3,11 +3,11 @@
 <style>
   
 </style>
-  <!-- <form method="post" action="{{action('lead_ModuleController@index')}}" class="form"> -->
+   <form method="post" action="{{action('lead_ModuleController@index')}}" class="form"> 
   
   <?php
-  //error_reporting(0);
-  $date = $person = $company = $email = $product = $source = $status = $assignperson = '';
+  error_reporting(0);
+  
   ?>
 
 <center><h1 style="font-size: 2.5rem">Lead Module</h1></center><br>
@@ -229,7 +229,7 @@ $year=date('Y');
      
     </table>
     </div>
-  <!-- </form> -->
+  </form> 
     <nav>
          <ul class="pagination justify-content-start">
            <!--$users->appends(request()->except('page'))->render()-->

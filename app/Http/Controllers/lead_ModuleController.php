@@ -78,10 +78,12 @@ class lead_ModuleController extends Controller {
           */
           if($request->isMethod('get'))
           {
-              return view('lead_modules.ajax', compact('lead_modules','full_lead_modules','full_source','full_product'));
+            $date = $person = $company = $email = $product = $source = $status = $assignperson = '';
+              return view('lead_modules.ajax', compact('lead_modules','full_lead_modules','full_source','full_product' , 'date' ,'person' , 'company' ,'email' , 'product' , 'source', 'status' , 'assignperson' ));
           }
           else
           {
+            
             $lead_modules= DB::table('lead_modules')
                          ->where('status','!=','junk lead')
                          ->where('status','!=','converted lead');
