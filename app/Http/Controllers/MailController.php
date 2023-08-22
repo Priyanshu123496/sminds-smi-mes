@@ -943,14 +943,16 @@ class MailController extends Controller
 
                 $date1=date_create($date);
                 date_add($date1,date_interval_create_from_date_string("1 days"));
-                 $temppath = \Config::get('globals.public_path');
-                 $src = $temppath.'/images/super-metal-industries-logo.png';
+                //$temppath = \Config::get('globals.public_path');
 
+                $publicpath=public_path();  
+	              $src = $publicpath.'/images/super-metal-industries-logo.png';
+                
                 $quotation = "
             			<table width='100%' style='font-size: 10pt; solid black;border-collapse:collapse;'>
 
             				<tr>
-            					<td width='3%' rowspan='2'><img src='.$src.'></td>
+            					<td width='3%' rowspan='2'><img src='".$src."'></td>
             					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Company Name</center></td>
             					<td></td>
             					<td valign='top' style='border:1px solid black;' bgcolor='gray'><center>Quote:SMI/".$q_no."/".$YrRef."</center></td>

@@ -32,7 +32,7 @@ Route::group(['middleware' => ['auth']], function ()
 
           Route::match(['get', 'post'], 'laravel-send-custom-email', 'EmailController@customEmail');
           Route::group(['prefix' => 'lead_module'], function () {
-          Route::match(['get', 'post','delete'],'/', 'lead_ModuleController@index')->middleware(['AdminAnalyst']);;
+          Route::match(['get', 'post'],'/', 'lead_ModuleController@index')->middleware(['AdminAnalyst']);;
           Route::match(['get', 'post'], 'create', 'lead_ModuleController@create')->middleware(['AdminAnalyst']);;
           Route::match(['get', 'post'], 'email', 'lead_ModuleController@email')->middleware(['AdminAnalyst']);;
           Route::match(['get', 'put'], 'update/{id}', 'lead_ModuleController@update')->middleware(['AdminAnalyst']);;

@@ -8,9 +8,7 @@
         </div>
     </div>
     
-    <div id="content">
-        @include('lead_modules.index')
-    </div>
+   
 
     <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" data-backdrop="static">
         <div class="modal-dialog" role="document">
@@ -35,6 +33,10 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div id="content">
+        @include('lead_modules.index')
     </div>
     
 @endsection

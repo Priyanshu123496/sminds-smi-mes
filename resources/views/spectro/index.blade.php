@@ -1,4 +1,4 @@
-@include ('shopfloor.Shopfloorhome')
+@extends('shopfloor.Shopfloorhome')
 @section('section')
 
 <style>

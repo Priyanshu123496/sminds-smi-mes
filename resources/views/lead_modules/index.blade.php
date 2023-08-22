@@ -3,10 +3,11 @@
 <style>
   
 </style>
-  <form method="post" action="{{action('lead_ModuleController@index')}}" class="form">
+  <!-- <form method="post" action="{{action('lead_ModuleController@index')}}" class="form"> -->
   
   <?php
-  error_reporting(0);
+  //error_reporting(0);
+  $date = $person = $company = $email = $product = $source = $status = $assignperson = '';
   ?>
 
 <center><h1 style="font-size: 2.5rem">Lead Module</h1></center><br>
@@ -225,17 +226,17 @@ $year=date('Y');
             </tr>
         @endforeach
         </tbody>
-      </nav>
+     
     </table>
     </div>
-  </form>
+  <!-- </form> -->
     <nav>
          <ul class="pagination justify-content-start">
            <!--$users->appends(request()->except('page'))->render()-->
              {{$lead_modules->appends(request()->except('page'))->render()}}
          </ul>
      </nav>
-     </div>
+   
      @stop
      @section('js')
          <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>

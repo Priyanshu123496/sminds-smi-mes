@@ -49,8 +49,8 @@ label {
   </div>
 
   <div>
-      <label for="CrucibleNo">Party Name : </label>&nbsp;
-      <input list="party_name" name="party_name"  id="party_name1" value='<?php echo $pname?>' onfocus='this.select()' class="form-control input-sm" onfocusout="companyvalidation();">
+      <label for="CrucibleNo">Party Name <font style='color:red'>*</font> : </label>&nbsp;
+      <input list="party_name" name="party_name"  id="party_name1" value='<?php echo $pname?>' onfocus='this.select()' class="form-control input-sm" required onchange="companyvalidation();">
       <datalist id="party_name" name="party_name">
                   <?php
                   foreach ($sundry as $key => $value)
@@ -85,10 +85,11 @@ label {
 </div>
 
 <br><br>
+<div class="container-fluid table-responsive" style="padding: 0;border:0px;clear:both;width:100%" align="center" >
+      <table class="table table-bordered table-responsive " style='border: 1px solid #ddd;word-wrap: break-word;' id='sotable' >
 
-
-<div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0.5%;padding:0px;min-height:60em'>
-    <table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word' id='sotable'>
+<!-- <div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0.5%;padding:0px;min-height:60em'>
+    <table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word' id='sotable'> -->
     <thead>
     <tr>
 

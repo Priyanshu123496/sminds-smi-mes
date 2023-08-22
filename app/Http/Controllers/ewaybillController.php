@@ -15,7 +15,7 @@ use Mail;
 use Auth;
 //include 'C:\xampp\htdocs\laraSMI_APP\App\Http\Controllers\PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
 
-include 'PHPExcel\Classes\PHPExcel\PHPExcel_IOFactory.php';
+include 'PHPExcel/Classes/PHPExcel/PHPExcel_IOFactory.php';
 
 /*
         This controller is created for Generating Eway bill,invoice pdf,tc pdf,envelop pdf,packing list pdf:
