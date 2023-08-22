@@ -61,6 +61,7 @@ class cctv_footagesController extends Controller
    public function display_footages(request $request)
    {
     $pending_mso = 0;
+    error_reporting(0);
     if($request->isMethod('get'))
         {
           $from = $to =  $invoice_data = '';

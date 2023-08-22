@@ -25,9 +25,9 @@
 
 <br>
 
-<div class="container-fluid table-responsive" style="padding: 0;border:0px;overflow-x:scroll;clear:both;" align="center" >
-      <table class="table table-bordered table-responsive" style='border:1px solid #ddd;' >
-        <thead>
+<div class="tableFixHead" style='overflow-x:scroll;margin:0.5%;padding:0px;'>
+    <table  class='table table-bordered table-condensed' style='padding:0px;margin-left:0px;word-wrap:break-word;border:1px solid #ccc;vertical-align:top;' id='potable'>
+       <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
         <th style="vertical-align: middle;width:100px;">

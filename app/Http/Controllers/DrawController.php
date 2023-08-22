@@ -1606,17 +1606,19 @@ public function record(request $request)
           $qry_txt.= " AND Machine_no = ".$machine_no;
         }
 
-        if($shift == 2)
+        if($shift == 1)
         {
-          $qry_txt.=" AND Time(Start_Time) >= '08:00:00' AND Time(End_Time) <='19:59:59'";
+          //echo 'in 1';
+          $qry_txt.=" AND Time(Start_Time) >= '08:00:00'  AND Time(Start_Time) <='19:59:59' AND  Time(End_Time) <='19:59:59'";
         }
 
         if($shift == 2)
           {
-            $qry_txt.=" AND Time(Start_Time) >= '20:00:00' AND Time(End_Time) <= '07:59:59'";
+            $qry_txt.=" AND Time(Start_Time) >= '20:00:00'  AND Time(End_Time) <= '07:59:59'";
           }
 
          $qry_txt.= " ORDER BY draw_id , Time DESC";
+
 
         $record =  DB::select(DB::raw($qry_txt));
 

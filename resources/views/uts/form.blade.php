@@ -184,7 +184,7 @@ function get_uts()
 			//{
 //$(document).ready(function(){
   //      $('#read_uts').click(function(){
-				 alert('Clicked');
+				// alert('Clicked');
     $.get('uts/get_utsvalues', function(data) {
 
 			//alert(data);

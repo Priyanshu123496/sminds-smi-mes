@@ -14,9 +14,10 @@
       <input type="submit"  name='submit' id="login-button" class="btn btn-primary" style="color: white" value='Back'></button>
 </div>
   <center><h2>Record of Selected WO</h2></center>
-  <table class="table table-bordered" id='demo'>
-
-      <thead class="bg-dark">
+  
+<div class="tableFixHead" style='overflow-x:scroll;margin:0.5%;padding:0px;'>
+    <table  class='table table-bordered table-condensed' style='padding:0px;margin-left:0px;word-wrap:break-word;border:1px solid #ccc;vertical-align:top;' id='potable'>
+       <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
         <th style="vertical-align: middle">
@@ -200,6 +201,7 @@
         </tbody>
 
     </table>
+    </div>
   </form>
 @endguest
 @stop
