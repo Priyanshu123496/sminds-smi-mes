@@ -24,7 +24,7 @@
   // echo $cvalue = $COMPOArr[$i] ; echo '<br>';
    //echo  $sub   =  $SUBTOTALArr[$i];   echo '<br>';
  } 
-
+//echo '$eway_datas'.$eway_datas;
 ?>
 
   
@@ -51,15 +51,15 @@
       ?>
 
       <div>
-      <input type="submit" id="submit" name="submit" class="btn btn-primary"  onclick="this.form.target='_blank';return true;" value="generate pdf">
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"   value="generate pdf" formtarget='_blank' onclick="return validatepdfchkcount();">
       </div>
 
       <div>
-      <input type="submit" id="submit" name="submit" class="btn btn-primary"  onclick="this.form.target='_blank';return true;" value="generate transporter list">
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"   value="generate transporter list"   onclick="return validatetrschkcount();" formtarget='_blank'>
       </div>
 
       <div>
-      <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="generate XML" onclick="return validatexmlchkcount();">
+      <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="generate XML" onclick="return validatexmlchkcount();" formtarget='_blank'>
       </div>
 
 
@@ -295,6 +295,124 @@ else
 @endsection
 
 <script>
+function validatetrschkcount() 
+{
+  var count = 0;
+   var noofcheckboxes = document.querySelectorAll(".textallxml");
+   for(var i = 0; i < noofcheckboxes.length; i++) {
+           if(noofcheckboxes[i].checked == true)
+            {
+              count++;
+            }
+        }
+   //alert(count);   
+  if(noofcheckboxes.length > 0)  
+  {
+      if(count <=  0)
+      {
+        alert('Please  select at least one invoice.');
+        return false;
+      }
+      if(count > 5)
+      {
+        alert('Please select 5 (Max no of) invoices only');
+        return false;
+      }
+  }
+  else
+  {
+    alert('Please display invoices and select at least one invoice.');
+    return false;
+  }
+
+}
+//====================================================================================
+function validatepdfchkcount()
+{
+  var count1 = 0;
+  var count2 = 0;
+  var count3 = 0;
+  var count4 = 0;
+   var noofcheckboxes1 = document.querySelectorAll(".textallinv"); //textalltc textallpack textallenve
+   var noofcheckboxes2 = document.querySelectorAll(".textalltc"); 
+   var noofcheckboxes3 = document.querySelectorAll(".textallpack");
+   var noofcheckboxes4 = document.querySelectorAll(".textallenve");
+   var selected = 0
+
+   for(var i = 0; i < noofcheckboxes1.length; i++) {
+           if(noofcheckboxes1[i].checked == true)
+            {
+              count1++;
+              
+            }
+        }
+  for(var j = 0; j < noofcheckboxes2.length; j++) {
+           if(noofcheckboxes2[j].checked == true)
+            {
+              count2++;
+            }
+        }    
+  for(var k = 0; k < noofcheckboxes3.length; k++) {
+           if(noofcheckboxes3[k].checked == true)
+            {
+              count3++;
+            }
+        }      
+  for(var m = 0; m < noofcheckboxes4.length; m++) {
+           if(noofcheckboxes4[m].checked == true)
+            {
+              count4++;
+            }
+        }                    
+  //alert(count1);   
+  //alert(count2);   
+
+  if(count1 <=0 && count2 <=0 && count3 <=0 && count4 <=0)
+  {
+    alert("Please select at least one checkbox to generate pdf");
+    return false;
+  }
+  else if(count1 > 0)
+  {
+    if(count1 > 5)
+      {
+        alert('Please select 5 (Max no of) invoices only');
+        return false;
+      }
+      
+  }
+  else if(count2 > 0)
+  {
+    if(count2 > 5)
+      {
+        alert('Please select 5 (Max no of) test certificate checkboxes only');
+        return false;
+      }      
+  }
+  else if(count3 > 0)
+  {
+    if(count3 > 5)
+      {
+        alert('Please select 5 (Max no of) packing list checkboxes only');
+        return false;
+      }      
+  }
+  else if(count3 > 0)
+  {
+    if(count3 > 5)
+      {
+        alert('Please select 5 (Max no of) envelope checkboxes only');
+        return false;
+      }      
+  }
+ else
+ {
+  return true;
+ }
+
+}
+//====================================================================================
+
  //code(function) added by Anjali Omkar:31/01/2021: 
 function validatexmlchkcount()
 {     

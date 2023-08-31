@@ -62,7 +62,7 @@ background-color: BC8F8F;
 		<div class="form-group row ">
 				<label class="col-form-label col-md-2" style='font-size:24px'>WO No.</label>
 				<div class="col-md-3">
-						<select name="w_id" style="width:130px; height:50px;font-size:24px" onchange="showUser(this);" required >
+						<select name="w_id" style="width:130px; height:50px;font-size:24px" onchange="showUser(this);show_wosize(this);" required >
 						<option value="no">Select WO</option>
 								@foreach($work_orders as $work_order)
 								<option value="{{ $work_order->id }}">{{ $work_order->id % 1000 }}</option>
@@ -82,11 +82,19 @@ background-color: BC8F8F;
 
 		</div>
 
+		<div class="form-group row ">
+		<label class="col-form-label col-md-2" style='font-size:24px'>WO Size</label>
+				<div class="col-md-3">
+				<input type="number"  name="WO_SIZE" id="WO_SIZE" readonly class='readonly' value='0' style="width:130px; height:50px; font-size:24;" >
+				</div>
+
+		</div>
+
 
 		<div class="form-group row ">
 		<label class="col-form-label col-md-2" style='font-size:24px'>Wire Size</label>
 				<div class="col-md-3">
-				<input type="number" step="0.01" name="f_size" style="width:130px; height:50px; font-size:24;" autocomplete="off" required>
+				<input type="number" step="0.01" name="f_size" id='f_size' style="width:130px; height:50px; font-size:24;" autocomplete="off" required onchange='validatewiresize();'>
 				</div>
 
 		</div>
@@ -133,7 +141,7 @@ background-color: BC8F8F;
 
 		<div class="form-group row ">
 		<div class="col-md-2">
-		<input type="submit" name="submit" value="submit" style="font-size:24; height:50px;">
+		<input type="submit" name="submit" value="submit" style="font-size:24; height:50px;" onclick='return validatewiresize();'>
 		</div>
         </div>
 
@@ -155,7 +163,46 @@ background-color: BC8F8F;
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
 <script>
+function validatewiresize()
+{
+	var entered_wire_size =  document.getElementById("f_size").value;
+	var work_order_size =  document.getElementById("WO_SIZE").value;
 
+	var diff = Math.abs(parseFloat(work_order_size) - parseFloat(entered_wire_size));
+
+	if(parseFloat(diff) > 0.02)
+	{
+		alert('Difference beween work order size and actual size is larger than 0.02mm.Please enter valid size');
+		document.getElementById("f_size").value='';
+        document.getElementById("f_size").focus();
+		return false;
+	}
+}	
+//====================================================================================
+function show_wosize(str)
+{
+	document.getElementById("WO_SIZE").value="0";
+	if (str.value=="" && str.value=="no") {
+    document.getElementById("WO_SIZE").value="0";
+    return;
+  }
+  if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+  } else { // code for IE6, IE5
+    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+  }
+  xmlhttp.onreadystatechange=function() {
+    if (this.readyState==4 && this.status==200) {
+		//alert(this.responseText);
+      document.getElementById("WO_SIZE").value=this.responseText;
+    }
+  }
+  xmlhttp.open("GET", "uts/wo_size?q=" + str.value,true);
+  xmlhttp.send();
+}
+
+//====================================================================================
 	function showUser(str) {
   if (str.value=="" && str.value=="no") {
     document.getElementById("txtHint").innerHTML="";
@@ -177,6 +224,7 @@ background-color: BC8F8F;
   xmlhttp.open("GET", "uts/uts_detail?q=" + str.value,true);
   xmlhttp.send();
 }
+//=======================================================================================
 
 function get_uts()
 {

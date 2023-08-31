@@ -37,10 +37,10 @@ class paymentController extends Controller
   public function payment_trs(request $request) // for payment overdue 
   {
      $sundry_data = DB::table('sundry_debtors')
-    ->leftjoin('invoice_det', 'sundry_debtors.party_name', '=', 'invoice_det.party_name')
-    ->where('payment_status', '!=' , 'received')
-    ->select('sundry_debtors.id' ,'sundry_debtors.party_name', 'invoice_det.party_name')
-    ->groupby('sundry_debtors.party_name')
+   // ->leftjoin('invoice_det', 'sundry_debtors.party_name', '=', 'invoice_det.party_name')
+   // ->where('payment_status', '!=' , 'received')
+   // ->select('sundry_debtors.id' ,'sundry_debtors.party_name', 'invoice_det.party_name')
+   // ->groupby('sundry_debtors.party_name')
     ->get();
 
      if($request->isMethod('get'))
@@ -271,13 +271,15 @@ class paymentController extends Controller
              if(($allDataInSheet[$header_row_number]["A"] == '' || $allDataInSheet[$header_row_number]["B"] ==''  || $allDataInSheet[$header_row_number]["D"] == '' || $allDataInSheet[$header_row_number]["E"] == ''  || $allDataInSheet[$header_row_number]["F"] == '' || $allDataInSheet[$header_row_number]["G"] == ''  || $allDataInSheet[$header_row_number]["H"] == '') )
                  {
                      $invalid_data = 1;
-                   $this->fun_formaterror();
+                   //$this->fun_formaterror();
+                   echo '<script>alert("Please enter all headings(A-H columns in excel sheet);");window.close();</script>';
                  }
 
              if(($allDataInSheet[$header_row_number]["A"] != 'Date' || $allDataInSheet[$header_row_number]["B"] !='Particulars'  ||  $allDataInSheet[$header_row_number]["D"] != 'Vch Type' ||  $allDataInSheet[$header_row_number]["E"] != 'Vch No.' ||  $allDataInSheet[$header_row_number]["F"] != 'Debit' ||  $allDataInSheet[$header_row_number]["G"] != 'Credit'  ||  $allDataInSheet[$header_row_number]["H"] != 'Balance'  ) )
                  {
                      $invalid_data = 1;
-                   $this->fun_formaterror();
+                   //$this->fun_formaterror();
+                   echo '<script>alert("Please enter all headings(A-H columns in excel sheet);");window.close();</script>';
                  }
              else{
                    $valid_headers = 1;
@@ -300,7 +302,7 @@ class paymentController extends Controller
 
                //------------------fetch closing balance-------------------------
 
-                 $closing_balance = $allDataInSheet[$closing_balance_row_number]["G"];
+              $closing_balance = $allDataInSheet[$closing_balance_row_number]["G"]; 
 
                  $rowno_arr = array();
 
@@ -321,445 +323,473 @@ class paymentController extends Controller
                    $bill_arr     = array();
                    $voucher_no_arr = array();
 
-
+                 //fetching PENDING OVERDUE BILLS here
                  for($i = $last_Sales_GST_row_No ; $i >= $data_row+1 ; $i--)
                      {
                        $voucher_type = $allDataInSheet[$i]["D"];
                        $temp_date    = $allDataInSheet[$i]["A"];
                        $voucher_no   =  $allDataInSheet[$i]["E"];
                        $voucher_arr  = explode("/", $voucher_no);
-                       if($voucher_type == 'Sale - GST')
+                       if($voucher_type == 'Sale - GST' )
                          {
                              $stringDate       = \PHPExcel_Style_NumberFormat::toFormattedString($temp_date, 'YYYY-MM-DD');
                              $date             = new DateTime($stringDate);//print_r($date);echo '---';
                              //$date->modify('+2 week');
                              $date->modify('+'.$NoOfPaymentDays.' day');
-                             $limit_date       = $date->format('Y-m-d');// echo '<br><br>';
+                             $limit_date       = $date->format('Y-m-d');
 
-                             $today = date("Y-m-d");
-                             $today_time = strtotime($today);
+                            $today = date("Y-m-d"); 
+                            $amount_tobe_paid = (float)$allDataInSheet[$i]["F"];
+                                                      
 
-                             $converted_limit_date =  strtotime($limit_date);
-
-                             if($today_time > $converted_limit_date)
+                             if($today > $limit_date )
                              {
-                               $amount_tobe_paid = (float)$allDataInSheet[$i]["F"];
-                               //array_push($sale_amt_arr, $amount_tobe_paid);
                                $bill_no = $voucher_arr[1];
                                $bill_arr[$bill_no] =   $amount_tobe_paid;
                                $date_arr[$bill_no] =   $limit_date;
                                $voucher_no_arr[$bill_no]= $voucher_no;
+                               $main_remaining_balance = $closing_balance - $amount_tobe_paid;
                              }
-                             else
+                            // else
                              {
                                $amount_tobe_paid = (float)$allDataInSheet[$i]["F"];
-                               $closing_balance = $closing_balance - $amount_tobe_paid;
-                             }
+                               $main_remaining_balance = $closing_balance - $amount_tobe_paid;
+                               $closing_balance = $closing_balance - $amount_tobe_paid; 
+                             }  
+                            
+
+                             if($main_remaining_balance <=0 )
+                              {
+                                break;
+                              } 
 
                          }
+                         
                      }
+
+                     //=======================================================================================
 
                      $counter = 1;
 
                      $pending_bill_no = array();
                      $new_pending_bill_arr = array();
 
+                    // print_r($closing_balance);
 
-                     //echo '$closing_balance'.$closing_balance;echo '<br>'; echo '<br>'; echo '<br>';
-                     $remaining_balance = 0; $final_amount_tobe_paid = 0; $current_balance = 0;
-                   foreach($bill_arr as $key=>$value)
-                     {
+                    // print_r($bill_arr); 
+                    // echo count($bill_arr);
+                    // exit;
 
-                       if($counter == 1)
-                       {
+                    
 
-                           $current_balance = $closing_balance;
-                           if((int)$closing_balance > (int)$value)
-                             {
-                               $remaining_balance =  $current_balance - $value;
-                               array_push($pending_bill_no , $key);
-                               $sale_amt_arr[$key] = round($value , 2);
+                            //echo '$closing_balance'.$closing_balance;echo '<br>'; echo '<br>'; echo '<br>';
+                            //Assign amounts to be paid
+                            $remaining_balance = 0; $final_amount_tobe_paid = 0; $current_balance = 0;
+                            foreach($bill_arr as $key=>$value)
+                              {
 
-                               $new_pending_bill_arr[$key]['bill_no'] = $key;
-                               $new_pending_bill_arr[$key]['amount']  = round($value , 2);
-                               $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
-                               $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
+                              if($counter == 1)
+                                {
 
-                             }
-                           else
-                             {
+                                  $current_balance = $closing_balance;
+                                  if((int)$closing_balance > (int)$value)
+                                    {
+                                      $remaining_balance =  $current_balance - $value;
+                                      array_push($pending_bill_no , $key);
+                                      $sale_amt_arr[$key] = round($value , 2);
 
-                               $remaining_balance = 0;
-                               $final_amount_tobe_paid = $value -  $current_balance;
-                               array_push($pending_bill_no , $key);
-                               $sale_amt_arr[$key] =  round($final_amount_tobe_paid , 2);
+                                      $new_pending_bill_arr[$key]['bill_no'] = $key;
+                                      $new_pending_bill_arr[$key]['amount']  = round($value , 2);
+                                      $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
+                                      $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
 
-                               $new_pending_bill_arr[$key]['bill_no'] = $key;
-                               $new_pending_bill_arr[$key]['amount']  = round($final_amount_tobe_paid , 2);
-                               $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
-                               $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
-                             }
-                       }
-                       else
-                       {
-                             if($remaining_balance > 0)
-                             {
+                                    }
+                                  else
+                                    {
 
-                               $current_balance = $remaining_balance;
-                               $difference = (float)$value - (float)$remaining_balance;
-                               if($difference <= 5)
-                             // if((float)$remaining_balance > (float)$value)
-                                 {
-                                   //echo 'yes';
-                                   $remaining_balance =  $current_balance - $value;
-                                   array_push($pending_bill_no , $key);
-                                   $sale_amt_arr[$key] = round($value , 2);
+                                      $remaining_balance = 0;
+                                      $final_amount_tobe_paid = $value -  $current_balance;
+                                      array_push($pending_bill_no , $key);
+                                      $sale_amt_arr[$key] =  round($final_amount_tobe_paid , 2);
 
-                                   $new_pending_bill_arr[$key]['bill_no'] = $key;
-                                   $new_pending_bill_arr[$key]['amount']  = round($value , 2);
-                                   $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
-                                   $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
+                                      $new_pending_bill_arr[$key]['bill_no'] = $key;
+                                      $new_pending_bill_arr[$key]['amount']  = round($final_amount_tobe_paid , 2);
+                                      $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
+                                      $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
+                                    }
+                              }
+                              else
+                              {
+                                    if($remaining_balance > 0)
+                                    {
 
-                                 }
-                               else
-                                 {
-                                   $remaining_balance = 0;
-                                   $final_amount_tobe_paid = $value -  $current_balance;
-                                   array_push($pending_bill_no , $key);
-                                   $sale_amt_arr[$key] = round($final_amount_tobe_paid , 2);
+                                      $current_balance = $remaining_balance;
+                                      $difference = (float)$value - (float)$remaining_balance;
+                                      if($difference <= 5)
+                                    // if((float)$remaining_balance > (float)$value)
+                                        {
+                                          //echo 'yes';
+                                          $remaining_balance =  $current_balance - $value;
+                                          array_push($pending_bill_no , $key);
+                                          $sale_amt_arr[$key] = round($value , 2);
 
-                                   $new_pending_bill_arr[$key]['bill_no'] = $key;
-                                   $new_pending_bill_arr[$key]['amount']  = round($final_amount_tobe_paid , 2);
-                                   $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
-                                   $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
+                                          $new_pending_bill_arr[$key]['bill_no'] = $key;
+                                          $new_pending_bill_arr[$key]['amount']  = round($value , 2);
+                                          $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
+                                          $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
 
-                                   break;
-                                 }
-                             }
+                                        }
+                                      else
+                                        {
+                                          $remaining_balance = 0;
+                                          $final_amount_tobe_paid = $value -  $current_balance;
+                                          array_push($pending_bill_no , $key);
+                                          $sale_amt_arr[$key] = round($final_amount_tobe_paid , 2);
 
-                       }
+                                          $new_pending_bill_arr[$key]['bill_no'] = $key;
+                                          $new_pending_bill_arr[$key]['amount']  = round($final_amount_tobe_paid , 2);
+                                          $new_pending_bill_arr[$key]['limit_date'] = $date_arr[$key];
+                                          $new_pending_bill_arr[$key]['voucher_no'] = $voucher_no_arr[$key];
 
-                       $counter++;
-                     }
+                                          break;
+                                        }
+                                    }
 
+                              }
 
-               //
-               sort($pending_bill_no);
-
-              // print_r($pending_bill_no);  echo '<br>' ;
-               //print_r($new_pending_bill_arr);
-               //===================================generate pdf to send to client=======================================
-
-               $CurrentYrRef = date('Y');
-               $NextYrRef    = date('Y' , strtotime('+1  year'));
-               $MonthNo      = date('n');
-               $PrevYrRef    = date('Y' , strtotime('-1  year'));
-
-               if($MonthNo >= 4)
-                 {
-                   $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
-                 }
-               else
-                 {
-                   $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
-                 }
+                              $counter++;
+                            }
 
 
-               $temppath = \Config::get('globals.public_path');
-               $src = $temppath.'/images/super-metal-industries-logo.png';
+                      //
+                      sort($pending_bill_no);
+
+                      //echo 'hi';
+                     // print_r($pending_bill_no);  echo '<br>' ; //exit;
+
+                     // echo count($pending_bill_no);
+                    // exit;
+
+                    if(count($pending_bill_no) <= 0)
+                    {
+                      echo '<script>alert("No Overdue bills found for selected party");window.close();</script>';
+                    }
+                    else
+                    {
+                      //print_r($new_pending_bill_arr);
+                      //===================================generate pdf to send to client=======================================
+
+                      $CurrentYrRef = date('Y');
+                      $NextYrRef    = date('Y' , strtotime('+1  year'));
+                      $MonthNo      = date('n');
+                      $PrevYrRef    = date('Y' , strtotime('-1  year'));
+
+                      if($MonthNo >= 4)
+                        {
+                          $YrRef = substr($CurrentYrRef,2,2).'_'.substr($NextYrRef,2,2);
+                        }
+                      else
+                        {
+                          $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
+                        }
 
 
-               $payment_ovrdw = '';
-
-               $payment_ovrdw.= "
-               <table width='100%' style='font-size:10px;; solid black;border-collapse:collapse;' align='center' >
-                 <tr>
-                   <td  style='text-align:center;font-size:15px'>Super Metal Industries</td>
-                 </tr>
-                 <tr>
-                   <td style='text-align:center'>B114/115, AKSHAR INDUSTRIAL PARK </td>
-                 </tr>
-                 <tr>
-                   <td style='text-align:center'>SARKHEJ BAVLA ROAD </td>
-                 </tr>
-                 <tr>
-                   <td style='text-align:center'>AVASNA CHARCHARWADI</td>
-                 </tr>
-                 <tr>
-                 <td style='text-align:center'><u>Contact : 9727593917</u>
-                 </td>
-               </tr>
-               </table><br>";
-
-               $payment_ovrdw.="<table width='100%' style='font-size:10px; solid black;border-collapse:collapse;' align='center' >
-                 <tr>
-                   <td  style='text-align:center;font-size:14px'>".$party_data[0]->party_name."</td>
-                 </tr>
-                 <tr>
-                 <td  style='text-align:center'>Ledger Account</td>
-               </tr>
-                 <tr>
-                   <td style='text-align:center;'>".$party_data[0]->Address."</td>
-                 </tr>
-                 <tr>
-                 <td style='text-align:center;'>".$party_data[0]->city."</td>
-               </tr>
-
-               </table>";
-
-               $payment_ovrdw.="<p align='center' style='font-size:10px'>".$span_text."</p>"; 
-
-                // exit;
-             if($flag > 0)
-             {
-
-               $payment_ovrdw.="<table class='table' cellspacing='0' align='center' style='font-size:10px;' border='1'>
-               <thead>
-                   <tr>
-                       <th style='text-align:center'>Date</th>
-                       <th colspan='2' style='text-align:center'>Particulars</th>
-                       <th style='text-align:center'>Vch Type</th>
-
-                       <th style='text-align:center'>Vch No</th>
-                       <th style='text-align:right'>Debit</th>
-                       <th style='text-align:right'>Credit</th>
-                       <th style='text-align:right'>Balance</th>
-                       <th style='text-align:center'>Payment Overdue By</th>
+                      $temppath = \Config::get('globals.public_path');
+                      $src = $temppath.'/images/super-metal-industries-logo.png';
 
 
-                   </tr>
-               </thead>
-               <tbody>";
+                      $payment_ovrdw = '';
 
-               $total_amount_tobe_paid = 0;
+                      $payment_ovrdw.= "
+                      <table width='100%' style='font-size:10px;; solid black;border-collapse:collapse;' align='center' >
+                        <tr>
+                          <td  style='text-align:center;font-size:15px'>Super Metal Industries</td>
+                        </tr>
+                        <tr>
+                          <td style='text-align:center'>B114/115, AKSHAR INDUSTRIAL PARK </td>
+                        </tr>
+                        <tr>
+                          <td style='text-align:center'>SARKHEJ BAVLA ROAD </td>
+                        </tr>
+                        <tr>
+                          <td style='text-align:center'>AVASNA CHARCHARWADI</td>
+                        </tr>
+                        <tr>
+                        <td style='text-align:center'><u>Contact : 9727593917</u>
+                        </td>
+                      </tr>
+                      </table><br>";
 
-               for($i = $data_row ; $i<= $arrayCount-3 ; $i++)
-                   {
+                      $payment_ovrdw.="<table width='100%' style='font-size:10px; solid black;border-collapse:collapse;' align='center' >
+                        <tr>
+                          <td  style='text-align:center;font-size:14px'>".$party_data[0]->party_name."</td>
+                        </tr>
+                        <tr>
+                        <td  style='text-align:center'>Ledger Account</td>
+                      </tr>
+                        <tr>
+                          <td style='text-align:center;'>".$party_data[0]->Address."</td>
+                        </tr>
+                        <tr>
+                        <td style='text-align:center;'>".$party_data[0]->city."</td>
+                      </tr>
 
-                     $stringDate            =  \PHPExcel_Style_NumberFormat::toFormattedString($allDataInSheet[$i]["A"], 'YYYY-MM-DD');
+                      </table>";
 
-                     $voucher_type = $allDataInSheet[$i]["D"];
+                      $payment_ovrdw.="<p align='center' style='font-size:10px'>".$span_text."</p>"; 
 
-                     $formatted_date = date('d-M-Y' , strtotime($stringDate));
+                        // exit;
+                    if($flag > 0)
+                    {
+
+                      $payment_ovrdw.="<table class='table' cellspacing='0' align='center' style='font-size:10px;' border='1'>
+                      <thead>
+                          <tr>
+                              <th style='text-align:center'>Date</th>
+                              <th colspan='2' style='text-align:center'>Particulars</th>
+                              <th style='text-align:center'>Vch Type</th>
+
+                              <th style='text-align:center'>Vch No</th>
+                              <th style='text-align:right'>Debit</th>
+                              <th style='text-align:right'>Credit</th>
+                              <th style='text-align:right'>Balance</th>
+                              <th style='text-align:center'>Payment Overdue By</th>
 
 
+                          </tr>
+                      </thead>
+                      <tbody>";
+
+                      $total_amount_tobe_paid = 0;
+
+                      for($i = $data_row ; $i<= $arrayCount-3 ; $i++)
+                          {
+
+                            $stringDate            =  \PHPExcel_Style_NumberFormat::toFormattedString($allDataInSheet[$i]["A"], 'YYYY-MM-DD');
+
+                            $voucher_type = $allDataInSheet[$i]["D"];
+
+                            $formatted_date = date('d-M-Y' , strtotime($stringDate));
+
+
+                            //////
+                            $color = "background:white;padding-left:5px;";
+
+                            if($voucher_type == 'Sale - GST')
+                            {
+                                  $voucher_arr           =  explode("/", $allDataInSheet[$i]["E"]);
+                                  $modified_voucher_no   =  $voucher_arr[1];
+                                  foreach($new_pending_bill_arr as $key=> $value)
+                                  {
+                                    if((int)$modified_voucher_no == (int)$key)
+                                      {
+                                        $date1   = date_create($new_pending_bill_arr[$key]['limit_date']);
+                                        $date2   = date_create(date('Y-m-d'));
+                                        $diff    = date_diff($date1,$date2);
+                                        $delay   = $diff->format("%R%a days");
+                                        $span    = $diff->format("%R%a");
+                                        $intspan = (int)$span;
+
+                                        if($intspan <= 5)
+                                                    {
+                                                      $color = 'background:yellow;padding-left:5px';
+                                                    }
+                                        else if($intspan >= 6 && $intspan < 10)
+                                                    {
+                                                      $color = 'background:orange;padding-left:5px';
+                                                    }
+                                        else if($intspan >= 10)
+                                                    {
+                                                      $color = 'background:red;padding-left:5px';
+                                                    }
+                                        else
+                                            {
+                                              $color = 'background:green;padding-left:5px';
+                                            }
+
+
+                                      }
+                                  }
+                            }
+                            else
+                            {
+                              $modified_voucher_no = 0;
+                            }
                      //////
-                     $color = "background:white;padding-left:5px;";
 
-                     if($voucher_type == 'Sale - GST')
-                     {
-                           $voucher_arr           =  explode("/", $allDataInSheet[$i]["E"]);
-                           $modified_voucher_no   =  $voucher_arr[1];
-                           foreach($new_pending_bill_arr as $key=> $value)
-                           {
-                             if((int)$modified_voucher_no == (int)$key)
-                               {
-                                 $date1   = date_create($new_pending_bill_arr[$key]['limit_date']);
-                                 $date2   = date_create(date('Y-m-d'));
-                                 $diff    = date_diff($date1,$date2);
-                                 $delay   = $diff->format("%R%a days");
-                                 $span    = $diff->format("%R%a");
-                                 $intspan = (int)$span;
+                          $payment_ovrdw.="<tr>";
+                          $payment_ovrdw.="<td style='".$color."'>".$formatted_date."</td>";
+                          $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["B"]."</td>";
+                          $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["C"]."</td>";
+                          $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["D"]."</td>";
+                          $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["E"]."</td>";
+                          $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["F"]."</td>";
+                          if($voucher_type == 'Sale - GST')
+                          {
 
-                                 if($intspan <= 5)
-                                             {
-                                               $color = 'background:yellow;padding-left:5px';
-                                             }
-                                 else if($intspan >= 6 && $intspan < 10)
-                                             {
-                                               $color = 'background:orange;padding-left:5px';
-                                             }
-                                 else if($intspan >= 10)
-                                             {
-                                               $color = 'background:red;padding-left:5px';
-                                             }
-                                 else
-                                     {
-                                       $color = 'background:green;padding-left:5px';
-                                     }
+                            $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
+                          }
+                          else
+                          {
+                            $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
+                          }
 
 
-                               }
-                           }
-                     }
-                     else
-                     {
-                       $modified_voucher_no = 0;
-                     }
-                     //////
-
-                     $payment_ovrdw.="<tr>";
-                     $payment_ovrdw.="<td style='".$color."'>".$formatted_date."</td>";
-                     $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["B"]."</td>";
-                     $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["C"]."</td>";
-                     $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["D"]."</td>";
-                     $payment_ovrdw.="<td style='".$color."'>".$allDataInSheet[$i]["E"]."</td>";
-                     $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["F"]."</td>";
-                     if($voucher_type == 'Sale - GST')
-                     {
-
-                       $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
-                     }
-                     else
-                     {
-                       $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
-                     }
+                          $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["H"]."</td>";
 
 
-                     $payment_ovrdw.="<td style='".$color.";text-align:right'>".$allDataInSheet[$i]["H"]."</td>";
-
-
-                    if($voucher_type == 'Sale - GST')
-                     {
-                           $voucher_arr           =  explode("/", $allDataInSheet[$i]["E"]);
-                           $modified_voucher_no   =  $voucher_arr[1];
+                          if($voucher_type == 'Sale - GST')
+                          {
+                                $voucher_arr           =  explode("/", $allDataInSheet[$i]["E"]);
+                                $modified_voucher_no   =  $voucher_arr[1];
 
                            $payment_ovrdw.="<td style='font-weight:bold;padding-left:5px'>";
-                           foreach($new_pending_bill_arr as $key=> $value)
-                           {
-                             if((int)$modified_voucher_no == (int)$key)
-                               {
-                                 $date1   = date_create($new_pending_bill_arr[$key]['limit_date']);
-                                 $date2   = date_create(date('Y-m-d'));
-                                 $diff    = date_diff($date1,$date2);
-                                 $delay   = $diff->format("%R%a days");
-                                 $span    = $diff->format("%R%a");
-                                 $intspan = (int)$span;
+                              foreach($new_pending_bill_arr as $key=> $value)
+                              {
+                                if((int)$modified_voucher_no == (int)$key)
+                                  {
+                                    $date1   = date_create($new_pending_bill_arr[$key]['limit_date']);
+                                    $date2   = date_create(date('Y-m-d'));
+                                    $diff    = date_diff($date1,$date2);
+                                    $delay   = $diff->format("%R%a days");
+                                    $span    = $diff->format("%R%a");
+                                    $intspan = (int)$span;
 
-                                 $payment_ovrdw.= date('d-m-Y' , strtotime($new_pending_bill_arr[$key]['limit_date']))."   ( ".abs($delay)." days)" ;
-                               }
+                                    $payment_ovrdw.= date('d-m-Y' , strtotime($new_pending_bill_arr[$key]['limit_date']))."   ( ".abs($delay)." days)" ;
+                                  }
 
+                                }
+                                $payment_ovrdw.="</td>";
+
+                          }
+                          else
+                          {
+                                $payment_ovrdw.="<td style='".$color."'></td>";
+                          }
+
+
+                          $payment_ovrdw.="</tr>";
+                        }
+
+                         $subtotalrow = $arrayCount-2;
+
+
+                          //================================================== appending last three rows ====================================================
+
+                        for($i = $subtotalrow ; $i<= $arrayCount ; $i++)
+                          {
+                            $payment_ovrdw.="<tr>";
+                            if($i == $subtotalrow)
+                            {
+                                  if($i == $arrayCount)
+                                  {
+                                    $fontwt = 'font-weight:bold;';
+                                  }
+                                  else
+                                  {
+                                    $fontwt ='font-weight:200';
+                                  }
+
+                                  $payment_ovrdw.="<td colspan='6' style='text-align:right;".$fontwt.";padding-left:5px'>".$allDataInSheet[$i]["A"]."</td>";
+                                  $payment_ovrdw.="<td style='".$fontwt.";padding-left:5px;text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["H"]."</td><td></td>";
+
+                            }
+                            else if($i == $arrayCount)
+                            {
+                                  if($i == $arrayCount)
+                                  {
+                                    $fontwt = 'font-weight:bold;';
+                                  }
+                                  else
+                                  {
+                                    $fontwt ='font-weight:200';
+                                  }
+
+                                  $payment_ovrdw.="<td colspan='5'>";
+                                  $payment_ovrdw.="<td  style='text-align:right;".$fontwt.";padding-left:5px;'>".$allDataInSheet[$i]["A"]."</td>";
+                                  $payment_ovrdw.="<td style='".$fontwt.";padding-left:5px;text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px;'>".$allDataInSheet[$i]["H"]."</td><td></td>";
+
+                            }
+                            else //if($i == $subtotalrow + 1)
+                            {
+                                  $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["A"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["B"]."</td>";
+                                  $payment_ovrdw.="<td style='font-weight:bold'>".$allDataInSheet[$i]["C"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["D"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["E"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["F"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
+                                  $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["H"]."</td><td></td>";
+                            }
+
+
+                            $payment_ovrdw.="</tr>";
                            }
-                           $payment_ovrdw.="</td>";
+                          //================================================== appending last three rows====================================================
 
-                     }
-                     else
-                     {
-                           $payment_ovrdw.="<td style='".$color."'></td>";
-                     }
+                        $payment_ovrdw.="</tbody></table><br><br>";
+                      }
 
+                      $payment_ovrdw.="<p style='font-size:10px;'>* Please refer color codes of cells for span.</p>";
+                      $payment_ovrdw.="<table border='1' cellspacing='0' cellpadding='3' style='font-size:10px;margin-left:30%' ><tr><th>Color</th><th>Overdue by(days)</th></tr";
+                      $payment_ovrdw.="<tr><td style='background:yellow'></td><td>1-5</td></tr>";
+                      $payment_ovrdw.="<tr><td style='background:orange'></td><td>6-9</td></tr>";
+                      $payment_ovrdw.="<tr><td style='background:red'></td><td>10 & Above</td></tr>";
+                      $payment_ovrdw.="</table>";
 
-                     $payment_ovrdw.="</tr>";
-                   }
+                      DB::table('pending_bills_temp')->where('party_id', '=', $posted_party_id)->delete();
 
-                   $subtotalrow = $arrayCount-2;
+                      //echo '<br>' ;print_r($new_pending_bill_arr); exit;
 
+                      foreach ($new_pending_bill_arr as $key=>$value)
+                      {                   
+                    
+                          $bill_no = $new_pending_bill_arr[$key]['voucher_no'];
+                          $amount  = $new_pending_bill_arr[$key]['amount'];                 
+                          
+                          DB::insert('insert into pending_bills_temp (party_id,bill_no,amount)
+                                      values(?,?,?)',[$posted_party_id , $bill_no , $amount ]);
+                      }
 
-                   //================================================== appending last three rows ====================================================
+                      // echo $payment_ovrdw; exit;
 
-                   for($i = $subtotalrow ; $i<= $arrayCount ; $i++)
-                     {
-                       $payment_ovrdw.="<tr>";
-                       if($i == $subtotalrow)
-                       {
-                             if($i == $arrayCount)
-                             {
-                               $fontwt = 'font-weight:bold;';
-                             }
-                             else
-                             {
-                               $fontwt ='font-weight:200';
-                             }
-
-                             $payment_ovrdw.="<td colspan='6' style='text-align:right;".$fontwt.";padding-left:5px'>".$allDataInSheet[$i]["A"]."</td>";
-                             $payment_ovrdw.="<td style='".$fontwt.";padding-left:5px;text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["H"]."</td><td></td>";
-
-                       }
-                       else if($i == $arrayCount)
-                       {
-                             if($i == $arrayCount)
-                             {
-                               $fontwt = 'font-weight:bold;';
-                             }
-                             else
-                             {
-                               $fontwt ='font-weight:200';
-                             }
-
-                             $payment_ovrdw.="<td colspan='5'>";
-                             $payment_ovrdw.="<td  style='text-align:right;".$fontwt.";padding-left:5px;'>".$allDataInSheet[$i]["A"]."</td>";
-                             $payment_ovrdw.="<td style='".$fontwt.";padding-left:5px;text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px;'>".$allDataInSheet[$i]["H"]."</td><td></td>";
-
-                       }
-                       else //if($i == $subtotalrow + 1)
-                       {
-                             $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["A"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["B"]."</td>";
-                             $payment_ovrdw.="<td style='font-weight:bold'>".$allDataInSheet[$i]["C"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["D"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px'>".$allDataInSheet[$i]["E"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["F"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["G"]."</td>";
-                             $payment_ovrdw.="<td style='padding-left:5px;text-align:right'>".$allDataInSheet[$i]["H"]."</td><td></td>";
-                       }
-
-
-                       $payment_ovrdw.="</tr>";
-                     }
-                      //================================================== appending last three rows====================================================
-
-                     $payment_ovrdw.="</tbody></table><br><br>";
-                  }
-
-                  $payment_ovrdw.="<p style='font-size:10px;'>* Please refer color codes of cells for span.</p>";
-                  $payment_ovrdw.="<table border='1' cellspacing='0' cellpadding='3' style='font-size:10px;margin-left:30%' ><tr><th>Color</th><th>Overdue by(days)</th></tr";
-                  $payment_ovrdw.="<tr><td style='background:yellow'></td><td>1-5</td></tr>";
-                  $payment_ovrdw.="<tr><td style='background:orange'></td><td>6-9</td></tr>";
-                  $payment_ovrdw.="<tr><td style='background:red'></td><td>10 & Above</td></tr>";
-                  $payment_ovrdw.="</table>";
-
-                  DB::table('pending_bills_temp')->where('party_id', '=', $posted_party_id)->delete();
-
-                  //echo '<br>' ;print_r($new_pending_bill_arr); exit;
-
-                  foreach ($new_pending_bill_arr as $key=>$value)
-                  {                   
                  
-                      $bill_no = $new_pending_bill_arr[$key]['voucher_no'];
-                      $amount  = $new_pending_bill_arr[$key]['amount'];                 
+                  
+                      $m = new Merger();//new class of merger for merging multiple pdf
+                      $html = '';
+                      error_reporting(0);
+                      $view = view('DispatchMail.payment_overdue')->with(compact('payment_ovrdw'));//data pass to view for invoice and tc
+                      $html.= $view->render();
+                      $pdf = PDF::loadHTML($html);
+                      $sheet = $pdf->setPaper('c','A4','','','5','5');
+                      $m->addRaw($pdf->stream());
+                      ob_start();
+                      ob_clean();
+
+                      $public_path = public_path();
+
+                      $temp_party_name = trim($party_data[0]->party_name);
+
+                      $print_date = date('yyyy_mm_dd'); 
+
+                      $filepath    = $public_path.'\Upload\pay_xls\PO_'.$YrRef.'_'.$temp_party_name.'_'.$print_date.'.pdf';
+
+                      //Update latest file path in database
+                 
+                      DB::table('sundry_debtors') 
+                      ->where('id',$posted_party_id)
+                      ->update([
+                                'PO_filepath'=>$filepath
+                      ]);
+
                       
-                      DB::insert('insert into pending_bills_temp (party_id,bill_no,amount)
-                                  values(?,?,?)',[$posted_party_id , $bill_no , $amount ]);
-                  }
-
-                  // echo $payment_ovrdw; exit;
-
-                 
-                  
-                  $m = new Merger();//new class of merger for merging multiple pdf
-                  $html = '';
-                  error_reporting(0);
-                  $view = view('DispatchMail.payment_overdue')->with(compact('payment_ovrdw'));//data pass to view for invoice and tc
-                  $html.= $view->render();
-                  $pdf = PDF::loadHTML($html);
-                  $sheet = $pdf->setPaper('c','A4','','','5','5');
-                  $m->addRaw($pdf->stream());
-                  ob_start();
-                  ob_clean();
-
-                  $public_path = public_path();
-
-                  $temp_party_name = trim($party_data[0]->party_name);
-
-                  $print_date = date('yyyy_mm_dd'); 
-
-                  $filepath    = $public_path.'\Upload\pay_xls\PO_'.$YrRef.'_'.$temp_party_name.'_'.$print_date.'.pdf';
-
-                   //Update latest file path in database
-                 
-                   DB::table('sundry_debtors') 
-                   ->where('id',$posted_party_id)
-                   ->update([
-                             'PO_filepath'=>$filepath
-                   ]);
-
-                  
-                  file_put_contents($filepath, $m->merge());   
-                  $content = file_get_contents($filepath);  
-                  //open pdf
-                  return Response::make($content, 200, array('content-type'=>'application/pdf')); 
+                      file_put_contents($filepath, $m->merge());   
+                      $content = file_get_contents($filepath);  
+                      //open pdf
+                      return Response::make($content, 200, array('content-type'=>'application/pdf')); 
+                    }
               }          
 
             // view pending bills code ends here
