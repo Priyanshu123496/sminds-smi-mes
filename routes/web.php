@@ -115,7 +115,7 @@ Route::group(['middleware' => ['auth']], function ()
           });
 
 
-          Route::group(['prefix' =>'invoice'], function () {
+          Route::group(['prefix' =>'invoice'], function () { //
           Route::get('/', 'invoiceController@index');
           Route::match(['get', 'post'], 'c_invoice_data', 'ewaybillController@c_invoice_data')->middleware('Permission');
           Route::match(['get', 'post'], 'submit', 'invoiceController@submit')->middleware('Permission');
@@ -127,6 +127,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('updatenwt','invoiceController@updatenwt')->middleware('Permission');
           Route::get('updategwt','invoiceController@updategwt')->middleware('Permission');
           Route::match(['get', 'post'], 'update_lrno', 'invoiceController@update_lrno')->middleware('Permission');
+          Route::match(['get', 'post'], 'invoice_wo_galai', 'invoiceController@invoice_wo_galai')->middleware('Permission');
           });
 
           Route::group(['prefix' =>'payment'], function () {
@@ -184,6 +185,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('pytn_wht', 'uts_testController@pytnweight');
           Route::get('get_utsvalues', 'uts_testController@getutsvalues');
           Route::get('uts_detail', 'uts_testController@utsdetail');
+          Route::get('wo_size', 'uts_testController@wo_size');
           Route::match(['get','post'],'Testing', 'uts_testController@wo_uts_rcd');
 
 

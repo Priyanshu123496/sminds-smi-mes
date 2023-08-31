@@ -33,6 +33,102 @@ use Auth;
 */
 class invoiceController extends Controller
 {
+  //==============================================================================================
+
+
+  public function get_melting_batchno(Request $request)
+    {
+      $casting_id = $request->q;
+
+      $melting_batch_data = DB::table('melting')
+                            ->where('id' , $casting_id )
+                            ->get();
+                            
+      echo $melting_batch_data[0]->Batch_No;                       
+
+    }
+  //==============================================================================================  
+
+  public function invoice_wo_galai(Request $request)
+  {
+    $pending_mso = 0;
+    session_start();
+    //$f_paid =$_SESSION['fri_paid'];
+    //$_SESSION['fri_paid'] = $f_paid ;
+   
+    $woid                 = $_SESSION['chklistdel'];
+    //$_SESSION['fri_paid'] = $f_paid;
+    $inv                  = $_SESSION['invoice'];
+    //print_r($inv);
+
+    $work_orders = array();
+    foreach($woid as $value)
+    {
+        $fetch_composition_data = DB::table('work_orders')
+                                  ->where('id' ,  $value)
+                                  ->get();
+        $work_orders[$value] = $fetch_composition_data[0]->Composition;
+        //echo $value; echo '<br>';
+    }
+
+
+    $batch_array =  DB::table('melting')
+                      ->orderBy('id','DESC')
+                      ->select('id','Grade')
+                      ->get();
+
+
+    if ($request->isMethod('get'))
+      {
+        return view('invoice.invoice_wogalai' , compact('pending_mso' , 'woid' ,  'inv' , 'work_orders' , 'batch_array' ));
+        
+      }
+    else
+      {
+         // dd($request);
+          for($i=1; $i < $request->post_row_count;$i++)
+            {
+                    // $woid ="post_w_id";
+                    $woid ="w_id";
+                    $woid.= $i; 
+
+                    $compoid="compo";
+                    $compoid.= $i;
+
+                    $batchid="sample_no";
+                    $batchid.= $i;
+
+                    //Anjali Omkar : SMI-182 : define variable for casting_id
+                     $casting_id = $request->$batchid;
+
+
+                    if($casting_id !='' && $casting_id > 0) //14-08-2023:Anjali Omkar: Only one entry for linkning wo/vs is mandatory.
+                    {
+                        $fetch_batch_no = DB::table('melting')
+                                      ->where('id', $casting_id)
+                                      ->get();
+
+                                      DB::table('work_orders')
+                                      ->where('id', $request->$woid)
+                                      ->update([
+                                            'batch_no' => $casting_id
+                                            ]);
+        
+                      } 
+ 
+ 
+ 
+            } // foreach ends here
+            //exit;
+             echo"<script type='text/javascript'>
+            location='/invoice/inv_generate_bun';
+              </script>"; 
+
+      }    
+
+  }
+
+  //===============================================================================================
 
     //displying all work orders which net weight done code start
     public function index(Request $request)
@@ -303,7 +399,8 @@ public function submit(Request $request)
                   	   }
 
                     }
-                          if(empty($unlink_wo_id))
+                   
+                          /* if(empty($unlink_wo_id))
                           {
                             echo"<script type='text/javascript'>
                           location='/invoice/inv_generate_bun';
@@ -318,20 +415,24 @@ public function submit(Request $request)
                               $alert_msg  = $alert_msg1.$alert_msg2;
                               //Commneted By Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
 
-                              /* echo"<script type='text/javascript'>
-                              alert('".$alert_msg."')
-                              location='/invoice';
-                              </script>"; */
+                              // echo"<script type='text/javascript'>
+                              // alert('".$alert_msg."')
+                              // location='/invoice';
+                              // </script>"; 
 
                               //Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
 
                               echo "<script type='text/javascript'>
                               alert('".$alert_msg."');
-                              location='/invoice';
+                              //location='/invoice';
                               window.open('/wo_galai','_blank');
                               </script>";
 
-                          }
+                          } */
+
+                          echo"<script type='text/javascript'>
+                          location='/invoice/invoice_wo_galai';
+                            </script>";
 
   										}
 
@@ -514,6 +615,8 @@ public function bunupdate(Request $request,$id,$bno)
           $paymentdays_data = DB::table('sundry_debtors')
                               ->where('party_name',$fetch_party_name_data[0]->party_name )
                               ->get();  
+
+                             // print_r($uts); exit;
 
           return view('invoice.generate_bun',compact('paymentdays_data', 'last_inv_data','transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
         }
@@ -3011,7 +3114,7 @@ else {
 
 
         $pdf_generate_flag = 1;
-        $wo3 = $so = $uts_min = $uts_max = $elog_min = $elog_max = $uts1 = $uts = $elog = [];
+        $wo3 = $so = $uts_min = $uts_max = $elog_min = $elog_max = $uts1 = $uts = $elog = $fsize = [];
         $tc_result = DB::table('invoice_det')
                       ->where('inv_no',$value)
                       ->where('status','!=',"deleted")
@@ -3083,6 +3186,7 @@ else {
                                             {
                                               $uts[] = $tc_bun_data[$key12]->uts;
                                               $elog[] = $tc_bun_data[$key12]->max_elog;
+                                              $fsize[] = $tc_bun_data[$key12]->f_size;
                                             }
                                     }
 
@@ -3107,6 +3211,8 @@ else {
                                             $max_uts = max($uts);
                                             $min_elog = min($elog);
                                             $max_elog = max($elog);
+                                            $min_fsize = min($fsize);
+                                            $max_fsize = min($fsize);
                                     }
                               else  {
 
@@ -3121,6 +3227,8 @@ else {
                                                 $max_uts =$result_m[0]->max_uts;
                                                 $min_elog = $result_m[0]->min_elog;
                                                 $max_elog = $result_m[0]->max_elog;
+                                                $min_fsize = 0;
+                                                $max_fsize = 0;
 
                                     }
                                   if($min_uts == "")
@@ -3136,12 +3244,17 @@ else {
               $uts_max[] = $max_uts;
               $elog_min[] = $min_elog;
               $elog_max[] = $max_elog;
+              $fsize_max[] = $max_fsize;
+              $fsize_min[] = $min_fsize;
               unset($uts);
               unset($min_uts);
               unset($max_uts);
               unset($min_elog);
               unset($max_elog);
               unset($elog);
+              unset($fsize);
+              unset($max_fsize);
+              unset($min_fsize);
            }
 
            $wo_com = $this->array_combine_($compo1,$wo3);
@@ -3154,440 +3267,396 @@ else {
            $wo_qty      = array_combine($wo3,$quantity1);
            $wo_compo    = array_combine($wo3,$compo1);
 
+           $wo_fsize_min = array_combine($wo3,$fsize_min);
+           $wo_fsize_max = array_combine($wo3,$fsize_max);
+
+
            $break = 0;
            $r_tc  = "";
            $n     = 0;
            $compo_uni = array_unique($compo1);
 
-           foreach($wo_com AS $ckey => $cvalue)
+           $format = 'y';
+           $date   = date_create(date('Y-m-d'));
+
+           
+         //======================================NEWTC generation  starts here // SMI-199//31-08-2023:- Anjali Omkar-redesign TC=================================== 
+            
+         $pdf_generate_flag = 1;
+         $inv_data= DB::table('invoice_det')
+                     ->where('inv_no','=',$value)
+                     ->get();
+
+                     $date = $inv_data[0]->date;
+                     $pname = $inv_data[0]->party_name;
+                     $ponum = $inv_data[0]->po_number;
+                     $podate = $inv_data[0]->po_date;
+                     $compo = $inv_data[0]->compo;
+                     $size = $inv_data[0]->size;
+                     $quantity = $inv_data[0]->quantity;
+
+          //========================================================================================================================================================
+          $format = 'y';
+          $date   = date_create(date('Y-m-d'));
+
+          if(date_format($date,"m") >= 4)
+            {
+               $current_fyear = (date_format($date,$format)).'-'.(date_format($date,$format)+1);
+            }
+            else
+             {
+                $current_fyear = (date_format($date,$format)-1).'-'.date_format($date,$format);
+             }
+          //  echo $current_fyear;exit;
+          //======================================================================================================
+
+         $distinct_melting_batch_qrytxt = "SELECT DISTINCT melting_batch_wt.batch_no AS MELTINGBATCHNO FROM `work_orders`
+                                           left JOIN melting on melting.id = work_orders.batch_no
+                                           left join melting_batch_wt ON melting.Batch_No = melting_batch_wt.batch_no
+                                           WHERE inv_no =".$value." AND melting_batch_wt.batch_no !='' AND melting_batch_wt.batch_no > 0"  ;
+        //$distinct_melting_batch_qrytxt; echo '<br>';
+         $distinct_melting_batch_data = DB::select(DB::raw($distinct_melting_batch_qrytxt));
+
+        //print_r($distinct_melting_batch_data);
+
+        $r_tc = '';
+
+         $sr_no = 0;
+         $letters = array('A' , 'B' , 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M' , 'N', 'O' , 'P', 'Q', 'R','S','T','U','V','W','X','Y','Z');
+
+
+         foreach($distinct_melting_batch_data as $mkey => $mvalue)
+         {//$distinct_melting_batch_data foreach
+
+
+           $current_melting_batch_no = $distinct_melting_batch_data[$mkey]->MELTINGBATCHNO;
+
+           $casting_id_data = DB::table('melting')
+                              ->where('Batch_No' , $current_melting_batch_no)
+                              ->get();
+
+           $annealing_id_data_qry_txt =  "SELECT DISTINCT annealing_id
+                                         FROM `work_orders`
+                                         LEFT JOIN melting ON melting.id = work_orders.batch_no
+                                         WHERE inv_no = ".$value." and
+                                         melting.Batch_No = ".$current_melting_batch_no."
+                                         HAVING annealing_id > 0";
+
+           $annealing_id_data    =   DB::select(DB::raw($annealing_id_data_qry_txt));
+
+           //print_r($annealing_id_data);exit;
+
+
+           $casting_compo = $casting_id_data[0]->Grade;
+
+           $current_melting_batch_spectro_data = DB::table('spectro_report') //fetch spectro details for current batch number
+                                   ->where('batch_no',$current_melting_batch_no)
+                                   ->orderby('Spectro_id', 'desc')
+                                   ->take(1)
+                                   ->get();
+
+                                   $spectro_data=[];
+                                   $cu = $current_melting_batch_spectro_data[0]->cu;
+                                   $zn = $current_melting_batch_spectro_data[0]->zn;
+                                   $sn = $current_melting_batch_spectro_data[0]->sn;
+                                   $pb = $current_melting_batch_spectro_data[0]->pb;
+                                   $ni = $current_melting_batch_spectro_data[0]->ni;
+                                   $fe = $current_melting_batch_spectro_data[0]->fe;
+                                   $p  = $current_melting_batch_spectro_data[0]->p;
+                                   $al = $current_melting_batch_spectro_data[0]->al;
+                                   $mn = $current_melting_batch_spectro_data[0]->mn;
+                                   $bi = $current_melting_batch_spectro_data[0]->bi;
+                                   $si = $current_melting_batch_spectro_data[0]->si;
+                                   $ars = $current_melting_batch_spectro_data[0]->ars;
+                                   $s = $current_melting_batch_spectro_data[0]->s;
+
+                                   $spectro_data=array($cu,$zn,$sn,$pb,$ni,$fe,$p,$al,$mn,
+                                                     $bi,$si,$ars,$s);
+
+                                   $newDate      = date("d-m-Y");
+                                   $final_podate = date("d-m-Y");
+
+           //$annealing_id_data = DB::table('annealing')
+           $r_tc.="<div style='clear:both;width:100% ; page-break-after:always; '>";
+           $r_tc.= "<table width='100%' style='margin-top:0px' cellpadding='0' cellspacing='0' >";
+           $r_tc.= "<br><tr><td colspan='3' align='center' ><b>TEST CERTIFICATE</b></td></tr></table>";
+           //$r_tc.= "<br>";
+           $r_tc.= "<table width='100%' cellpadding='0' cellspacing='0'>";
+           $r_tc.= "<tr><td colspan='3' ><b>M/s.:- ".$pname."</b></td></tr>";
+           $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: SMI/".$value.$letters[$sr_no]."/".$current_fyear."</td><td style='text-align:right'>Date: ".$newDate."</td></tr>";
+           $r_tc.= "<tr><td>Invoice No.</td><td>: SMI/".$value."/".$current_fyear."</td><td style='text-align:right'>Date: ".$newDate."</td></tr>";
+
+           $r_tc.= "<tr><td>Specification</td><td style='text-align:left'>: ".$casting_compo."</td><td style='text-align:right'>";
+
+
+           $r_tc.= "Melting Batch No.: ".$current_melting_batch_no;
+
+           $r_tc.="</td></tr>";
+
+           $r_tc.="</td></tr>";
+
+
+
+           $r_tc.= "<tr><td >";
+           if(count($annealing_id_data) > 0  && $annealing_id_data[0] > 0)
            {
-             $melting_id_cart = array();
-             $casting_id_cart = array();
-             $annealing_id_cart = array();
+               $r_tc.= "Annealing No.:";
+           }
 
-             $format = 'y';
-              $date   = date_create(date('Y-m-d'));
+           $r_tc.= "</td><td>";
+           $i = 0;
+           if(count($annealing_id_data) > 0 && $annealing_id_data[0] > 0)
+             {
+                 $r_tc.= ":";
+               foreach($annealing_id_data as $ankey => $anvalue)
+               {
+                 $r_tc.=$annealing_id_data[$ankey]->annealing_id;
 
-              if (date_format($date,"m") >= 4) {
-                  $current_fyear = (date_format($date,$format)).(date_format($date,$format)+1);
-              } else {
-                  $current_fyear = (date_format($date,$format)-1).date_format($date,$format);
-              }
-                                  $batch=0;
-                                  // Priyanshu : 03-09-2019 : commented below line as TC was spreading in another page if more than 3 sizes in once TC
-                                  //$r_tc.= "<div><table><tr><td><br><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr><tr><td><br></td></tr></table>";
-                                  $r_tc.= "<div><table><tr><td></td></tr><tr><td></td></tr><tr><td><br></td></tr><tr><td><br></td></tr></table>";
-                                  if(is_array($cvalue))
-                                  {
-                                    foreach($cvalue AS $cckey => $ccvalue)
-                                    {
-                                      $s= $ccvalue;
-                                    }
-                                  }
-                                  else
-                                  {
-                                    $s = $cvalue;
-                                  }
+                   if($i <  count($annealing_id_data)-1)
+                     {
+                       $r_tc.= ' , ';
+                     }
 
-                                  //Anjali Omkar :fetch annealing ids
-                                  $annealing_data = DB::table('work_orders')
-                                    ->where('id',$s)
-                                    ->pluck('annealing_id');
+                     $i++;
+               }
+             }
 
-                                  $batch = DB::table('work_orders')
-                                            ->where('id', $s)
-                                            ->pluck('batch_no'); // Anjali Omkar : 12-05-2023 :now casting number
+           $r_tc.="</td>";
 
-                                  $fetched_casting_id   = $batch[0];
+             $j = 0;
+           if(count($casting_id_data) > 0 && $casting_id_data[0] > 0)
+           {
+               $r_tc.= "<td style='text-align:right'>Casting Batch No.: ";
+             foreach($casting_id_data as $cckey => $ccvalue)
+             {
+               $r_tc.=$casting_id_data[$cckey]->id;
 
-                                  if($fetched_casting_id == '')
-                                        {
-                                          $fetched_casting_id = 0;
-                                        }
+                 if($j <  count($casting_id_data)-1)
+                   {
+                     $r_tc.=' , ';
+                   }
+                   $j++;
+             }
+           }
+           $r_tc.="</td></tr>";
 
-                                  $fetch_melting_batch_no = DB::table('melting')  //fetch_melting_id
-                                                            ->where('id', $fetched_casting_id)
-                                                            ->get();
+           $r_tc.="</table><br>";
 
-                                  $fetched_melting_batch_no = $fetch_melting_batch_no[0]->batch_no;
-                                  if($fetched_melting_batch_no == '')
-                                    {
-                                      $fetched_melting_batch_no = 0;
-                                    }
+           //======================================== Chemical Analysis starts here==============================================================
 
-                                            //fetching spectro data for tc
-                                  $result_b = DB::table('spectro_report')
-                                              //->where('Spectro_id',$batch[0]) // commented by Anjali Omkar
-                                              ->where('batch_no', $fetched_melting_batch_no)
-                                              ->orderby('Spectro_id', 'desc')
-                                              ->take(1)
-                                              ->get();
+           $r_tc.="<center><font style='text-align:center;font-weight:bold;padding:0px;margin:0px'>A. Chemical Analysis % </font></center>";
+           $r_tc.="<table border='1' width='100%' cellpadding='3' cellspacing='0' style='padding-top:5px' >";
 
-                                      $spectro_data=[];
+           $r_tc.= "<tr>";
+           $r_tc.= "<td><b></b></td>";
+           $r_tc.= "<td><b>Particulars</b></td>";
+           $r_tc.= "<td><b>As Per Standard</b></td>";
+           $r_tc.= "<td><b>Specification of material</b></td>";
+           $r_tc.= "</tr>";
 
-                                      array_push($melting_id_cart,  $fetched_melting_batch_no); //array($result_b[0]->batch_no);
-                                      array_push($casting_id_cart, $fetched_casting_id);
-                                      array_push($annealing_id_cart ,  $annealing_data[0]);
+           $r_tc.= "<tr>";
+           $r_tc.= "<td><b>A.</b></td>";
+           $r_tc.= "<td><b>Chemical Composition % </b></td>";
+           $r_tc.= "<td ><b>Specified Value</b></td>";
+           $r_tc.= "<td ><b>Observed Value</b></td>";
+           $r_tc.= "</tr>";
 
-                                      $cu = $result_b[0]->cu;
-                                      $zn = $result_b[0]->zn;
-                                      $sn = $result_b[0]->sn;
-                                      $pb = $result_b[0]->pb;
-                                      $ni = $result_b[0]->ni;
-                                      $fe = $result_b[0]->fe;
-                                      $p = $result_b[0]->p;
-                                      $al = $result_b[0]->al;
-                                      $mn = $result_b[0]->mn;
-                                      $bi = $result_b[0]->bi;
-                                      $si = $result_b[0]->si;
-                                      $ars = $result_b[0]->ars;
-                                      $s = $result_b[0]->s;
-                                      $spectro_data=array($cu,$zn,$sn,$pb,$ni,$fe,$p,$al,$mn,
-                                                        $bi,$si,$ars,$s);
-                                    $newDate = date("d-m-Y", strtotime($date));
-                                    $final_podate = date("d-m-Y", strtotime($podate));
-                                    //tc data format start
-                                  $r_tc.= "<table width='100%' >";
-                                  $r_tc.= "<br><tr><td colspan='3' align='center' style=bold><b>TEST CERTIFICATE</b></td></tr></table>";
-                                  $r_tc.= "<br>";
-                                  $r_tc.= "<table width='120%' left-margin='30%' border='1'><tr><td colspan='3' style=bold><b>M/s.:- ".$pname."</b></td></tr>";
-                                  $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: ".$value."</td><td>Date: ".$newDate."</td></tr>";
-                                  $r_tc.= "<tr><td>Invoice No.</td><td>: "."SMI/".$value."/".$current_fyear."</td><td>Date: ".$newDate."</td></tr>";
-                                  // if($ponum == '0' )
-                                  // {
-                                  // $r_tc.= "<tr><td>Po No:</td><td>&nbsp;</td>";
-                                  // }
-                                  // elseif($ponum != '0' )
-                                  // {
-                                  //   $r_tc.= "<tr><td>Po No::</td><td>".$ponum."</td>";
-                                  // }
-                                  //   if($podate == '0000-00-00' || $final_podate == '01-01-1970')
-                                  //   {
-                                  //     $r_tc.="<td>Po Date:&nbsp;</td></tr>";
-                                  //   }
-                                  //
-                                  //   else
-                                  //     {
-                                  //     $r_tc.="<td>Po Date:".$final_podate."</td></tr>";
-                                  //     }
+           $compo = DB::table('compositions')
+                       ->where('compo_name',$casting_compo)
+                       ->get();
+                     $scu =$compo[0]->cumin.'-'.$compo[0]->cumax;
+                     $szn =$compo[0]->znmin.'-'.$compo[0]->znmax;
+                     $ssn =$compo[0]->snmin.'-'.$compo[0]->snmax;
+                     $spb =$compo[0]->pbmin.'-'.$compo[0]->pbmax;
+                     $sni =$compo[0]->nimin.'-'.$compo[0]->nimax;
+                     $sfe =$compo[0]->femin.'-'.$compo[0]->femax;
+                     $sp =$compo[0]->pmin.'-'.$compo[0]->pmax;
+                     $sal =$compo[0]->almin.'-'.$compo[0]->almax;
+                     $smn =$compo[0]->mnmin.'-'.$compo[0]->mnmax;
+                     $sbi =$compo[0]->bimin.'-'.$compo[0]->bimax;
+                     $ssi =$compo[0]->simin.'-'.$compo[0]->simax;
+                     $sArs =$compo[0]->Arsmin.'-'.$compo[0]->Arsmax;
+                     $ss =$compo[0]->smin.'-'.$compo[0]->smax;
+                     $com_data=[];
+                     $chem_name=[];
+                     $com_data=array($scu,$szn,$ssn,$spb,$sni,$sfe,$sp,$sal,$smn,
+                                       $sbi,$ssi,$sArs,$ss);
+                     $chem_name=array('Copper (Cu)','Zinc (Zn)','Tin (Sn)','Lead (pb)','Nickel (Ni)','Iron (Fe)',
+                                       'Phoshphor (P)','Aluminum (Al)','Manganese (Mn)','Bismuth (Bi)','Silicon (Si)',
+                                     'Arsenic (as)','Sulphur (s)');
 
 
+                     $chem_compo=[];
+                     $final_chem_name=[];
 
-                                      $r_tc.= "<tr><td>Specification</td><td>: ".$ckey."</td><td>";
+                     for($i=0;$i<14;$i++)
+                     {
+                       if($com_data[$i] != '-')
+                       {
 
-                                      if(count($melting_id_cart) > 0)
-                                      {
-                                          $r_tc.= "Melting Batch No: ";
-                                        for($i =0 ; $i < count($melting_id_cart) ;$i++)
-                                        {
-                                          $r_tc.=$melting_id_cart[$i];
+                          $chem_compo[]=$com_data[$i];
+                          $final_chem_name[]=$chem_name[$i];
+                       }
+                     }
 
-                                            if($i <  count($melting_id_cart) -1)
-                                              {
-                                                $r_tc.=' , ';
-                                              }
+                     for($i=0; $i < count($chem_compo) - 1;$i++)
+                     {
+                          //echo $chem_compo[$i];
+                          if($chem_compo[$i] == 'Remaining-Remaining')
+                          {
+                            $chem_compo[$i] = '<b>Remaining</b>';
+                            $spectro_data[$i] = '<b>Remaining</b>';
 
-                                        }
-                                      }
+                          }
+                          $j=$i+1;
+                          $r_tc.= "<tr>";
+                          $r_tc.= "<td>$j</td>";
+                          $r_tc.= "<td>".$final_chem_name[$i]."</td>";
+                          $r_tc.= "<td>".$chem_compo[$i]."</td>";
+                          $r_tc.= "<td>".$spectro_data[$i]."</td>";
+                          $r_tc.= "</tr>";
+                    }
+                        $r_tc.= "<tr>";
+                        $r_tc.= "<td>".count($chem_compo)."</td>";
+                        $r_tc.= "<td>Others</td>";
+                        $r_tc.= "<td>0.0-0.10</td>";
+                        $r_tc.= "<td>0.0-0.10</td>";
+                        $r_tc.= "</tr>";
 
+           $r_tc.="</table>";
+           //========================================== Chemical Analysis ends here ===============================================================
 
-                                      $r_tc.="</td></tr>";
-                                      $r_tc.= "<tr><td>";
-                                      if(count($annealing_id_cart) > 0  && $annealing_id_cart[0] > 0)
-                                      {
-                                          $r_tc.= "Heat Nos.";
-                                      }
+           //========================================== Mechanical Analysis starts here ===========================================================
 
-                                      $r_tc.= "</td><td>";
-
-                                      if(count($annealing_id_cart) > 0 && $annealing_id_cart[0] > 0)
-                                        {
-                                            $r_tc.= ":";
-                                              for($i =0 ; $i < count($annealing_id_cart) ;$i++)
-                                              {
-                                                $r_tc.=$annealing_id_cart[$i];
-
-                                                  if($i <  count($annealing_id_cart) -1)
-                                                    {
-                                                      $r_tc.= ' , ';
-                                                    }
-
-                                              }
-                                      }
-
-                                      $r_tc.="</td>";
+           $r_tc.="<center><P style='text-align:center;font-weight:bold;padding:0px;margin:0px;margin-top:5px'>B. Mechanical Properties </P></center>";
 
 
 
-                                      if(count($casting_id_cart) > 0 && $casting_id_cart[0] > 0)
-                                      {
-                                        $r_tc.= "<td>Casting Nos: ";
-                                        for($i = 0 ; $i < count($casting_id_cart) ; $i++)
-                                        {
-                                          $r_tc.=$casting_id_cart[$i];
+           $r_tc.="<table border='1' width='100%' style='margin-top:4px;font-size:13px' cellpadding='3' cellspacing='0'  >";
+                     $r_tc.= "<tr>";
+                     $r_tc.= "<th></th>";
+                     $r_tc.= "<th colspan='2' style='text-align:center'><b>Size</b></th>";
+                     $r_tc.= "<th colspan='2' style='text-align:center'><b>Uts (Kgf/mm2) </b></th>";
+                     $r_tc.= "<th colspan='2' style='text-align:center'><b>% Elongation on 100 mm</b></th>";
+                     $r_tc.= "<th style='text-align:center'><b>Qty</b></th>";
+                     $r_tc.= "</tr>";
 
-                                            if($i <  count($casting_id_cart) -1)
-                                              {
-                                                $r_tc.=' , ';
-                                              }
-                                        }
-                                      }
+                     $r_tc.= "<tr>";
+                     $r_tc.= "<th>Sr No.</th>";
+                     $r_tc.= "<th style='text-align:left'><b>Order Size</b></th><th style='text-align:left'><b>Observed Size</b></th>";
+                     $r_tc.= "<th style='text-align:left'><b>Required</b></th><th style='text-align:left'><b>Observed</b></th>";
+                     $r_tc.= "<th style='text-align:left'><b>Required</b></th><th style='text-align:left'><b>Observed</b></th>";
+                     $r_tc.= "<th style='text-align:left'><b>Kgs.</b></th>";
+                     $r_tc.= "</tr>";
 
+                     //$r_tc.="</table>";
 
-                                      $r_tc.="</td></tr>";
-                                  $r_tc.="</table>";
-                                  $r_tc.= "<br>";
-                                  $r_tc.="<table border='1' width='90%'>";
-                                  $r_tc.= "<tr>";
-                                  $r_tc.= "<td style=bold><b>Sr No</b></td>";
-                                  $r_tc.= "<td style=bold><b>Particulars</b></td>";
-                                  $r_tc.= "<td style=bold><b>As Per Standard</b></td>";
-                                  $r_tc.= "<td style=bold><b>Specification of material</b></td>";
-                                  $r_tc.= "</tr>";
-                                  $r_tc.= "<tr>";
-                                  $r_tc.= "<td style=bold><b>A.</b></td>";
-                                  $r_tc.= "<td style=bold><b>Chemical Composition</b></td>";
+                     /* $mech_anlys_qry = "SELECT sales_orders.size AS sosize , work_orders.batch_no AS castingid , melting_batch_wt.batch_no AS meltingid ,
+                     min(f_size) AS MINFSIZE , MAX(f_size) AS MAXSIZE , MIN(uts) AS MINUTS , MAX(uts) AS MAXUTS ,
+                     MIN(max_elog) AS MINELOG , MAX(max_elog) AS MAXELOG ,  SUM(bun_data.net_wt) AS quantity
+                     FROM  `bun_data`
+                     LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
+                     LEFT JOIN sales_orders ON sales_orders.id = work_orders.so_id
+                     LEFT JOIN melting on melting.id = work_orders.batch_no
+                     LEFT JOIN melting_batch_wt ON melting.Batch_No = melting_batch_wt.batch_no
+                     WHERE bun_data.inv_no = ".$value." AND melting_batch_wt.batch_no = ".$current_melting_batch_no."
+                     GROUP BY sales_orders.id"; */
 
-                                 //Commented by Anjali Omkar SMI-183:design change in test certificate
-                                 /*  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
-                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
+                     $mech_anlys_qry = "SELECT f_size , uts , max_elog ,sales_orders.size AS sosize , work_orders.batch_no AS castingid , melting_batch_wt.batch_no AS meltingid ,
+                      MIN(NULLIF(f_size, 0)) AS MINFSIZE , MAX(NULLIF(f_size, 0)) AS MAXSIZE ,
+                      MIN(NULLIF(uts, 0)) AS MINUTS , MAX(NULLIF(uts, 0)) AS MAXUTS ,
+                      MIN(NULLIF(max_elog, 0)) AS MINELOG , MAX(NULLIF(max_elog, 0)) AS MAXELOG ,
+                      SUM(NULLIF(bun_data.net_wt, 0)) AS quantity FROM `bun_data`
+                      LEFT JOIN work_orders ON work_orders.id = bun_data.wo_id
+                      LEFT JOIN sales_orders ON sales_orders.id = work_orders.so_id
+                      LEFT JOIN melting on melting.id = work_orders.batch_no
+                      LEFT JOIN melting_batch_wt ON melting.Batch_No = melting_batch_wt.batch_no
+                      WHERE bun_data.inv_no = ".$value." AND melting_batch_wt.batch_no = ".$current_melting_batch_no." GROUP BY sales_orders.id";
 
-                                  $r_tc.= "</tr>";
+                     $mech_anlys_data = DB::select(DB::raw($mech_anlys_qry));
 
-                                  $compo = DB::table('compositions')
-                                    ->where('compo_name',$ckey)
-                                    ->get();
-                                  $scu =$compo[0]->cumin.'-'.$compo[0]->cumax;
-                                  $szn =$compo[0]->znmin.'-'.$compo[0]->znmax;
-                                  $ssn =$compo[0]->snmin.'-'.$compo[0]->snmax;
-                                  $spb =$compo[0]->pbmin.'-'.$compo[0]->pbmax;
-                                  $sni =$compo[0]->nimin.'-'.$compo[0]->nimax;
-                                  $sfe =$compo[0]->femin.'-'.$compo[0]->femax;
-                                  $sp =$compo[0]->pmin.'-'.$compo[0]->pmax;
-                                  $sal =$compo[0]->almin.'-'.$compo[0]->almax;
-                                  $smn =$compo[0]->mnmin.'-'.$compo[0]->mnmax;
-                                  $sbi =$compo[0]->bimin.'-'.$compo[0]->bimax;
-                                  $ssi =$compo[0]->simin.'-'.$compo[0]->simax;
-                                  $sArs =$compo[0]->Arsmin.'-'.$compo[0]->Arsmax;
-                                  $ss =$compo[0]->smin.'-'.$compo[0]->smax;
-                                  $com_data=[];
-                                  $chem_name=[];
-                                  $com_data=array($scu,$szn,$ssn,$spb,$sni,$sfe,$sp,$sal,$smn,
-                                                    $sbi,$ssi,$sArs,$ss);
-                                  $chem_name=array('Copper (Cu)%','Zinc (Zn)%','Tin (Sn)%','Lead (pb)%','Nickel (Ni)%','Iron (Fe)%',
-                                                    'Phoshphor (P)%','Aluminum (Al)%','Manganese (Mn)%','Bismuth (Bi)%','Silicon (Si)%',
-                                                  'Arsenic (as)%','Sulphur (s)%');
+                     $count_n = 1;
+                     foreach($mech_anlys_data as $akey => $avalue)
+                         {
 
-                                  //print_r($chem_name);
-                                  $chem_compo=[];
-                                  $final_chem_name=[];
+                             $f_size       =  $mech_anlys_data[$akey]->sosize;
 
-                                  for($i=0;$i<14;$i++)
-                                  {
-                                    if($com_data[$i] != '-')
-                                    {
+                             $number_fsize =  $f_size ;
+                             if($f_size > 12)
+                               {
+                                 $f_size.= " TH";
+                               }
 
-                                        $chem_compo[]=$com_data[$i];
-                                        $final_chem_name[]=$chem_name[$i];
-                                    }
-                                  }
-                                  for($i=0; $i < count($chem_compo) - 1;$i++)
-                                  {
-                                        //echo $chem_compo[$i];
-                                        if($chem_compo[$i] == 'Remaining-Remaining')
-                                        {
-                                          $chem_compo[$i] = '<b>Remaining</b>';
-                                          $spectro_data[$i] = '<b>Remaining</b>';
+                             else
+                               {
+                                 $f_size.= " MM";
+                               }
 
-                                        }
-                                        $j=$i+1;
-                                        $r_tc.= "<tr>";
-                                        $r_tc.= "<td>$j</td>";
-                                        $r_tc.= "<td>".$final_chem_name[$i]."</td>";
-                                        $r_tc.= "<td>".$chem_compo[$i]."</td>";
-                                        $r_tc.= "<td>".$spectro_data[$i]."</td>";
-                                        $r_tc.= "</tr>";
-                                      }
-                                      $r_tc.= "<tr>";
-                                      $r_tc.= "<td>".count($chem_compo)."</td>";
-                                      $r_tc.= "<td>Others</td>";
-                                      $r_tc.= "<td>0.0-0.10</td>";
-                                      $r_tc.= "<td>0.0-0.10</td>";
-                                      $r_tc.= "</tr>";
-                                      $r_tc.="</table>";
+                             $f_fsize_min  =  $mech_anlys_data[$akey]->MINFSIZE;
+                             $f_fsize_max  =  $mech_anlys_data[$akey]->MAXSIZE;
 
-                                //  print_r(count($chem_compo));
-                                  $r_tc.="<br><table border='1' width='90%'>";
-                                  $r_tc.= "<tr>";
-                                  $r_tc.= "<td style=bold><b>B.<b></td>";
-                                  $r_tc.= "<td style=bold><b>Mechanical Properties</b></td>";
-                                 /*  $r_tc.= "<td style=bold><b>".$ckey."</b></td>";
-                                  $r_tc.= "<td style=bold><b>".$ckey."</b></td>"; */
+                             $f_elog_min     = $mech_anlys_data[$akey]->MINELOG;
+                             $f_elog_max     = $mech_anlys_data[$akey]->MAXELOG;
 
-                                  $r_tc.= "<td style=bold><b>Observed Value</b></td>";
-                                  $r_tc.= "<td style=bold><b>Observed Value</b></td>";
+                             $f_uts_min      = $mech_anlys_data[$akey]->MINUTS;
+                             $f_uts_max      = $mech_anlys_data[$akey]->MAXUTS;
 
-                                  $r_tc.= "</tr>";
-                                  $r_tc.= "<tr>";
-                                  $r_tc.= "<td></td>";
-                                  $r_tc.= "<td>Size (Qty)</td>";
-                                  $r_tc.= "<td>Uts (Kgf/mm2)</td>";
-                                  $r_tc.= "<td>% Elongation on 100 mm <br>(Test Method 1608:2022)</td>";
-                                  $r_tc.= "</tr>";
-                                  $count_n=0;
+                             $f_qty          = $mech_anlys_data[$akey]->quantity;
 
-                                  if(is_array($cvalue))
-                                  {
-                                    foreach($cvalue AS $cckey => $ccvalue)
-                                    {
-                                      foreach($wo_size AS $s_key => $s_value)
-                                      {
+                             $mst_rcd_uts_data = DB::table('mst_rcd_uts')
+                                               ->where('party_name',$pname)
+                                               ->where('composition',$casting_compo)
+                                               ->where('size',  $number_fsize)
+                                               ->get();
 
-                                        if($s_key == $ccvalue)
-                                        {
-                                          //echo "here";
-                                          $f_size = $s_value;
-                                        }
-                                      }
-
-                                      foreach($wo_qty AS $s_key => $s_value)
-                                      {
-                                        if($s_key == $ccvalue)
-                                        {
-
-                                          $f_qty = $s_value;
-                                        }
-                                      }
-                                      foreach($wo_uts_min AS $s_key => $s_value)
-                                      {
-                                        if($s_key == $ccvalue)
-                                        {
-                                          $f_uts_min = $s_value;
-                                        }
-                                      }
-                                      foreach($wo_uts_max AS $s_key => $s_value)
-                                      {
-                                        if($s_key == $ccvalue)
-                                        {
-                                          $f_uts_max = $s_value;
-                                        }
-                                      }
-                                      foreach($wo_elog_min AS $s_key => $s_value)
-                                      {
-                                        if($s_key == $ccvalue)
-                                        {
-                                          $f_elog_min = $s_value;
-                                        }
-                                      }
-                                      foreach($wo_elog_max AS $s_key => $s_value)
-                                      {
-                                        if($s_key == $ccvalue)
-                                        {
-                                          $f_elog_max = $s_value;
-                                        }
-                                      }
-                                        if($f_size > 12)
-                                        {
-                                          $f_size.= " TH";
-                                        }
-                                        else
-                                        {
-                                          $f_size.= " MM";
-                                        }
-                                        $count_n++;
-                                        $r_tc.= "<tr>";
-                                        $r_tc.= "<td>".$count_n."</td>";
-                                        $r_tc.= "<td>".$f_size."(".$f_qty." Kgs)</td>";
-                                        $r_tc.= "<td>".$f_uts_min." - ".$f_uts_max."</td>";
-                                        $r_tc.= "<td>".$f_elog_min." - ".$f_elog_max."</td>";
-                                        $r_tc.= "</tr>";
-                                    }
-                                  }
-                                  else
-                                  {
-                                    foreach($wo_size AS $s_key => $s_value)
-                                    {
-                                      if($s_key == $cvalue)
-                                      {
-                                        $f_size = $s_value;
-                                      }
-                                    }
-                                    foreach($wo_qty AS $s_key => $s_value)
-                                    {
-                                      if($s_key == $cvalue)
-                                      {
-                                        $f_qty = $s_value;
-                                      }
-                                    }
-                                    foreach($wo_uts_min AS $s_key => $s_value)
-                                    {
-                                      if($s_key == $cvalue)
-                                      {
-                                        $f_uts_min = $s_value;
-                                      }
-                                    }
-                                    foreach($wo_uts_max AS $s_key => $s_value)
-                                    {
-                                      if($s_key == $cvalue)
-                                      {
-                                        $f_uts_max = $s_value;
-                                      }
-                                    }
-                                    foreach($wo_elog_min AS $s_key => $s_value)
-                                    {
-                                      if($s_key == $cvalue)
-                                      {
-                                        $f_elog_min = $s_value;
-                                      }
-                                    }
-                                    foreach($wo_elog_max AS $s_key => $s_value)
-                                    {
-                                      if($s_key == $cvalue)
-                                      {
-                                        $f_elog_max = $s_value;
-                                      }
-                                    }
-                                            if($f_size > 12)
-                                      {
-                                        $f_size.= " TH";
-                                      }
-
-                                      else
-                                      {
-                                        $f_size.= " MM";
-                                      }
-                                    $count_n++;
-                                    $r_tc.= "<tr>";
-                                    $r_tc.= "<td>".$count_n."</td>";
-                                    $r_tc.= "<td>".$f_size."(".$f_qty." Kgs)</td>";
-                                    $r_tc.= "<td>".$f_uts_min." - ".$f_uts_max."</td>";
-                                    $r_tc.= "<td>".$f_elog_min." - ".$f_elog_max."</td>";
-                                    $r_tc.= "</tr>";
-                                  }
-                                  $r_tc.="</table>";
-                                  $r_tc.="<table>";
-                                  $r_tc.="<tr><td style=bold>";
-                                  $r_tc.= "For,<br>";
-                                  $r_tc.= "<b>SUPER METAL INDUSTRIES<br>";
-                                  $r_tc.= "<br><br>";
-                                  $r_tc.= "QUALITY CHECKING</b></td></tr>";
-                                  $r_tc.= "<br><br><br><br><br>";
-                                  $r_tc.="</table>";
-                                  if($break <= count($compo_uni))
-                                  {
-                                    $r_tc.="<table>";
-                                    $r_tc.="<tr><td>";
-                                    $r_tc.="<br>&nbsp;</td></tr>";
-                                    $r_tc.="</table>";
-                                    $r_tc.="</div>";
-                                    $break ++;
-                                  }
-                                  //tc table formatting end
-                                    $final_tc = $r_tc;
-                                    $tempr_tc = $r_tc;
-        }//end foreach of wo_com
+                             $f_uts_min_req  =  $mst_rcd_uts_data[0]->min_uts ;
+                             $f_uts_max_req  =  $mst_rcd_uts_data[0]->max_uts ;
+                             $f_elog_min_req =  $mst_rcd_uts_data[0]->min_elog;
+                             $f_elog_max_req =  $mst_rcd_uts_data[0]->max_elog;
 
 
+                             $r_tc.= "<tr>";
+                             $r_tc.= "<td>".$count_n."</td>";
+                             $r_tc.= "<td style='text-align:left'>".$f_size."</td>";
+                             $r_tc.= "<td style='text-align:left'>".$f_fsize_min." - ".$f_fsize_max."</td>";
+                             $r_tc.= "<td style='text-align:left'>".$f_uts_min_req." - ".$f_uts_max_req."</td>";
+                             $r_tc.= "<td style='text-align:left'>".$f_uts_min." - ".$f_uts_max."</td>";
+                             $r_tc.= "<td style='text-align:left'>".$f_elog_min_req." - ".$f_elog_max_req."</td>";
+                             $r_tc.= "<td style='text-align:left'>".$f_elog_min." - ".$f_elog_max."</td>"; //"(".$f_qty." Kgs)
+                             $r_tc.= "<td style='text-align:left'>".$f_qty."</td>";
+                             $r_tc.= "</tr>";
+
+                             $count_n++;
+                         }
+
+
+
+           $r_tc.="</table>";
+           //========================================= Mechanical Analysis ends here ==============================================================
+
+           $r_tc.="<table>";
+           $r_tc.="<tr><td style='font-weight:bold'>";
+           $r_tc.= "For,<br>";
+           $r_tc.= "<b>SUPER METAL INDUSTRIES<br>";
+           $r_tc.= "<br><br>";
+           $r_tc.= "QUALITY CHECKING</b></td></tr>";
+           $r_tc.= "<br><br><br><br><br>";
+           $r_tc.="</table>";
+
+           $r_tc.="</div>";
+           $final_tc = $r_tc;
+           $tempr_tc = $r_tc;
+
+             $sr_no++;
+
+
+         }//$distinct_melting_batch_data foreach ends here  
+
+
+
+         //====================================== NEWTC generation  ends here =============================================  // SMI-199//Anjali Omkar
+
+          
          //packing function start
 
          $pdf_generate_flag = 1;
@@ -3651,214 +3720,278 @@ else {
           }
         </style>
 
-        <?php
 
-        //packing list data formatting
-        $pack_hed1 = "";
-        $pack_hed1 = "<table style='font-size: 10.5pt;' width='100%'>";
+  <?php
 
-        $pack_hed1.= "<tr>";
-        $pack_hed1.= "<td>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "<td align='center' style='font-size:18px'>";
-        $pack_hed1.= "<b>Packing List</b>";
-        //$pack_hed1.= "<br>";
-        $pack_hed1.= "</td>";
-        //$pack_hed1.= "<td>";
-        //$pack_hed1.= "</td>";
-        $pack_hed1.= "</tr>";
+  //===========================================Packing List Tables===================================================================
 
-        $pack_hed1.= "<tr>";
-        $pack_hed1.= "<td>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "<td>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "<td align='right'>";
-        $pack_hed1.= "<b>Date:".date("d-m-Y", strtotime($date))."</b><br><br>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "</tr>";
+  $pdf_generate_flag = 1;
+  $array = DB::table('work_orders')//GETTING work order data
+        ->get();
+  $utsarray =DB::table('bun_data')//fetching ivoice wise bundle data
+                ->where('inv_status','!=','yes')
+                ->where('inv_status','!=','deleted')
+                ->where('inv_no',$value)
+                ->orderBy('id','desc')
+                ->get();
+              // print_r($utsarray);
+      $inv_data= DB::table('invoice_det')//fetching dat from invoice_det table
 
-        $pack_hed1.= "<tr>";
-        $pack_hed1.= "<td>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "<td align='center'>";
-        $pack_hed1.= "<b>M/s. ".$p_name."</b>";
-        //$pack_hed1.= "<br>";
-        $pack_hed1.= "</td>";
-        //$pack_hed1.= "<td>";
-        //$pack_hed1.= "</td>";
-        $pack_hed1.= "</tr>";
+                    ->where('inv_no','=',$value)
+                    ->orderBy('invoice_det.id','desc')
+                    ->get();
 
-        $pack_hed1.= "<tr>";
-        $pack_hed1.= "<td align='left'>";
-        $pack_hed1.= "<b>Invoice No."."SMI/".$value."/".$year."</b>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "<td>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "<td align='left'>";
-        $pack_hed1.= "<b>&nbsp;&nbsp;Booking:".$booking."</b>";
-        $pack_hed1.= "</td>";
-        $pack_hed1.= "</tr>";
-        $pack_hed1.= "</table>";
-        $final_total = 0;  //final total of all sales order
-        $final_bun = 0;//total bundle
-        $j=0;
-
-        foreach($so_uni AS $sokey => $sovalue)//for each sales order wise fetching data
+                    $p_name = $inv_data[0]->party_name;
+                    $Composition = $inv_data[0]->compo;
+                    $Size = $inv_data[0]->size;
+                    $Rate = $inv_data[0]->rate;
+                    $quantity = $inv_data[0]->quantity;
+                    $booking = $inv_data[0]->booking;
+                    $wo_id = $inv_data[0]->wo_id;
+                    $date = $inv_data[0]->date;
+    $Size1 = explode(" & ", $Size);//array of size
+    $Composition1 = explode(" & ", $Composition);//array of composition
+    $Rate1 = explode(" & ", $Rate);//array of rate
+    $Quantity1 = explode(" & ", $quantity);//array of quantity
+    $pieces = explode(" & ", $wo_id);//array of work orders
+    $store_so=$store=$store_size=$wo_store=[];
+    $i=0;
+    $j=0;
+    foreach($pieces AS $pkey => $pvalue)//for loop of each work order wise
+    {
+        foreach($array AS $wkey => $wvalue)//for loop for all work order data
         {
+          //print_r($array[$wkey]->id);
+            if($pvalue == $array[$wkey]->id)//condition for work order number present in work order table or no
+            {
+              $store[] = $array[$wkey]->Composition;
+              $wo_store[] = $array[$wkey]->wo_id;
+              $store_size[] = $array[$wkey]->Size;
+              $store_so[] = $array[$wkey]->so_id;
 
-              $sub_nw_total = 0; // sales order wise net_weight total
-              $sub_gw_total = 0; //sales order wise gross_weight total
-              ///$pack_hed1.= "<br>";
-              $pack_hed1.= "<br><div>";
-              $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%'>";
-              $pack_hed1.="<tr>";
-              $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>WO_NO</b></td>";
-              $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>GRADE</b></td>";
-              $pack_hed1.= "<td style='border:1px solid black;'  valign='top' align='center'><b>SIZE</b></td>";
-              $pack_hed1.= "<td style='border:1px solid black;'  valign='top' align='center'><b>RATE</b></td>";
-              $pack_hed1.="</tr>";
-              $pack_hed1.= "</table>";
-              $pack_hed1.= "</div>";
-              $combined_wo = "";// all workorder of sales order wise
-              $i=0;
-              $compo_so = "";//sales order wise composition
-              $size_so =  "";//sales order wise size
-              $rate_so = $Rate1[$j];//sales order wise rate
-              foreach($so_wo AS $sokey_c => $sovalue_c)
+            }
+        }
+    }
+    $wo_com=$so_uni=$so_wo=[];
+    $wo_com = array_combine($wo_store,$store);//combining composition array and work order array
+    $so_uni = array_unique($store_so);//get unique so_id
+    $so_wo = array_combine($pieces,$store_so);//combining work order and sales order array
+    //print_r($so_uni);
+?>
+
+    <style>
+    a {
+    line-height:14px;
+    }
+    </style>
+
+
+<?php
+    //=========================================================================================================
+     $format = 'y';
+     $date   = date_create(date('Y-m-d'));
+
+     if(date_format($date,"m") >= 4)
+      {
+         $current_fyear = (date_format($date,$format)).'-'.(date_format($date,$format)+1);
+      }
+      else
+       {
+          $current_fyear = (date_format($date,$format)-1).'-'.date_format($date,$format);
+       }
+    //=======================================================================================================
+    //packing list data formatting
+    $pack_hed1 = "";
+    $pack_hed1 = "<table style='font-size: 10.5pt;width:100%;vertical-align:top'  >";
+
+    $pack_hed1.= "<tr>";
+    $pack_hed1.= "<td>";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "<td align='center' style='font-size:18px' >";
+    $pack_hed1.= "<b>Packing List</b><br>";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "<td >";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "</tr>";
+
+
+    $pack_hed1.= "<tr>";
+    $pack_hed1.= "<td >";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "<td align='center'>";
+    $pack_hed1.= "<b>".$p_name."</b>";
+    $pack_hed1.= "<br>";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "<td >";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "</tr>";
+
+    $pack_hed1.= "<tr>";
+    $pack_hed1.= "<td align='left'>";
+    $pack_hed1.= "<b>Invoice No.:<br> "."SMI/".$value."/".$current_fyear."</b>";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "<td >";
+   
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "<td align='right'>";
+    $pack_hed1.= "<b>&nbsp;&nbsp;Booking:".$booking."</b><br>";
+    $pack_hed1.= "<b>Date:".date("d-m-Y")."</b>";
+    $pack_hed1.= "</td>";
+    $pack_hed1.= "</tr>";
+    $pack_hed1.= "</table>";
+    $final_total = 0;  //final total of all sales order
+    $final_bun = 0;//total bundle
+    $j=0;
+    //print_r($so_uni);
+    foreach($so_uni AS $sokey => $sovalue)//for each saless order wise fetching data
+    {
+
+          $sub_nw_total = 0; // sales order wise net_weight total
+          $sub_gw_total = 0; //sales order wise gross_weight total
+          $pack_hed1.= "<br>";
+          $pack_hed1.= "<table cellspacing='0' style='font-size: 10pt; border:1px solid black;width:100%' border='1'  >";
+          $pack_hed1.="<tr>";
+          $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>WO_NO</b></td>";
+          $pack_hed1.= "<td style='border:1px solid black;' valign='top' align='center'><b>GRADE</b></td>";
+          $pack_hed1.= "<td style='border:1px solid black;'  valign='top' align='center'><b>SIZE</b></td>";
+          $pack_hed1.= "<td style='border:1px solid black;'  valign='top' align='center'><b>RATE</b></td>";
+          $pack_hed1.="</tr>";
+          $pack_hed1.= "</table>";
+          $combined_wo = "";// all workorder of sales order wise
+          $i=0;
+          $compo_so = "";//sales order wise composition
+          $size_so =  "";//sales order wise size
+          $rate_so = $Rate1[$j];//sales order wise rate
+          foreach($so_wo AS $sokey_c => $sovalue_c)
+          {
+              if($sovalue == $sovalue_c)
               {
-                  if($sovalue == $sovalue_c)
+                  if($compo_so == "")
                   {
-                      if($compo_so == "")
-                      {
-                        $compo_so = $store[$i];
-                        $size_so = $store_size[$i];
-                      }
-                      if ( $combined_wo != "")
-                      {
-                        $combined_wo.= " & ";
-                      }
-                      $combined_wo.= $sokey_c % 1000;
+                    $compo_so = $store[$i];
+                    $size_so = $store_size[$i];
                   }
-                  $i++;
-              }//end so_wo foreach
-              $pack_hed1.= "<div>";
-              $pack_hed1.= "<table style='font-size: 10pt; border:1px solid black;' width='100%'>";
-              $pack_hed1.="<tr>";
-              $pack_hed1.= "<td width='98' style='border:1px solid black;'valign='top' align='center'><b>".$combined_wo."</b></td>";
-              $pack_hed1.= "<td width='95' style='border:1px solid black; 'valign='top' align='center' ><b>".$compo_so."</b></td>";
-              $pack_hed1.= "<td width='60' style='border:1px solid black;'  valign='top' align='center'><b>".$size_so."</b></td>";
-              $pack_hed1.= "<td width='75' style='border:1px solid black;'  valign='top' align='center'><b>".$rate_so."+GST</b></td>";
-              $pack_hed1.="</tr>";
-              $pack_hed1.= "</table>";
-              $pack_hed1.= "</div>";
-              $pack_hed1.= "<div>";
-              $pack_hed1.= "<table style='font-size: 12pt; border:1px solid black;' width='100%'>";
-              $pack_hed1.="<tr>";
-              $pack_hed1.= "<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>B.No</b></th>";
-              $pack_hed1.= "<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>Actual<br>Size</b></th>";
-              $pack_hed1.= "<th  width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Net<br>WT</b>&nbsp;&nbsp;</th>";
-              $pack_hed1.= "<th  width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Gross<br>WT</b></th>";
-              $pack_hed1.= "<th  width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>Elong</b></th>";
-              $pack_hed1.= "<th  width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>UTS</b></th>";
-              $pack_hed1.="</tr>";
-              $pack_hed1.= "</table>";
-              $pack_hed1.= "</div>";
-              $bun_sno = 1;
+                  if ( $combined_wo != "")
+                  {
+                    $combined_wo.= " & ";
+                  }
+                  $combined_wo.= $sokey_c % 1000;
+              }
+              $i++;
+          }//end so_wo foreach
+          $pack_hed1.= "<table cellspacing='0' border='1' style='font-size: 10pt; border:1px solid black;width:100%'>";
+          $pack_hed1.="<tr>";
+          $pack_hed1.= "<td width='98' style='border:1px solid black;'valign='top' align='center'><b>".$combined_wo."</b></td>";
+          $pack_hed1.= "<td width='95' style='border:1px solid black; 'valign='top' align='center' ><b>".$compo_so."</b></td>";
+          $pack_hed1.= "<td width='60' style='border:1px solid black;'  valign='top' align='center'><b>".$size_so."</b></td>";
+          $pack_hed1.= "<td width='75' style='border:1px solid black;'  valign='top' align='center'><b>".$rate_so."+GST</b></td>";
+          $pack_hed1.="</tr>";
+          $pack_hed1.= "</table>";
+          $pack_hed1.= "<table cellspacing='0' border='1' style='font-size: 12pt; border:1px solid black;width:100%'>";
+          $pack_hed1.="<tr>";
+          $pack_hed1.= "<th width='60px' style='border:1px solid black;'  align='center' valign='top'><b>B.No</b></th>";
+          $pack_hed1.= "<th width='60px' style='border:1px solid black;'  align='center' valign='top'><b>Actual<br>Size</b></th>";
+          $pack_hed1.= "<th  width='60px' style='border:1px solid black;' align='center' valign='top' ><b>Net<br>WT</b>&nbsp;&nbsp;</th>";
+          $pack_hed1.= "<th  width='60px' style='border:1px solid black;' align='center' valign='top' ><b>Gross<br>WT</b></th>";
+          $pack_hed1.= "<th  width='60px' style='border:1px solid black;'  align='center' valign='top'><b>Elong</b></th>";
+          $pack_hed1.= "<th  width='60px' style='border:1px solid black;'  align='center' valign='top'><b>UTS</b></th>";
+          $pack_hed1.="</tr>";
+          $pack_hed1.= "</table>";
+          $bun_sno = 1;
 
-              foreach($pieces AS $ckey => $cvalue)//work order wise fetching data of bundle wise net,gross,uts,elogation
-              {
-                    $utsarray =DB::table('bun_data')
-                                  ->where('inv_no',$value)
-                                  ->where('wo_id',$cvalue)
-                                  ->orderBy('id','desc')
-                                  ->get();
+          foreach($pieces AS $ckey => $cvalue)//work order wise fetching data of bundle wise net,gross,uts,elogation
+          {
+                $utsarray =DB::table('bun_data')
+                              ->where('inv_no',$value)
+                              ->where('wo_id',$cvalue)
+                              ->orderBy('id','desc')
+                              ->get();
 
-                    foreach($utsarray AS $ukey => $uvalue)
+                foreach($utsarray AS $ukey => $uvalue)
+                {
+
+                     if($cvalue == $utsarray[$ukey]->wo_id)//checking work order present in bun_data table
                     {
 
-                         if($cvalue == $utsarray[$ukey]->wo_id)//checking work order present in bun_data table
+                        if ($sovalue == $so_wo[$cvalue])//checking sales order number present in $so_wo array or not
                         {
 
-                            if ($sovalue == $so_wo[$cvalue])//checking sales order number present in $so_wo array or not
+                            if(is_array($cvalue))
                             {
+                                  $pack_hed1.= "<table cellspacing='0' border='1' style='font-size: 11pt; border:1px solid black;width:100%'>";
+                                  $pack_hed1.="<tr>";
+                                  $pack_hed1.="<th width='60px'   align='center' valign='top'><b>&nbsp;&nbsp;&nbsp;".$bun_sno."&nbsp;&nbsp;</b></th>";
+                                  $bun_sno++;
+                                  $pack_hed1.="<th width='60px'  align='center' valign='top'><b>".$utsarray[$ukey]->f_size."&nbsp;</b></th>";
+                                  $pack_hed1.="<th width='60px'   align='center' valign='top'><b>".$utsarray[$ukey]->net_wt."&nbsp;</b></th>";
+                                  $pack_hed1.="<th width='60px'  align='center' valign='top'><b>".$utsarray[$ukey]->gross_weight."</b></th>";
+                                  $pack_hed1.="<th width='60px'   align='center' valign='top'><b>".$utsarray[$ukey]->max_elog."&nbsp;</b></th>";
+                                  $pack_hed1.="<th width='60px'  align='center' valign='top'><b>".$utsarray[$ukey]->uts."&nbsp;</b></th>";
+                                  $pack_hed1.="</tr>";
+                                  $pack_hed1.= "</table>";
+                                  $sub_nw_total += $utsarray[$ukey]->net_wt;
+                                  $sub_gw_total += $utsarray[$ukey]->gross_weight;
 
-                                if(is_array($cvalue))
-                                {
-                                      $pack_hed1.= "<div>";
-                                      $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black; ' width='100%'>";
-                                      $pack_hed1.="<tr>";
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>&nbsp;&nbsp;&nbsp;".$bun_sno."&nbsp;&nbsp;</b></th>";
-                                      $bun_sno++;
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->f_size."&nbsp;</b></th>";
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->net_wt."&nbsp;</b></th>";
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->gross_weight."</b></th>";
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->max_elog."&nbsp;</b></th>";
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->uts."&nbsp;</b></th>";
-                                      $pack_hed1.="</tr>";
-                                      $pack_hed1.= "</table>";
-                                      $pack_hed1.= "</div>";
-                                      $sub_nw_total += $utsarray[$ukey]->net_wt;
-                                      $sub_gw_total += $utsarray[$ukey]->gross_weight;
-
-
-                                }
-                                else
-                                {
-                                      $pack_hed1.= "<div>";
-                                      $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
-                                      $pack_hed1.="<tr>";
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>&nbsp;&nbsp;&nbsp;".$bun_sno."&nbsp;&nbsp;</b></th>";
-                                      $bun_sno++;
-                                      $pack_hed1.="<th width='60px' style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->f_size."&nbsp;</b></th>";
-                                      $pack_hed1.="<th width='60px'style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->net_wt."&nbsp;</b></th>";
-                                      $pack_hed1.="<th width='60px'style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->gross_weight."</b></th>";
-                                      $pack_hed1.="<th width='60px'style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->max_elog."&nbsp;</b></th>";
-                                      $pack_hed1.="<th width='60px'style='border:1px solid black;' rowspan='2' align='center' valign='top'><b>".$utsarray[$ukey]->uts."&nbsp;</b></th>";
-                                      $pack_hed1.="</tr>";
-                                      $pack_hed1.= "</table>";
-                                      $pack_hed1.= "</div>";
-                                      $sub_nw_total +=$utsarray[$ukey]->net_wt;
-                                      $sub_gw_total += $utsarray[$ukey]->gross_weight;
-
-                                }
 
                             }
+                            else
+                            {
+
+                                  $pack_hed1.= "<table cellspacing='0' border='1' style='font-size: 11pt; border:1px solid black;width:100%'>";
+                                  $pack_hed1.="<tr>";
+                                  $pack_hed1.="<th width='60px'  align='center' valign='top'><b>&nbsp;&nbsp;&nbsp;".$bun_sno."&nbsp;&nbsp;</b></th>";
+                                  $bun_sno++;
+                                  $pack_hed1.="<th width='60px'   align='center' valign='top'><b>".$utsarray[$ukey]->f_size."&nbsp;</b></th>";
+                                  $pack_hed1.="<th width='60px' align='center' valign='top'><b>".$utsarray[$ukey]->net_wt."&nbsp;</b></th>";
+                                  $pack_hed1.="<th width='60px'  align='center' valign='top'><b>".$utsarray[$ukey]->gross_weight."</b></th>";
+                                  $pack_hed1.="<th width='60px' align='center' valign='top'><b>".$utsarray[$ukey]->max_elog."&nbsp;</b></th>";
+                                  $pack_hed1.="<th width='60px' align='center' valign='top'><b>".$utsarray[$ukey]->uts."&nbsp;</b></th>";
+                                  $pack_hed1.="</tr>";
+                                  $pack_hed1.= "</table>";
+
+                                  $sub_nw_total +=$utsarray[$ukey]->net_wt;
+                                  $sub_gw_total += $utsarray[$ukey]->gross_weight;
+
+                            }
+
                         }
-                  }
-
+                    }
               }
-              $pack_hed1.= "<div>";
-              $pack_hed1.= "<table style='font-size: 11pt; border:1px solid black;' width='100%'>";
-              $pack_hed1.="<tr>";
-              $pack_hed1.= "<th width='60px'  style='border:1px solid black;'rowspan='2' align='left' valign='top'><center>Total<br><b>".($bun_sno - 1) ."</b></center></th>";
-              $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
-              $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>".$sub_nw_total."</b></th>";
-              $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>".$sub_gw_total."</b></th>";
-              $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
-              $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
-              $final_total +=$sub_nw_total;
-              $final_totaln +=$sub_gw_total;
-              $final_bun +=($bun_sno - 1);
-              $pack_hed1.="</tr>";
-              $pack_hed1.= "</table>";
-              $pack_hed1.= "</div>";
-              //$pack_hed1.= "</div>";
-              $j++;
-    }
 
-    $pack_hed1.= "<br><table style='font-size: 11pt; border:1px solid black;' width='100%'>";
+          }
+          $pack_hed1.= "<table cellspacing='0' border='1' style='font-size: 11pt; border:1px solid black;width:100%'>";
+          $pack_hed1.="<tr>";
+          $pack_hed1.= "<th width='60px'  align='left' valign='top'><center>Total<br><b>".($bun_sno - 1) ."</b></center></th>";
+          $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b></b></th>";
+          $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b>".$sub_nw_total."</b></th>";
+          $pack_hed1.= "<th width='60px' align='center' valign='top' ><b>".$sub_gw_total."</b></th>";
+          $pack_hed1.= "<th width='60px'   align='center' valign='top' ><b></b></th>";
+          $pack_hed1.= "<th width='60px' align='center' valign='top' ><b></b></th>";
+          $final_total +=$sub_nw_total;
+          $final_totaln +=$sub_gw_total;
+          $final_bun +=($bun_sno - 1);
+          $pack_hed1.="</tr>";
+          $pack_hed1.= "</table>";
+          $j++;
+    }
+    ///$pack_hed1.= "<br>";
+    $pack_hed1.= "<table cellspacing='0' border='1' style='font-size: 11pt; border:1px solid black;width:100%'>";
     $pack_hed1.="<tr>";
-    $pack_hed1.= "<th width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>Final<br><center>$final_bun</center></b></td>";
-    $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
-    $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>".$final_total."</b></th>";
-    $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b>".$final_totaln."</b></th>";
-    $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
-    $pack_hed1.= "<th width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'><b></b></th>";
+    $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b>Final<br><center>$final_bun</center></b></td>";
+    $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b></b></th>";
+    $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b>".$final_total."</b></th>";
+    $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b>".$final_totaln."</b></th>";
+    $pack_hed1.= "<th width='60px'  align='center' valign='top' ><b></b></th>";
+    $pack_hed1.= "<th width='60px'   align='center' valign='top' ><b></b></th>";
     $pack_hed1.="</tr>";
     $pack_hed1.= "</table>";
-
+    ///$pack_hed1.= "<br>";
+    //$final_pack = "";
+   
     $final_pack = $pack_hed1;
+//===========================================Packing List Tables end here===================================================================
+
+    
 
     $pdf_generate_flag = 1;
     $inv_data= DB::table('invoice_det')
@@ -3905,16 +4038,16 @@ else {
     }
     $trans_body.= "<table style='font-size: 10.5pt;' width='100%'>";
     $trans_body.="<tr>";
-    $trans_body.= "<td width='60px' style='border:1px solid black;' align='center' valign='top' rowspan='2'><center>Sr No</center></td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$value</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$ebn_no</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$party_name</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$Booking</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$Bundle</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$final_qty</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$item_compo_final</b></td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$ph_no</td>";
-    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' rowspan='2'>$F_paid</td>";
+    $trans_body.= "<td width='60px' style='border:1px solid black;' align='center' valign='top' ><center>Sr No</center></td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$value</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$ebn_no</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$party_name</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$Booking</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$Bundle</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$final_qty</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$item_compo_final</b></td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$ph_no</td>";
+    $trans_body.= "<td width='60px'  style='border:1px solid black;' align='center' valign='top' >$F_paid</td>";
     $trans_body.="</tr>";
     $trans_body.="</table>";
 

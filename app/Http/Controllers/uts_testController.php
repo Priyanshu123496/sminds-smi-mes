@@ -754,6 +754,21 @@ public function grosswt(request $request)// display gross weight record after wo
 
         //gross weight functionality over
 
+        //========================================================================
+          public function wo_size(Request $request)
+          {
+            $q = intval($request->q);
+
+            $wo_data = DB::table('work_orders')
+                       ->where('id', $q)
+                       ->get();
+            echo $work_order_size = $wo_data[0]->Size;         
+
+          }
+
+
+        //========================================================================
+
         //uts entery page functionality start
 
         public function utsentry(Request $request)// add data of uts
