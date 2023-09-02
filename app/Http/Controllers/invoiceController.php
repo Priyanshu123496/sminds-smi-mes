@@ -2023,12 +2023,12 @@ else {
                                        $pro = "Brass Wire";
                                        $pro_code= "740821";
                                      }
-                                     elseif (strpos($cvalue, 'CuSn') !== false)
+                                     if (strpos($cvalue, 'CuSn') !== false)
                                      {
                                        $pro = "Tin Wire";
                                        $pro_code= "740829";
                                      }
-                                     elseif (strpos($cvalue, 'Cop') !== false || strpos($cvalue, 'COP') !== false)
+                                     if (strpos($cvalue, 'Cop') !== false || strpos($cvalue, 'COP') !== false)
                                      {
                                        $pro = "Copper Wire";
                                        $pro_code= "740819";
@@ -2761,7 +2761,110 @@ else {
 
 
                                   $m = 0;
-                    foreach($compo_uni AS $ckey => $cvalue)
+
+                                  $table_raw_qry_txt = "SELECT sales_orders.id , work_orders.Composition , sales_orders.size , sum(bun_data.net_wt) as qty , sales_orders.rate ,
+                                  count(bun_data.id) as packeges , sum(bun_data.net_wt) * rate as subtotal
+                                  FROM `bun_data`
+                                  Left JOIN work_orders on bun_data.wo_id = work_orders.id
+                                  left join sales_orders on work_orders.so_id = sales_orders.id
+                                  WHERE bun_data.inv_no = ".$value." GROUP by sales_orders.id";
+
+                                  $table_data = DB::select(DB::raw($table_raw_qry_txt));
+
+                                  $tsrno = 1;
+                                  foreach($table_data as $tkey => $tvalue)
+                                  {
+                                    $cvalue    = $table_data[$tkey]->Composition;
+                                    $sizevalue = $table_data[$tkey]->size;
+                                    $subtotal  = $table_data[$tkey]->subtotal;
+                                    $sumqty       = $table_data[$tkey]->qty;
+
+                                    $pro_code = ''; $pro = '';
+
+                                    if (strpos($cvalue, 'CuZn') !== false)
+                                    {
+                                            if (strpos($sizevalue, 'X') !== false && strpos($cvalue, 'CuZn') !== false)
+                                              {
+                                                $pro = 'Brass strip';
+                                                $pro_code= "740921";
+                                              }
+                                              if (strpos($sizevalue, 'X') == false && strpos($cvalue, 'CuZn') !== false)
+                                              {
+                                                $pro = "Brass Wire";
+                                                $pro_code= "740821";
+                                              }
+                                    }
+                                    elseif (strpos($cvalue, 'CuSn') !== false)
+                                    {
+                                          if (strpos($sizevalue, 'X') !== false && strpos($cvalue, 'CuSn') !== false)
+                                          {
+                                            $pro = 'Tin strip';
+                                            $pro_code= "740829";
+                                          }
+                                          if (strpos($sizevalue, 'X') == false && strpos($cvalue, 'CuSn') !== false)
+                                          {
+                                            $pro = "Tin Wire";
+                                            $pro_code= "740829";
+                                          }
+                                    }
+                                  elseif(strpos($cvalue, 'CuSi') !== false)
+                                    {
+                                          if (strpos($sizevalue, 'X') !== false && strpos($cvalue, 'CuSi') !== false)
+                                          {
+                                            $pro = 'S Bronze strip';
+                                            $pro_code= "740829";
+                                          }
+                                          if (strpos($sizevalue, 'X') == false && strpos($cvalue, 'CuSi') !== false)
+                                          {
+                                            $pro = "S Bronze Wire";
+                                            $pro_code= "740829";
+                                          }
+
+                                    }
+
+                                  elseif(strpos($cvalue, 'Cu') !== false)
+                                    {
+                                          if(strpos($sizevalue, 'X') !== false && strpos($cvalue, 'Cu') !== false)
+                                          {
+                                            $pro = 'Copper strip';
+                                            $pro_code= "740819";
+                                          }
+                                          if(strpos($sizevalue, 'X') == false && strpos($cvalue, 'Cu') !== false)
+                                          {
+                                            $pro = "Copper Wire";
+                                            $pro_code= "740819";
+                                          }
+                                    }
+
+
+                                    $sizestring = '';
+
+                                    if($sizevalue > 12)
+                                    {
+                                      $sizestring.= $table_data[$tkey]->size." TH";
+                                    }
+
+                                    else
+                                    {
+                                      $sizestring.= $table_data[$tkey]->size." MM";
+                                    }
+
+                                    $temp_subtotal =  round($subtotal);
+
+                                    $t1.= $tsrno."<br><br>";
+                                    $t2.= $table_data[$tkey]->packeges."<br><br>";
+                                    $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$table_data[$tkey]->Composition." ".$sizestring."<br><b>";
+                                    $t4.= "<center>".$pro_code."</center><br><br>";
+                                    $t5.= $sumqty." Kgs<br><br>";
+                                    $t6.= $table_data[$tkey]->rate."<br><br>";
+                                    $t7.= "Kgs<br><br>";
+                                    $t8.= (new invoiceController)->moneyFormatIndia($temp_subtotal)."<br><br>";
+                                    $tsrno++ ;
+                                    $tt++;
+                                  }
+
+
+                  /*   foreach($compo_uni AS $ckey => $cvalue)
                       {
                           unset($wo_fid);
                           foreach($wo_compo AS $wwkey => $wwvalue)
@@ -2890,7 +2993,7 @@ else {
                                      }
                                     }
 
-                        }
+                        } */
 
 
                         if($tt > 1)
@@ -3373,19 +3476,19 @@ else {
                                    $spectro_data=array($cu,$zn,$sn,$pb,$ni,$fe,$p,$al,$mn,
                                                      $bi,$si,$ars,$s);
 
-                                   $newDate      = date("d-m-Y");
-                                   $final_podate = date("d-m-Y");
-
-           //$annealing_id_data = DB::table('annealing')
-           $r_tc.="<div style='clear:both;width:100% ; page-break-after:always; '>";
-           $r_tc.= "<table width='100%' style='margin-top:0px' cellpadding='0' cellspacing='0' >";
-           $r_tc.= "<br><tr><td colspan='3' align='center' ><b>TEST CERTIFICATE</b></td></tr></table>";
-           //$r_tc.= "<br>";
-           $r_tc.= "<table width='100%' cellpadding='0' cellspacing='0'>";
-           $r_tc.= "<tr><td colspan='3' ><b>M/s.:- ".$pname."</b></td></tr>";
-           $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: SMI/".$value.$letters[$sr_no]."/".$current_fyear."</td><td style='text-align:right'>Date: ".$newDate."</td></tr>";
-           $r_tc.= "<tr><td>Invoice No.</td><td>: SMI/".$value."/".$current_fyear."</td><td style='text-align:right'>Date: ".$newDate."</td></tr>";
-
+                                                     $inv_Date     = $inv_data[0]->date; ;//date("d-m-Y");
+                                                     $tc_date      = $inv_data[0]->date; ;//date("d-m-Y");
+ 
+                             //$annealing_id_data = DB::table('annealing')
+                             $r_tc.="<div style='clear:both;width:100% ; page-break-after:always; '>";
+                             $r_tc.= "<table width='100%' style='margin-top:0px' cellpadding='0' cellspacing='0' >";
+                             $r_tc.= "<br><tr><td colspan='3' align='center' ><b>TEST CERTIFICATE</b></td></tr></table>";
+                             //$r_tc.= "<br>";
+                             $r_tc.= "<table width='100%' cellpadding='0' cellspacing='0'>";
+                             $r_tc.= "<tr><td colspan='3' ><b>M/s.:- ".$pname."</b></td></tr>";
+                             $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: SMI/".$value.$letters[$sr_no]."/".$current_fyear."</td><td style='text-align:right'>TC Date: ".date('d-m-Y' , strtotime($inv_Date))."</td></tr>";
+                             $r_tc.= "<tr><td>Invoice No.</td><td>: SMI/".$value."/".$current_fyear."</td><td style='text-align:right'>Invoice Date: ".date('d-m-Y' , strtotime($tc_date))."</td></tr>";
+ 
            $r_tc.= "<tr><td>Specification</td><td style='text-align:left'>: ".$casting_compo."</td><td style='text-align:right'>";
 
 
@@ -3621,7 +3724,7 @@ else {
                              $r_tc.= "<td style='text-align:left'>".$f_fsize_min." - ".$f_fsize_max."</td>";
                              $r_tc.= "<td style='text-align:left'>".$f_uts_min_req." - ".$f_uts_max_req."</td>";
                              $r_tc.= "<td style='text-align:left'>".$f_uts_min." - ".$f_uts_max."</td>";
-                             $r_tc.= "<td style='text-align:left'>".$f_elog_min_req." - ".$f_elog_max_req."</td>";
+                             $r_tc.= "<td style='text-align:left'>Minimum ".$f_elog_min_req."</td>";
                              $r_tc.= "<td style='text-align:left'>".$f_elog_min." - ".$f_elog_max."</td>"; //"(".$f_qty." Kgs)
                              $r_tc.= "<td style='text-align:left'>".$f_qty."</td>";
                              $r_tc.= "</tr>";

@@ -1352,12 +1352,12 @@ class ewaybillController extends Controller
                              $pro = "Brass Wire";
                              $pro_code= "740821";
                            }
-                           elseif (strpos($cvalue, 'CuSn') !== false)
+                           if (strpos($cvalue, 'CuSn') !== false)
                            {
                              $pro = "Tin Wire";
                              $pro_code= "740829";
                            }
-                           elseif (strpos($cvalue, 'Cop') !== false || strpos($cvalue, 'COP') !== false)
+                           if (strpos($cvalue, 'Cop') !== false || strpos($cvalue, 'COP') !== false)
                            {
                              $pro = "Copper Wire";
                              $pro_code= "740819";
@@ -1853,7 +1853,7 @@ class ewaybillController extends Controller
                                   $test_inv.="<td valign='top' style='border:1px solid black;'>Motor Vehicle No.<br><b>".$veh_no."</b></td>
                                   </tr>
                                   <tr >
-                                  <td valign='top'  colspan='2' >Terms Of Delivery<br><b></b></td>
+                                  <td valign='top'  colspan='2' rowspan='2' >Terms Of Delivery<br><b></b></td>
                                   </tr>
                                   <tr>
                                   </tr>
@@ -1885,7 +1885,108 @@ class ewaybillController extends Controller
                                   $t8 = "<td style='border:1px solid black;' align='right' valign='top'><b>";
                                   //$test_inv.= "</tr>";
                                   $m=0;
-                              foreach($compo_uni AS $ckey => $cvalue)
+
+                                  $table_raw_qry_txt = "SELECT sales_orders.id , work_orders.Composition , sales_orders.size , sum(bun_data.net_wt) as qty , sales_orders.rate ,
+                                  count(bun_data.id) as packeges , sum(bun_data.net_wt) * rate as subtotal
+                                  FROM `bun_data`
+                                  Left JOIN work_orders on bun_data.wo_id = work_orders.id
+                                  left join sales_orders on work_orders.so_id = sales_orders.id
+                                  WHERE bun_data.inv_no = ".$value." GROUP by sales_orders.id";
+
+                                  $table_data = DB::select(DB::raw($table_raw_qry_txt));
+
+                                  $tsrno = 1;
+                                  foreach($table_data as $tkey => $tvalue)
+                                  {
+                                    $cvalue    = $table_data[$tkey]->Composition;
+                                    $sizevalue = $table_data[$tkey]->size;
+                                    $subtotal  = $table_data[$tkey]->subtotal;
+                                    $sumqty       = $table_data[$tkey]->qty;
+
+                                    $pro_code = ''; $pro = '';
+
+                                    if (strpos($cvalue, 'CuZn') !== false)
+                                     {
+                                            if (strpos($sizevalue, 'X') !== false && strpos($cvalue, 'CuZn') !== false)
+                                              {
+                                                $pro = 'Brass strip';
+                                                $pro_code= "740921";
+                                              }
+                                              if (strpos($sizevalue, 'X') == false && strpos($cvalue, 'CuZn') !== false)
+                                              {
+                                                $pro = "Brass Wire";
+                                                $pro_code= "740821";
+                                              }
+                                     }
+                                    elseif (strpos($cvalue, 'CuSn') !== false)
+                                     {
+                                          if (strpos($sizevalue, 'X') !== false && strpos($cvalue, 'CuSn') !== false)
+                                          {
+                                            $pro = 'Tin strip';
+                                            $pro_code= "740829";
+                                          }
+                                          if (strpos($sizevalue, 'X') == false && strpos($cvalue, 'CuSn') !== false)
+                                          {
+                                            $pro = "Tin Wire";
+                                            $pro_code= "740829";
+                                          }
+                                     }
+                                   elseif(strpos($cvalue, 'CuSi') !== false)
+                                     {
+                                          if (strpos($sizevalue, 'X') !== false && strpos($cvalue, 'CuSi') !== false)
+                                          {
+                                            $pro = 'S Bronze strip';
+                                            $pro_code= "740829";
+                                          }
+                                          if (strpos($sizevalue, 'X') == false && strpos($cvalue, 'CuSi') !== false)
+                                          {
+                                            $pro = "S Bronze Wire";
+                                            $pro_code= "740829";
+                                          }
+
+                                     }
+
+                                  elseif(strpos($cvalue, 'Cu') !== false)
+                                     {
+                                          if(strpos($sizevalue, 'X') !== false && strpos($cvalue, 'Cu') !== false)
+                                          {
+                                            $pro = 'Copper strip';
+                                            $pro_code= "740819";
+                                          }
+                                          if(strpos($sizevalue, 'X') == false && strpos($cvalue, 'Cu') !== false)
+                                          {
+                                            $pro = "Copper Wire";
+                                            $pro_code= "740819";
+                                          }
+                                     }
+
+
+                                     $sizestring = '';
+
+                                     if($sizevalue > 12)
+                                     {
+                                       $sizestring.= $table_data[$tkey]->size." TH";
+                                     }
+
+                                     else
+                                     {
+                                      $sizestring.= $table_data[$tkey]->size." MM";
+                                     }
+
+                                     $temp_subtotal =  round($subtotal);
+
+                                    $t1.= $tsrno."<br><br>";
+                                    $t2.= $table_data[$tkey]->packeges."<br><br>";
+                                    $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$table_data[$tkey]->Composition." ".$sizestring."<br><b>";
+                                    $t4.= "<center>".$pro_code."</center><br><br>";
+                                    $t5.= $sumqty." Kgs<br><br>";
+                                    $t6.= $table_data[$tkey]->rate."<br><br>";
+                                    $t7.= "Kgs<br><br>";
+                                    $t8.= (new invoiceController)->moneyFormatIndia($temp_subtotal)."<br><br>";
+                                    $tsrno++ ;
+                                    $tt++;
+                                  }
+                           /*    foreach($compo_uni AS $ckey => $cvalue)
                                 {
 
                                   unset($wo_fid);
@@ -2015,7 +2116,7 @@ class ewaybillController extends Controller
                                    }
                                   }
 
-                                  }
+                                  } *///ends here
                                   if($tt > 1)
                                   {
                                   $t1.= "</center>";
@@ -2179,11 +2280,11 @@ class ewaybillController extends Controller
                                   $test_inv.= "<td width='75' style='border:1px solid black;' align='center' valign='top' >Taxable<br>Value</td>";
                                   foreach($tax AS $t1key => $t1value)
                                   {
-                                  $test_inv.= "<td style='border:1px solid black;' align='center' valign='top' colspan='2'>".$t1value."</td>";
+                                  $test_inv.= "<td style='border:1px solid black;border-bottom:1px solid black' align='center' valign='top' colspan='2'>".$t1value."</td>";
                                   }
-                                  $test_inv.= "<td style='border:1px solid black;' align='center' valign='top' >Total<br>Tax Amount</td>";
+                                  $test_inv.= "<td style='border:1px solid black;border-bottom:1px solid black;' align='center' valign='top' >Total<br>Tax Amount</td>";
                                   $test_inv.="</tr>";
-                                  $test_inv.="<tr>";
+                                  $test_inv.="<tr><td style='border-right:1px solid black;'></td><td style='border-right:1px solid black;'></td>";
                                   foreach($tax AS $t1key => $t1value)
                                   {
                                   $test_inv.= "<td style='border:1px solid black;' align='center' valign='top'>Rate</td>";
@@ -2202,6 +2303,7 @@ class ewaybillController extends Controller
                                   }
                                   $test_inv.= "<td style='border:1px solid black;' align='right'>".$rate_T."</td>";
                                   $test_inv.="</tr>";
+
                                   $test_inv.="<tr>";
                                   $test_inv.= "<td style='border:1px solid black;' valign='top' align='right'><b>Total</b></td>";
                                   $test_inv.= "<td style='border:1px solid black;' align='right'><b>".$final_d1."</b></td>";
@@ -2223,7 +2325,7 @@ class ewaybillController extends Controller
 
                                   $f_space1="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
 
-                                  $test_inv.= "<table  style='font-size: 8pt; border:1px solid black;border-collapse:collapse;' width='100%'>";
+                                  $test_inv.= "<table  style='font-size: 8pt; border-collapse:collapse;border-bottom:1px solid black;border-left:1px solid black;border-right:1px solid black;width:100%' >";
                                   $test_inv.= "<tr>";
                                   $test_inv.= "<td colspan='2'>Tax Amount (in words) : <b>INR ".$word_tax." Only</b>&nbsp;</td>";
                                   $test_inv.= "</tr>";
@@ -2231,6 +2333,7 @@ class ewaybillController extends Controller
                                   $test_inv.= "<tr>";
                                   $test_inv.= "<td colspan='2'>".$t_space."Company's Bank Details</td>";
                                   $test_inv.= "</tr>";
+
                                   $test_inv.= "<tr>";
                                   $test_inv.= "<td colspan='2'>".$t_space."Bank Name".$f_space.": &nbsp;&nbsp;<b>HDFC BANK LTD</b></td>";
                                   $test_inv.= "</tr>";
@@ -2238,10 +2341,10 @@ class ewaybillController extends Controller
                                   $test_inv.= "<td colspan='2'>".$t_space."A/c No. & Type&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<b>50200043607180 & CC</b></td>";
                                   $test_inv.= "</tr>";
                                   $test_inv.= "<tr>";
-                                  $test_inv.= "<td colspan='2'>Company's PAN ".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;:<b>&nbsp;&nbsp;ADZFS2704B</b>".$f_space."".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Branch & IFS Code&nbsp;&nbsp;:&nbsp;&nbsp;<b>NARODA & HDFC0000958</b></td>";
+                                  $test_inv.= "<td colspan='2' style='border-bottom: 1px solid black'>Company's PAN ".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;:<b>&nbsp;&nbsp;ADZFS2704B</b>".$f_space."".$f_space."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Branch & IFS Code&nbsp;&nbsp;:&nbsp;&nbsp;<b>NARODA & HDFC0000958</b></td>";
                                   $test_inv.= "</tr>";
                                   $test_inv.= "<tr>";
-                                  $test_inv.= "<td><u>Declaration</u><br>We declare that this invoice shows the actual price of the goods<br>described and that all particulars are true and correct.</td>";
+                                  $test_inv.= "<td style='border-top: 1px solid black'><u>Declaration</u><br>We declare that this invoice shows the actual price of the goods<br>described and that all particulars are true and correct.</td>";
                                   $test_inv.= "<td style='border:1px solid black;' width='325' align='right'><b>for Super Metal Industries</b><br><br><br>Authorised Signatory</td>";
                                   $test_inv.= "</tr>";
                                   $test_inv.= "</table>";
@@ -2358,8 +2461,8 @@ class ewaybillController extends Controller
                                                     $spectro_data=array($cu,$zn,$sn,$pb,$ni,$fe,$p,$al,$mn,
                                                                       $bi,$si,$ars,$s);
 
-                                                    $newDate      = date("d-m-Y");
-                                                    $final_podate = date("d-m-Y");
+                                                    $inv_Date     = $inv_data[0]->date; ;//date("d-m-Y");
+                                                    $tc_date      = $inv_data[0]->date; ;//date("d-m-Y");
 
                             //$annealing_id_data = DB::table('annealing')
                             $r_tc.="<div style='clear:both;width:100% ; page-break-after:always; '>";
@@ -2368,8 +2471,8 @@ class ewaybillController extends Controller
                             //$r_tc.= "<br>";
                             $r_tc.= "<table width='100%' cellpadding='0' cellspacing='0'>";
                             $r_tc.= "<tr><td colspan='3' ><b>M/s.:- ".$pname."</b></td></tr>";
-                            $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: SMI/".$value.$letters[$sr_no]."/".$current_fyear."</td><td style='text-align:right'>Date: ".$newDate."</td></tr>";
-                            $r_tc.= "<tr><td>Invoice No.</td><td>: SMI/".$value."/".$current_fyear."</td><td style='text-align:right'>Date: ".$newDate."</td></tr>";
+                            $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: SMI/".$value.$letters[$sr_no]."/".$current_fyear."</td><td style='text-align:right'>TC Date: ".date('d-m-Y' , strtotime($inv_Date))."</td></tr>";
+                            $r_tc.= "<tr><td>Invoice No.</td><td>: SMI/".$value."/".$current_fyear."</td><td style='text-align:right'>Invoice Date: ".date('d-m-Y' , strtotime($tc_date))."</td></tr>";
 
                             $r_tc.= "<tr><td>Specification</td><td style='text-align:left'>: ".$casting_compo."</td><td style='text-align:right'>";
 
@@ -2606,7 +2709,7 @@ class ewaybillController extends Controller
                                               $r_tc.= "<td style='text-align:left'>".$f_fsize_min." - ".$f_fsize_max."</td>";
                                               $r_tc.= "<td style='text-align:left'>".$f_uts_min_req." - ".$f_uts_max_req."</td>";
                                               $r_tc.= "<td style='text-align:left'>".$f_uts_min." - ".$f_uts_max."</td>";
-                                              $r_tc.= "<td style='text-align:left'>".$f_elog_min_req." - ".$f_elog_max_req."</td>";
+                                              $r_tc.= "<td style='text-align:left'>Minimum ".$f_elog_min_req."</td>";
                                               $r_tc.= "<td style='text-align:left'>".$f_elog_min." - ".$f_elog_max."</td>"; //"(".$f_qty." Kgs)
                                               $r_tc.= "<td style='text-align:left'>".$f_qty."</td>";
                                               $r_tc.= "</tr>";
@@ -2751,7 +2854,7 @@ class ewaybillController extends Controller
                                 $pack_hed1.= "<b>Invoice No.:<br> "."SMI/".$value."/".$current_fyear."</b>";
                                 $pack_hed1.= "</td>";
                                 $pack_hed1.= "<td >";
-                               
+
                                 $pack_hed1.= "</td>";
                                 $pack_hed1.= "<td align='right'>";
                                 $pack_hed1.= "<b>&nbsp;&nbsp;Booking:".$booking."</b><br>";
