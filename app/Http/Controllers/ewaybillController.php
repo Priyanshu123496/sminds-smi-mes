@@ -1979,10 +1979,10 @@ class ewaybillController extends Controller
                                     $t2.= $table_data[$tkey]->packeges."<br><br>";
                                     $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$table_data[$tkey]->Composition." ".$sizestring."<br><b>";
                                     $t4.= "<center>".$pro_code."</center><br><br>";
-                                    $t5.= $sumqty." Kgs<br><br>";
-                                    $t6.= $table_data[$tkey]->rate."<br><br>";
+                                    $t5.= "<center>".$sumqty." Kgs</center><br><br>";
+                                    $t6.= "<center>".$table_data[$tkey]->rate."</center><br><br>";
                                     $t7.= "Kgs<br><br>";
-                                    $t8.= (new invoiceController)->moneyFormatIndia($temp_subtotal)."<br><br>";
+                                    $t8.= (new invoiceController)->moneyFormatIndia($temp_subtotal)."&nbsp;<br><br>";
                                     $tsrno++ ;
                                     $tt++;
                                   }
@@ -2150,7 +2150,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br>&nbsp;";
                                   $t6.= "<br>&nbsp;";
                                   $t7.= "<br>&nbsp;";
-                                  $t8.= "_______________<br><font align='right'>".$final_d1."<br>";
+                                  $t8.= "_______________<br><font align='right'>".$final_d1."&nbsp;<br>";
                                   //$test_inv.= "</tr>";
                                   }
                                   else
@@ -2178,7 +2178,7 @@ class ewaybillController extends Controller
                                             $t5.= "";
                                             $t6.= "";
                                             $t7.= "";
-                                            $t8.= "<b>".$fr_paid."<b><br>";
+                                            $t8.= "<b>".$fr_paid."&nbsp;<b><br>";
                                         }
                                       }
                                   $space_t = "";
@@ -2198,7 +2198,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br>";
                                   $t6.= "<br>";
                                   $t7.= "<br>";
-                                  $t8.= "<b>".$gst[$t]."</b><br>";
+                                  $t8.= "<b>".$gst[$t]."</b>&nbsp;<br>";
                                   //$test_inv.= "</tr>";
                                   }
                                   //$test_inv.= "<tr>";
@@ -2215,7 +2215,7 @@ class ewaybillController extends Controller
                                   $t5.= "<br> ";
                                   $t6.= "<br> ";
                                   $t7.= "<br> ";
-                                  $t8.= "<b>".$tcs_value."</b><br>";
+                                  $t8.= "<b>".$tcs_value."</b>&nbsp;<br>";
                                   }
 
 
@@ -2255,7 +2255,7 @@ class ewaybillController extends Controller
                                   $test_inv.= "<td style='border:1px solid black;' width='14.5%'><center><b>".$final_qty."Kgs</b></center></td>";
                                   $test_inv.= "<td style='border:1px solid black;' width='8%'></td>";
                                   $test_inv.= "<td style='border:1px solid black;' width='6%'></td>";
-                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_amount."</b></td>";
+                                  $test_inv.= "<td style='border:1px solid black;' align='right'><b>Rs ".$final_amount."</b>&nbsp;</td>";
                                   $test_inv.="</tr>";
                                   $test_inv.="<tr>";
                                   $test_inv.= "<td colspan='8' size=8>Amount Chargeable (in Words)".$space_t."".$space_t."&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E & O.E</td>";

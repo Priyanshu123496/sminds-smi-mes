@@ -90,7 +90,7 @@ function validatePaymentrs()
     }   
     else
     {
-      window.location.reload();
+      //window.location.reload();
       return true;
     }
 
