@@ -43,11 +43,11 @@ class invoiceController extends Controller
       $melting_batch_data = DB::table('melting')
                             ->where('id' , $casting_id )
                             ->get();
-                            
-      echo $melting_batch_data[0]->Batch_No;                       
+
+      echo $melting_batch_data[0]->Batch_No;
 
     }
-  //==============================================================================================  
+  //==============================================================================================
 
   public function invoice_wo_galai(Request $request)
   {
@@ -55,7 +55,7 @@ class invoiceController extends Controller
     session_start();
     //$f_paid =$_SESSION['fri_paid'];
     //$_SESSION['fri_paid'] = $f_paid ;
-   
+
     $woid                 = $_SESSION['chklistdel'];
     //$_SESSION['fri_paid'] = $f_paid;
     $inv                  = $_SESSION['invoice'];
@@ -81,7 +81,7 @@ class invoiceController extends Controller
     if ($request->isMethod('get'))
       {
         return view('invoice.invoice_wogalai' , compact('pending_mso' , 'woid' ,  'inv' , 'work_orders' , 'batch_array' ));
-        
+
       }
     else
       {
@@ -90,7 +90,7 @@ class invoiceController extends Controller
             {
                     // $woid ="post_w_id";
                     $woid ="w_id";
-                    $woid.= $i; 
+                    $woid.= $i;
 
                     $compoid="compo";
                     $compoid.= $i;
@@ -113,18 +113,18 @@ class invoiceController extends Controller
                                       ->update([
                                             'batch_no' => $casting_id
                                             ]);
-        
-                      } 
- 
- 
- 
+
+                      }
+
+
+
             } // foreach ends here
             //exit;
              echo"<script type='text/javascript'>
             location='/invoice/inv_generate_bun';
-              </script>"; 
+              </script>";
 
-      }    
+      }
 
   }
 
@@ -399,7 +399,7 @@ public function submit(Request $request)
                   	   }
 
                     }
-                   
+
                           /* if(empty($unlink_wo_id))
                           {
                             echo"<script type='text/javascript'>
@@ -418,7 +418,7 @@ public function submit(Request $request)
                               // echo"<script type='text/javascript'>
                               // alert('".$alert_msg."')
                               // location='/invoice';
-                              // </script>"; 
+                              // </script>";
 
                               //Anjali Omkar :09-05-2022:.If work order is not linked with melting then onclick of OK button on invoice generation page route to wo/galai page with selected work order on same page
 
@@ -510,8 +510,8 @@ public function bunupdate(Request $request,$id,$bno)
     $posted_gross_wt = (float)$request->gwt;
     $posted_net_wt   = (float)$request->nwt;
 
-    /* if($posted_gross_wt > ($posted_net_wt + 0.200)) */    
-    
+    /* if($posted_gross_wt > ($posted_net_wt + 0.200)) */
+
     if($posted_gross_wt > ($posted_net_wt + 0.200)) //Anjali Omkar :30-06-2023: posted values need to be typecasted for comparison
     {
       echo "<script>alert('Difference between gross weight and net weight is more than 200 gms')
@@ -614,7 +614,7 @@ public function bunupdate(Request $request,$id,$bno)
 
           $paymentdays_data = DB::table('sundry_debtors')
                               ->where('party_name',$fetch_party_name_data[0]->party_name )
-                              ->get();  
+                              ->get();
 
                              // print_r($uts); exit;
 
@@ -772,7 +772,7 @@ public function generate_invoice(Request $request)
           $woid      = $_SESSION['chklistbun'];
          // $NoOfPaymentDays = $_SESSION['NoOfPaymentDays'];
 
-          $session_paid_type = $_SESSION['fr_type_cmb']; 
+          $session_paid_type = $_SESSION['fr_type_cmb'];
 
           $fetch_transport_id = DB::table('transporter_details')
           ->where('name', $transport)
@@ -1058,7 +1058,7 @@ public function generate_invoice(Request $request)
                     //Anjali Omkar : SMI-138 : Changing code for paid type 'Paid_Inclusive'. dont add freight charges to final total amount : code starts here
                     //if($paid > 0 &&  $paid_type != 'Paid_Inclusive')
 
-                    if($paid > 0 &&  $session_paid_type != 'Paid_Inclusive')  //Anjali Omkar : 27-06-2023 : Compare paid type from generate bundle page control                
+                    if($paid > 0 &&  $session_paid_type != 'Paid_Inclusive')  //Anjali Omkar : 27-06-2023 : Compare paid type from generate bundle page control
                     {
                       $final = $final + $paid;
                     }
@@ -2051,10 +2051,10 @@ else {
                           /*  $request_xml.='<ALLINVENTORYENTRIES.LIST>
                            <BASICUSERDESCRIPTION.LIST TYPE="String">
                             <BASICUSERDESCRIPTION>'.$cvalue.' '.$size.'</BASICUSERDESCRIPTION> */
-                           
+
                             $request_xml.='<ALLINVENTORYENTRIES.LIST>
                             <BASICUSERDESCRIPTION.LIST TYPE="String">
-                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size3[$n].'</BASICUSERDESCRIPTION> 
+                            <BASICUSERDESCRIPTION>'.$cvalue.' '.$size3[$n].'</BASICUSERDESCRIPTION>
                                       </BASICUSERDESCRIPTION.LIST>
                                       <STOCKITEMNAME>'.$pro.'</STOCKITEMNAME>
                                       <BASICNUMPACKAGES>'.$f_bun[$m-1].'</BASICNUMPACKAGES>
@@ -2221,14 +2221,14 @@ else {
           {
             //var_dump($message);
             $message->to($data['to_email']);
-            $message->subject($data['subject']); 
+            $message->subject($data['subject']);
             //$message->from('crmteam.smi@gmail.com');
             $message->from('info@supermetalind.com');
             $message->attach($data['a_file']);
-          }); 
+          });
 
           $MailFailures = count(Mail::failures());
- 
+
           //insert data in invoice_det table
          DB::insert('insert into invoice_det ( inv_no,date,transport,
                                                 Frieght_paid,auto_no,
@@ -2265,11 +2265,11 @@ else {
           $transporter_data = DB::table('transporter_details')
                               ->where('name', $transport)
                               ->get();
-          
+
           $fetched_transporter_id = $transporter_data[0]->id;
           $fetched_transporter_name = $transporter_data[0]->name;
 
-          DB::insert('insert into transport_ledger (	transporter_id , transporter_name , 	paid_amount , sales_invoice_number) 
+          DB::insert('insert into transport_ledger (	transporter_id , transporter_name , 	paid_amount , sales_invoice_number)
             values(?,?,?,?)',[$fetched_transporter_id ,  $fetched_transporter_name , $paid ,  $latest_generated_invoice_id  ]);
 
 
@@ -2855,10 +2855,10 @@ else {
                                     $t2.= $table_data[$tkey]->packeges."<br><br>";
                                     $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;".$table_data[$tkey]->Composition." ".$sizestring."<br><b>";
                                     $t4.= "<center>".$pro_code."</center><br><br>";
-                                    $t5.= $sumqty." Kgs<br><br>";
-                                    $t6.= $table_data[$tkey]->rate."<br><br>";
+                                    $t5.= "<center>".$sumqty." Kgs</center><br><br>";
+                                    $t6.= "<center>".$table_data[$tkey]->rate."</center><br><br>";
                                     $t7.= "Kgs<br><br>";
-                                    $t8.= (new invoiceController)->moneyFormatIndia($temp_subtotal)."<br><br>";
+                                    $t8.= (new invoiceController)->moneyFormatIndia($temp_subtotal)."&nbsp;<br><br>";
                                     $tsrno++ ;
                                     $tt++;
                                   }
@@ -3029,7 +3029,7 @@ else {
                                     $t5.= "<br>&nbsp;";
                                     $t6.= "<br>&nbsp;";
                                     $t7.= "<br>&nbsp;";
-                                    $t8.= "_______________<br><font align='right'>".$final_d1."<br>";
+                                    $t8.= "_______________<br><font align='right'>".$final_d1."&nbsp;<br>";
                                     //$test_inv.= "</tr>";
                                     }
                                     else
@@ -3057,7 +3057,7 @@ else {
                                           $t5.= "";
                                           $t6.= "";
                                           $t7.= "";
-                                          $t8.= "<b>".$fr_paid."<b><br>";
+                                          $t8.= "<b>".$fr_paid."<b>&nbsp;<br>";
                                       }
                                     }
 
@@ -3078,10 +3078,22 @@ else {
                                     $t5.= "<br>";
                                     $t6.= "<br>";
                                     $t7.= "<br>";
-                                    $t8.= "<b>".$gst[$t]."</b><br>";
+                                    $t8.= "<b>".$gst[$t]."</b>&nbsp;<br>";
                                     //$test_inv.= "</tr>";
                                     }
                                     //$test_inv.= "<tr>";
+                                    $tcs_value = $inv_data[0]->tcs_on_sales;  
+                                    if($tcs_value !='' && $tcs_value > 0)
+                                      {
+                                      $t1.= "<br>";
+                                      $t2.= "<br>";
+                                      $t3.= "TCS";
+                                      $t4.= " ";
+                                      $t5.= "<br> ";
+                                      $t6.= "<br> ";
+                                      $t7.= "<br> ";
+                                      $t8.= "<b>".$tcs_value."</b><br>";
+                                      }
 
                                     $t1.= "</td>";
                                     $t2.= "</td>";
@@ -3382,9 +3394,9 @@ else {
            $format = 'y';
            $date   = date_create(date('Y-m-d'));
 
-           
-         //======================================NEWTC generation  starts here // SMI-199//31-08-2023:- Anjali Omkar-redesign TC=================================== 
-            
+
+         //======================================NEWTC generation  starts here // SMI-199//31-08-2023:- Anjali Omkar-redesign TC===================================
+
          $pdf_generate_flag = 1;
          $inv_data= DB::table('invoice_det')
                      ->where('inv_no','=',$value)
@@ -3478,7 +3490,7 @@ else {
 
                                                      $inv_Date     = $inv_data[0]->date; ;//date("d-m-Y");
                                                      $tc_date      = $inv_data[0]->date; ;//date("d-m-Y");
- 
+
                              //$annealing_id_data = DB::table('annealing')
                              $r_tc.="<div style='clear:both;width:100% ; page-break-after:always; '>";
                              $r_tc.= "<table width='100%' style='margin-top:0px' cellpadding='0' cellspacing='0' >";
@@ -3488,7 +3500,7 @@ else {
                              $r_tc.= "<tr><td colspan='3' ><b>M/s.:- ".$pname."</b></td></tr>";
                              $r_tc.= "<tr><td width='15%'>Tc No.</td><td>: SMI/".$value.$letters[$sr_no]."/".$current_fyear."</td><td style='text-align:right'>TC Date: ".date('d-m-Y' , strtotime($inv_Date))."</td></tr>";
                              $r_tc.= "<tr><td>Invoice No.</td><td>: SMI/".$value."/".$current_fyear."</td><td style='text-align:right'>Invoice Date: ".date('d-m-Y' , strtotime($tc_date))."</td></tr>";
- 
+
            $r_tc.= "<tr><td>Specification</td><td style='text-align:left'>: ".$casting_compo."</td><td style='text-align:right'>";
 
 
@@ -3753,13 +3765,13 @@ else {
              $sr_no++;
 
 
-         }//$distinct_melting_batch_data foreach ends here  
+         }//$distinct_melting_batch_data foreach ends here
 
 
 
          //====================================== NEWTC generation  ends here =============================================  // SMI-199//Anjali Omkar
 
-          
+
          //packing function start
 
          $pdf_generate_flag = 1;
@@ -3934,7 +3946,7 @@ else {
     $pack_hed1.= "<b>Invoice No.:<br> "."SMI/".$value."/".$current_fyear."</b>";
     $pack_hed1.= "</td>";
     $pack_hed1.= "<td >";
-   
+
     $pack_hed1.= "</td>";
     $pack_hed1.= "<td align='right'>";
     $pack_hed1.= "<b>&nbsp;&nbsp;Booking:".$booking."</b><br>";
@@ -4090,11 +4102,11 @@ else {
     $pack_hed1.= "</table>";
     ///$pack_hed1.= "<br>";
     //$final_pack = "";
-   
+
     $final_pack = $pack_hed1;
 //===========================================Packing List Tables end here===================================================================
 
-    
+
 
     $pdf_generate_flag = 1;
     $inv_data= DB::table('invoice_det')
@@ -4172,7 +4184,7 @@ else {
 
      //emailing part starts here
      $subject = "Invoice/Tc/Packing List of Invoice No "."SMI/".$value."/".$year;
-     //$headers = "From: crmteam.smi@gmail.com" . "\r\n"; 
+     //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
      $headers = "From: info@supermetalind.com" . "\r\n";
      $comment = "Dear Madam/Sir," . "<br>"."<br>"."
 
@@ -4271,14 +4283,14 @@ else {
    if($request->isMethod('get'))
     {
       return view('invoice.update_lrno', compact('Pending_lrno_inv_data', 'from' , 'to'));
-    }  
+    }
    else
    {
-     
+
     $main=$request->submit;
-     
+
       $inv_arr = $request->lr;
-      $ebn_arr = $request->ebn; 
+      $ebn_arr = $request->ebn;
 
     if($main == 'Display')
       {
@@ -4326,7 +4338,7 @@ else {
 
             //echo $Pending_lrno_inv_data ; exit;
            }
-          
+
 
            return view('invoice.update_lrno', compact('Pending_lrno_inv_data', 'from' , 'to'));
       }
@@ -4337,7 +4349,7 @@ else {
               DB::table('invoice_det')
               ->where('id',$key)
               ->update([
-                      'lr' => (float)$value                
+                      'lr' => (float)$value
                       ]);
             }
           foreach($ebn_arr as $nkey =>$nvalue )
@@ -4345,9 +4357,9 @@ else {
               DB::table('invoice_det')
               ->where('id',$nkey)
               ->update([
-                      'ebn' => $nvalue                
+                      'ebn' => $nvalue
                       ]);
-            }  
+            }
 
             $Pending_lrno_inv_data = DB::table('invoice_det')
             ->where('lr', '0')
@@ -4360,13 +4372,13 @@ else {
             echo '<script>alert("LR No(s) / EwayBill No(s) updated successfully");</script>';
             return view('invoice.update_lrno', compact('Pending_lrno_inv_data', 'from' , 'to'));
           //  return \App::make('redirect')->back();
-      }  
-      
+      }
 
 
 
-       
-   }        
+
+
+   }
  }
 
  //============================================================================================

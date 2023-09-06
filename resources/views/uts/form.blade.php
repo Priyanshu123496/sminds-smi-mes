@@ -168,15 +168,31 @@ function validatewiresize()
 	var entered_wire_size =  document.getElementById("f_size").value;
 	var work_order_size =  document.getElementById("WO_SIZE").value;
 
-	var diff = Math.abs(parseFloat(work_order_size) - parseFloat(entered_wire_size));
+	var diff = parseFloat(work_order_size) - parseFloat(entered_wire_size);
 
-	if(parseFloat(diff) > 0.02)
-	{
-		alert('Difference beween work order size and actual size is larger than 0.02mm.Please enter valid size');
-		document.getElementById("f_size").value='';
-        document.getElementById("f_size").focus();
-		return false;
-	}
+	if(work_order_size > 12)
+    {
+		if(parseFloat(diff) > 1)
+		{
+			alert('Difference beween work order size and actual size is larger than 0.02mm.Please enter valid size');
+			document.getElementById("f_size").value='';
+			document.getElementById("f_size").focus();
+			return false;
+		}
+    }
+    /* else
+    {
+      //MM";
+	  if(parseFloat(diff) > 0.025)
+		{
+			alert('Difference beween work order size and actual size is larger than 0.02mm.Please enter valid size');
+			document.getElementById("f_size").value='';
+			document.getElementById("f_size").focus();
+			return false;
+		}
+    } */
+
+	
 }	
 //====================================================================================
 function show_wosize(str)

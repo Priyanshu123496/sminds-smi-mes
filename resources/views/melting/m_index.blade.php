@@ -54,11 +54,77 @@
     <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
     <?php } ?> 
   </center>
-<?php
-//print_r($inv_Copper); 
- ?>
-  
   <hr/>
+  <div  class='table-responsive' style='width:98%;margin:1%;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
+  <table class='table-bordered table-condensed' style='width:100%;border:1px solid #ddd;line-height:12px' cellpadding='0' cellspacing='0' style='text-align:right;overflow:auto;padding:0px;margin:0px'>
+  <tr>
+      <th>ID</th>          
+      <th>Batch No.</th>
+
+      <th>Composition</th>
+      <th>Copper %</th>
+
+      <th>Brass Wt</th>
+      <th>Brass Compo</th>
+      
+      <th>Zinc Wt</th>
+      <th>Copper Wt</th>
+
+      <th>Cu P.Inv ID</th>
+      <th>Zinc P.Inv ID</th>
+      <th>Brass P.Inv ID</th>
+  </tr>
+
+
+  <?php
+  foreach($last_5entries_data as $lkey => $ldata )
+    {
+      $lmelting_batch_no  = $last_5entries_data[$lkey]->melting_batch_no;
+      $lmelting_compo     = $last_5entries_data[$lkey]->melting_compo;
+      $lcopper_percentage = $last_5entries_data[$lkey]->copper_percentage;
+      $lbrass_wt          = $last_5entries_data[$lkey]->brass_wt;
+
+      $lbrass_compo       = $last_5entries_data[$lkey]->brass_compo;
+      $lzinc_wt           = $last_5entries_data[$lkey]->zinc_wt;
+      $lcopper_wt         = $last_5entries_data[$lkey]->copper_wt;
+
+      $lcopper_purchase_inv_id = $last_5entries_data[$lkey]->copper_purchase_inv_id;
+      $lzinc_purchase_inv_id   = $last_5entries_data[$lkey]->zinc_purchase_inv_id;
+      $lbrass_purchase_inv_id  = $last_5entries_data[$lkey]->brass_purchase_inv_id;
+
+  ?>
+  <tr>
+      <td><?php echo $last_5entries_data[$lkey]->ID ;?></td>
+      <td><?php echo $lmelting_batch_no; ;?></td>
+
+      <td><?php echo $lmelting_compo; ;?></td>
+      <td><?php echo $lcopper_percentage ;?></td>
+
+      <td><?php echo $lbrass_wt ;?></td>
+      <td><?php echo $lbrass_compo ;?></td>
+
+      <td><?php echo $lzinc_wt ;?></td>
+      <td><?php echo $lcopper_wt ;?></td>
+
+      <td><?php echo $lcopper_purchase_inv_id ;?></td>
+      <td><?php echo $lzinc_purchase_inv_id  ;?></td>
+      <td><?php echo  $lbrass_purchase_inv_id  ;?></td>
+    
+
+  </tr>
+  
+
+  <?php
+
+    }
+  ?>
+</table>
+</div>
+
+
+  <?php 
+  
+  ?>
     <center>
   		<br><br>
 
@@ -236,7 +302,7 @@
 
         <br><br><br>
         <div class="flex-container">
-           <div><font style="text-align:left">भट्ठी न.(Furnace No.)</font></div>
+          <!--  <div><font style="text-align:left">भट्ठी न.(Furnace No.)</font></div> -->
            <div><font style="text-align:left">गलाइ न.(Galai No.)</font></div>
            <div><font style="text-align:left">गलाइ रेश्यो(Melting Compo)</font></div>
            <div><font style="text-align:left">मेले में तांबा की मात्रा (Melting Compo)</font></div>
@@ -245,7 +311,7 @@
         </div>
 
         <div class="flex-container">
-                <div><input class="form-control input-sm" type="number" name="crucible_no" value="<?php echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  readOnly required></div>
+               <!--  <div><input class="form-control input-sm" type="number" name="crucible_no" value="<?php //echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  readOnly required></div> -->
                 <div><input class="form-control input-sm" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" readOnly  required></div>
                 <!-- <div><select class="form-control input-sm" name="compo" id="compo"  required onchange="admSelectCheck(this);" readonly>
                       <option value="<?php //  echo $com;?>"><?php // echo $com;?></option>
@@ -342,6 +408,29 @@
 
             <div><input class="form-control input-sm qty2" type="number" step='any'name="txtz2" id="txtz2"  style ="background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></div>
             <div><input class="form-control input-sm qty1" type="number" step='any' name="txtc2" id="txtc2" value='0'  style =" background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></div>
+
+      </div>
+
+
+      <div class="endflex-container">
+              <div></div>
+              <div></div>
+              <div></div>
+              <div>जस्ता</div>
+              <div> तांबा</div>             
+      </div>
+
+
+      <div class="endflex-container">
+            <div>
+            <input type="radio" name="group1" id="radio_all"  value="Copper" onclick="check(this)" />
+            </div>
+
+            <div></div>
+            <div></div>
+
+            <div><input class="form-control input-sm qty2" type="number" step='any'name="ZnAll" id="ZnAll"  style ="background-color:Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></div>
+            <div><input class="form-control input-sm qty1" type="number" step='any' name="CuAll" id="CuAll" value='0'  style =" background-color: Black" value=0 onclick="weight(this)" onfocusout ="comtextfun()"></div>
 
       </div>
 
@@ -498,6 +587,16 @@ function check(radsel) {
     document.getElementById('txtz2').style.backgroundColor = "white";
     document.getElementById('txtzr').value = 0;
     document.getElementById('txtcr').value = 0; 
+
+    document.getElementById('CuAll').disabled = true;
+    document.getElementById("CuAll").readOnly = true;
+    document.getElementById('CuAll').style.backgroundColor = "black";
+    document.getElementById('CuAll').value = 0; 
+
+    document.getElementById('ZnAll').disabled = true;
+    document.getElementById("ZnAll").readOnly = true;
+    document.getElementById('ZnAll').style.backgroundColor = "black";
+    document.getElementById('ZnAll').value = 0;
     
     //04-05-2023 : Anjali Omkar : Make brass optional if second  radio button is selected
       document.getElementById("brass_pocmb").value = '-1';
@@ -528,6 +627,52 @@ function check(radsel) {
     document.getElementById('txtz2').style.backgroundColor = "black";
     document.getElementById('txtzr').value = 0;
     document.getElementById('txtcr').value = 0;
+
+    document.getElementById('CuAll').disabled = true;
+    document.getElementById("CuAll").readOnly = true;
+    document.getElementById('CuAll').style.backgroundColor = "black";
+    document.getElementById('CuAll').value = 0; 
+
+    document.getElementById('ZnAll').disabled = true;
+    document.getElementById("ZnAll").readOnly = true;
+    document.getElementById('ZnAll').style.backgroundColor = "black";
+    document.getElementById('ZnAll').value = 0;
+  }
+
+  else if( radsel.id == 'radio_all')
+  {
+    document.getElementById('txtc2').disabled = true;
+    document.getElementById('txtc2').value = 0;
+    document.getElementById('txtc2').style.backgroundColor = "black";
+    document.getElementById('txtz2').disabled = true;
+    document.getElementById('txtz2').value = 0;
+    document.getElementById('txtz2').style.backgroundColor = "black";
+    document.getElementById('txtzr').value = 0;
+    document.getElementById('txtcr').value = 0;
+
+    document.getElementById('txtcomp2').disabled = true;
+    document.getElementById('txtcomp2').value = 0;
+    document.getElementById('txtcomp2').style.backgroundColor = "black";
+    document.getElementById('txtb1').disabled = true;
+    document.getElementById('txtb1').value = 0;
+    document.getElementById('txtb1').style.backgroundColor = "black";
+    document.getElementById('txtc1').disabled = true;
+    document.getElementById('txtc1').value = 0;
+    document.getElementById('txtc1').style.backgroundColor = "black";
+    document.getElementById('txtz1').disabled = true;
+    document.getElementById('txtz1').value = 0;
+    document.getElementById('txtz1').style.backgroundColor = "black";
+
+    document.getElementById('CuAll').disabled = false;
+    document.getElementById("CuAll").readOnly = false;
+    document.getElementById('CuAll').style.backgroundColor = "white";
+    document.getElementById('CuAll').value = 0; 
+
+    document.getElementById('ZnAll').disabled = false;
+    document.getElementById("ZnAll").readOnly = false;
+    document.getElementById('ZnAll').style.backgroundColor = "white";
+    document.getElementById('ZnAll').value = 0;    
+
   }
 }
 
@@ -540,7 +685,7 @@ function comtextfun()
   //10-03-2020 Priyanshu : Expexted Zinc Readonly parameter
   var accepz = parseFloat(document.getElementById('txtzr').value);
   //10-03-2020 Priyanshu : Crucible No.
-  var crucible_no = document.getElementById("crucible_no").value;
+  //var crucible_no = document.getElementById("crucible_no").value;
   //10-03-2020 Priyanshu : Batch No.
   var batch = document.getElementById("galai_no").value;
   //10-03-2020 Priyanshu : Basic composition from the list
@@ -568,12 +713,12 @@ function comtextfun()
   //10-03-2020 Priyanshu : Copper scrap weight
   var cu_wt2 = parseFloat(document.getElementById("txtc2").value);
 
-  if(crucible_no == 0)
+  /* if(crucible_no == 0)
     {
       crucible_no = 0;
       alert("...क्रूसिबल नंबर दर्ज करें...");
       return;
-    }
+    } */
     if(batch == 0)
     {
       batch = 0;
@@ -784,14 +929,31 @@ function comtextfun()
 
 </script>
 <script>
+last_entry_arr = JSON.parse('<?php echo json_encode($last_entry_data); ?>'); 
+ 
+ var last_melting_batch_no   = last_entry_arr[0].melting_batch_no;
+ var last_melting_compo      = last_entry_arr[0].melting_compo;
+ var last_copper_percentage  = last_entry_arr[0].copper_percentage;
+ var last_brass_wt           = last_entry_arr[0].brass_wt;
+ var last_brass_compo        = last_entry_arr[0].brass_compo;
+ var last_zinc_wt            = last_entry_arr[0].zinc_wt;
+ var last_copper_wt          = last_entry_arr[0].copper_wt;
+
+ 
+
+ 
+ 
+ 
 function submit_check()
 {
+  
+
 // 10-03-2020 Priyanshu : Expected copper Readonly Parameter
   var accepc = parseFloat(document.getElementById('txtcr').value);
   //10-03-2020 Priyanshu : Expexted Zinc Readonly parameter
   var accepz = parseFloat(document.getElementById('txtzr').value);
   //10-03-2020 Priyanshu : Crucible No.
-  var crucible_no = document.getElementById("crucible_no").value;
+  //var crucible_no = document.getElementById("crucible_no").value;
   //10-03-2020 Priyanshu : Batch No.
   var batch = document.getElementById("galai_no").value;
   //10-03-2020 Priyanshu : Basic composition from the list
@@ -808,34 +970,90 @@ function submit_check()
   var zinc_wt2 = parseFloat(document.getElementById("txtz2").value);
   //10-03-2020 Priyanshu : Copper scrap weight
   var cu_wt2 = parseFloat(document.getElementById("txtc2").value);
+
+  var ZnAll  = parseFloat(document.getElementById("ZnAll").value);//
+  var CuAll  = parseFloat(document.getElementById("CuAll").value);
   return_value = true;
-  if (document.getElementById('radiocu').checked)
-  {
-    if(zinc_wt2 >= 1 && cu_wt2 == 0)
-    {
-      alert("enter copper weight");
-      return_value = false;
-    }
-    else if(cu_wt2 >=1 && zinc_wt2 == 0)
-    {
-      alert("enter zinc weight");
-      return_value = false;
-    }
-  }
-  else if(document.getElementById('radiobr').checked)
-  {
-    if(accepz >= 1 && zinc_wt == 0)
-    {
-      alert("enter zinc weight");
-      return_value = false;
-    }
-    if(accepc >=1 && cu_wt == 0)
-    {
-      alert("enter copper weight");
-      return_value = false;
-    }
-  }
-  return return_value;
+
+  
+  
+    if (document.getElementById('radiocu').checked)
+      {
+        if(zinc_wt2 >= 1 && cu_wt2 == 0)
+        {
+          alert("enter copper weight");
+          //return_value = false;
+          return false;
+        }
+        else if(cu_wt2 >=1 && zinc_wt2 == 0)
+        {
+          alert("enter zinc weight");
+          //return_value = false;
+          return false;
+        }
+      }
+      else if(document.getElementById('radiobr').checked)
+      {
+          if(accepz >= 1 && zinc_wt == 0)
+          {
+            alert("enter zinc weight");
+            //return_value = false;
+            return false;
+          }
+          if(accepc >=1 && cu_wt == 0)
+          {
+            alert("enter copper weight");
+            //return_value = false;
+            return false;
+          }
+      }
+      else if(document.getElementById('radio_all').checked) //05-09-2023 Anjali : optional entry of copper and zinc
+      {
+          var copper_val =  document.getElementById('CuAll').value;
+          var zinc_val   =  document.getElementById('ZnAll').value;  
+          
+          if((copper_val == '' || copper_val <=0 ) && (zinc_val == '' || zinc_val <=0) )
+            {
+              alert('enter copper or zinc');
+              return false;
+            }
+
+
+      }
+  //return return_value;
+
+
+      if(parseInt(last_melting_batch_no) == parseInt(batch)) //05-09-2023 Anjali :stop duplicate entry
+      {
+            if(document.getElementById('radiobr').checked)
+              {
+                  if(parseFloat(brscr_wt) == parseFloat(last_brass_wt)  &&  parseFloat(brcompo) == parseFloat(last_brass_compo)  &&  parseFloat(zinc_wt) == parseFloat(last_zinc_wt)  )
+                    {
+                      alert('This combination is already present in last entry ! ');
+                      return false;
+                    }
+
+              }
+            if(document.getElementById('radiocu').checked)
+              {
+                  if(parseFloat(zinc_wt2) == parseFloat(last_zinc_wt) &&  parseFloat(cu_wt2) == parseFloat(last_copper_wt))
+                    {
+                      alert('This combination is already present in last entry ! ');
+                      return false;
+                    }
+              }
+            if(document.getElementById('radio_all').checked)
+              {
+                  if(parseFloat(ZnAll) == parseFloat(last_zinc_wt) &&  parseFloat(CuAll) == parseFloat(last_copper_wt))
+                    {
+                      alert('This combination is already present in last entry ! ');
+                      return false;
+                    }
+              }  
+
+      }
+ 
+      
 }
 
 </script>
@@ -851,7 +1069,7 @@ function weight(x)
 															 {
 															 alert('Overloaded WT');
 															 }
-															 else if(parseFloat(data) == 600)
+															 else if(parseFloat(data) == 6000)
 															 {
 															 alert('Weighing machine is Off');
 															 }

@@ -1142,6 +1142,25 @@ class meltingController extends Controller
 
       $current_date = date('Y-m-d');
 
+      $qry_txt = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
+                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
+                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";  
+                  
+                $inv_Copper =  DB::select(DB::raw($qry_txt));   
+                
+                
+      $qry_txt2 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
+                            LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
+                            WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";  
+                            
+                $inv_Zinc =  DB::select(DB::raw($qry_txt2));
+
+      $qry_txt3 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
+                LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
+                WHERE inw_inv.inventory_status != 'over' AND item like '%brass%' "; 
+                
+                $inv_Brass =  DB::select(DB::raw($qry_txt3));
+
       if($request->isMethod('get'))
           {
             $fromdate = '';
@@ -1152,25 +1171,57 @@ class meltingController extends Controller
             $qry_txt.=" ORDER BY id DESC";
 
             $sv_qry =  DB::select(DB::raw($qry_txt));
-            return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry'));
+            return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry' ,'inv_Zinc' , 'inv_Brass' , 'inv_Copper'));
+
+
           }
       else
           {
-            $fromdate = $request->from;
-            $todate   = $request->to;
-            $qry_txt = "SELECT * FROM   melting_wt_data  WHERE 1";
+           
+            $main=$request->submit;
+            if($main == 'Display')
+              {
+                $fromdate = $request->from;
+                $todate   = $request->to;
+                $qry_txt = "SELECT * FROM   melting_wt_data  WHERE 1";
 
-            if($fromdate != '' && $todate != '')
-            {
-            $qry_txt.=  " AND date(`time_m`) BETWEEN '".$fromdate."' AND '".$todate."' ";
+                if($fromdate != '' && $todate != '')
+                {
+                $qry_txt.=  " AND date(`time_m`) BETWEEN '".$fromdate."' AND '".$todate."' ";
+                }
+
+                $qry_txt.= " ORDER BY id DESC";
+
+                $sv_qry =  DB::select(DB::raw($qry_txt));
+
+                return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry' ,'inv_Zinc' , 'inv_Brass' , 'inv_Copper'));
+              }
+            else
+              {
+               // dd(request()->all());
+                $melting_wt_data_arr = $request->savebutton;
+
+                $melting_wt_data_ID     = $melting_wt_data_arr[0];
+                $brass_wt               = $request->brass_wt[$melting_wt_data_ID];
+                $brass_compo            = $request->brass_compo[$melting_wt_data_ID];
+                $zinc_wt                = $request->zinc_wt[$melting_wt_data_ID];
+                $copper_wt              = $request->copper_wt[$melting_wt_data_ID];
+                $brass_purchase_inv_id  = $request->brass_pocmb[$melting_wt_data_ID];
+                $copper_purchase_inv_id = $request->Cu_pocmb[$melting_wt_data_ID];
+                $zinc_purchase_inv_id   = $request->Zn_pocmb[$melting_wt_data_ID];
+
+                 DB::table('melting_wt_data')
+                ->where('id', $melting_wt_data_ID)
+                ->update(['brass_wt' => $brass_wt , 'brass_compo' => $brass_compo , 
+                'zinc_wt'=> $zinc_wt , 'copper_wt' => $copper_wt , 'copper_purchase_inv_id' => $copper_purchase_inv_id ,
+                 'brass_purchase_inv_id' => $brass_purchase_inv_id , 'zinc_purchase_inv_id' => $zinc_purchase_inv_id]); 
+                 
+                 echo '<script>alert("Record updated successfully!");</script>';
+
+                echo "<script>window.location.replace('/melting/melting_m_index_list')</script>";
+
+              }  
             }
-
-            $qry_txt.= " ORDER BY id DESC";
-
-            $sv_qry =  DB::select(DB::raw($qry_txt));
-
-            return view('melting.m_index_list',compact('melting_wt_data' , 'pending_mso','fromdate', 'todate' ,'sv_qry'));
-          }
 
     }
     //===============================================================================================
@@ -1200,43 +1251,7 @@ class meltingController extends Controller
                                         ->orderBy('id','desc')
                                         ->take(1)
                                         ->get();
-
-                //04-5-2023 : Commented By Anjali Omkar   : Linking Inward Invoice with Melting
-
-                //print_r(count($max_melting_wt_data));   exit;                     
-
-                /* $purchase_orders_Copper =  DB::table('purchase_orders')
-                ->where('inventory_status', '!=' ,'over')
-                ->where('item','like', '%Copper%')
-                ->get();
-
-                $purchase_orders_Copper_meltingStarted = DB::table('purchase_orders')
-                                ->where('inventory_status', 'melting_started')
-                                ->where('item','like', '%Copper%')
-                                ->get();
-
-                $purchase_orders_Zinc   =  DB::table('purchase_orders')
-                                ->where('inventory_status', '!=' ,'over')
-                                ->where('item','like', '%Zinc%')
-                                ->orwhere('item','like', '%Tin%')
-                                ->get();     
-                                
-                $purchase_orders_Zinc_meltingStarted = DB::table('purchase_orders')
-                                ->where('inventory_status', 'melting_started')
-                                ->where('item','like', '%Zinc%')
-                                ->get();          
-                                
-                $purchase_orders_brass   =  DB::table('purchase_orders')
-                                ->where('inventory_status', '!=' ,'over')
-                                ->where('item','like', '%brass%')
-                                ->orwhere('item','like', '%brass%')
-                                ->get();     
-                                
-                $purchase_orders_brass_meltingStarted = DB::table('purchase_orders')
-                                ->where('inventory_status', 'melting_started')
-                                ->where('item','like', '%brass%')
-                                ->get();         */            
-                //print_r($melting);
+              
 
                 $qry_txt = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
                   LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
@@ -1256,13 +1271,24 @@ class meltingController extends Controller
                 WHERE inw_inv.inventory_status != 'over' AND item like '%brass%' "; 
                 
                 $inv_Brass =  DB::select(DB::raw($qry_txt3));
+
+                $last_5entries_data = DB::table('melting_wt_data')
+                                      ->orderby('ID', 'desc')
+                                      ->take(5)
+                                      ->get();
+                $last_entry_data = DB::table('melting_wt_data')
+                                      ->orderby('ID', 'desc')
+                                      ->take(1)
+                                      ->get();                      
+
+
                 
-    $inv_Zinc =  DB::select(DB::raw($qry_txt2));
+         $inv_Zinc =  DB::select(DB::raw($qry_txt2));
 
         if($request->isMethod('get'))
         {
              //return view('melting.m_index',compact('melting','max_melting_wt_data' , 'purchase_orders_brass', 'purchase_orders_brass_meltingStarted','purchase_orders_Zinc', 'purchase_orders_Zinc_meltingStarted','purchase_orders_Copper', 'purchase_orders_Copper_meltingStarted' , 'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
-             return view('melting.m_index',compact('inv_Copper' , 'inv_Zinc' , 'inv_Brass' , 'melting','max_melting_wt_data' ,  'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
+             return view('melting.m_index',compact('last_entry_data' ,'last_5entries_data' ,'inv_Copper' , 'inv_Zinc' , 'inv_Brass' , 'melting','max_melting_wt_data' ,  'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
         }
         else {
 
@@ -1298,6 +1324,9 @@ class meltingController extends Controller
             // 13-03-2020 Nagashree Priyanshu : copper according to zinc
             $copper_ind_wt=$request->txtc2;
 
+            $zinc_thrdctrl_wt   = $request->ZnAll;
+            $copper_thrdctrl_wt = $request->CuAll;
+
             if ($brass_qty != 0)
             {// 13-03-2020 Nagashree Priyanshu: Brass scrap is taken
               $zinc_wt = $zinc_for_brass;
@@ -1307,9 +1336,43 @@ class meltingController extends Controller
               // 13-03-2020 Nagashree Priyanshu : Copper & zinc Taken
               $brass_qty = 0;
               $added_composition = 0;
-              $zinc_wt = $zinc_ind_wt;
-              $copper_wt = $copper_ind_wt;
+
+              if($zinc_ind_wt != '' && $zinc_ind_wt > 0)
+                {
+                  $zinc_wt   = $zinc_ind_wt;
+                  $copper_wt = $copper_ind_wt;
+                }
+              else //05-09-2023 Anjali : optional entry of copper and zinc
+                {
+                    if($zinc_thrdctrl_wt !='' || $copper_thrdctrl_wt !='')
+                      {
+                        if($zinc_thrdctrl_wt =='' || $zinc_thrdctrl_wt<= 0)
+                          {
+                            $zinc_wt   = 0;
+                          }
+                        else
+                          {
+                            $zinc_wt   = $zinc_thrdctrl_wt;
+                          }  
+
+                        if($copper_thrdctrl_wt =='' || $copper_thrdctrl_wt <= 0)
+                          {
+                            $copper_wt = 0;
+                          } 
+                        else
+                          {
+                            $copper_wt = $copper_thrdctrl_wt;
+                          }   
+                      }
+                    
+                }  
+              
+
+
             }
+
+            //echo $zinc_wt;
+            //echo $copper_wt; exit;
             // 13-03-2020 Nagashree Priyanshu : Final Total in kgs
             $total_wt_final = $prev_qty + $brass_qty + $zinc_wt + $copper_wt ;
 
@@ -1329,7 +1392,7 @@ class meltingController extends Controller
             {
               $posted_zinc_poid = 0;
             }
-
+            $crucible_no = 1;
           // 13-03-2020 Nagashree Priyanshu : Inserting to DB
             DB::insert('insert into melting_wt_data (crucible_no,melting_batch_no,
                                                     melting_compo,brass_wt,brass_compo,
@@ -2084,7 +2147,7 @@ class meltingController extends Controller
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
                                                                             
-
+                 
                  exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
 					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
 								 exec("C:\Python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
