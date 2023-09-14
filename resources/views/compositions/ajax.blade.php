@@ -33,9 +33,6 @@
         </div>
     </div>
     
-    <div id="content">
-        @include('compositions.index')
-    </div>
 
     <div class="modal fade" id="modalDelete" tabindex="-1" role="dialog" data-backdrop="static">
         <div class="modal-dialog" role="document">
@@ -60,6 +57,11 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    
+    <div id="content">
+        @include('compositions.index')
     </div>
     
     <div class="loading">

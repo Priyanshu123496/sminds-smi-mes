@@ -58,7 +58,7 @@
   <div  class='table-responsive' style='width:98%;margin:1%;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
   <table class='table-bordered table-condensed' style='width:100%;border:1px solid #ddd;line-height:12px' cellpadding='0' cellspacing='0' style='text-align:right;overflow:auto;padding:0px;margin:0px'>
   <tr>
-      <th>ID</th>          
+     <!--  <th>ID</th>           -->
       <th>Batch No.</th>
 
       <th>Composition</th>
@@ -70,9 +70,11 @@
       <th>Zinc Wt</th>
       <th>Copper Wt</th>
 
-      <th>Cu P.Inv ID</th>
+      <th>Total Weight</th>
+
+    <!--   <th>Cu P.Inv ID</th>
       <th>Zinc P.Inv ID</th>
-      <th>Brass P.Inv ID</th>
+      <th>Brass P.Inv ID</th> -->
   </tr>
 
 
@@ -94,7 +96,7 @@
 
   ?>
   <tr>
-      <td><?php echo $last_5entries_data[$lkey]->ID ;?></td>
+     <!--  <td><?php //echo $last_5entries_data[$lkey]->ID ;?></td> -->
       <td><?php echo $lmelting_batch_no; ;?></td>
 
       <td><?php echo $lmelting_compo; ;?></td>
@@ -105,10 +107,11 @@
 
       <td><?php echo $lzinc_wt ;?></td>
       <td><?php echo $lcopper_wt ;?></td>
-
-      <td><?php echo $lcopper_purchase_inv_id ;?></td>
-      <td><?php echo $lzinc_purchase_inv_id  ;?></td>
-      <td><?php echo  $lbrass_purchase_inv_id  ;?></td>
+      <td><?php $total_weight =  $lbrass_wt + $lzinc_wt + $lcopper_wt ; echo $total_weight;?></td>
+<!-- 
+      <td><?php //echo $lcopper_purchase_inv_id ;?></td>
+      <td><?php //echo $lzinc_purchase_inv_id  ;?></td>
+      <td><?php //echo  $lbrass_purchase_inv_id  ;?></td> -->
     
 
   </tr>
@@ -328,9 +331,10 @@
                 </div>   -->
 
                 <div>
-                  <input type="text" readOnly  class="form-control input-sm"  name="melting_compo" id="melting_compo" value="<?php echo $com;?>" />
+                  <input type="text" readOnly  class="form-control input-sm"  name="melting_compo" id="melting_compo" value="<?php echo $com;?>" /> 
                 </div> 
-                <div><select class="form-control input-sm" name="compo" id="compo"  required > <!-- onchange="admSelectCheck(this);" -->
+                <!--14-09-2023 : Anjali Omkar : added onchange function to refresh weight suggestions -->
+                <div><select class="form-control input-sm" name="compo" id="compo"  required onchange ="comtextfun()" > <!-- onchange="admSelectCheck(this);" -->
                      </select>
                 </div>  
                 <div>
@@ -678,7 +682,7 @@ function check(radsel) {
 
 function comtextfun()
 {
-
+  //alert('in');
   //var sum = 0;
   // 10-03-2020 Priyanshu : Expected copper Readonly Parameter
   var accepc = parseFloat(document.getElementById('txtcr').value);
@@ -760,14 +764,16 @@ function comtextfun()
     {
       // 02-05-2021 Priyanshu : settin brcompo to brass actual composition
 
-        if(brcompo == 61 || brcompo == 60)
+
+       //14-09-2023 : Code commmented by Anjali Omkar : smi-203:Remove hardcoded values 
+       /*  if(brcompo == 61 || brcompo == 60)
         {
           brcompo = 61.5;
         }
         else if (brcompo == 63)
         {
           brcompo = 63;
-        }
+        } */
         var cu_in_br = brscr_wt*brcompo/100;
         var zn_in_br = brscr_wt - cu_in_br;
         // 10-03-2020 Priyanshu : if entering the loop first time
