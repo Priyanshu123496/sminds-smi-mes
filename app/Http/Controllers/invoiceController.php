@@ -633,7 +633,7 @@ public function bunupdate(Request $request,$id,$bno)
                         $f_paid = $request->fri_paid;
                         $net_wt = $request->netwt;
                         //$NoOfPaymentDays = $request->NoOfPaymentDays;
-                        $_SESSION['chklistbun'] = $sdel;
+                        $_SESSION['chklistbun'] = $sdel; //selected checkboxes on inv_gen_bun page
                         $_SESSION['wo'] = $woid;
                         $_SESSION['fri_paid'] = $f_paid;
                         $_SESSION['date'] = $date;
@@ -769,7 +769,7 @@ public function generate_invoice(Request $request)
           $veh_no    = $_SESSION['veh_no'];
           $inv       = $_SESSION['invoice'];
           $paid      = $_SESSION['fri_paid'];
-          $woid      = $_SESSION['chklistbun'];
+          $woid      = $_SESSION['chklistbun']; //selected checkboxes on inv_gen_bun page
          // $NoOfPaymentDays = $_SESSION['NoOfPaymentDays'];
 
           $session_paid_type = $_SESSION['fr_type_cmb'];
@@ -778,7 +778,7 @@ public function generate_invoice(Request $request)
           ->where('name', $transport)
           ->get();
 
-          //print_r($woid);
+          //print_r($woid); exit;
           $work_order = DB::table('work_orders')
                   ->where('invoice_status', '!=' ,'yes')
                   ->where('net_weight', '=' ,'yes')
@@ -797,15 +797,22 @@ public function generate_invoice(Request $request)
             		$myText = (string)$value;
             		$pieces[] = explode("&", $myText);
             	}
-                  //  print_r($pieces);
+              //print_r($woid);
+           
+
+             
+              
                 error_reporting(0);
 
                       $i=0;
                       $j=0;
+                      //print_r($pieces);echo '<br>'; 
                     foreach($pieces AS $key => $value)//getting unique work order
                     {
+                     
                       foreach($value AS $vkey => $vvalue)
                       {
+                       
                         if($vkey == 0)
                         {
                           $test[$i] = $vvalue;
@@ -819,6 +826,12 @@ public function generate_invoice(Request $request)
                       }
                       //echo "end<br>";
                     }
+
+                    // print_r($test);echo '<br>'; 
+                    // print_r($test1);echo '<br>'; 
+                   // exit;
+
+                    
 
                     $wo_uniq = array_unique($test1);
                     $wo_uniq1 = array_unique($test1);
@@ -1259,6 +1272,47 @@ public function generate_invoice(Request $request)
                     	$break = 0;
 ?>
 <?php
+$bun_data_ids_array = array();
+
+foreach ($woid as $wvalue)
+ {  
+   $wo_bundle_array = explode("&", $wvalue);
+   $fetched_wo      = $wo_bundle_array[1]; 
+   $fetched_bundle  = $wo_bundle_array[0];
+
+  $fetched_bun_data_ids_qry =  DB::select(DB::raw("SELECT id FROM bun_data WHERE wo_id =".$fetched_wo." AND bundle_no =".$fetched_bundle.""));
+  array_push($bun_data_ids_array, $fetched_bun_data_ids_qry[0]->id );
+ }
+
+//print_r($bun_data_ids_array);exit;
+//28-09-2023 : Anjali Omkar : SMI-204 : Change query for Confirmation screen
+//new bundle query 
+$bundle_raw_qry_txt = "SELECT sales_orders.id , work_orders.Composition , sales_orders.size , sum(bun_data.net_wt) as qty , sales_orders.rate ,
+                                  count(bun_data.id) as packeges , sum(bun_data.net_wt) * rate as subtotal
+                                  FROM `bun_data`
+                                  Left JOIN work_orders on bun_data.wo_id = work_orders.id
+                                  left join sales_orders on work_orders.so_id = sales_orders.id
+                                  WHERE bun_data.id IN ( ";
+ $bcounter = 1 ;                             
+ foreach($bun_data_ids_array as $bvalue)
+ {
+  $bundle_raw_qry_txt.= $bvalue;
+  if($bcounter != count($bun_data_ids_array))
+  {
+    $bundle_raw_qry_txt.= " , ";
+  }
+  $bcounter++;
+ }                                 
+
+ $bundle_raw_qry_txt.=" ) GROUP by sales_orders.id";
+
+ $bundle_raw_qry_data = DB::select(DB::raw($bundle_raw_qry_txt));
+
+ //print_r($bundle_raw_qry_data);
+
+//exit;
+
+//new bundle query ends here
 //formatting of data display for  bundles , qty, rate, amt and gst values
 $tt=0;
 $test_inv ="<table  width='99%' style='font-size: 12pt; border:1px solid black;border-collapse:collapse;'>";
@@ -1269,8 +1323,84 @@ $t3 = "<td  style='border:1px solid black;width:30%' valign='top'><b>";
 $t4 = "<td  style='border:1px solid black;width:10%' valign='top'><b>";
 $t5 = "<td  style='border:1px solid black;width:10%' valign='top' align='right'><b>";
 $t6 = "<td valign='top' style='border:1px solid black;width:10%'align='right' valign='top'><b>";
- $m=0;
-foreach($compo_uni AS $ckey => $cvalue)
+ $m=1;
+ $pro = 'PRO';
+ foreach($bundle_raw_qry_data as $bkey=>$bvalue )
+  {
+    //pro starts here
+          //setting the product code and hsn number for inv
+          $cvalue =  $bundle_raw_qry_data[$bkey]->Composition;
+        if (strpos($cvalue, 'CuZn') !== false)  // if shape is shape then it is strip else its wire
+        {
+          if (strpos($bundle_raw_qry_data[$bkey]->size, 'X') !== false)
+            {
+              $cvalue = "Brass strip";
+              $pro = "Brass strip";
+              $pro_code= "740921";
+            }
+            else
+            {
+              $cvalue = "Brass Wire";
+              $pro = "Brass Wire";
+              $pro_code= "740821";
+            }
+
+        }
+        elseif (strpos($cvalue, 'CuSn') !== false)
+        {
+          if (strpos($bundle_raw_qry_data[$bkey]->size, 'X') !== false)
+          {
+            $cvalue = "Tin strip";
+            $pro    = "Tin strip";
+          }
+          else
+          {
+            $cvalue = "Tin Wire";
+            $pro    = "Tin Wire";
+          }
+
+          $pro_code= "740829";
+        }
+        elseif (strpos($cvalue, 'Cop') !== false)
+        {
+
+          if (strpos($bundle_raw_qry_data[$bkey]->size, 'X') !== false)
+          {
+            $cvalue = "Copper strip";
+            $pro    = "Copper strip";
+          }
+          else
+          {
+            $cvalue = "Copper Wire";
+            $pro    = "Copper Wire";
+          }
+
+          //$pro = "Copper Wire";
+          $pro_code= "740819";
+        }
+
+        if($bundle_raw_qry_data[$bkey]->size > 12)
+        {
+          $bundle_raw_qry_data[$bkey]->size.= " TH";
+        }
+
+        else
+        {
+          $bundle_raw_qry_data[$bkey]->size.= " MM";
+        }
+    //pro ends here
+  $t1.= $m."<br><br>";
+ $t2.= $bundle_raw_qry_data[$bkey]->packeges."<br><br>";
+ $t3.= $pro."</b><br>&nbsp;&nbsp;&nbsp;<b>".$bundle_raw_qry_data[$bkey]->Composition." ".$bundle_raw_qry_data[$bkey]->size."&nbsp;</b> <br><b>"; // TO BE CHANGED
+ $t4.= $bundle_raw_qry_data[$bkey]->qty." Kgs<br><br>";
+ $t5.= $bundle_raw_qry_data[$bkey]->rate."<br><br>";
+ $t6.= $bundle_raw_qry_data[$bkey]->subtotal."<br><br>";
+ $tt++;
+ $m++;
+}
+//28-09-2023 : Anjali Omkar : Commented old code to display confirmation screen table
+
+/* foreach($compo_uni AS $ckey => $cvalue)
 {
   unset($wo_fid);
   foreach($wo_compo AS $wwkey => $wwvalue)
@@ -1421,7 +1551,7 @@ foreach($compo_uni AS $ckey => $cvalue)
       }
     }
 
-}
+} */
 if($tt > 1)
 {
   $t1.= "</center>";
@@ -1622,11 +1752,13 @@ else {
   $year = (date('y')-1)."-".date('y');
   $year_wo_hyphen = (date('y')-1).date('y');
 }
-        if ($request->isMethod('get'))
+
+if ($request->isMethod('get'))
         {
             return view('invoice.invoice_detail',compact('paid_type','date','transport','veh_no','inv','year','paid','test_inv','ponum','podate','booking','pname','access_pages','sub_type','pending_mso'));//display invoice detail in form
         }
-        else
+        //======================================================get method code ends here=============================================
+else
         {
           if(strtoupper($sun_data[0]->country) == 'INDIA')
           {
