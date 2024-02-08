@@ -128,16 +128,41 @@
 
 </div>
 
+<?php 
+print_r($AllMachines);
+ $i=1;
+?>
 
-
-<div id="DivIdToPrint" class="details" style="display:none">
+<div id="DivIdToPrint" class="details" style='display:none' >
         <div style='width:100%;text-align:center;font-size:14px'>Draw Planning</div>
         <div style='width:100%;text-align:right;font-size:14px'> Date: <?php echo date('d-m-Y');?> </div>
         <br>
-
-        <div style='width:48%;float:left'>
-               <?php if(count($WOsForMachine1) > 0 ) {  ?>
-               <center>Machine 1</center>
+                           
+        <?php 
+         
+          foreach($AllMachines AS $akey => $avalue)
+          {        
+          ?>
+         
+        
+          <?php  
+          if(fmod($i, 2) == 0)
+          {
+            ?>
+            <div style='width:45%;float:right;vertical-align:top'>
+            <?php
+          }
+          else
+          {
+            ?>
+             <div style='width:100%;clear:both;'>
+             <div style='width:45%;float:left;vertical-align:top'>
+            <?php
+          }
+          ?>
+       
+              
+               <center><?php echo $AllMachines[$akey]->Machine_no ; ?></center>
                <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
                        <thead>
                          <tr>
@@ -150,229 +175,40 @@
                        </thead>
                        <tbody>
                          <?php
-                         foreach($WOsForMachine1 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine1[$key]->wo_no % 1000;
+                          foreach($WOsForAllMachines as $wkey=>$wvalue) {
+                            if($AllMachines[$akey]->Machine_no == $WOsForAllMachines[$wkey]->Machine_no)
+                            {
+                            $round_wo = $WOsForAllMachines[$wkey]->wo_no % 1000;
 
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine1[$key]->Composition."</td>";
+                            echo '<tr>';
+                            echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
+                            echo "<td style='text-align:left;vertical-align:top'>".$WOsForAllMachines[$wkey]->Composition."</td>";
 
-                         echo '<td>'.$WOsForMachine1[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine1[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine1[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
+                            echo '<td>'.$WOsForAllMachines[$wkey]->Inlet_wire_size.'</td>';
+                            echo '<td>'.$WOsForAllMachines[$wkey]->Die_size.'</td>';
+                            echo '<td>'.$WOsForAllMachines[$wkey]->WT.'</td>';
+                            echo '</tr>';
+                            }
+                          }
                           ?>
                        </tbody>
               </table>
-              <?php } ?>
-              <br>
-
-              <?php if(count($WOsForMachine2) > 0 ) {  ?>
-              <center>Machine 2</center>
-              <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
-                       <thead>
-                         <tr>
-                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
-                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
-                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
-                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
-                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
-                          </tr>
-                       </thead>
-                       <tbody>
-                         <?php
-                         foreach($WOsForMachine2 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine2[$key]->wo_no % 1000;
-
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine2[$key]->Composition."</td>";
-
-                         echo '<td>'.$WOsForMachine2[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine2[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine2[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
-                          ?>
-                       </tbody>
-              </table>
-              <?php } ?>
-              <br>
-
-              <?php if(count($WOsForMachine3) > 0 ) {  ?>
-              <center>Machine 3</center>
-              <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
-                       <thead>
-                         <tr>
-                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
-                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
-                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
-                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
-                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
-                          </tr>
-                       </thead>
-                       <tbody>
-                         <?php
-                         foreach($WOsForMachine3 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine3[$key]->wo_no % 1000;
-
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine3[$key]->Composition."</td>";
-
-                         echo '<td>'.$WOsForMachine3[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine3[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine3[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
-                          ?>
-                       </tbody>
-              </table>
-              <?php } ?>
-              <br>
-
-              <?php if(count($WOsForMachine4) > 0 ) {  ?>
-              <center>Machine 4</center>
-              <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
-                       <thead>
-                         <tr>
-                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
-                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
-                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
-                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
-                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
-                          </tr>
-                       </thead>
-                       <tbody>
-                         <?php
-                         foreach($WOsForMachine4 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine4[$key]->wo_no % 1000;
-
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine4[$key]->Composition."</td>";
-
-                         echo '<td>'.$WOsForMachine4[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine4[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine4[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
-                          ?>
-                       </tbody>
-              </table>
-              <?php } ?>
-              <br>
-
-        </div>
-
-        <div style='width:48%;float:right'>
-
-             <?php if(count($WOsForMachine5) > 0 ) {  ?>
-             <center>Machine 5</center>
-             <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
-                       <thead>
-                         <tr>
-                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
-                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
-                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
-                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
-                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
-                          </tr>
-                       </thead>
-                       <tbody>
-                         <?php
-                         foreach($WOsForMachine5 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine5[$key]->wo_no % 1000;
-
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine5[$key]->Composition."</td>";
-
-                         echo '<td>'.$WOsForMachine5[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine5[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine5[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
-                          ?>
-                       </tbody>
-              </table>
-              <br>
-              <?php } ?>
-              <br>
-
-              <?php if(count($WOsForMachine6) > 0 ) {  ?>
-              <center>Machine 6</center>
-              <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
-                       <thead>
-                         <tr>
-                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
-                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
-                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
-                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
-                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
-                          </tr>
-                       </thead>
-                       <tbody>
-                         <?php
-                         foreach($WOsForMachine6 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine6[$key]->wo_no % 1000;
-
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine6[$key]->Composition."</td>";
-
-                         echo '<td>'.$WOsForMachine6[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine6[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine6[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
-                          ?>
-                       </tbody>
-              </table>
-              <br>
-              <?php } ?>
-
-
-              <?php if(count($WOsForMachine7) > 0 ) {  ?>
-              <center>Machine 7</center>
-              <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
-                       <thead>
-                         <tr>
-                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
-                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
-                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
-                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
-                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
-                          </tr>
-                       </thead>
-                       <tbody>
-                         <?php
-                         foreach($WOsForMachine7 AS $key => $value)
-                         {
-                         $round_wo = $WOsForMachine7[$key]->wo_no % 1000;
-
-                         echo '<tr>';
-                         echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
-                         echo "<td style='text-align:left;vertical-align:top'>".$WOsForMachine7[$key]->Composition."</td>";
-
-                         echo '<td>'.$WOsForMachine7[$key]->Inlet_wire_size.'</td>';
-                         echo '<td>'.$WOsForMachine7[$key]->Die_size.'</td>';
-                         echo '<td>'.$WOsForMachine5[$key]->WT.'</td>';
-                         echo '</tr>';
-                         }
-                          ?>
-                       </tbody>
-              </table>
-              <?php } ?>
-
-        </div>
+              
+             
+          </div>      
+          <?php
+          if($i % 2 == 0)
+          {
+             ?>
+              </div>
+             <?php
+          }            
+            $i++;
+        
+        
+       }
+      
+        ?>
 
 </div>
 

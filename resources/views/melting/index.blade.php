@@ -266,7 +266,17 @@ if ($DisplayStartbutton == 1){
 				</td>
 
   			</tr>
+         <?php
+          if($coiler_no1 == '' || $coiler_no1 <=0){ $coiler_no1 = 1;}
+          if($coiler_no2 == '' || $coiler_no2 <=0){ $coiler_no2 = 2;}
+          if($coiler_no3 == '' || $coiler_no3 <=0){ $coiler_no3 = 3;}
+          if($coiler_no4 == '' || $coiler_no4 <=0){ $coiler_no4 = 4;}
+          if($coiler_no5 == '' || $coiler_no5 <=0){ $coiler_no5 = 5;}
+          if($coiler_no6 == '' || $coiler_no6 <=0){ $coiler_no6 = 6;}
+          if($coiler_no7 == '' || $coiler_no7 <=0){ $coiler_no7 = 7;}
+          if($coiler_no8 == '' || $coiler_no8 <=0){ $coiler_no8 = 8;}
 
+         ?>
 			<tr>
   				<td>कॉयलर नं.<br>(Coiler No.)</td>
   				<td>

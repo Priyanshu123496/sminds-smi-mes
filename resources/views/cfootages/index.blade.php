@@ -79,7 +79,7 @@
 <div class="form-group" style='text-align:left'>
         <label class="control-label col-sm-3"></label>
         <div class="col-sm-9" style='text-align:left'>
-           <input type='submit'  name='submit' id='submit' value='Save' class='btn btn-primary'  style='display:inline' onclick="return validatefile();" >
+           <input type='submit'  name='submit' id='submit' value='Save' class='btn btn-primary'  style='display:inline' >
            <input type='button'  name='clear' id='clear' value='Clear' class='btn btn-primary' onclick='resetform();' style='display:inline' >
         </div>  
 </div>
@@ -103,7 +103,7 @@ function validatefile()
   const fileInput = document.getElementById('file');
     const selectedFile = fileInput.files[0];
     const fileType = selectedFile.type;
-    const validVideoTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm' , 'image/png' , 'image/PNG' , 'image/jpg', 'image/JPG', 'image/jpeg', 'image/JPEG'];
+    const validVideoTypes = ['video/mpg' , 'video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/webm' , 'image/png' , 'image/PNG' , 'image/jpg', 'image/JPG', 'image/jpeg', 'image/JPEG'];
 
     if (!validVideoTypes.includes(fileType)) {
       alert('Please select a valid video file.');

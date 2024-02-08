@@ -192,8 +192,8 @@ function validatewiresize()
 		}
     } */
 
-	
-}	
+
+}
 //====================================================================================
 function show_wosize(str)
 {
@@ -253,7 +253,7 @@ function get_uts()
 
 			//alert(data);
 
-			
+
 
 				if(data ==6 || data ==7)
 				{
