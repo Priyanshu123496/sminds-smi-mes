@@ -75,7 +75,7 @@ class RegisterController extends Controller
                           ->orderBy('id')
                           ->get();
       if ($request->isMethod('get'))
-          return view('Users.form',compact('user_data','sundry_debtor_data'));
+          return view('users.form',compact('user_data','sundry_debtor_data'));
       else
       {
 

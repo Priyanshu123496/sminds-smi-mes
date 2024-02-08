@@ -20,6 +20,7 @@ th{
 
 <?php // print_r($sv_qry) ;
 //echo $qry_txt;
+error_reporting(0);
 ?>
 
 <div class="userflex-container">
@@ -54,7 +55,7 @@ th{
 <table>
 
         <thead>
-                <tr>   
+                <tr>
                 <th rowspan='2'>Date</th>
                 <th colspan='3'>Purchase Invoice Number</th>
                 <th rowspan='2'>Melting Batch No</th>
@@ -63,15 +64,15 @@ th{
                 <th rowspan='2'>Brass <br> Composition</th>
                 <th rowspan='2'>Zinc <br>Weight</th>
                 <th rowspan='2'>Copper Weight</th>
-                
+
                 <th rowspan='2'>Total Weight</th>
                 <th rowspan='2'></th>
                 </tr>
 
-                <tr>                  
+                <tr>
                   <th>P.Inv Brass</th>
                   <th>P.Inv Zinc</th>
-                  <th>P.Inv Copper</th>     
+                  <th>P.Inv Copper</th>
                 </tr>
         </thead>
         <tbody>
@@ -80,53 +81,53 @@ th{
                   $copper_total = 0 ; $zinc_total = 0; $ftotal = 0;
                foreach($sv_qry as  $key => $value) { ?>
                <tr>
-                   <td><?php echo date('d-m-Y' , strtotime($sv_qry[$key]->time_m)); ?></td>
-                  
-                  
+                   <td><?php echo date('d-m-Y H:i:s' , strtotime($sv_qry[$key]->time_m)); ?></td>
+
+
                    <td align='left'>
-                   
+
                     <label id='brass_pocmb_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->brass_purchase_inv_id; ?></label>
-                    <select name='brass_pocmb[<?php echo $sv_qry[$key]->ID; ?>]' id='brass_pocmb<?php echo $sv_qry[$key]->ID; ?>'  class="form-control input-sm"  style='width:100%;display:none;margin:0;padding:0' >                                    
+                    <select name='brass_pocmb[<?php echo $sv_qry[$key]->ID; ?>]' id='brass_pocmb<?php echo $sv_qry[$key]->ID; ?>'  class="form-control input-sm"  style='width:100%;display:none;margin:0;padding:0' >
                              <option value="-1"  <?php if($sv_qry[$key]->brass_purchase_inv_id == -1) { ?> selected <?php } ?> >Old Stock</option>
-                              <?php                              
+                              <?php
                               foreach($inv_Brass as $bkey => $bvalue)
-                                    {                
+                                    {
                                       ?>
                                       <option value='<?php echo $inv_Brass[$bkey]->INWID;?>' <?php if($sv_qry[$bkey]->brass_purchase_inv_id == $inv_Brass[$bkey]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Brass[$bkey]->inv_no.'-'.$inv_Brass[$bkey]->party_name;?></option>
-                              <?php }  
-                                 
+                              <?php }
+
                           ?>
-                        </select>  
+                        </select>
                    </td>
 
-                   <td align='left'>                   
+                   <td align='left'>
                     <label id='Zn_pocmb_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->zinc_purchase_inv_id;?></label>
-                        <select name='Zn_pocmb[<?php echo $sv_qry[$key]->ID; ?>]' id='Zn_pocmb<?php echo $sv_qry[$key]->ID; ?>'  class="form-control input-sm"  style='width:100%;display:none;margin:0;padding:0' >                                    
+                        <select name='Zn_pocmb[<?php echo $sv_qry[$key]->ID; ?>]' id='Zn_pocmb<?php echo $sv_qry[$key]->ID; ?>'  class="form-control input-sm"  style='width:100%;display:none;margin:0;padding:0' >
                              <option value="-1"  <?php if($sv_qry[$key]->zinc_purchase_inv_id == -1) { ?> selected <?php } ?> >Old Stock</option>
-                              <?php                              
+                              <?php
                               foreach($inv_Zinc as $zkey => $zvalue)
-                                    {                
+                                    {
                                       ?>
                                       <option value='<?php echo $inv_Zinc[$zkey]->INWID;?>' <?php if($sv_qry[$key]->zinc_purchase_inv_id == $inv_Zinc[$zkey]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Zinc[$zkey]->inv_no.'-'.$inv_Zinc[$zkey]->party_name;?></option>
-                              <?php }  
-                                 
+                              <?php }
+
                           ?>
-                        </select>  
+                        </select>
                    </td>
 
                    <td align='left'>
                         <label id='Cu_pocmb_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->copper_purchase_inv_id; ?></label>
-                        <select name='Cu_pocmb[<?php echo $sv_qry[$key]->ID; ?>]' id='Cu_pocmb<?php echo $sv_qry[$key]->ID; ?>'  class="form-control input-sm"  style='width:100%;display:none;margin:0;padding:0' >                                    
+                        <select name='Cu_pocmb[<?php echo $sv_qry[$key]->ID; ?>]' id='Cu_pocmb<?php echo $sv_qry[$key]->ID; ?>'  class="form-control input-sm"  style='width:100%;display:none;margin:0;padding:0' >
                              <option value="-1"  <?php if($sv_qry[$key]->copper_purchase_inv_id == -1) { ?> selected <?php } ?> >Old Stock</option>
-                              <?php                              
+                              <?php
                               foreach($inv_Copper as $ckey => $cvalue)
-                                    {                
+                                    {
                                       ?>
                                       <option value='<?php echo $inv_Copper[$ckey]->INWID;?>' <?php if($sv_qry[$key]->copper_purchase_inv_id == $inv_Copper[$ckey]->INWID ) { ?> selected <?php } ?>  ><?php echo $inv_Copper[$ckey]->inv_no.'-'.$inv_Copper[$ckey]->party_name;?></option>
-                              <?php }  
-                                 
+                              <?php }
+
                           ?>
-                        </select>  
+                        </select>
                    </td>
 
                    <td>
@@ -136,22 +137,22 @@ th{
                     <?php echo $sv_qry[$key]->melting_compo ;?>
                    </td>
                    <td>
-                       <label id='brass_wt_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->brass_wt; ?></label> 
+                       <label id='brass_wt_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->brass_wt; ?></label>
                        <input type='number' class='form-control input-sm' name='brass_wt[<?php echo $sv_qry[$key]->ID; ?>]' value='<?php echo $sv_qry[$key]->brass_wt; ?>' id='brass_wt<?php echo $sv_qry[$key]->ID; ?>' style='display:none;width:70%; margin-left:0;margin-right:0' />
-                       </td>    
+                       </td>
                    <td>
                        <label id='brass_compo_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->brass_compo; ?></label>
                        <input type='number' class='form-control input-sm' name='brass_compo[<?php echo $sv_qry[$key]->ID; ?>]'  value='<?php echo $sv_qry[$key]->brass_compo; ?>' id='brass_compo<?php echo $sv_qry[$key]->ID; ?>' style='display:none;width:70%; margin-left:0;margin-right:0' />
                    </td>
 
                    <td>
-                     
+
                       <label id='zinc_wt_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->zinc_wt; ?></label>
                        <input type='number' class='form-control input-sm'  name='zinc_wt[<?php echo $sv_qry[$key]->ID; ?>]' oninput='recal_total(<?php echo $sv_qry[$key]->ID; ?>);'  value='<?php echo $sv_qry[$key]->zinc_wt; ?>' id='zinc_wt<?php echo $sv_qry[$key]->ID; ?>' style='display:none;width:70%; margin-left:0;margin-right:0' />
                    </td>
 
                    <td>
-                    
+
                        <label id='copper_wt_lbl<?php echo $sv_qry[$key]->ID; ?>'><?php echo $sv_qry[$key]->copper_wt; ?></label>
                        <input type='number' class='form-control input-sm' name='copper_wt[<?php echo $sv_qry[$key]->ID; ?>]' oninput='recal_total(<?php echo $sv_qry[$key]->ID; ?>);'  value='<?php echo $sv_qry[$key]->copper_wt; ?>' id='copper_wt<?php echo $sv_qry[$key]->ID; ?>' style='display:none;width:70%; margin-left:0;margin-right:0' />
                    </td>
@@ -166,7 +167,7 @@ th{
                    <td>
                    <a class="btn btn-primary editbutton" title="Edit" onclick='edit_record(<?php echo $sv_qry[$key]->ID; ?>);' name='editbutton<?php echo $sv_qry[$key]->ID; ?>' id='editbutton<?php echo $sv_qry[$key]->ID; ?>'><i class="fa fa-pencil" ></i></a>
                    <button class="btn btn-success" type='submit' title="Save" onclick='return save_record(<?php echo $sv_qry[$key]->ID; ?>);' name='savebutton[]' value='<?php echo $sv_qry[$key]->ID; ?>' id='savebutton<?php echo $sv_qry[$key]->ID; ?>' style='display:none;' ><i class="fa fa-check"></i></button>
-                   <a class="btn btn-danger" title="Cancel" name='cancelbutton<?php echo $sv_qry[$key]->ID; ?>' id='cancelbutton<?php echo $sv_qry[$key]->ID; ?>' style='display:none;' onclick='if (confirm("Are you sure ?") == true) { location.reload();  } else { return false;  }' ><i class="fa fa-close"></i></a> 
+                   <a class="btn btn-danger" title="Cancel" name='cancelbutton<?php echo $sv_qry[$key]->ID; ?>' id='cancelbutton<?php echo $sv_qry[$key]->ID; ?>' style='display:none;' onclick='if (confirm("Are you sure ?") == true) { location.reload();  } else { return false;  }' ><i class="fa fa-close"></i></a>
                   </td>
 
                </tr>
@@ -206,10 +207,10 @@ th{
 <center>
 <font size='3px'><b>Continuous Melting Weight List</b></font>
 </center><br>
-    
+
     <table border='1' id='test'  style='width:100%'>
       <thead class="bg-dark" style="color: white">
-      <tr>   
+      <tr>
                 <th rowspan='2'>Date</th>
                 <th colspan='3'>Purchase Invoice Number</th>
                 <th rowspan='2'>Melting Batch No</th>
@@ -218,14 +219,14 @@ th{
                 <th rowspan='2'>Brass <br> Composition</th>
                 <th rowspan='2'>Zinc Weight</th>
                 <th rowspan='2'>Copper Weight</th>
-                
+
                 <th rowspan='2'>Total Weight</th>
                 </tr>
 
-                <tr>                  
+                <tr>
                   <th>P.Inv Brass</th>
                   <th>P.Inv Zinc</th>
-                  <th>P.Inv Copper</th>     
+                  <th>P.Inv Copper</th>
                 </tr>
 
       </thead>
@@ -237,13 +238,13 @@ th{
                foreach($sv_qry as  $key => $value) { ?>
                <tr>
                    <td><?php echo date('d-m-Y H:i:s' , strtotime($sv_qry[$key]->time_m)); ?></td>
-                  
-                  
+
+
                    <td><?php echo $sv_qry[$key]->brass_purchase_inv_id; ?></td>
                    <td><?php echo $sv_qry[$key]->zinc_purchase_inv_id;?> </td>
                    <td><?php echo $sv_qry[$key]->copper_purchase_inv_id; ?></td>
 
-                   
+
                    <td><?php echo $sv_qry[$key]->melting_batch_no; ?></td>
                    <td><?php echo $sv_qry[$key]->melting_compo ;?></td>
                    <td><?php echo $sv_qry[$key]->brass_wt; ?></td>
@@ -287,7 +288,7 @@ th{
 
 <script>
 
-//=============================================================================================================  
+//=============================================================================================================
 function save_record(id)
 {
   var brass_wt = 'brass_wt' + id;
@@ -313,7 +314,7 @@ var brass_pocmb =  'brass_pocmb' + id;
 
 var savebutton   = 'savebutton' + id;
 var cancelbutton = 'cancelbutton' + id;
-var editbutton   = 'editbutton' + id;  
+var editbutton   = 'editbutton' + id;
 
 var invalid = 0;
 
@@ -347,7 +348,7 @@ if(brass_compo_lbl_val !='' && parseFloat(brass_compo_lbl_val) > 0)
         document.getElementById(brass_compo).focus();invalid = 1;
         return false;
       }
-  }  
+  }
 
 
 var zinc_wt_lbl_val = document.getElementById(zinc_wt_lbl).innerHTML;
@@ -361,7 +362,7 @@ if(zinc_wt_lbl_val !='' && parseFloat(zinc_wt_lbl_val) > 0)
         document.getElementById(zinc_wt).focus();invalid = 1;
         return false;
       }
-  }  
+  }
 
 var copper_wt_lbl_val = document.getElementById(copper_wt_lbl).innerHTML;
 var copper_wt_val     = document.getElementById(copper_wt).value;
@@ -374,7 +375,7 @@ if(copper_wt_lbl_val !='' && parseFloat(copper_wt_lbl_val) > 0)
         document.getElementById(copper_wt).focus();invalid = 1;
         return false;
       }
-  }    
+  }
 
 if(invalid == 0)
 {
@@ -411,7 +412,7 @@ var brass_pocmb =  'brass_pocmb' + id;
 
 var savebutton   = 'savebutton' + id;
 var cancelbutton = 'cancelbutton' + id;
-var editbutton   = 'editbutton' + id;  
+var editbutton   = 'editbutton' + id;
 
 document.getElementById(brass_wt).style.display     = 'inline';
 document.getElementById(brass_wt_lbl).style.display = 'none';
@@ -444,7 +445,7 @@ for (let i = 0; i < collection.length; i++) {
 }
 
 //alert(id);
-} 
+}
 //============================================================================================================
 function recal_total(id)
 {
@@ -453,7 +454,7 @@ function recal_total(id)
   var zinc_wt = 'zinc_wt' + id;
 
   if(document.getElementById(copper_wt).value != '' && document.getElementById(zinc_wt).value != '')
-  {  
+  {
   document.getElementById(subtotal_lbl_id).innerHTML = parseFloat(document.getElementById(copper_wt).value) + parseFloat(document.getElementById(zinc_wt).value);
   }
 }
@@ -518,5 +519,5 @@ function printDiv()
 
   setTimeout(function(){newWin.close();},10);
 
-}   
+}
 </script>

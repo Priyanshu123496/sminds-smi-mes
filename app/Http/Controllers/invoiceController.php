@@ -621,7 +621,7 @@ public function bunupdate(Request $request,$id,$bno)
           return view('invoice.generate_bun',compact('paymentdays_data', 'last_inv_data','transport','uts','woid','f_paid','inv','access_pages','sub_type','pending_mso'));
         }
         else {
-
+                
                 if($request->chklistdel != "")
                 {
                       //  echo "hello";
@@ -885,6 +885,10 @@ public function generate_invoice(Request $request)
                       $total_qty[] = $qty;// array of selected bundles qty
                       $tbun[] = $qbun; // array of selected bundles number
                     }
+
+
+
+
                       $qty_wo = array_combine($wo_uni,$total_qty);
                       $bun_wo = array_combine($wo_uni,$tbun);
                       //print_r($bun_wo);
@@ -899,6 +903,9 @@ public function generate_invoice(Request $request)
                           }
                         }
                       }
+
+
+
                       $so_wo = array_combine($wo_uni,$so);//combining work orders and sales orders
                       //print_r($so_wo);
                       $so1 = array_unique($so);//getting unique sales order ids
@@ -937,6 +944,9 @@ public function generate_invoice(Request $request)
                         $f_qty[] = $qty;
                         $f_bun[] = $bun;
                       }
+
+
+
                       //print_r($f_bun);
                       $t_qty=0;
                       foreach($f_qty AS $fkey => $fvalue)
@@ -969,6 +979,8 @@ public function generate_invoice(Request $request)
                           }
                         }
                       }
+
+                      
                       $sun_data = DB::table('sundry_debtors')//getting gst number of party
                               ->where('party_name', '=' ,$pname)
                               ->get();
