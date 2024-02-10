@@ -70,7 +70,7 @@ class uts_testController extends Controller
         if ($request->isMethod('get'))
             return view('net_weights.form', compact('sub_type','work_orders','access_pages'));
         else {
-         
+
                       $flag=1;
                       $flag1=1;
                       $d_id = $request->d_id;
@@ -82,7 +82,7 @@ class uts_testController extends Controller
                        {
                         $sensor_net_wt = '-1';
                        }
-                      
+
                       if($w_id == 'no')
                       {
                         echo "<script>alert('Select Work Order Number');
@@ -385,20 +385,29 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
 
 
 
-    $output = array_map(function($val) {
-    return explode(',', $val);
-}, $out);
+//     $output = array_map(function($val) {
+//     return explode(',', $val);
+// }, $out);
+ //$output = $out[0];
 
-   $max_weight = str_replace( '[' , ''  , $output[0][0] );
+ //echo gettype($output);//exit;
 
-   $break_elongation = str_replace( ']' , ''  , $output[0][3]);
+   //print_r($output);exit;
+
+   // $max_weight = str_replace( '[' , ''  , $output[0][0] );
+   //
+   // $break_elongation = str_replace( ']' , ''  , $output[0][3]);
 
     //print_r($output);
 
-    //$output = explode("|", $out);
+    $output = explode("|", $out[0]);
+    $max_weight = (float)$output[0];
+    $max_elongation = (float)$output[1];
+    $break_weight = (float)$output[2];
+    $break_elongation = (float)$output[3];
 
-    //echo $max_weight; echo '<br>' ; echo $output[0][1] ; echo '<br>' ; echo $output[0][2]; echo '<br>' ; echo $break_elongation;
-
+    // $max_weight; echo '<br>' ; echo $output[0][1] ; echo '<br>' ; echo $output[0][2]; echo '<br>' ; echo $break_elongation;
+    //exit;
     //$max_weight = $output[0]/10;
     $max_weight = $max_weight/10;
     //$out[0]/10;
@@ -407,23 +416,23 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
       echo $max_weight;
     }
     else {
-      if($output[0][1])
+      if($max_elongation)
       {
-        $max_elongation = $output[0][1]/100;
+        $max_elongation =   $max_elongation/100;
       }
       else {
         $max_elongation = 0;
       }
       //$out[1]/100;
-      if($output[0][2])
+      if($break_weight)
       {
-        $break_weight = $output[0][2]/10;
+        $break_weight = $break_weight/10;
       }
       else {
         $break_weight = 0;
       }
 
-      if($output[0][3])
+      if($break_elongation)
       {
         $break_elongation = $break_elongation/100;
       }
@@ -485,9 +494,18 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
 public function pytnweight_2(Request $request)//getting weight data from to weighing machine for net weight and gross weight
 {
     exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_2.py", $out, $status);
-    $i = $out[0];
-    //echo $i."<br>";
 
+    $checkresult = is_numeric($out[0]);
+    if($checkresult != '')
+      {
+      $i = $out[0];
+      }
+    else {
+      $i = $out[13];
+    }
+
+
+    //print_r($out); exit;
     $j = $i * 100;
 
     $mod = $j % 5;
@@ -660,11 +678,11 @@ public function grosswt(request $request)// display gross weight record after wo
               $wt = $request->wt;
           		$wo_id = $request->wo_id;
               $sensor_gwt = $request->sensor_gross_wt;
-             
+
 
               $sg_wo = array_combine($wo_id,$sensor_gwt);
 
-              
+
               foreach($sg_wo AS $key => $value)
           		{
           			if($value != "")
@@ -687,7 +705,7 @@ public function grosswt(request $request)// display gross weight record after wo
                     }
                   }
                 }
-              }          
+              }
 
 
           		$wt_wo = array_combine($wo_id,$wt);
@@ -717,7 +735,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
                   if($netwtlimit >= $temp_grosswt)
                   {
-                    
+
                       DB::table('bun_data')
                         ->where('bundle_no',$key)
                         ->where('wo_id',$q)
@@ -728,7 +746,7 @@ public function grosswt(request $request)// display gross weight record after wo
                   else
                   {
                     $alert.="Bundle No ".$key." net wet and gross weight has difference more than 200g ";
-                    
+
                   }
                 }
               }
@@ -762,7 +780,7 @@ public function grosswt(request $request)// display gross weight record after wo
             $wo_data = DB::table('work_orders')
                        ->where('id', $q)
                        ->get();
-            echo $work_order_size = $wo_data[0]->Size;         
+            echo $work_order_size = $wo_data[0]->Size;
 
           }
 
@@ -889,7 +907,7 @@ public function grosswt(request $request)// display gross weight record after wo
                         			$flagb=0;
                             }
 
-                      	if($flagb == 0) // if record exists 
+                      	if($flagb == 0) // if record exists
                       	{
                       		if($f_size > 15)
                       		{

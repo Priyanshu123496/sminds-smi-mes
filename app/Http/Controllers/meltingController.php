@@ -29,14 +29,14 @@ class meltingController extends Controller
     //======================================================================================
     public function getBatchNos(request $request)
     {
- 
-		$vfromdate =  $request->vfromdate;  
+
+		$vfromdate =  $request->vfromdate;
     $vfromtime =  $request->vfromtime;
 
     $vtodate   =  $request->vtodate;
-    $vtotime   =  $request->vtotime;    
+    $vtotime   =  $request->vtotime;
 
-    
+
      if($vfromtime == '-1' ||  $vfromtime ==-1)
      {
       $vfromtime = '00:00:00';
@@ -68,7 +68,7 @@ class meltingController extends Controller
             {
               $qry_txt->whereBetween('TIME_MTD', array($vfromdate." ".$vfromtime , $vfromdate." ".$vtotime));
             }
-            
+
             if($vfromdate != "" && $vtodate !='')
             {
               $qry_txt->whereBetween('TIME_MTD', array($vfromdate." ".$vfromtime , $vtodate." ".$vtotime));
@@ -77,8 +77,8 @@ class meltingController extends Controller
             $qry_txt->groupBy('MELTING_ID');
             $qry_txt->orderBy('MELTING_ID');
 
-   
-            $batch_no_data = $qry_txt->get(); 
+
+            $batch_no_data = $qry_txt->get();
 
             echo $batch_no_data;
 
@@ -158,7 +158,7 @@ class meltingController extends Controller
                       {
                         $qtxt.= " AND MELTING_ID =".$posted_batch_no;
                       }
-                    
+
 
                       $fromdateqry =  DB::select(DB::raw($qtxt));
 
@@ -185,7 +185,7 @@ class meltingController extends Controller
                           }
                           $recordexistsFlag = 1;
                       }
-                      else 
+                      else
                       {
                           $recordexistsFlag = 0;
                       }
@@ -203,8 +203,8 @@ class meltingController extends Controller
                                           $qry_text = "SELECT  MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) AS 'MAXTOTIME' FROM `melting_temperature_data` WHERE 1 AND date(`TIME_MTD`) ='".$temp_fdate."'";
                                           if($posted_batch_no !='' && $posted_batch_no > 0)
                                           {
-                                            $qry_text.= " AND MELTING_ID =".$posted_batch_no.""; 
-                                          }                                           
+                                            $qry_text.= " AND MELTING_ID =".$posted_batch_no."";
+                                          }
 
                                           $fromdateqry    =  DB::select(DB::raw($qry_text));
                                           $time_mtd_date  =  $temp_fdate;
@@ -238,7 +238,7 @@ class meltingController extends Controller
                                             $recordexistsFlag = 0;
                                           }
 
-                                        //  echo 'fqry'.$recordexistsFlag; 
+                                        //  echo 'fqry'.$recordexistsFlag;
                                         // exit;
 
 
@@ -258,13 +258,13 @@ class meltingController extends Controller
                     $TOTIME   = $todate.' '.$totime.':'.'59';       // 59 - seconds
 
                     $qry_txt = "SELECT  MIN(`TIME_MTD`) as 'MINFROMTIME' , MAX(`TIME_MTD`) AS 'MAXTOTIME'
-                                FROM `melting_temperature_data` WHERE 1 
+                                FROM `melting_temperature_data` WHERE 1
                                 AND (TIME_MTD) BETWEEN '".$FROMTIME."' AND '".$TOTIME."'";
 
                     if($posted_batch_no !='' && $posted_batch_no > 0)
                       {
-                        $qry_txt.= " AND MELTING_ID =".$posted_batch_no.""; 
-                      }               
+                        $qry_txt.= " AND MELTING_ID =".$posted_batch_no."";
+                      }
 
                     $fromdateqry  =  DB::select(DB::raw($qry_txt));
 
@@ -287,7 +287,7 @@ class meltingController extends Controller
                 if($posted_batch_no !='' && $posted_batch_no > 0)
                       {
                         $check_m_data_rs->where('MELTING_ID' , $posted_batch_no);
-                      }  
+                      }
                 $check_m_data_rs->where('TIME_MTD' , '>=', $FROMTIME ) ;
                 $check_m_data_rs->where('TIME_MTD' , '<=', $TOTIME ) ;
                 $check_m_data_rs->orderBy('TIME_MTD','ASC');
@@ -309,10 +309,10 @@ class meltingController extends Controller
               $datetime1       = new DateTime($FROMTIME);
               $datetime2       = new DateTime($TOTIME);
               $interval        = $datetime1->diff($datetime2);
-              
+
               //print_r($interval);
                 $days =  $interval->d;
-                $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h; 
+                $hrs  =   $interval->h ;//($interval->days * 24) + $interval->h;
                 $mins =  $interval->i;
                 if($days > 0)
                 {
@@ -322,9 +322,9 @@ class meltingController extends Controller
                 {
                   $timespan_txt    = $hrs.' hour(s) '.$mins.' minute(s)';
                 }
-                
-              
-             
+
+
+
                // $interval->format('%h hour(s) %i minute(s)');
 
 
@@ -340,7 +340,7 @@ class meltingController extends Controller
                       $TimeStampQry->orderBy('TIME_MTD','ASC');
                       $TimeStampQry =  $TimeStampQry->get();
 
-                   
+
 
               $MOLTEN_PVQry =  DB::table('melting_temperature_data');
               //$MOLTEN_PVQry->select('MOLTEN_PV' );
@@ -370,7 +370,7 @@ class meltingController extends Controller
               if($posted_batch_no !='' && $posted_batch_no > 0)
                       {
                         $Status_Qry->where('id' , $posted_batch_no);
-                      }  
+                      }
               $Status_Qry = $Status_Qry->get();
 
 
@@ -397,14 +397,14 @@ class meltingController extends Controller
                 {
                  $temp_timeframearr[] =  $value->TIME_MTD;
                 }
-            
+
               foreach($MOLTEN_PVQry as $key => $value)
                 {
                   $tempmeltingvalsarr[] =   $value->MOLTEN_PV;
                  // $MoltenPvarr[$value->MELTING_BATCH_NO] = $tempmeltingvalsarr;
                 }
-                
-                
+
+
                 $MoltenPvarr[$posted_batch_no] = $tempmeltingvalsarr;
 
                 foreach($MOLTEN_SVQry  as $key => $value)
@@ -681,7 +681,7 @@ class meltingController extends Controller
     }
     //==============================================================================
 
-    //function for melting material weight
+    //function for melting material weight galai mela
     public function meltingwt (request $request)
     {
       error_reporting(0);
@@ -695,19 +695,19 @@ class meltingController extends Controller
 
       $access_pages = DB::table('pages');
 
-      //Added by Anjali Omkar : 01-05-2023 : Link Inward Inv and melting 
-      
+      //Added by Anjali Omkar : 01-05-2023 : Link Inward Inv and melting
+
       $qry_txt = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";  
-                  
-      $inv_Copper =  DB::select(DB::raw($qry_txt));   
-      
-      
+                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";
+
+      $inv_Copper =  DB::select(DB::raw($qry_txt));
+
+
       $qry_txt2 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                  WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";  
-                  
+                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                  WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";
+
       $inv_Zinc =  DB::select(DB::raw($qry_txt2));
 
 
@@ -740,7 +740,7 @@ class meltingController extends Controller
           else
           {
            // dd($request);
-           //12-01-2023 : Added By Anjali Omkar 
+           //12-01-2023 : Added By Anjali Omkar
             $new_copper_percentage = $request->txtcompo;
 
             $posted_purchase_order_id = $request->pocmb;
@@ -991,7 +991,190 @@ class meltingController extends Controller
                                                             $c1,$c2,$c3,$c4,
                                                             $z1,$z2,$z3,$z4,
                                                             $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
-                    
+
+                      //Anjali : 09-02-2024 : Insert new record in casting table : smi-206-2
+                      //code starts here
+                      $melting = DB::table('melting')
+                                ->orderBy('id','desc')
+                                ->first();
+
+                      $melting_batch = DB::table('melting_batch_wt')
+                                ->where('status','started')
+                                ->orderBy('melting_ba_wid','desc')
+                                ->first();    
+                                
+                      $coiler = DB::table('coiler_data')
+                                ->orderBy('coiler_id','desc')
+                                ->first();  
+                                
+                      $flag=0;
+                      error_reporting(0);
+                      date_default_timezone_set('Asia/Calcutta');   
+                      
+                      $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; 
+                      
+
+                      $now = strtotime(now());
+                      $M_C_Start_time = floor($now / 1000);
+                      $Gas_Reading_On_M_C_Start_time = '0';
+                      $M_C_Stop_time = '00:00:00 00:00:00';
+                      $Gas_Reading_On_M_C_STOP_time = 0;
+
+                     
+                      
+
+                      $Total_Kg_Melted = 0;
+                      $Total_Kg_Casted_Sensor = 0;
+                       //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
+                      $Total_Kg_Casted_Manual = 0;
+                      $rod1 = $D_C_die_Size_1 = $melting->die_Size_1;
+                      $rod2 = $D_C_die_Size_2 = $melting->die_Size_2;
+                      $rod3 = $D_C_die_Size_3 = $melting->die_Size_3;
+                      $rod4 = $D_C_die_Size_4 = $melting->die_Size_4;
+                      $rod5 = $D_C_die_Size_5 = $melting->die_Size_5;
+                      $rod6 = $D_C_die_Size_6 = $melting->die_Size_6;
+                      $rod7 = $D_C_die_Size_7 = $melting->die_Size_7;
+                      $rod8 = $D_C_die_Size_8 = $melting->die_Size_8;
+                      $dia1 = $D_C_No_1 = $melting->D_C_No_1;
+                      $dia2 = $D_C_No_2 = $melting->D_C_No_2;
+                      $dia3 = $D_C_No_3 = $melting->D_C_No_3;
+                      $dia4 = $D_C_No_4 = $melting->D_C_No_4;
+                      $dia5 = $D_C_No_5 = $melting->D_C_No_5;
+                      $dia6 = $D_C_No_6 = $melting->D_C_No_6;
+                      $dia7 = $D_C_No_7 = $melting->D_C_No_7;
+                      $dia8 = $D_C_No_8 = $melting->D_C_No_8;
+                      $New_Die_added_1 = 0;
+                      $New_Die_added_2 = 0;
+                      $New_Die_added_3 = 0;
+                      $New_Die_added_4 = 0;
+                      $New_Die_added_5 = 0;
+                      $New_Die_added_6 = 0;
+                      $New_Die_added_7 = 0;
+                      $New_Die_added_8 = 0;
+
+                      //Anjali Omkar :20-04-22 : SMI-125 : initialized new control vlaues ie composition , size , switch1 and switch 2
+
+          							 $newcompo = '';
+          							 $newsize  = '';
+          							 $New_switch1 = 1;
+          							 $New_switch2 = 3;
+                         $status = "started";
+
+                         //Anjali Omkar : 20-04-23 : SMI-170-2023 : added coiler numbers code
+                         $coiler_no1 = 1;
+                         $coiler_no2 = 2;
+                         $coiler_no3 = 3;
+                         $coiler_no4 = 4;
+                         $coiler_no5 = 5;
+                         $coiler_no6 = 6;
+                         $coiler_no7 = 7;
+                         $coiler_no8 = 8;
+
+                        $Crucible_No = $melting_batch->crucible_no;
+                        $galai_no = $melting_batch->batch_no;
+                        $start_time = "01:00:00";
+                        $gas_read_start = "0";
+                        $compo    = $melting_batch->compo ; 
+                        $machine_gas_start = "0";
+                        $machine_start = now();
+                        $machine_stop = "0";
+                        $machine_gas_stop = "0";
+
+                        // $rod1 = $rod2 =$rod3 = $rod4 = $rod5 = $rod6 =$rod7 = $rod8 = 0;
+                        // $dia1 = $dia2 =$dia3 =$dia4 =$dia5 =  $dia6 =$dia7 =$dia8 = 0;
+                        $new1 =$new2 =$new3 =$new5 =$new4 =  $new6 =$new7 =$new8 = 0;
+
+                        if($compo == "CuZn40")
+                                   {
+                                     $density = "8.40";
+                                   }
+                                   elseif($compo == "CuZn37")
+                                   {
+                                     $density = "8.45";
+                                   }
+                                   elseif($compo == "CuZn35")
+                                   {
+                                     $density = "8.45";
+                                   }
+                                   elseif($compo == "CuZn30")
+                                   {
+                                     $density = "8.55";
+                                   }
+                                   elseif($compo == "CuZn20")
+                                   {
+                                     $density = "8.67";
+                                   }
+                                   elseif($compo == "CuZn15")
+                                   {
+                                     $density = "8.65";
+                                   }
+                                   elseif($compo == "CuSn2")
+                                   {
+                                     $density = "8.9";
+                                   }
+                                   elseif($compo == "CuSn5")
+                                   {
+                                     $density = "8.85";
+                                   }
+                                   elseif($compo == "Cu")
+                                   {
+                                     $density = "8.96";
+                                   }
+                                   elseif($compo == "CuSi1")
+                                   {
+                                     $density = "8.75";
+                                   }
+                                   else
+                                   {
+                                     $density = "8.45";
+                                   }
+                                   $pulley="127";
+                                   $status_casting = "started";
+                        
+                      
+                       
+                      
+                      //$machine_start = $request->machine_start;
+                   
+                      //$machine_stop = $request->machine_stop;
+                      $machine_gas_stop = "0";
+
+                      $ServoID = "0";
+
+                      $water_line_no_1 = 'line1';
+                      $water_line_no_2 = 'line2';
+                      $water_line_no_3 = 'line3';
+                      $water_line_no_4 = 'line4';
+                      $water_line_no_5 = 'line5';
+                      $water_line_no_6 = 'line6';
+                      $water_line_no_7 = 'line7';
+                      $water_line_no_8 = 'line8';
+
+
+                        DB::insert('insert into melting (Crucible_No,Batch_No,
+                                                                               Melting_Start_time,Gas_reading_Melting_Start_time,
+                                                                               Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
+                                                                               M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,
+                                                                               die_Size_1,D_C_No_1,New_Die_added_1,die_Size_2,D_C_No_2,
+                                                                               New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
+                                                                               D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
+                                                                               die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
+                                                                                 die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program , water_line_no_1 , water_line_no_2 , water_line_no_3 , water_line_no_4, water_line_no_5 , water_line_no_6, water_line_no_7 , water_line_no_8 , coiler_no1 ,coiler_no2 , coiler_no3 , coiler_no4 , coiler_no5 , coiler_no6 , coiler_no7 , coiler_no8)
+                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                           [$crucible_no,$galai_no,$start_time,$gas_read_start,
+                                                                           $compo,$machine_start,$machine_gas_start,$machine_stop,
+                                                                           $machine_gas_stop, $rod1,$dia1,$new1,
+                                                                           $rod2,$dia2,$new2,$rod3,$dia3,$new3,
+                                                                           $rod4,$dia4,$new4,$rod5,$dia5,$new5,
+                                                                           $rod6,$dia6,$new6,$rod7,$dia7,$new7,
+                                                                           $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
+
+
+
+
+                      //-------------------------------------------- code ends here -----------------------------------------                   
+
+
                      //Anjali Omkar : 27-04-2023 : Update melted weight in inward invoice number
 
                      $copper_tobe_melted = $request->txttotal;
@@ -1000,9 +1183,9 @@ class meltingController extends Controller
 
                      if($copper_tobe_melted =='')
                       {
-                        $copper_tobe_melted = 0; 
+                        $copper_tobe_melted = 0;
                       }
-                     
+
                      if($posted_copper_poid > 0)
                      {
                       $existing_melted_wt =  DB::table('inw_inv')
@@ -1012,7 +1195,7 @@ class meltingController extends Controller
                       $fetched_total_net_wt = $existing_melted_wt[0]->total_actual_net_wt;
 
                       $final_copper_wt = $copper_tobe_melted  + $existing_melted_wt[0]->melted_weight;
-                       
+
 
                       DB::table('inw_inv')
                         ->where('id',$posted_copper_poid)
@@ -1020,7 +1203,7 @@ class meltingController extends Controller
                                   'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
                                   ]);
 
-                      if((float)$final_copper_wt >= (float)$fetched_total_net_wt)  
+                      if((float)$final_copper_wt >= (float)$fetched_total_net_wt)
                           {
                             DB::table('inw_inv')
                             ->where('id',$posted_copper_poid)
@@ -1028,30 +1211,30 @@ class meltingController extends Controller
                                       'inventory_status' => 'over'
                                       ]);
                           }
-                      
+
                        /*  $existing_copper_melted =  DB::table('purchase_orders')
                                                   ->where('id',$posted_copper_poid)
                                                   ->get();
                         $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
                         $final_copper_wt = $copper_tobe_melted  + $existing_copper_melted[0]->melted_weight;
-                               
+
                         DB::table('purchase_orders')
                         ->where('id',$posted_copper_poid)
                         ->update([
                                   'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
                                   ]);
-    
-                        
-    
+
+
+
                          if((float)$final_copper_wt >= (float)$copper_actual_netwt)
                             {
                                DB::table('purchase_orders')
                               ->where('id',$posted_copper_poid)
                               ->update([
                                         'inventory_status' => 'over'
-                                      ]); 
-    
-                              
+                                      ]);
+
+
                             } */
 
                      }
@@ -1067,7 +1250,7 @@ class meltingController extends Controller
                         $fetched_total_net_wt = $existing_melted_wt[0]->total_actual_net_wt;
 
                         $final_zinc_wt = $zinc_tobe_melted  + $existing_melted_wt[0]->melted_weight;
-                        
+
 
                         DB::table('inw_inv')
                           ->where('id',$posted_zinc_poid)
@@ -1075,7 +1258,7 @@ class meltingController extends Controller
                                     'melted_weight' =>  $final_zinc_wt ,  'inventory_status' => 'melting_started'
                                     ]);
 
-                        if((float)$final_zinc_wt >= (float)$fetched_total_net_wt)  
+                        if((float)$final_zinc_wt >= (float)$fetched_total_net_wt)
                             {
                               DB::table('inw_inv')
                               ->where('id',$posted_zinc_poid)
@@ -1083,21 +1266,21 @@ class meltingController extends Controller
                                         'inventory_status' => 'over'
                                         ]);
                             }
-                        
-                            
+
+
                            /*  $existing_zinc_melted =  DB::table('purchase_orders')
                             ->where('id',$posted_zinc_poid)
                             ->get();
 
-                            $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
-                            $final_zinc_wt    =   $zinc_tobe_melted  + $existing_zinc_melted[0]->melted_weight ; 
+                            $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;
+                            $final_zinc_wt    =   $zinc_tobe_melted  + $existing_zinc_melted[0]->melted_weight ;
 
 
                               DB::table('purchase_orders')
                                   ->where('id',$posted_zinc_poid)
                                   ->update([
                                       'melted_weight' => $final_zinc_wt , 'inventory_status' => 'melting_started'
-                                    ]);   
+                                    ]);
 
 
                               if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
@@ -1106,7 +1289,7 @@ class meltingController extends Controller
                               ->where('id', $posted_zinc_poid)
                               ->update([
                                         'inventory_status' => 'over'
-                                      ]); 
+                                      ]);
 
                               } */
 
@@ -1143,22 +1326,22 @@ class meltingController extends Controller
       $current_date = date('Y-m-d');
 
       $qry_txt = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";  
-                  
-                $inv_Copper =  DB::select(DB::raw($qry_txt));   
-                
-                
+                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";
+
+                $inv_Copper =  DB::select(DB::raw($qry_txt));
+
+
       $qry_txt2 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                            LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                            WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";  
-                            
+                            LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                            WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";
+
                 $inv_Zinc =  DB::select(DB::raw($qry_txt2));
 
       $qry_txt3 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                WHERE inw_inv.inventory_status != 'over' AND item like '%brass%' "; 
-                
+                LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                WHERE inw_inv.inventory_status != 'over' AND item like '%brass%' ";
+
                 $inv_Brass =  DB::select(DB::raw($qry_txt3));
 
       if($request->isMethod('get'))
@@ -1177,7 +1360,7 @@ class meltingController extends Controller
           }
       else
           {
-           
+
             $main=$request->submit;
             if($main == 'Display')
               {
@@ -1212,15 +1395,15 @@ class meltingController extends Controller
 
                  DB::table('melting_wt_data')
                 ->where('id', $melting_wt_data_ID)
-                ->update(['brass_wt' => $brass_wt , 'brass_compo' => $brass_compo , 
+                ->update(['brass_wt' => $brass_wt , 'brass_compo' => $brass_compo ,
                 'zinc_wt'=> $zinc_wt , 'copper_wt' => $copper_wt , 'copper_purchase_inv_id' => $copper_purchase_inv_id ,
-                 'brass_purchase_inv_id' => $brass_purchase_inv_id , 'zinc_purchase_inv_id' => $zinc_purchase_inv_id]); 
-                 
+                 'brass_purchase_inv_id' => $brass_purchase_inv_id , 'zinc_purchase_inv_id' => $zinc_purchase_inv_id]);
+
                  echo '<script>alert("Record updated successfully!");</script>';
 
                 echo "<script>window.location.replace('/melting/melting_m_index_list')</script>";
 
-              }  
+              }
             }
 
     }
@@ -1236,7 +1419,7 @@ class meltingController extends Controller
         $melting = DB::table('melting_batch_wt')
                 ->orderBy('melting_ba_wid','desc')
                 ->first();
-       
+
         $flag=0;
                 error_reporting(0);
                 //fetching data
@@ -1251,25 +1434,25 @@ class meltingController extends Controller
                                         ->orderBy('id','desc')
                                         ->take(1)
                                         ->get();
-              
+
 
                 $qry_txt = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";  
-                  
-                $inv_Copper =  DB::select(DB::raw($qry_txt));   
-                
-                
+                  LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                  WHERE inw_inv.inventory_status != 'over' AND item like '%Copper%' ";
+
+                $inv_Copper =  DB::select(DB::raw($qry_txt));
+
+
                 $qry_txt2 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                            LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                            WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";  
-                            
+                            LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                            WHERE inw_inv.inventory_status != 'over' AND (item like '%Zinc%' OR item like '%Tin%') ";
+
                 $inv_Zinc =  DB::select(DB::raw($qry_txt2));
 
                 $qry_txt3 = "SELECT inw_inv.*, inw_inv.id AS INWID , purchase_orders.* FROM inw_inv
-                LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id 
-                WHERE inw_inv.inventory_status != 'over' AND item like '%brass%' "; 
-                
+                LEFT JOIN purchase_orders ON purchase_orders.inw_inv_id = inw_inv.id
+                WHERE inw_inv.inventory_status != 'over' AND item like '%brass%' ";
+
                 $inv_Brass =  DB::select(DB::raw($qry_txt3));
 
                 $last_5entries_data = DB::table('melting_wt_data')
@@ -1279,10 +1462,10 @@ class meltingController extends Controller
                 $last_entry_data = DB::table('melting_wt_data')
                                       ->orderby('ID', 'desc')
                                       ->take(1)
-                                      ->get();                      
+                                      ->get();
 
 
-                
+
          $inv_Zinc =  DB::select(DB::raw($qry_txt2));
 
         if($request->isMethod('get'))
@@ -1299,13 +1482,13 @@ class meltingController extends Controller
           $main=$request->submit;
           if($main == 'Add')
           {
-            
+
             // 13-03-2020 Nagashree Priyanshu : Furnace No.
             $crucible_no = $request->crucible_no;
             // 13-03-2020 Nagashree Priyanshu : Melting Batch No.
             $melting_batch_no =$request->galai_no;
             // 13-03-2020 Nagashree Priyanshu : Compostion of current Melting
-            //12-01-2023 Added by Anjali Omkar : Copper percentage new control 
+            //12-01-2023 Added by Anjali Omkar : Copper percentage new control
             $composition = $request->melting_compo; //$request->compo;
             $new_copper_percentage = $request->compo;
 
@@ -1353,20 +1536,20 @@ class meltingController extends Controller
                         else
                           {
                             $zinc_wt   = $zinc_thrdctrl_wt;
-                          }  
+                          }
 
                         if($copper_thrdctrl_wt =='' || $copper_thrdctrl_wt <= 0)
                           {
                             $copper_wt = 0;
-                          } 
+                          }
                         else
                           {
                             $copper_wt = $copper_thrdctrl_wt;
-                          }   
+                          }
                       }
-                    
-                }  
-              
+
+                }
+
 
 
             }
@@ -1400,9 +1583,9 @@ class meltingController extends Controller
                                                     values(?,?,?,?,?,?,?,?,?,?,?)',
                                                 [$crucible_no,$melting_batch_no,$composition,
                                                 $brass_qty,$added_composition,$zinc_wt,$copper_wt,$new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , $posted_brass_poid  ]);
-           
+
             //-4-05-2023 : Anjali Omkar : Link melting with inward
-            //new code starts here  
+            //new code starts here
             if($posted_copper_poid > 0)
             {
                 $existing_melted_wt =  DB::table('inw_inv')
@@ -1412,7 +1595,7 @@ class meltingController extends Controller
                 $fetched_total_net_wt = $existing_melted_wt[0]->total_actual_net_wt;
 
                 $final_copper_wt = $copper_wt  + $existing_melted_wt[0]->melted_weight;
-                
+
 
                 DB::table('inw_inv')
                   ->where('id',$posted_copper_poid)
@@ -1420,11 +1603,11 @@ class meltingController extends Controller
                             'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
                             ]);
 
-                 //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over           
-                $Cu_wt_difference = (float)$fetched_total_net_wt -  (float)$final_copper_wt;           
+                 //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over
+                $Cu_wt_difference = (float)$fetched_total_net_wt -  (float)$final_copper_wt;
 
                 if($Cu_wt_difference <= 5)
-                //if((float)$final_copper_wt >= (float)$fetched_total_net_wt)  
+                //if((float)$final_copper_wt >= (float)$fetched_total_net_wt)
                     {
                       DB::table('inw_inv')
                       ->where('id',$posted_copper_poid)
@@ -1432,12 +1615,12 @@ class meltingController extends Controller
                                 'inventory_status' => 'over'
                                 ]);
                     }
-                 
+
                  /* $existing_copper_melted =  DB::table('purchase_orders')
                   ->where('id',$posted_copper_poid)
                   ->get();
-      
-                  $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;            
+
+                  $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
                   $final_copper_wt = $copper_wt  + $existing_copper_melted[0]->melted_weight;
 
                   DB::table('purchase_orders')
@@ -1445,19 +1628,19 @@ class meltingController extends Controller
                   ->update([
                   'melted_weight' =>  $final_copper_wt , 'inventory_status' => 'melting_started'
                   ]);
-      
+
                   if((float)$final_copper_wt >= (float)$copper_actual_netwt)
                   {
                   DB::table('purchase_orders')
                   ->where('id',$posted_copper_poid)
                   ->update([
                   'inventory_status' => 'over'
-                  ]); 
+                  ]);
                   } */
-      
-                 
+
+
             }
-            
+
 
             if($posted_zinc_poid > 0)
               {
@@ -1468,7 +1651,7 @@ class meltingController extends Controller
                         $fetched_total_net_wt = $existing_melted_wt[0]->total_actual_net_wt;
 
                         $final_zinc_wt = $zinc_wt  + $existing_melted_wt[0]->melted_weight;
-                        
+
 
                         DB::table('inw_inv')
                           ->where('id',$posted_zinc_poid)
@@ -1476,12 +1659,12 @@ class meltingController extends Controller
                                     'melted_weight' =>  $final_zinc_wt ,  'inventory_status' => 'melting_started'
                                     ]);
 
-                        $zn_wt_difference = (float)$fetched_total_net_wt -  (float)$final_zinc_wt;          
-                        
-                         //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over           
-             
-                        //if((float)$final_zinc_wt >= (float)$fetched_total_net_wt) 
-                          if($zn_wt_difference <= 5) 
+                        $zn_wt_difference = (float)$fetched_total_net_wt -  (float)$final_zinc_wt;
+
+                         //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over
+
+                        //if((float)$final_zinc_wt >= (float)$fetched_total_net_wt)
+                          if($zn_wt_difference <= 5)
                             {
                               DB::table('inw_inv')
                               ->where('id',$posted_zinc_poid)
@@ -1489,20 +1672,20 @@ class meltingController extends Controller
                                         'inventory_status' => 'over'
                                         ]);
                             }
-                
-                
+
+
                 /* $existing_zinc_melted =  DB::table('purchase_orders')
                 ->where('id',$posted_zinc_poid)
                 ->get();
-  
-                $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;   
-                $final_zinc_wt    =   $zinc_wt + $existing_zinc_melted[0]->melted_weight ;        
+
+                $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;
+                $final_zinc_wt    =   $zinc_wt + $existing_zinc_melted[0]->melted_weight ;
 
                   DB::table('purchase_orders')
                   ->where('id',$posted_zinc_poid)
                   ->update([
                   'melted_weight' => $final_zinc_wt ,  'inventory_status' => 'melting_started'
-                  ]);   
+                  ]);
 
 
                   if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
@@ -1511,7 +1694,7 @@ class meltingController extends Controller
                   ->where('id',$posted_copper_poid)
                   ->update([
                   'inventory_status' => 'over'
-                  ]); 
+                  ]);
                   } */
 
               }
@@ -1531,13 +1714,13 @@ class meltingController extends Controller
                 ->update([
                           'melted_weight' =>   $final_brass_wt ,  'inventory_status' => 'melting_started'
                           ]);
-               
-              //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over           
-             
+
+              //anjali Omkar : if remaining  weight to be melted <= 5 than actual net wet make inventory status of invoice over
+
               $br_wt_difference = (float)$fetched_total_net_wt - (float) $final_brass_wt;
 
 
-              //if((float) $final_brass_wt >= (float)$fetched_total_net_wt)  
+              //if((float) $final_brass_wt >= (float)$fetched_total_net_wt)
                if($br_wt_difference <= 5 )
                   {
                     DB::table('inw_inv')
@@ -1552,33 +1735,33 @@ class meltingController extends Controller
                 ->get();
 
                 //print_r($existing_zinc_melted);
-  
-                $brass_actual_net_wt =   $existing_brass_melted[0]->actual_net_wt;   
-                $final_brass_wt      =  $brass_qty + $existing_brass_melted[0]->melted_weight ;        
+
+                $brass_actual_net_wt =   $existing_brass_melted[0]->actual_net_wt;
+                $final_brass_wt      =  $brass_qty + $existing_brass_melted[0]->melted_weight ;
 
                    DB::table('purchase_orders')
                   ->where('id',$posted_brass_poid)
                   ->update([
                   'melted_weight' => $final_brass_wt ,  'inventory_status' => 'melting_started'
-                  ]);   
+                  ]);
 
-                 
 
-                  
+
+
                   if((float)$final_brass_wt >= (float)$brass_actual_net_wt)
                   {
                   DB::table('purchase_orders')
                   ->where('id', $posted_brass_poid)
                   ->update([
                   'inventory_status' => 'over'
-                  ]); 
+                  ]);
                   }  */
 
               }
-                
-           
-           
-           
+
+
+
+
            //new code ends here
             DB::table('melting_batch_wt')
                     ->where('crucible_no',$crucible_no)
@@ -1592,74 +1775,158 @@ class meltingController extends Controller
 
           }
     else{
-      //22-03-2020 Nagashree : add the code for "Stop" here
-
-      $casting_status = "started";
-      //22-03-2020 Nagashree : checking if casting is on
-      $casting_row = DB::table('melting')
-                  ->where('status',$casting_status)
-                  ->get();
-      if(count($casting_row) > 0)
-      {
-        $crucible_no = 1;
-         echo"<script>
-         alert ('पहले ढलाई बैच बंद करो' );
-         window.location.replace('/melting/m_index');
-       </script>";
-      }
-      else {
-        //22-03-2020 Nagashree : Changing the status of melting to completed
-        $melting_status = "started";
-        $melting_row = DB::table('melting_batch_wt')
-                    ->where('status',$melting_status)
-                    ->get();
-
-        if(count($melting_row) > 1){
-            }
-        elseif (count($melting_row)== 0){
-
-          echo"<script>
-          alert ('No Melting batch to stop.' );
-          window.location.replace('/melting/m_index');
-        </script>";
-        }
-        else{
-            $melting_status = "completed";
-            $melting_id = $melting_row[0]->melting_ba_wid;
-            DB::table('melting_batch_wt')
-                    ->where('melting_ba_wid',$melting_id)
-                    ->update([
-                            'status' => $melting_status,
-                            ]);
-          
-          //Anjali Omkar : 09-02-2023 : Update all melting process alarms status to 'alarm_solved' when process is completted
-          
-          date_default_timezone_set('Asia/Kolkata');
-          $solved_time = date("Y-m-d H:i:s");
-
-          DB::table('allprocess_alarms_trs')
-              ->where('process_trs_id', $melting_id)
-              ->where('process_name', 'Melting')
-              ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+            //22-03-2020 Nagashree : add the code for "Stop" here
 
 
+
+            //10-02-2024 Anjali : Stop casting after stopping melting
+
+            // $casting_status = "started";
+            // //22-03-2020 Nagashree : checking if casting is on
+            // $casting_row = DB::table('melting')
+            //               ->where('status',$casting_status)
+            //               ->get();
+            // if(count($casting_row) > 0)
+            // {
+            //       $crucible_no = 1;
+            //       echo"<script>
+            //       alert ('पहले ढलाई बैच बंद करो' );
+            //       window.location.replace('/melting/m_index');
+            //     </script>";
+            //  }
+            //else
+             {
+                //22-03-2020 Nagashree : Changing the status of melting to completed
+                $melting_status = "started";
+                $melting_row = DB::table('melting_batch_wt')
+                            ->where('status',$melting_status)
+                            ->get();
+
+                // if(count($melting_row) > 1){
+                //     }
+                // elseif (count($melting_row)== 0){
+                //
+                //   echo"<script>
+                //   alert ('No Melting batch to stop.' );
+                //   window.location.replace('/melting/m_index');
+                // </script>";
+                // }
+                // else{
+                //     $melting_status = "completed";
+                //     $melting_id = $melting_row[0]->melting_ba_wid;
+                //     DB::table('melting_batch_wt')
+                //             ->where('melting_ba_wid',$melting_id)
+                //             ->update([
+                //                     'status' => $melting_status,
+                //                     ]);
+                //
+                //   //Anjali Omkar : 09-02-2023 : Update all melting process alarms status to 'alarm_solved' when process is completted
+                //
+                //   date_default_timezone_set('Asia/Kolkata');
+                //   $solved_time = date("Y-m-d H:i:s");
+                //
+                //   DB::table('allprocess_alarms_trs')
+                //       ->where('process_trs_id', $melting_id)
+                //       ->where('process_name', 'Melting')
+                //       ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+                //
+                //
+                //   }
+              // return \App::make('redirect')->back();
+                if(count($melting_row)== 0)
+                    {
+                      echo"<script>
+                        alert ('No Melting batch to stop.' );
+                        window.location.replace('/melting/m_index');
+                        </script>";
+                    }
+                  else{
+                        DB::table('melting_batch_wt')
+                        ->where('status', 'started')
+                        ->update([
+                          'status' => 'completed',
+                        ]);
+
+
+                        //10/02/2024 Anjali Omkar Stop casting batch where status is started
+
+                        //code starts here
+
+                         // stop button clicked code starts
+                        //code when casting is stopped
+                        //1. sAVE tOTAL KG CASTED FROM COILER_DATA TO MELTING TABLE
+                        //2. change status to completed
+                        //3. reset all coiler counters
+                        // 22-03-2020 Nagashree : coiler counters reset python
+                        $latest_casted = DB::table('coiler_data')
+                                          ->orderBy('coiler_id','DESC')
+                                          ->first();
+                        $total_kg_casted_sensor =  $latest_casted->TOTAL_WEIGHT;
+                        $casting_status = "started";
+                        $casting_row = DB::table('melting')
+                                    ->where('status',$casting_status)
+                                    ->get();
+
+                        foreach($casting_row as $crkey => $crvalue)
+                          {            
+                              $casting_id = $casting_row[$crkey]->id;
+
+
+                              //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
+                              $casted_wt_Manual_latest = DB::table('casted_weight')
+                                                        ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual'))
+                                                        ->groupBy('melting_no')
+                                                        ->where('melting_no', $casting_id)
+                                                        ->get();
+
+                              $total_kg_casted_manual  = $casted_wt_Manual_latest[0]->coil_wt ;
+
+
+                              DB::table('melting')
+                                ->where('id',$casting_id)
+                                ->update([
+                                        'Total_Kg_Casted' => $total_kg_casted,
+                                        'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
+                                        'status' => "completed" , 'M_C_Stop_time' => now()]);
+
+                              //Anjali Omkar : 09-02-2023 : Update all casting process alarms status to 'alarm_solved' when process is completted
+
+                              date_default_timezone_set('Asia/Kolkata');
+                              $solved_time = date("Y-m-d H:i:s");
+                              DB::table('allprocess_alarms_trs')
+                                ->where('process_trs_id', $casting_id)
+                                ->where('process_name', 'Casting')
+                                ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+
+                          }
+                           // 22-03-2020 Nagashree : coiler counters reset python
+                        exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+                        //var_dump($output);
+                        if ($ret != 0) {
+                          exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+
+                           }
+
+                        //code ends here
+
+
+                        echo "<script>
+                          window.location.replace('/melting/m_index');
+                        </script>";
+                      }
+
+              }
           }
-       // return \App::make('redirect')->back();
-       echo "<script>
-         window.location.replace('/melting/m_index');
-       </script>";
       }
-    }
-  }
   }
 
     //melting function start
     public function index (request $request)
     {
-      error_reporting(0);
+      //error_reporting(0);
       $user_party = DB::table('users')
       ->where('name',Auth::user()->name)
-    ->pluck('company_name');
+      ->pluck('company_name');
 
       $party_package = DB::table('party_packages')
                 ->where('party_name',$user_party[0])
@@ -1690,7 +1957,7 @@ class meltingController extends Controller
         $melting = DB::table('melting')
                   ->orderBy('id','desc')
                   ->first();
-        // 15-03-2020 Priyanshu : Changing from Melting data to Casting data page
+       
         $melting_batch = DB::table('melting_batch_wt')
                   ->where('status','started')
                   ->orderBy('melting_ba_wid','desc')
@@ -1699,33 +1966,29 @@ class meltingController extends Controller
                   ->orderBy('coiler_id','desc')
                   ->first();
 
-       /*  $casted_wt_latest = DB::table('casted_weight')
-                  ->where('melting_no', $melting_id)
-                  ->where('coil_no', $coil_id)
-                  ->get(); */
-
-
-
-        // 15-03-2020 Priyanshu : commenting the alert part
-      /*  $Batch_No = $melting_batch->batch_no;
-        echo "<script>alert('batch no ' + $Batch_No);
-              </script>"; */
+        $casting_process_status = $melting->status;
+       
           $flag=0;
                   error_reporting(0);
                   date_default_timezone_set('Asia/Calcutta');
                   //fetching data
-                  $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; // added by Anjali : undefined variable errors afer commenting error_reporting(0)
+                  $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = '';  // added by Anjali : undefined variable errors afer commenting error_reporting(0)
                   if($melting->status == "started" || $melting->status == "created")
               		{//1
-                          //echo 'edit'; 
+                          
+                         
+
                           $flag=1;
-                          $casting_no = $melting->id;
+                          //$casting_no = $melting->id; //commented  by  Anjali Omkar
                           $Crucible_No = $melting_batch->crucible_no;
-                          $Batch_No = $melting_batch->batch_no;
-                          $Grade = $melting_batch->compo;
-                          $Melting_Start_time = "01:00:00";
+                          $Batch_No    = $melting_batch->batch_no;
+                          $casting_no  = $Batch_No ;    //12-10-23 Added by Anjali Omkar  casting_no = melting_no
+
+                          $Grade                          = $melting_batch->compo;
+                          $Melting_Start_time             = "01:00:00";
                           $Gas_reading_Melting_Start_time = "0";
                           $Grade = $melting_batch->compo;
+
                           if($melting->M_C_Start_time == "")
                           {
                            // $M_C_Start_time =  Math.floor(Date.now() / 1000); //commented by anjali :28/3/2022:jira smi 116
@@ -1733,8 +1996,7 @@ class meltingController extends Controller
                            $M_C_Start_time = floor($now / 1000);
                           }
                           else
-                          {
-                            // code...
+                          {                           
                             $M_C_Start_time = $melting->M_C_Start_time;
                           }
                           if($melting->Gas_Reading_On_M_C_Start_time == '')
@@ -1742,18 +2004,17 @@ class meltingController extends Controller
                             $Gas_Reading_On_M_C_Start_time = '0';
                           }
                           else
-                          {
-                            // code...
+                          {                          
                           $Gas_Reading_On_M_C_Start_time = $melting->Gas_Reading_On_M_C_Start_time;
                           }
 
                           $M_C_Stop_time = $melting->M_C_Stop_time;
 
               			      $Gas_Reading_On_M_C_STOP_time = $melting->Gas_Reading_On_M_C_STOP_time;
-              			      $Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
+              			      $Total_Kg_Melted              = $coiler->TOTAL_WEIGHT;
 
                           //Anjali Omkar :22-06-2022 : SMI-145 : change variable name to Total_Kg_Casted_Sensor
-                          $Total_Kg_Casted_Sensor = $coiler->TOTAL_WEIGHT;
+                          $Total_Kg_Casted_Sensor       = $coiler->TOTAL_WEIGHT;
 
                            //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
                           $casting_status = "started";
@@ -1821,7 +2082,7 @@ class meltingController extends Controller
                           $DisplayStartbutton = 0; // 28/3/2022 : Anjali Omkar : hide start button
 
           							 //Anjali omkar 20-04-2022: SMI-125  :Added 4 new controls switch1 , switch 2 , composition and size to melting screen and submit only on start.
-          							   $Fetchedservo_program =  $melting->servo_program;
+          							  $Fetchedservo_program =  $melting->servo_program;
 
                           $servo_data = DB::table('servo_latest_loaded')
                           ->where('index_s' , $Fetchedservo_program)             // added by Anjali Omkar:25/12/2021:jira task:SMI-36
@@ -1867,75 +2128,7 @@ class meltingController extends Controller
                           }
 
               		}//1
-              		else
-              		{ //2
-                       // echo 'new'; 
-
-                        $DisplayStartbutton = 1; // 28/3/2022 : Anjali Omkar : Display start button
-                         //15-03-2020 Priyanshu : Starting of new casting entry first time
-                         $casting_no = $melting->id + 1;
-                         //21-04-2022 Priyanshu : Assigning it value 1 as it is fix
-                         $Crucible_No = $melting_batch->crucible_no;
-                         //$Crucible_No = 1;
-              			     $Batch_No = $melting_batch->batch_no;
-              			     $Grade = $melting_batch->compo;
-                        // $M_C_Start_time = Math.floor(Date.now() / 1000); //commented by anjali :28/3/2022:jira smi 116
-                         $now = strtotime(now());
-                         $M_C_Start_time = floor($now / 1000);
-                         $Gas_Reading_On_M_C_Start_time = '0';
-                         $M_C_Stop_time = '00:00:00 00:00:00';
-                         $Gas_Reading_On_M_C_STOP_time = 0;
-                         //$Total_Kg_Melted = $coiler->TOTAL_WEIGHT;
-
-                         $Total_Kg_Melted = 0;
-                         $Total_Kg_Casted_Sensor = 0;
-                          //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
-                         $Total_Kg_Casted_Manual = 0;
-              			     $D_C_die_Size_1 = $melting->die_Size_1;
-              			     $D_C_die_Size_2 = $melting->die_Size_2;
-              			     $D_C_die_Size_3 = $melting->die_Size_3;
-              			     $D_C_die_Size_4 = $melting->die_Size_4;
-              			     $D_C_die_Size_5 = $melting->die_Size_5;
-              			     $D_C_die_Size_6 = $melting->die_Size_6;
-              			     $D_C_die_Size_7 = $melting->die_Size_7;
-              			     $D_C_die_Size_8 = $melting->die_Size_8;
-              			     $D_C_No_1 = $melting->D_C_No_1;
-              			     $D_C_No_2 = $melting->D_C_No_2;
-              			     $D_C_No_3 = $melting->D_C_No_3;
-              			     $D_C_No_4 = $melting->D_C_No_4;
-              			     $D_C_No_5 = $melting->D_C_No_5;
-              			     $D_C_No_6 = $melting->D_C_No_6;
-              			     $D_C_No_7 = $melting->D_C_No_7;
-              			     $D_C_No_8 = $melting->D_C_No_8;
-                         $New_Die_added_1 = 0;
-              			     $New_Die_added_2 = 0;
-              			     $New_Die_added_3 = 0;
-              			     $New_Die_added_4 = 0;
-              			     $New_Die_added_5 = 0;
-              			     $New_Die_added_6 = 0;
-              			     $New_Die_added_7 = 0;
-              			     $New_Die_added_8 = 0;
-
-          							 //Anjali Omkar :20-04-22 : SMI-125 : initialized new control vlaues ie composition , size , switch1 and switch 2
-
-          							 $newcompo = '';
-          							 $newsize  = '';
-          							 $New_switch1 = 1;
-          							 $New_switch2 = 3;
-                         $status = "started";
-
-                         //Anjali Omkar : 20-04-23 : SMI-170-2023 : added coiler numbers code
-                        $coiler_no1 = '';
-                        $coiler_no2 = '';
-                        $coiler_no3 = '';
-                        $coiler_no4 = '';
-                        $coiler_no5 = '';
-                        $coiler_no6 = '';
-                        $coiler_no7 = '';
-                        $coiler_no8 = '';
-
-                        
-              		}//2
+              		
 
             $melting_wt = DB::table('melting_batch_wt')
                         //->where('crucible_no',$Crucible_No)
@@ -1943,11 +2136,12 @@ class meltingController extends Controller
                         ->get();
             $total_mela=$coiler->TOTAL_WEIGHT;
             $compo = $melting_wt[0]->compo;
-
+            
              // 15-03-2020 Priyanshu : returning the data on page load
              if ($request->isMethod('get'))
              {//3
-                 return view('melting.index',compact('Total_Kg_Casted_Sensor', 'Total_Kg_Casted_Manual' ,'casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
+                 $servo_program = $melting->servo_program; 
+                 return view('melting.index',compact('casting_process_status','servo_program','Total_Kg_Casted_Sensor', 'Total_Kg_Casted_Manual' ,'casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
                 'D_C_die_Size_1','D_C_die_Size_2','D_C_die_Size_3','D_C_die_Size_4','D_C_No_1','D_C_No_2','D_C_No_3','D_C_No_4',
                 'New_Die_added_1','New_Die_added_2','New_Die_added_3','New_Die_added_4','D_C_die_Size_5','D_C_die_Size_6','D_C_die_Size_7',
                 'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type', 'DisplayStartbutton','newcompo', 'newsize' ,  'New_switch1' ,'New_switch2' , 'water_line_no_1' , 'water_line_no_2', 'water_line_no_3' , 'water_line_no_4', 'water_line_no_5' , 'water_line_no_6', 'water_line_no_7' , 'water_line_no_8' , 'coiler_no1' , 'coiler_no2', 'coiler_no3' , 'coiler_no4', 'coiler_no5', 'coiler_no6', 'coiler_no7', 'coiler_no8')); //Anjali Omkar :20-04-22 : SMI-125 :added new controls code onclick of start
@@ -1957,7 +2151,7 @@ class meltingController extends Controller
              {   //4 start post request else
                 $main=$request->submit;
                 //dd($request);
-               
+
                 if($main == 'Start')
                 { // start button clicked code starts
                      // dd($request);
@@ -2007,7 +2201,7 @@ class meltingController extends Controller
                         $coiler_no6 = $request->coiler_no_6;
                         $coiler_no7 = $request->coiler_no_7;
                         $coiler_no8 = $request->coiler_no_8;
-                     
+
 
 
                       $rod1 = $request->rod1;
@@ -2089,7 +2283,7 @@ class meltingController extends Controller
 
 								   //Anjali Omkar :20-04-2022 : SMI-125 : posted compostion ,size , sw1 , sw2 values and fetched servo_latest_loaded.id to display the melting page values on random access by user
 
-								   $newcompo = $request->newcompositioncmb;
+								                  $newcompo = $request->newcompositioncmb;
                                   $newsize  = $request->newsizecmb;
 
                                   $sw1_param = $request->newswitch1text;
@@ -2146,8 +2340,8 @@ class meltingController extends Controller
                                                                            $rod4,$dia4,$new4,$rod5,$dia5,$new5,
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
-                                                                            
-                 
+
+
                  exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
 					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
 								 exec("C:\Python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
@@ -2168,7 +2362,72 @@ class meltingController extends Controller
                 { // update button clicked code starts
                         //dd($request);
 
-                        $newsize  = $request->newsizetext;
+                        $casting_status = "started";
+                        $casting_row = DB::table('melting')
+                                    ->where('status',$casting_status)
+                                    ->get();
+                        $casting_id = $casting_row[0]->id;
+
+                        
+                        $servo_program = $request->servo_program;
+                        if($servo_program <=0)
+                          {
+                              echo $servo_program ; 
+
+                                 
+								                  $newcompo = $request->newcompositioncmb;
+                                  $newsize  = $request->newsizecmb;
+
+                                   $sw1_param = $request->newswitch1text;
+                                   $sw2_param = $request->newswitch2text; 
+
+                                  $min_temp = 37;
+                                  $max_temp = 47;
+                                  $sw1 = 0;
+                                  $sw2 = 0;
+                                  //echo $compo;
+                                  $compo_substr = substr($newcompo,0,4);
+
+
+                                  DB::table('servo_latest_loaded')
+                                  ->where('switch1',$sw1_param)
+                                  ->where('switch2',$sw2_param)
+                                  ->update([
+                                    'composition' => $newcompo,  'size' => $newsize
+                                  ]);
+
+
+                                   $FetchServoID =  DB::table('servo_latest_loaded')
+                                                    ->where('switch1',$sw1_param)
+                                                    ->where('switch2',$sw2_param)
+                                                    ->get();
+
+                                    $ServoID  = $FetchServoID[0]->index_s ; 
+
+                                    $servo_program = $ServoID; 
+
+                                   
+
+                                   DB::table('melting') 
+                                   ->where('id',$casting_id)
+                                   ->update(['servo_program'=> $servo_program ]); 
+
+                                  $temp =  DB::table('melting') 
+                                   ->where('id',$casting_id)
+                                   ->get(); 
+
+                                   
+                                   
+                                    $servo_program = $temp[0]->servo_program;  
+
+
+
+                          }
+                        else
+                          {
+                            $newsize  = $request->newsizetext; 
+                          }  
+                      
 
                         $min_temp = 37;
                         $max_temp = 47;
@@ -2292,15 +2551,15 @@ class meltingController extends Controller
                         $grade_data = DB::table('melting_batch_wt')
                         ->where('batch_no', $galai_no)
                         ->get();
-                        
-                        $Grade =  $grade_data[0]->compo;
+
+                                              
 
                         DB::table('melting')
-                          ->where('id',$casting_no)
+                          ->where('id',$casting_id)
                           ->update([
                                   'Crucible_No' => $crucible_no,
                                   'Batch_No'=>$galai_no,'Melting_Start_time'=>$start_time,
-                                  'Gas_reading_Melting_Start_time'=>$gas_read_start,'Grade'=>$compo,
+                                  'Gas_reading_Melting_Start_time'=>$gas_read_start,
                                   'Gas_Reading_On_M_C_Start_time'=>$machine_gas_start,
                                   'Gas_Reading_On_M_C_STOP_time'=>$machine_gas_stop,
                                   'die_Size_1'=>$rod1,
@@ -2312,13 +2571,13 @@ class meltingController extends Controller
                                 'D_C_No_6'=>$dia6,'New_Die_added_6'=>$new6,'die_Size_7'=>$rod7,
                                   'D_C_No_7'=>$dia7,'New_Die_added_7'=>$new7,'die_Size_8'=>$rod8,
                                   'D_C_No_8'=>$dia8,'New_Die_added_8'=>$new8,'Pulley_dia'=>$pulley,
-                                  'Density'=>$density , 'water_line_no_1' => $water_line_no_1 , 
+                                  'Density'=>$density , 'water_line_no_1' => $water_line_no_1 ,
                                   'water_line_no_2' => $water_line_no_2 , 'water_line_no_3' => $water_line_no_3 ,
                                    'water_line_no_4' => $water_line_no_4, 'water_line_no_5' => $water_line_no_5 ,
-                                    'water_line_no_6' => $water_line_no_6 , 'water_line_no_7' => $water_line_no_7 , 
-                                    'water_line_no_8' => $water_line_no_8 , 'coiler_no1' => $coiler_no1 , 'coiler_no2' => $coiler_no2 , 
+                                    'water_line_no_6' => $water_line_no_6 , 'water_line_no_7' => $water_line_no_7 ,
+                                    'water_line_no_8' => $water_line_no_8 , 'coiler_no1' => $coiler_no1 , 'coiler_no2' => $coiler_no2 ,
                                     'coiler_no3' => $coiler_no3 , 'coiler_no4' => $coiler_no4  , 'coiler_no5' => $coiler_no5 ,
-                                    'coiler_no6' => $coiler_no6  , 'coiler_no7' => $coiler_no7 , 'coiler_no8' => $coiler_no8 
+                                    'coiler_no6' => $coiler_no6  , 'coiler_no7' => $coiler_no7 , 'coiler_no8' => $coiler_no8
                                   ]);
                        exec("C:\Python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
 
@@ -2327,7 +2586,7 @@ class meltingController extends Controller
 
                 } // update button clicked code ends
                 if($main == 'Stop')
-                {   // stop button clicked code starts
+                {       // stop button clicked code starts
                         //code when casting is stopped
                         //1. sAVE tOTAL KG CASTED FROM COILER_DATA TO MELTING TABLE
                         //2. change status to completed
@@ -2361,17 +2620,17 @@ class meltingController extends Controller
                                   'Total_Kg_Casted' => $total_kg_casted,
                                   'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
                                   'status' => "completed" , 'M_C_Stop_time' => now()]);
-                        
+
                         //Anjali Omkar : 09-02-2023 : Update all casting process alarms status to 'alarm_solved' when process is completted
-                        
+
                         date_default_timezone_set('Asia/Kolkata');
                         $solved_time = date("Y-m-d H:i:s");
                         DB::table('allprocess_alarms_trs')
                            ->where('process_trs_id', $casting_id)
                            ->where('process_name', 'Casting')
-                           ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);          
-                        
-                        
+                           ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+
+
                            // 22-03-2020 Nagashree : coiler counters reset python
                         exec('C:\Python34\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
                         //var_dump($output);
@@ -2576,7 +2835,7 @@ public function record(request $request)
         }
                   $flag=0;
                   $n=1;
-                  
+
                  // dd($request);
 
                  // $cruci =$request->crucible;
@@ -2591,26 +2850,26 @@ public function record(request $request)
                    if($request->from != "" && $request->to =='')
                      {
                       $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->from 23:59:59"));
-                     }  
+                     }
                   if($request->from != "" && $request->to !='')
                      {
                       $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->to 23:59:59"));
                      }
-                  if($batch !='')   
+                  if($batch !='')
                      {
-                      $record->where('id', $batch) ;  
+                      $record->where('id', $batch) ;
                      }
-                  /* if($cruci !='')   
+                  /* if($cruci !='')
                      {
                       $record->where('Crucible_No',$cruci);
                      }  */
-                     
+
                   $record->orderBy('Batch_No','desc');
 
                   $record = $record->get();
 
                   $n=0;
-                  
+
                   if(count($record) > 0)
                    {
                       $flag = 1;
@@ -2618,9 +2877,9 @@ public function record(request $request)
                   else
                    {
                      $flag = 0;
-                   }  
+                   }
 
-                
+
                   $from = $request->from;
                   $to = $request->to;
                  // $cruci=$request->crucible;

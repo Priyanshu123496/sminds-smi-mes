@@ -26,25 +26,25 @@
 			if($no_batch_nos_data[$key]->SPBATCHNO <= 0)
 			  {
 					echo '<font style="font-size:14px;font-weight:bold">'.$no_batch_nos_data[$key]->MeltingBatchNo.'</font>';
-					
+
 					if($counter > 1)
 					{
 						echo ' , ';
-					}			
+					}
 
 			  }
 
 			  $counter--;
-			  
-		  }
-		?>	
 
-  <?php } 
+		  }
+		?>
+
+  <?php }
 		else
 		{
-  ?>	
+  ?>
 
-  <?php if(count($work_orders) > 0) { ?>	
+  <?php if(count($work_orders) > 0) { ?>
   <div class="row table-responsive" style='width:100%;'>
   <table class="table table-bordered" style='width:100%;border:1px solid #ddd' id="myTable" name='myTable'>
   <thead>
@@ -61,14 +61,14 @@
 	         </thead>
 
 			 <tbody>
-					<?php 
+					<?php
 					//Anjali Omkar : 15-05-2023 : SMI-183 : On wo vs galai page display all work orders to be connected to casting number
-					$index = 1; 
+					$index = 1;
 					 foreach($work_orders as $work_order)
 					 	  {
-							?>	
+							?>
 							<tr>
-							<td>								
+							<td>
 							<input value="{{ $work_order->id }}" type='number' name='w_id<?php echo $index;?>' id='work_id<?php echo $index;?>' class='w_id form-control input-sm' oninput="validwo(this)" style="width:100%;" required readOnly>
 							</td>
 
@@ -81,12 +81,12 @@
 								<datalist id="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>">
 
 								</datalist>
-							</td>		
+							</td>
 							<td>
-							<input type='text' readonly id='MELTINGBATCH_NO<?php echo $index;?>' class='MELTINGBATCH_NO form-control input-sm'/>	
+							<input type='text' readonly id='MELTINGBATCH_NO<?php echo $index;?>' class='MELTINGBATCH_NO form-control input-sm'/>
 							</td>
 						     </tr>
-					<?php 
+					<?php
 				$index++;
 				} ?>
 			 </tbody>
@@ -121,8 +121,8 @@
 								</datalist>
 							</td>
 							<td>
-							  old code commented by anjali omkar:24/01/2021: jira task 46 
-	              <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''> 
+							  old code commented by anjali omkar:24/01/2021: jira task 46
+	              <input type='hidden' class='post_row_count' id='post_row_count<?php //echo"[".$index."]";?>' name='post_row_count<?php // echo"[".$index."]";?>' value=''>
 	            </td>
 						 </tr>
 	          </tbody> -->
@@ -139,12 +139,12 @@
 						  </div>
 						</div>
 	            </div>
-			<?php } 
+			<?php }
 			else {
-			?>	
+			?>
 			<h1>No Records Found!</h1>
-			<?php } 
-			
+			<?php }
+
 			}?>
 			</center>
 	</form>
@@ -157,12 +157,12 @@
     <script src="https://use.fontawesome.com/2c7a93b259.js"></script>
 @endsection
 <script>
-//=====================================================================================	
+//=====================================================================================
 function get_melting_batchno(casting_id , index)
 {
    var ctrl_id = 'MELTINGBATCH_NO'+ index;
 
-		if(ctrl_id=="" && ctrl_id=="no") 
+		if(ctrl_id=="" && ctrl_id=="no")
 		{
 			document.getElementById(ctrl_id).value = 0;
 			return;
@@ -172,7 +172,7 @@ function get_melting_batchno(casting_id , index)
 		if (window.XMLHttpRequest) {
 			// code for IE7+, Firefox, Chrome, Opera, Safari
 			xmlhttp=new XMLHttpRequest();
-		} else 
+		} else
 		{ // code for IE6, IE5
 			xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
 		}
@@ -184,50 +184,50 @@ function get_melting_batchno(casting_id , index)
 		}
 		xmlhttp.open("GET", "wo_galai/get_melting_batchno?q=" + casting_id ,true);
 		xmlhttp.send();
-}	
+}
 
 //======================================================================================
-//function added by Anjali Omkar0:15/05/2023: 
-//check if at least one checkbox is checked if del button is clicked  
+//function added by Anjali Omkar0:15/05/2023:
+//check if at least one checkbox is checked if del button is clicked
 function validateCheckbox_selection()
 {
- 
-  
-  
+
+
+
         var chkcountern1 = 0;
         var checkboxs=document.getElementsByClassName("chklistdel");
         //alert(checkboxs.length);
-                  
+
         for(var i=0,l=checkboxs.length;i<l;i++)
           {
                       if(checkboxs[i].checked)
                       {
-                        chkcountern1++; 
-                        
+                        chkcountern1++;
+
                       }
           }
         if(chkcountern1 <=0)
           {
-            alert("Please check at least one checkbox at to delete a sales order"); 
+            alert("Please check at least one checkbox at to delete a sales order");
             return false;
           }
        else
           {
             let text = "Are you sure  ?";
-            if (confirm(text) == true) 
+            if (confirm(text) == true)
                 {
                   return true;
-                }   
+                }
             else{
                   return false;
-                }    
-          } 
-          
+                }
+          }
+
 
 }
 </script>
 <script>
-//=========================================================================	
+//=========================================================================
 
 //Anjali Omkar : 14-08-2023
 function validatewo_galai()
@@ -244,17 +244,17 @@ function validatewo_galai()
 					count++;
 					}
 				}
-		//alert(count);   
-		if(nooftextboxes.length > 0)  
+		//alert(count);
+		if(nooftextboxes.length > 0)
 		{
 			if(count <=  0)
 			{
 				alert('Please enter a non zero value at least in one textbox.');
 				return false;
-			}      
+			}
 		}
 		/* else
-		{    
+		{
 			return true;
 		} */
 
@@ -471,7 +471,7 @@ function getautobatch(compoobject)
 				}
 				if(duplibatch == 0)
 				{
-					if(batchlength < 10)//condition for only last 10 record allow in datalist
+					//if(batchlength < 10)//condition for only last 10 record allow in datalist
 					{
             //alert(lastbatcharray[i].Batch_No);
             //alert(lastbatcharray[i].Grade);
