@@ -20,7 +20,7 @@ class cctv_footagesController extends Controller
    //=======================================================================================
    public function getInvNos(request $request)
    {
-      $vfromdate =  $request->vfromdate;  
+      $vfromdate =  $request->vfromdate;
       $vtodate   =  $request->vtodate;
 
       $min_date_data_qry_txt = "SELECT MIN(date) as mdate FROM inw_inv";
@@ -40,20 +40,20 @@ class cctv_footagesController extends Controller
         {
           $inw_data->whereBetween('date',array($min_date , $vtodate));
         }
-      
+
       else
         {
           if($vfromdate != ''  && $vtodate  != '')
             {
               $inw_data->whereBetween('date',array($vfromdate , $vtodate));
             }
-        }  
+        }
 
         $inw_data->orderBy('id');
 
-        echo $inw_data_list =  $inw_data->get(); 
-            
-                
+        echo $inw_data_list =  $inw_data->get();
+
+
 
    }
    //======================================================================================
@@ -67,11 +67,11 @@ class cctv_footagesController extends Controller
           $from = $to =  $invoice_data = '';
 
           return view('cfootages.display_footages', compact('from' , 'to' ,  'pending_mso' ,'invoice_data'));
-        }  
+        }
     else
         {
            // dd($request);
-            $from =  $request->vfromdate; 
+            $from =  $request->vfromdate;
             $to   =  $request->vtodate;
 
             $invoice_number = $request->inv_cmb;
@@ -79,10 +79,10 @@ class cctv_footagesController extends Controller
                               ->where('id' , $invoice_number)
                               ->get();
 
-                              
-            return view('cfootages.display_footages', compact('from' , 'to' ,  'pending_mso' ,'invoice_data' ));                  
 
-        }    
+            return view('cfootages.display_footages', compact('from' , 'to' ,  'pending_mso' ,'invoice_data' ));
+
+        }
    }
    //=============================================================
 
@@ -95,16 +95,17 @@ class cctv_footagesController extends Controller
         ->get();
 
         if($request->isMethod('get'))
-        {         
+        {
           return view('cfootages.index', compact('pending_mso' , 'list_inw_data'));
         }
         else
         {
+			     dd($request);
           $list_inw_data_inv = DB::table('inw_inv')
           ->where('id', $request->invno)
           ->get();
 
-          $fetched_inv_no = $list_inw_data_inv[0]->inv_no ;  
+          $fetched_inv_no = $list_inw_data_inv[0]->inv_no ;
           $created_at     = $list_inw_data_inv[0]->created_at ;
 
 
@@ -118,8 +119,8 @@ class cctv_footagesController extends Controller
               $current_fyear = (date_format($date,$format)-1).date_format($date,$format);
           }
 
-         
-          
+
+
           if(!file_exists('D:/cfootages/purchase/'.$current_fyear))
           {
             mkdir('D:/cfootages/purchase/'.$current_fyear, 0777, true);
@@ -128,7 +129,7 @@ class cctv_footagesController extends Controller
           {
             mkdir('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no ,  0777, true);
           }
-         
+
           $current_date = date('dmY');
 
          // dd($request->all());
@@ -142,21 +143,21 @@ class cctv_footagesController extends Controller
           else
           {
             $temp_path_arr  =  explode("|",  $path);
-            $i              =  count($temp_path_arr);            
+            $i              =  count($temp_path_arr);
           }
-         
+
           foreach($request->file('file') as $file)
-                     {     
-                         $name = $file->getClientOriginalName();   
+                     {
+                         $name = $file->getClientOriginalName();
                          $extension = $file->getClientOriginalExtension();
                          $file->move('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no, $name);
-                         rename('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.$name , 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'P_'.$current_date.'_'.$i.'.'.$extension) ;               
-                                                  
-                         // $path.= 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
-                         $path.=  'P_'.$current_date.'_'.$i.'.'.$extension.'|' ; 
-                         
+                         rename('D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.$name , 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'P_'.$current_date.'_'.$i.'.'.$extension) ;
+
+                         // $path.= 'D:/cfootages/purchase/'.$current_fyear.'/'.$fetched_inv_no.'/'.'Purch_'.$current_date.'_'.$i.'.'.$extension.'|' ;
+                         $path.=  'P_'.$current_date.'_'.$i.'.'.$extension.'|' ;
+
                          $i++;
-                     } 
+                     }
 
           DB::table('inw_inv')
           ->where('id', $request->invno)
@@ -164,14 +165,14 @@ class cctv_footagesController extends Controller
                     'footage_path' => $path
                    ]);
 
-          /* 
+          /*
           $input = $request->all();
-          if($file = $request->file('file1')) 
+          if($file = $request->file('file1'))
           {
-            echo $file; exit;  
-            $name = $file->getClientOriginalName();            
+            echo $file; exit;
+            $name = $file->getClientOriginalName();
             $file->move('D:\cfootages', $name);
-            $input['path'] = $name;           
+            $input['path'] = $name;
             $path = 'D:/cfootages/'.$name ;
             DB::insert('insert into cctv_footages (footage_path)
                 values(?)',[$path]);

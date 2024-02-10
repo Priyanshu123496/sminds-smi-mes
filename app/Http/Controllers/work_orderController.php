@@ -847,34 +847,33 @@ public function to_trans(Request $request)
            
             foreach($MAXDRAWIDQRY as $mkey=>$mvalue)
             {
-              $MAXDRAWID    = $MAXDRAWIDQRY[$mkey]->MAXDRAWID;
+                $MAXDRAWID    = $MAXDRAWIDQRY[$mkey]->MAXDRAWID;            
             
-           
-              $Fetch_drwadata = DB::table('draw')
-                                ->where('draw_id' , $MAXDRAWID)    
-                                ->get();
-  
-              //'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status'
-  
-              $drawarr[$Workorderid]['wo_no'][]            = $Fetch_drwadata[0]->wo_no;
-              $drawarr[$Workorderid]['WT'][]               = $Fetch_drwadata[0]->WT;
-              $drawarr[$Workorderid]['Machine_no'][]       = $Fetch_drwadata[0]->Machine_no;
-              $drawarr[$Workorderid]['Die_size'][]         = $Fetch_drwadata[0]->Die_size;
+                $Fetch_drwadata = DB::table('draw')
+                                  ->where('draw_id' , $MAXDRAWID)    
+                                  ->get();
+    
+                //'draw.wo_no','draw.WT','draw.Machine_no','draw.Die_size', 'draw.planning_status'
+    
+                $drawarr[$Workorderid]['wo_no'][]            = $Fetch_drwadata[0]->wo_no;
+                $drawarr[$Workorderid]['WT'][]               = $Fetch_drwadata[0]->WT;
+                $drawarr[$Workorderid]['Machine_no'][]       = $Fetch_drwadata[0]->Machine_no;
+                $drawarr[$Workorderid]['Die_size'][]         = $Fetch_drwadata[0]->Die_size;
 
-              if($Fetch_drwadata[0]->planning_status == 'Started')
-              {
-                $drawarr[$Workorderid]['Started'][] = $Fetch_drwadata[0]->Machine_no;
-              }
-              if($Fetch_drwadata[0]->planning_status == 'planned')
-              {
-                $drawarr[$Workorderid]['planned'][] = $Fetch_drwadata[0]->Machine_no;
-              }
-              if($Fetch_drwadata[0]->planning_status == 'finished')
-              {
-                $drawarr[$Workorderid]['finished'][] = $Fetch_drwadata[0]->Machine_no;
-              }
+                if($Fetch_drwadata[0]->planning_status == 'Started')
+                {
+                  $drawarr[$Workorderid]['Started'][] = $Fetch_drwadata[0]->Machine_no;
+                }
+                if($Fetch_drwadata[0]->planning_status == 'planned')
+                {
+                  $drawarr[$Workorderid]['planned'][] = $Fetch_drwadata[0]->Machine_no;
+                }
+                if($Fetch_drwadata[0]->planning_status == 'finished')
+                {
+                  $drawarr[$Workorderid]['finished'][] = $Fetch_drwadata[0]->Machine_no;
+                }
 
-              $drawarr[$Workorderid]['planning_status'][]  = $Fetch_drwadata[0]->planning_status;
+                $drawarr[$Workorderid]['planning_status'][]  = $Fetch_drwadata[0]->planning_status;
             }
               
             

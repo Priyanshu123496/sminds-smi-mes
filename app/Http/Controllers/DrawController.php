@@ -188,6 +188,21 @@ public function planning (request $request)  {
     error_reporting(0);
     $flag=0;
 
+    $AllMachines = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.Machine_no'  )
+    ->where('draw.planning_status','!=','finished')   
+    ->where('draw.Machine_no', '>' , '0')
+    ->groupby('draw.Machine_no')
+    ->get();
+
+    $WOsForAllMachines = DB::table('draw')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.Machine_no' , 'draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')   
+    ->where('draw.Machine_no', '>' , '0')
+    ->get();
+
     $WOsForMachine1 = DB::table('draw')
     ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
     ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
@@ -333,7 +348,7 @@ $WOsForMachine7 = DB::table('draw')
 
       if ($request->isMethod('get'))
         {
-          return view('Draw.planning',compact('Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
+          return view('Draw.planning',compact('AllMachines' ,'WOsForAllMachines' , 'Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
         }
       else
         {//else1
