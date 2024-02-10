@@ -43,21 +43,24 @@
    <!--Anjali Omkar : 20-04-2022 : SMI-125 : added new controls composition , size , switch1 , switch2   -->
   &nbsp;&nbsp;  <font size='5px'><b>Casting-ढलाई</b></font>&nbsp;&nbsp;
 
+  <?php if(strtoupper($casting_process_status) == 'STARTED') { ?>
+
 <!--<button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>-->
 <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Update' style="font-size:15px">
+<input type="hidden" name="servo_program" id="servo_program" value="<?php echo $servo_program; ?>" />
 &nbsp;
-<?php if ($DisplayStartbutton == 0)
+<?php if ($servo_program >  0)
    {
 	?>
-	<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' style="font-size:15px" >&nbsp;&nbsp;&nbsp;&nbsp;
+	<!-- <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' style="font-size:15px" >&nbsp;&nbsp;&nbsp;&nbsp; -->
 	<label>Composition</label><input type="text" id="newcompotext" name="newcompotext" readOnly  class='form-control input-sm' value="<?php echo $newcompo;?>"/> &nbsp;
 	<label>Size</label><input type="text" id="newsizetext" name="newsizetext" readOnly class='form-control input-sm' value="<?php echo $newsize; ?>"/>
 	<?php
    }
-if ($DisplayStartbutton == 1){
+if ($servo_program <= 0){
 ?>
 
-<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Start' style="font-size:15px;" >
+<!-- <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Start' style="font-size:15px;" > -->
 &nbsp;&nbsp;&nbsp;&nbsp;
 <label>Composition</label>
         <select name="newcompositioncmb" id="newcompositioncmb"  class="form-control selectpicker" >
@@ -84,10 +87,10 @@ if ($DisplayStartbutton == 1){
 
 <?php } ?>
 
-&nbsp;<label>Switch 1</label><input type="number" id="newswitch1text" name="newswitch1text"   class='form-control input-sm' <?php if ($DisplayStartbutton == 0) { ?> readOnly <?php } ?> value="<?php echo $New_switch1;?>" style="width:40px" min="1" max="3"/>
+&nbsp;<label>Switch 1</label><input type="number" id="newswitch1text" name="newswitch1text"   class='form-control input-sm' <?php if ($servo_program > 0) { ?> readOnly <?php } ?> value="<?php echo $New_switch1;?>" style="width:40px" min="1" max="3" step='1'/>
 
 
-&nbsp;<label>Switch 2</label><input type="number" id="newswitch2text" name="newswitch2text"  class='form-control input-sm' <?php if ($DisplayStartbutton == 0) { ?> readOnly <?php } ?> value="<?php echo $New_switch2;?>" style="width:40px" min="1" max="3"/>
+&nbsp;<label>Switch 2</label><input type="number" id="newswitch2text" name="newswitch2text"  class='form-control input-sm' <?php if ($servo_program > 0) { ?> readOnly <?php } ?> value="<?php echo $New_switch2;?>" style="width:40px" min="1" max="3" step='1'/>
   <hr/>
     <center>
   		<br><br>
@@ -450,6 +453,14 @@ if ($DisplayStartbutton == 1){
   			</tr>
     		</table>
       </div>
+				<?php }
+					else
+					  {
+				?>
+                      <center><div class='alert alert-danger' role='alert' style='font-size:16px;width:90%;margin-top:2%'>पहले गलाई मेले में एंट्री करिये ! </div></center>  
+				<?php 
+					  }
+				?>
   		</center>
   	</form>
 
