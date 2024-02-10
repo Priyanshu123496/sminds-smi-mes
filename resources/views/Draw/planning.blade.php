@@ -128,13 +128,8 @@
 
 </div>
 
-<<<<<<< HEAD
 <?php
 //print_r($AllMachines);
-=======
-<?php 
-print_r($AllMachines);
->>>>>>> 5d0dded2f22f35a1dc03b54d15dff82892b9087d
  $i=1;
 ?>
 
@@ -142,7 +137,6 @@ print_r($AllMachines);
         <div style='width:100%;text-align:center;font-size:14px'>Draw Planning</div>
         <div style='width:100%;text-align:right;font-size:14px'> Date: <?php echo date('d-m-Y');?> </div>
         <br>
-<<<<<<< HEAD
 
         <?php
 
@@ -152,17 +146,6 @@ print_r($AllMachines);
 
 
           <?php
-=======
-                           
-        <?php 
-         
-          foreach($AllMachines AS $akey => $avalue)
-          {        
-          ?>
-         
-        
-          <?php  
->>>>>>> 5d0dded2f22f35a1dc03b54d15dff82892b9087d
           if(fmod($i, 2) == 0)
           {
             ?>
@@ -177,13 +160,8 @@ print_r($AllMachines);
             <?php
           }
           ?>
-<<<<<<< HEAD
 
 
-=======
-       
-              
->>>>>>> 5d0dded2f22f35a1dc03b54d15dff82892b9087d
                <center><?php echo $AllMachines[$akey]->Machine_no ; ?></center>
                <table border='1' cellpadding='3' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
                        <thead>
@@ -215,36 +193,21 @@ print_r($AllMachines);
                           ?>
                        </tbody>
               </table>
-<<<<<<< HEAD
 
 
           </div>
-=======
-              
-             
-          </div>      
->>>>>>> 5d0dded2f22f35a1dc03b54d15dff82892b9087d
           <?php
           if($i % 2 == 0)
           {
              ?>
               </div>
              <?php
-<<<<<<< HEAD
           }
             $i++;
 
 
        }
 
-=======
-          }            
-            $i++;
-        
-        
-       }
-      
->>>>>>> 5d0dded2f22f35a1dc03b54d15dff82892b9087d
         ?>
 
 </div>
