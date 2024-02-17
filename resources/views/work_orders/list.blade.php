@@ -112,12 +112,13 @@
     $htmml1.= "<th style='vertical-align:top'>વર્ક ઓર્ડર ન.</th>";
     $htmml1.= "<th style='vertical-align:top'>પાર્ટી નામ</th>";
     $htmml1.= "<th style='vertical-align:top'>बुकिंग</th>";
+    $htmml1.= "<th style='vertical-align:top'>Rate</th>";
     $htmml1.= "<th style='vertical-align:top'>રેશિયો</th>";
     $htmml1.= "<th style='vertical-align:top'>ફાઇનલ સાઈઝ</th>";
     $htmml1.= "<th style='vertical-align:top'>સેમી ફાઇનલ સાઈઝ</th>";
     $htmml1.= "<th style='vertical-align:top'>ટોટલ (Kg)</th>";
     $htmml1.= "<th style='vertical-align:top'>Note</th>";
-    $htmml1.= "<th style='vertical-align:top'>ડીસ્પેચડ કવોન્ટીટી</th>";
+   // $htmml1.= "<th style='vertical-align:top'>ડીસ્પેચડ કવોન્ટીટી</th>";
     $htmml1.= "<th style='vertical-align:top'>प्रायॉरिटी </th>";
 
     $htmml1.= "</tr></thead><tbody>";
@@ -181,7 +182,7 @@
                   <?php
                   $d = $d + $cwo_array[$akey]->Quantity;
                   $round_wo = $cwo_array[$akey]->id % 1000;
-                  $htmml1.= "<tr><td>".$cwo_array[$akey]->so_id."</td><td>".$round_wo."</td>
+                  $htmml1.= "<tr><td>vv".$cwo_array[$akey]->so_id."</td><td>".$round_wo."</td>
                                  <td>".$cwo_array[$akey]->party_name."</td>
                                  <td>".$sarray[$sale]->booking."</td>
                                  <td>".$sarray[$sale]->rate."</td>
