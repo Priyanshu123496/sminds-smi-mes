@@ -10,10 +10,10 @@
  {
   form {
          text-align:left;
-         margin: 0 auto; 
+         margin: 0 auto;
          width:400px;
          min-height:2000px;
-        
+
          }
          #mytable {
          width:300px;
@@ -34,9 +34,9 @@
 
 <?php  //print_r($servo_latest_running); echo '<br>';
 
-$latest_compo   =  $servo_latest_running[0]->composition; 
-$latest_size    =  $servo_latest_running[0]->size; 
-$latest_switch1 =   $servo_latest_running[0]->switch1;  
+$latest_compo   =  $servo_latest_running[0]->composition;
+$latest_size    =  $servo_latest_running[0]->size;
+$latest_switch1 =   $servo_latest_running[0]->switch1;
 $latest_switch2 =   $servo_latest_running[0]->switch2;
 
 ?>
@@ -53,6 +53,8 @@ $latest_switch2 =   $servo_latest_running[0]->switch2;
             <div class='col-sm-6 col-md-9'>
             <select name="newcompositioncmb" id="newcompositioncmb"  class="form-control input-sm selectpicker" style='width:100%' >
                     <option <?php if($latest_compo == 'CuZn40') { ?> selected  <?php } ?> value='CuZn40'>60/40</option>
+                        <option <?php if($latest_compo == 'CuZn39') { ?> selected  <?php } ?> value='CuZn39'>61/39</option>
+                      <option <?php if($latest_compo == 'CuZn38') { ?> selected  <?php } ?> value='CuZn38'>62/38</option>
                     <option <?php if($latest_compo == 'CuZn37') { ?> selected  <?php } ?> value='CuZn37'>63/37</option>
                     <option <?php if($latest_compo == 'CuZn35') { ?> selected  <?php } ?> value='CuZn35'>65/35</option>
                     <option <?php if($latest_compo == 'CuZn30') { ?> selected  <?php } ?> value='CuZn30'>70/30</option>
@@ -63,7 +65,7 @@ $latest_switch2 =   $servo_latest_running[0]->switch2;
                     <option <?php if($latest_compo == 'CuSn2') { ?> selected  <?php } ?> value='CuSn2'>PB2</option>
                     <option <?php if($latest_compo == 'CuSn5') { ?> selected  <?php } ?> value='CuSn5'>PB5</option>
                     <option <?php if($latest_compo == 'CuSn7') { ?> selected  <?php } ?> value='CuSn7'>PB7</option>
-                    </select> 
+                    </select>
             </div>
 </div>
 
@@ -109,7 +111,7 @@ $latest_switch2 =   $servo_latest_running[0]->switch2;
 <script>
 function validate_servoload()
 {
- 
+
  var temp_newcompositioncmb = document.getElementById('newcompositioncmb').value;
  var temp_newsizecmb        = document.getElementById('newsizecmb').value;  newswitch2text
  var temp_newswitch1text    = document.getElementById('newswitch1text').value;
@@ -143,4 +145,4 @@ function validate_servoload()
         return true;
     }
 }
-</script>     
+</script>
