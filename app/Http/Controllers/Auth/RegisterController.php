@@ -66,6 +66,9 @@ class RegisterController extends Controller
      */
     protected function create(Request $request)
     {
+       $user_types_data = DB::table('user_access')
+	       ->get();
+
       $user_data = DB::table('users')
                   ->get();
       $user_max_id = DB::table('users')
@@ -75,14 +78,15 @@ class RegisterController extends Controller
                           ->orderBy('id')
                           ->get();
       if ($request->isMethod('get'))
-          return view('users.form',compact('user_data','sundry_debtor_data'));
+          return view('users.form',compact('user_data','sundry_debtor_data' ,'user_types_data'  ));
       else
       {
 
 
         $User = new User();
         $User->id = $user_max_id + 1;
-        $User->name = $request->name;
+	$User->name = $request->name;
+	$User->username = $request->name;
         $User->email = $request->email;
         $User->password = Hash::make($request->password);
         $User->type = $request->type;
@@ -151,6 +155,9 @@ class RegisterController extends Controller
 
     public function update(Request $request, $id)//update records
     {
+      $user_types_data = DB::table('user_access')
+		     ->get();
+
       $user_data = DB::table('users')                  
                   ->get();
                   
@@ -162,17 +169,27 @@ class RegisterController extends Controller
       $fetched_party_name = $party_qry[0]->party_name; 
                   
       if ($request->isMethod('get'))
-          return view('users.form',compact('fetched_party_name','sundry_debtor_data','user_data'),['user' =>User::find($id)]);
+          return view('users.form',compact('fetched_party_name','sundry_debtor_data','user_data','user_types_data' ),['user' =>User::find($id)]);
       else {
           $User = User::find($id);
           $User->name = $request->name;
-          $User->email = $request->email;
-          $User->password = Hash::make($request->password);
+	  $User->email = $request->email;
+	  $User->username = $request->name;
+	   $old_password = $User->password;
+          if($old_password == $request->password)
+          {
+            $User->password = $request->password;
+          }
+          else
+          {
+            $User->password = Hash::make($request->password);
+          }
+          //     $User->password = Hash::make($request->password);
           $User->type = $request->type;
           $User->company_name = $request->partyid;
           $User->save();
         //  print_r($sundry_debtor_data);
-          for($i= 0;$i < count($sundry_debtor_data); $i++)
+        /*  for($i= 0;$i < count($sundry_debtor_data); $i++)
           {
             if($sundry_debtor_data[$i]->id == $request->partyid)
             {
@@ -188,14 +205,14 @@ class RegisterController extends Controller
           {
            return redirect()->back()->with('alert', 'Deleted!');
           }
-          else 
+	   else */ 
           {
             $User->save();
             DB::table('customerlogin')
               ->where('users_tbl_id',$id)
               ->update([
                       'companyname' => $request->partyid,
-                      'name'=>$request->name,
+		      'name'=>$request->name,
                       'email' => $request->email,
                       'password'=>$request->password
               ]);

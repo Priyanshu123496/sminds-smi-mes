@@ -16,6 +16,51 @@ use Auth;
 
 class servoprogramsController extends Controller
 {
+  public function servo_running(request $request )
+   {
+	   $pending_mso = 0;
+
+       if ($request->isMethod('get'))
+        {
+
+ 		$localMachineUrl  = "http://www.smirp.dyndns.org:81/servo2_running_aws.php";
+		
+		 // Initialize cURL session
+		$curl = curl_init();
+
+ 		curl_setopt_array($curl, [
+    		CURLOPT_URL => $localMachineUrl,
+    		CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+
+		]);
+
+		$output = curl_exec($curl);
+
+		//print_r($output); exit;
+
+		if ($output === false)
+         	{
+                        // cURL error occurred
+                        $error = curl_error($curl);
+                	echo "cURL Error: $error\n";
+                }
+  		else
+                {
+
+         		return view('servo_programs.servo_running_aws',compact('pending_mso', 'output'));
+
+       		}
+
+       }
+  
+  }
+
+  //================================================================================
+
+
+
+
+
   //Anjali omkar : 08-06-22 :SMI-144 : function servo load report 
   public function servo_load_report(request $request)
   {
@@ -120,17 +165,99 @@ class servoprogramsController extends Controller
           DB::insert('insert into servo_latest_running(switch1 , switch2 , composition , size , min_temp , max_temp)values(?,?,?,?,?,?)',       
           [$sw1_param , $sw2_param , $composition_val , $rod_size , $min_temp , $max_temp ]);
 
-          exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
+  // exec("C:\python34\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
          
-                                  if($ret == 2000 || $ret == 3000)
-                                  {
-                                    $msg = " मशीन  1 बंद है ";
-                                    echo "<script type='text/javascript'>alert('$msg');</script>";
-                                  }
-                                  else{
-                                    $msg = "सेट हो गया -1";
-                                    echo "<script type='text/javascript'>alert('$msg');</script>";
-                                  }
+                               //   if($ret == 2000 || $ret == 3000)
+                               //   {
+                               //     $msg = " मशीन  1 बंद है ";
+                               //     echo "<script type='text/javascript'>alert('$msg');</script>";
+                               //   }
+                               //   else{
+                               //     $msg = "सेट हो गया -1";
+                               //     echo "<script type='text/javascript'>alert('$msg');</script>";
+	  //   }
+	  //
+	 $localMachineUrl  = "http://www.smirp.dyndns.org:81/cc_servo2_write.php";
+
+	  $data = DB::table('cc_servo2_programs')
+   		  ->where('composition', $composition_val)
+   		  ->where('rod_size', $rod_size)
+   		  ->where('min_temperature', $min_temp)
+   		  ->where('max_temperature', $max_temp)
+   		  ->get()
+		  ->toArray();
+
+
+
+// Prepare the payload to send to the Python script
+		$payload = [
+   				 'data' =>  $data,
+   				 'sw1' => $sw1,
+   				 'sw2' => $sw2
+		];
+
+	  // Convert the payload to JSON
+	  $postData = json_encode($payload);
+
+	  //print_r($postData);  echo '<br><br>';
+	  $postData=base64_encode($postData);
+	  //echo $postData;
+                 
+		//	print_r($postData); exit;
+	  // Initialize cURL session
+		$curl = curl_init();
+
+		// Set cURL options
+			curl_setopt_array($curl, [
+   			 CURLOPT_URL => $localMachineUrl,
+   			 CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+   			 CURLOPT_POST => true, // Use POST method
+   			 CURLOPT_POSTFIELDS => http_build_query(['payload' => $postData]), // Set POST data
+			]);
+
+
+	  $response = curl_exec($curl); //print_r($response); exit;
+	 // echo $response;
+	 // echo "<script type='text/javascript'>alert('$response');</script>";
+			
+		// echo "<script type='text/javascript'>alert('$response');</script>";
+		if ($response == false)
+	       	{
+   		   // cURL error occurred
+   			 $error = curl_error($curl);
+    			echo "cURL Error: $error\n";
+		}
+	        else
+		{
+
+			$ret = (int)$response;
+		       //	echo "<script type='text/javascript'>alert('$ret');</script>";
+			 if ($ret == 2000 || $ret == 3000)
+			 {
+				$msg = "मशीन 1 बंद है";
+        			echo "<script type='text/javascript'>alert('$msg');</script>";
+
+			 }
+			 else
+			 {
+			 	 $msg = "सेट हो गया -1";
+        			echo "<script type='text/javascript'>alert('$msg');</script>";
+			 
+			 
+			 }
+
+			     // Close cURL session
+			    curl_close($curl);
+
+
+		}	
+
+
+
+
+
+
+
 
                                   $servo_latest_running = DB::table('servo_latest_running')
                                     ->orderBy('id' , 'DESC')

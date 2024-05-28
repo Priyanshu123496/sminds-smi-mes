@@ -89,11 +89,13 @@ class uts_testController extends Controller
                                       window.location.replace('/net_weight')</script>";
                       }
                       if($bundle_no!='' || $wt!='')
-                      {
-                            if($bundle_no > 300 && $wt < 200)
+		      {
+			    // Commented by Anjali Omkar :4-4-2024 : Comment out weight related conditions 
+
+                           /* if($bundle_no > 300 && $wt < 200)
                             {
 
-                              echo "<script>alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
+                              echio "<script>alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
                                             window.location.replace('/net_weight')</script>";
                             }
                             elseif($wt > 200 && $bundle_no < 300)
@@ -109,7 +111,7 @@ class uts_testController extends Controller
                                 alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
                                             window.location.replace('/net_weight')</script>";
                             }
-                            else
+                            else*/
                              {
 
                                $uts_tests = DB::table('bun_data')
@@ -447,98 +449,120 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
 }
 
 
-        public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
+ public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
         {
-          //$out[0] = 46;
-           exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
-          	$i = $out[0];
-          	//echo $i."<br>";
+             $localMachineUrl = "http://www.smirp.dyndns.org:81/weight_modbus_read2.php";
 
-          	$j = $i * 100;
+	     $machine_no = 5; // Set the value for machine_no
 
-          	$mod = $j % 5;
+	     $curl = curl_init();
 
-          	//echo $mod;
-          	if($mod != 0)
-          	{
-          		if($mod == 1)
-          		{
-          			$j = $j - 1;
-          			//echo $j;
-          		}
-          		elseif($mod == 2)
-          		{
-          			$j = $j -2;
-          			//echo $j;
-          		}
-          		elseif($mod == 3)
-          		{
-          			$j = $j +2;
-          			//echo $j;
-          		}
-          		elseif($mod == 4)
-          		{
-          			$j = $j +1;
-          			//echo $j;
-          		}
+		curl_setopt_array($curl, [
+   	        CURLOPT_URL => $localMachineUrl,
+   	        CURLOPT_RETURNTRANSFER => true,
+    		CURLOPT_POST => true, // Set request method to POST
+   	        CURLOPT_POSTFIELDS => http_build_query(['machine_no' => $machine_no]), // Set POST data
+                ]);
 
-          	}
-          	$value1 = $j / 100;
+		$response = curl_exec($curl);
 
-           // $value1 = 622;
+		if ($response === false)
+	       	{
+   		  $error = curl_error($curl);
+    		  echo "cURL Error: $error\n";
+		}
+	       	else
+		{
+			//print_r($response);exit;
+			$i = 0;
+			$out = $response;
+   			 // Check if the response is not empty
+		      if(!empty($response))
+		      {
+			  if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+     				{
+        				$i = $matches[1];
+     				}
+			  else
+     				{
+       					 $i = 0;
+     				}     
+       		 
+        $value1 = $i ; //$j / 100;
 
-          	echo $value1;
+        echo $value1;
+    } 
+}
+
+curl_close($curl);
         }
 // weight functionality code end
 
 public function pytnweight_2(Request $request)//getting weight data from to weighing machine for net weight and gross weight
 {
-    exec("C:\Python34\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_2.py", $out, $status);
+  
+$localMachineUrl = "http://www.smirp.dyndns.org:81/weight_modbus_read2.php";
 
-    $checkresult = is_numeric($out[0]);
-    if($checkresult != '')
-      {
-      $i = $out[0];
-      }
-    else {
-      $i = $out[13];
-    }
+$machine_no = 2; // Set the value for machine_no
 
+$curl = curl_init();
 
-    //print_r($out); exit;
+curl_setopt_array($curl, [
+    CURLOPT_URL => $localMachineUrl,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST => true, // Set request method to POST
+    CURLOPT_POSTFIELDS => http_build_query(['machine_no' => $machine_no]), // Set POST data
+]);
+
+$response = curl_exec($curl);
+
+if ($response === false)
+ {
+    $error = curl_error($curl);
+    echo "cURL Error: $error\n";
+ } 
+ else 
+ {
+    $out = $response;
+    $i = 0;
+    if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+     {
+        $i = $matches[1];
+     } else
+     {
+        $i = 0;
+     }
+
     $j = $i * 100;
-
     $mod = $j % 5;
 
-    //echo $mod;
-    if($mod != 0)
+    if ($mod != 0) 
     {
-      if($mod == 1)
-      {
-        $j = $j - 1;
-        //echo $j;
-      }
-      elseif($mod == 2)
-      {
-        $j = $j -2;
-        //echo $j;
-      }
-      elseif($mod == 3)
-      {
-        $j = $j +2;
-        //echo $j;
-      }
-      elseif($mod == 4)
-      {
-        $j = $j +1;
-        //echo $j;
-      }
-
+        if ($mod == 1)
+         {
+            $j = $j - 1;
+         } 
+         elseif ($mod == 2) 
+         {
+            $j = $j - 2;
+         } 
+         elseif ($mod == 3)
+         {
+            $j = $j + 2;
+         } 
+         elseif ($mod == 4) 
+         {
+            $j = $j + 1;
+         }
     }
-    $value1 = $j / 100;
-
-    //$value1 = 644;
+    $value1 = $i;
     echo $value1;
+}
+
+
+
+
+
 }
 // net weight functionality code end
 
@@ -791,7 +815,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
         public function utsentry(Request $request)// add data of uts
         {
-          error_reporting(0);
+         //error_reporting(0);
           $user_party = DB::table('users')
                       ->where('name',Auth::user()->name)
                     ->pluck('company_name');
@@ -899,7 +923,11 @@ public function grosswt(request $request)// display gross weight record after wo
                         $uts_array = DB::table('bun_data')
                                     ->where('wo_id',$w_id )
                                     ->where('bundle_no',$bundle_no)
-                                    ->get();
+				    ->get();
+
+		       // echo "wo".$w_id; echo '<br>';
+		       // echo "bno".$bundle_no ; echo '<br>';
+		       // print_r($uts_array);exit;
                         //if the data exists then set flagb to 0 and proceed with the updation else alert that the bundle number is wrong
                           if(count($uts_array) > 0)
   		                      {
@@ -1400,7 +1428,7 @@ public function grosswt(request $request)// display gross weight record after wo
             ->where('size', $request->size)
             ->where('id','!=',$id)
             ->get();
-
+            // dd($request);
             //if(count($chequduplicateqry) <= 0)
             {
                 $mst_rcd_uts = mst_rcd_uts::find($id);
@@ -1411,8 +1439,14 @@ public function grosswt(request $request)// display gross weight record after wo
                 $mst_rcd_uts->min_uts = $request->min_uts;
                 $mst_rcd_uts->max_uts = $request->max_uts;
                 $mst_rcd_uts->min_elog = $request->min_elog;
-                $mst_rcd_uts->max_elog = $request->max_elog;
-                $mst_rcd_uts->save();
+		$mst_rcd_uts->max_elog = $request->max_elog;
+		$mst_rcd_uts->product = $request->product;
+		$mst_rcd_uts->semifinal_min_uts = $request->semifinal_min_uts;
+                $mst_rcd_uts->semifinal_max_uts = $request->semifinal_max_uts;
+                $mst_rcd_uts->semifinal_min_elog = $request->semifinal_min_elog;
+		$mst_rcd_uts->annealing_profile = $request->annealing_profile;
+	        $mst_rcd_uts->semi_size_percentage = $request->semi_size_percentage;	
+		$mst_rcd_uts->save();
                 return response()->json([
                     'fail' => false,
                     'redirect_url' => url('MasterRecord')
@@ -1463,8 +1497,14 @@ public function grosswt(request $request)// display gross weight record after wo
                     $mst_rcd_uts->min_uts = $request->min_uts;
                     $mst_rcd_uts->max_uts = $request->max_uts;
                     $mst_rcd_uts->min_elog = $request->min_elog;
-                    $mst_rcd_uts->max_elog = $request->max_elog;
-                    $mst_rcd_uts->save();
+		    $mst_rcd_uts->max_elog = $request->max_elog;
+		    $mst_rcd_uts->product = $request->product;
+		    $mst_rcd_uts->semifinal_min_uts = $request->semifinal_min_uts;
+		    $mst_rcd_uts->semifinal_max_uts = $request->semifinal_max_uts;
+		    $mst_rcd_uts->semifinal_min_elog = $request->semifinal_min_elog;
+		    $mst_rcd_uts->annealing_profile = $request->annealing_profile;
+                    $mst_rcd_uts->semi_size_percentage = $request->semi_size_percentage;
+		    $mst_rcd_uts->save();
                     return response()->json([
                         'fail' => false,
                         'redirect_url' => url('MasterRecord')

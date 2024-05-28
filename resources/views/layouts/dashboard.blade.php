@@ -101,6 +101,7 @@
             <li><a class="dropdown-item" href="{{ url ('/MasterRecord') }}">  Uts Master Record</a></li>
             @endif
             <li><a class="dropdown-item" href="{{ url ('/Spectro') }}"> Spectro</a></li>
+    
           </ul>
         </li>
         @endif
@@ -139,7 +140,7 @@
             <li><a class="dropdown-item" href="{{ url ('/Inward') }}"> Purchase Invoice Entry</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/entry') }}">Purchase Material Entry (Gross Wt.)</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Inward/inward_net_wt') }}">Purchase Material Entry (Net Wt.)</a></li>
-            <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">Upload Purchase CCTV Footage</a></li>
+           <!--   <li><a class="dropdown-item" href="{{ url ('/cctv_footages') }}">Upload Purchase CCTV Footage</a></li> -->
             
           </ul>
         </li>
@@ -220,7 +221,8 @@
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
               <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       -->
               <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_load') }}"> Servo Load</a></li>
-
+		
+              
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_t') }}"> Melting SV Change</a></li>
              <!--  <li><a class="dropdown-item" href="{{ url ('/process_alarms') }}">Process Alarms Ackowledgment </a></li> -->
             
@@ -264,6 +266,9 @@
               <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_data_analysis') }}"> Melting Data Analysis </a></li>
               <li><a class="dropdown-item"   href="{{ url ('/melting/batch_melting_data_analysis') }}"> Melting Data Graph </a></li>
              <!--  <li><a class="dropdown-item" href="{{ url ('/process_alarms/process_alarms_m') }}">Process Alarms</a></li> -->
+
+		 <li><a class="dropdown-item"   href="{{ url ('/servo_programs/servo_running') }}"> Servo Running</a></li>
+		
             </ul>
         </li>
         @endif

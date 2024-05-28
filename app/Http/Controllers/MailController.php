@@ -789,7 +789,9 @@ class MailController extends Controller
             		$dcompo="";
             		$dsize="";
             		$dqty="";
-            		$drate="";
+			$drate="";
+			$final = 0;
+			$f_total =0 ;
             		for($i=1;$i<$flag;$i++)
             		{
             			$dcompo.=$ncompo[$i];
@@ -1072,11 +1074,11 @@ class MailController extends Controller
 
 
 
-              $filepath    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.$q_no.'.pdf';
+              $filepath    = $public_path.'/Upload/Quote/Quote_'.$YrRef.'_'.$q_no.'.pdf';
 
+		
 
-
-
+		//echo $filepath; exit;
 
               // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$q_no.'.pdf', $m->merge());
               file_put_contents($filepath, $m->merge());
@@ -1088,6 +1090,9 @@ class MailController extends Controller
               //open pdf
               return Response::make($content, 200, array('content-type'=>'application/pdf'));
               //return \App::make('redirect')->back();
+
+
+
 
          }//end view
       elseif ($main=='send')
@@ -1104,10 +1109,10 @@ class MailController extends Controller
       <br>Pinky
       <br>CRM Team";
         $public_path = public_path();
-        $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
+        $file    = $public_path.'/Upload/proforma/proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
         //Anjali Omkar : 26-05-2020 : SMI-140 : Add financial year to pdf name
         //Anjali Omkar : 26-05-2020 : SMI-142 : Add relative path to quotation code
-        $file    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
+        $file    = $public_path.'/Upload/Quote/Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
        // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\Quote\Quote_'.$YrRef.'_'.($q_no - 1) .'.pdf';
         $data=array(
           'to_email'=>$email,
@@ -2008,7 +2013,7 @@ class MailController extends Controller
               ob_start();
               ob_clean();
               $public_path = public_path();
-              $filepath    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$p_no.'.pdf';
+              $filepath    = $public_path.'/Upload/proforma/proforma_'.$YrRef.'_'.$p_no.'.pdf';
 
               file_put_contents($filepath , $m->merge());
 
@@ -2709,7 +2714,7 @@ class MailController extends Controller
                 ob_start();
                 ob_clean();
                 $public_path = public_path();
-                $filepath    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$p_no.'.pdf';
+                $filepath    = $public_path.'/Upload/proforma/proforma_'.$YrRef.'_'.$p_no.'.pdf';
 
                // $filepath    = $public_path.'\Upload\proforma\proforma_'.$p_no.'.pdf';
 
@@ -2755,7 +2760,7 @@ class MailController extends Controller
              //Commented by Anjali Omkar:08-06-2023:p_no-1 will not be taken as only one button is there
              // $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no-1).'.pdf';
 
-             $file    = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.($p_no).'.pdf';
+             $file    = $public_path.'/Upload/proforma/proforma_'.$YrRef.'_'.($p_no).'.pdf';
 
                // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\proforma\proforma_'.($p_no - 1) .'.pdf';
                 $data=array(
@@ -2976,7 +2981,7 @@ class MailController extends Controller
           $YrRef = substr($PrevYrRef,2,2).'_'.substr($CurrentYrRef,2,2);
         }
 
-        $filename    = $public_path.'\Upload\Quote\Quote_'.$YrRef.'_'.$id.'.pdf';
+        $filename    = $public_path.'/Upload/Quote/Quote_'.$YrRef.'_'.$id.'.pdf';
 
      // $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
       if(file_exists($filename))
@@ -2985,7 +2990,7 @@ class MailController extends Controller
       }
       else
         {
-          $filename    = $public_path.'\Upload\Quote\Quote_'.$id.'.pdf';
+          $filename    = $public_path.'/Upload/Quote/Quote_'.$id.'.pdf';
           $content     = file_get_contents($filename);
         }
 
@@ -3013,7 +3018,7 @@ class MailController extends Controller
           }
 
     $public_path = public_path();
-    $filename        = $public_path.'\Upload\proforma\proforma_'.$YrRef.'_'.$id.'.pdf';
+    $filename        = $public_path.'/Upload/proforma/proforma_'.$YrRef.'_'.$id.'.pdf';
    // $filename    = $public_path.'\Upload\proforma\proforma_'.$id.'.pdf';
 
      if(file_exists($filename))
@@ -3023,7 +3028,7 @@ class MailController extends Controller
       else
         {
 
-         $filename    = $public_path.'\Upload\proforma\proforma_'.$id.'.pdf';
+         $filename    = $public_path.'/Upload/proforma/proforma_'.$id.'.pdf';
          $content     = file_get_contents($filename);
        }
 
