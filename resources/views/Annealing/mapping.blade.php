@@ -215,6 +215,7 @@ table.print td,table.print th
              <th>Min_Size</th>
              <th>Max_size</th>
              <th>Hardness</th>
+             <th>Profile Id</th>
       </thead>
       <tbody>
              
@@ -222,10 +223,11 @@ table.print td,table.print th
              
                      <tr>
                      <td style='width:7%'>{{ $mapping_data->id }}</td>
-                     <td style='width:33%'>{{$mapping_data->composition}}</td>
+                     <td style='width:23%'>{{$mapping_data->composition}}</td>
                      <td style='width:20%'>{{$mapping_data->min_size}}</td>
                      <td style='width:20%'>{{$mapping_data->max_size}}</td>
                      <td style='width:20%'>{{$mapping_data->hardness}}</td>
+	             <td style='width:10%'>{{$mapping_data->profile_id }} </td>
                      </tr>
                 
             @endforeach    

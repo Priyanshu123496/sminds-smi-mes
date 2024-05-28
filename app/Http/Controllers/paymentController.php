@@ -749,7 +749,7 @@ class paymentController extends Controller
 
                       $print_date = date('yyyy_mm_dd'); 
 
-                      $filepath    = $public_path.'\Upload\pay_xls\PO_'.$YrRef.'_'.$temp_party_name.'_'.$print_date.'.pdf';
+                      $filepath    = $public_path.'/Upload/pay_xls/PO_'.$YrRef.'_'.$temp_party_name.'_'.$print_date.'.pdf';
 
                       //Update latest file path in database
                  

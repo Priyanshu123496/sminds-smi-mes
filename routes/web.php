@@ -247,7 +247,9 @@ Route::group(['middleware' => ['auth']], function ()
                    //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen
                   Route::match(['get', 'post'],'servo_load', 'servoprogramsController@servo_load');
                   //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load report screen
-                  Route::match(['get', 'post'],'servo_load_report', 'servoprogramsController@servo_load_report');
+                    Route::match(['get', 'post'],'servo_load_report', 'servoprogramsController@servo_load_report');
+                  //Anjali Omkar :27-03-24 : Route for servo running screen
+	            Route::match(['get', 'post'],'servo_running', 'servoprogramsController@servo_running');
           });
 
           //Anjali omkar 03-02-23:SMI-alarms-01 : Route for all process alarms trs

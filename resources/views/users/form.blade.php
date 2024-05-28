@@ -86,14 +86,15 @@
        <label class="col-form-label col-md-3" for="type" >User Type*</label>
         <div class="col-md-9">
             <select name="type" id="type" class="form-control input-sm" required value='<?php echo $user->type;?>'>
-            <option value=''>Select User Type</option>  
-            <option value='Admin' <?php if($user->type == 'Admin') { ?> selected='selected' <?php } ?> >Admin</option>  
-            <option value='Reviewer' <?php if($user->type == 'Reviewer') { ?> selected='selected' <?php } ?> >Reviewer</option> 
-            <option value='user' <?php if($user->type == 'user') { ?>selected='selected' <?php } ?> >user</option>
-            <option value='customer' <?php if($user->type == 'customer') { ?>selected='selected' <?php } ?> >customer</option>
-            <option value='ShopFloor' <?php if($user->type == 'ShopFloor') { ?>selected='selected' <?php } ?> >ShopFloor</option>
-            <option value='Analyst' <?php if($user->type == 'Analyst') { ?>selected='selected' <?php } ?> >Analyst</option>
-            <option value='MES' <?php if($user->type == 'MES') { ?>selected='selected' <?php } ?> >MES</option>
+			 <?php
+        foreach($user_types_data as $ukey=>$uvalue)
+              {
+               
+                ?>
+                <option value="<?php echo $user_types_data[$ukey]->access;?>" <?php if($user->type == $user_types_data[$ukey]->access) { ?>selected<?php } ?> ><?php echo $user_types_data[$ukey]->access;?></option>
+     
+                <?php
+              } ?>
             </select>           
         </div>
 </div>

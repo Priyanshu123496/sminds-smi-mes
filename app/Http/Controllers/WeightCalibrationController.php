@@ -59,17 +59,18 @@ class WeightCalibrationController extends Controller
          }
          else
          {
-           //dd($request);
+          // dd($request);
            $deviceid                 = $request->deviceid;
            $weight_on_weighingscale  = $request->weight_on_weighingscale;
            $weight_beforecalibration = $request->weight_beforecalibration;
            $weight_aftercalibration  = $request->weight_aftercalibration;
-
+           
+	   $weight_beforecalibration_senser  = $request->weight_beforecalibration_senser;
+           $weight_aftercalibration_senser  = $request->weight_aftercalibration_senser;
            $tare                     = $request->tare;
 
-           DB::insert('insert into weight_calibrate(deviceid , weight_on_weighingscale ,  weight_beforecalibration , 	weight_aftercalibration , tare )
-           values(?,?,?,?,?)',
-           [$deviceid , $weight_on_weighingscale  , $weight_beforecalibration , $weight_aftercalibration , $tare ]);
+           DB::insert('insert into weight_calibrate(deviceid , weight_on_weighingscale ,  weight_beforecalibration , 	weight_aftercalibration , tare ,  weight_beforecalibration_senser , weight_aftercalibration_senser) values(?,?,?,?,?,?,?)',
+           [$deviceid , $weight_on_weighingscale  , $weight_beforecalibration , $weight_aftercalibration , $tare  , $weight_beforecalibration_senser ,  $weight_aftercalibration_senser ]);
 
            return \App::make('redirect')->back();
          }

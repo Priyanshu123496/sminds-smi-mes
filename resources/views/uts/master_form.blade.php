@@ -29,6 +29,23 @@
 
       </div>
   </div>
+
+ <div class="form-group row">
+        {!! Form::label("product","Product",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::text("product",null,["class"=>"form-control",'placeholder'=>'Product','id'=>'product', "onfocus"=>"this.select();"]) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>
+
+  <div class="form-group row">
+        {!! Form::label("annealing_profile","Annealing Profile",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::number("annealing_profile",null,["class"=>"form-control",'placeholder'=>'Annealing Profile','id'=>'annealing_profile','step'=>'1',"onfocus"=>"this.select();"]) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>  
+
   <div class="form-group row">
       {!! Form::label("composition","Composition*",["class"=>"col-form-label col-md-3"]) !!}
       <div class="col-md-9">
@@ -43,7 +60,7 @@
       </div>
   </div>
     <div class="form-group row required">
-    {!! Form::label("size","Size*",["class"=>"col-form-label col-md-3"]) !!}
+    {!! Form::label("size","Final Size*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
           <input onfocus="this.select();" list='size' name="size" id='size1' class="form-control " value="{{$mst_rcd_uts->size}}" onfocusout='validsize(this,{{$sizelist}})'required>
           <datalist name="size" id='size'>
@@ -56,10 +73,22 @@
             <span id="error-name" class="invalid-feedback"></span>-->
         </div>
     </div>
+
+
+     <div class="form-group row">
+        {!! Form::label("semi_size_percentage","Semi size % *",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::number("semi_size_percentage",null,["class"=>"form-control",'placeholder'=>'Semi size %', 'required' , "oninput"=>"calc_size_percentage('per');" , 'id'=>'semi_size_percentage','step'=>'any',"onfocus"=>"this.select();"]) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>
+
+
+
     <div class="form-group row required">
         {!! Form::label("semi_final","Semi Final*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
-            {!! Form::text("semi_final",null,["class"=>"form-control qty2".($errors->has('semi_final')?" is-invalid":""),'placeholder'=>'Semi Final','id'=>'focus','required',"onfocus"=>"this.select();"]) !!}
+            {!! Form::text("semi_final",null,["class"=>"form-control qty2".($errors->has('semi_final')?" is-invalid":""),  "oninput"=>"calc_size_percentage('semi');" ,  'placeholder'=>'Semi Final','id'=>'semi_final','required',"onfocus"=>"this.select();"]) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
     </div>
@@ -67,14 +96,14 @@
 
 
     <div class="form-group row">
-        {!! Form::label('min_uts',"Minimum UTS*",["class"=>"col-form-label col-md-3"]) !!}
+        {!! Form::label('min_uts',"Final size Min. UTS*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
             {!! Form::number("min_uts",null,["class"=>"form-control qty2".($errors->has('min_uts')?" is-invalid":""),'placeholder'=>'Minimum UTS','id'=>'focus','required','step'=>'0.001',"onfocus"=>"this.select();"]) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
     </div>
     <div class="form-group row">
-        {!! Form::label("max_uts","Maximum UTS*",["class"=>"col-form-label col-md-3"]) !!}
+        {!! Form::label("max_uts","Final size  Max. UTS*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
             {!! Form::number("max_uts",null,["class"=>"form-control qty3".($errors->has('max_uts')?" is-invalid":""),'placeholder'=>'Maximum UTS','id'=>'focus','required','step'=>'0.001',"onfocus"=>"this.select();"]) !!}
             <span id="error-name" class="invalid-feedback"></span>
@@ -82,20 +111,48 @@
     </div>
 
     <div class="form-group row">
-        {!! Form::label("min_elog","Minimum Elongation*",["class"=>"col-form-label col-md-3"]) !!}
+        {!! Form::label("min_elog","Final size Min. Elongation*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
             {!! Form::number("min_elog",null,["class"=>"form-control qty3".($errors->has('min_elog')?" is-invalid":""),'placeholder'=>'Minimum Elongation','id'=>'focus','required','step'=>'0.001',"onfocus"=>"this.select();"]) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
     </div>
     <div class="form-group row">
-        {!! Form::label("max_elog","Maximum Elongation*",["class"=>"col-form-label col-md-3"]) !!}
+        {!! Form::label("max_elog","Final size Max. Elongation*",["class"=>"col-form-label col-md-3"]) !!}
         <div class="col-md-9">
             {!! Form::number("max_elog",null,["class"=>"form-control qty3".($errors->has('max_elog')?" is-invalid":""),'placeholder'=>'Maximum Elongation','id'=>'focus','required','step'=>'0.001',"onfocus"=>"this.select();"]) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
     </div>
 </div>
+
+<div class="form-group row">
+        {!! Form::label('semifinal_min_uts',"SemiFinal size Min. UTS*",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::number("semifinal_min_uts",null,["class"=>"form-control" ,'placeholder'=>'Minimum UTS','id'=>'semifinal_min_uts','required','step'=>'any',"onfocus"=>"this.select();"]) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        {!! Form::label("semifinal_max_uts","Semifinal size  Max. UTS*",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::number("semifinal_max_uts",null,["class"=>"form-control" ,'placeholder'=>'Maximum UTS','id'=>'semifinal_max_uts','required','step'=>'any',"onfocus"=>"this.select();"]) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        {!! Form::label("semifinal_min_elog","Semifinal size Min. Elongation*",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::number("semifinal_min_elog",null,["class"=>"form-control",'placeholder'=>'Minimum Elongation','id'=>'semifinal_min_elog','required','step'=>'any',"onfocus"=>"this.select();"]) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>
+
+
+
+
 <div class="modal-footer">
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
     <!-- <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="return checkduplicaterecord();"> Save</button> -->
@@ -157,7 +214,27 @@ function checkduplicaterecord()
 
  }
 
+//=========================================================================================================
+function calc_size_percentage(ctrlname)
+{
 
+var final_size = document.getElementById("size1").value;
+var semi_final_size =  document.getElementById("semi_final").value;
+var semi_size_percentage = document.getElementById("semi_size_percentage").value;
+
+if(final_size !='' && final_size > 0   && ctrlname == 'per' )
+	{
+          var product = parseFloat(semi_size_percentage)*parseFloat(final_size); 
+	  document.getElementById("semi_final").value  = parseFloat(final_size) + (product/100) ;
+        }
+if(final_size !='' && final_size > 0 &&  ctrlname !='per'  )
+	{
+	  var vdivision = ( parseFloat(semi_final_size)/parseFloat(final_size)) -1;
+	  document.getElementById("semi_size_percentage").value = (vdivision * 100).toFixed(2);  ; 
+	}
+
+}
+//=========================================================================================================
 
 
 function partyvalidation(x,array)

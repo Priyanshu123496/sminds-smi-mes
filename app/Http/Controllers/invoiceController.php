@@ -4322,7 +4322,7 @@ else
      $final_inv_no.= $value;
 
      $public_path = public_path();
-     $filepath    = $public_path.'\Upload\email\email_invoice_'.$value.'.pdf';
+     $filepath    = $public_path.'/Upload/email/email_invoice_'.$value.'.pdf';
 
      file_put_contents($filepath , $m->merge());
 
@@ -4363,7 +4363,7 @@ else
      Note:- This reminder mail is being sent automatically.";
 
      $public_path = public_path();
-     $file    = $public_path.'\Upload\email\email_invoice_'.$value.'.pdf';
+     $file    = $public_path.'/Upload/email/email_invoice_'.$value.'.pdf';
 
      $data=array(
        'to_email'=>$sun_email_id,

@@ -1,5 +1,5 @@
 @include ('shopfloor.Shopfloorhome')
-@section('section')
+
 
 <style>
 
@@ -74,7 +74,8 @@
      <div class='row' >
             <div class='col-sm-6 col-md-3' ><label>Weight Before Calibration <font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
-                  <input type='text' class='form-control input-sm' value ='2'  name='weight_beforecalibration' id='weight_beforecalibration' readonly  style='width:100%' onclick="weight(this , document.getElementById('deviceid').value);"/> 
+                  <input type='text' class='form-control input-sm' value ='2'  name='weight_beforecalibration' id='weight_beforecalibration' required  style='width:100%' onclick="weight(this , document.getElementById('deviceid').value);"/> 
+		   <input type='hidden' value='-1'  name='weight_beforecalibration_senser' id='weight_beforecalibration_senser' />
             </div>
      </div>
 
@@ -88,8 +89,9 @@
      <div class='row' >
             <div class='col-sm-6 col-md-3' ><label>Weight After Calibration <font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-9'>
-                  <input type='text' class='form-control input-sm' value ='4'  name='weight_aftercalibration' id='weight_aftercalibration' readonly  style='width:100%'  onclick="weight(this , document.getElementById('deviceid').value);"/> 
-            </div>
+                  <input type='text' class='form-control input-sm' value ='4'  name='weight_aftercalibration' id='weight_aftercalibration' required  style='width:100%'  onclick="weight(this , document.getElementById('deviceid').value);"/> 
+                  <input type='hidden' value='-1'  name='weight_aftercalibration_senser' id='weight_aftercalibration_senser' />           
+ </div>
      </div>
 
      <div class='row' >
@@ -109,13 +111,16 @@
 
 function weight(x , deviceid) // function call for fetching values from relevant python function 
 {
+
+  var wt_txtctrl_id = x.id;
    
   if(deviceid == 2) //uts_testController - pytnweight_2 function
      {
         $.get('net_weight/pytn_wht', function(data)
 				{
-          data = parseFloat(data);
-                    if(data>200 && data<250)
+           data = parseFloat(data);
+          // alert(data);
+                    if(data>250 && data<300)
                         {
                             alert('Overloaded WT');
                             return false;
@@ -132,7 +137,14 @@ function weight(x , deviceid) // function call for fetching values from relevant
 					else
 						{
 						x.value = data ;
-
+ if(x.id == 'weight_aftercalibration')
+{
+ document.getElementById("weight_aftercalibration_senser").value = data;
+}
+else
+{
+document.getElementById("weight_beforecalibration_senser").value = data;
+}
 						}
                 });                                 
 
@@ -162,6 +174,7 @@ function weight(x , deviceid) // function call for fetching values from relevant
 															 {
 
 																	x.value = data ;
+								
 
 															 }
 
@@ -243,9 +256,9 @@ function validate_wtcalibration()
 
 
 
-@stop
-@section('js')
-@endsection
+
+
+
 
 
 

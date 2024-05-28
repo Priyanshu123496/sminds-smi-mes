@@ -141,14 +141,21 @@ error_reporting(0);
 
 
 								<tr>
-                        <th>Party Name</th>
+                           <th>Party Name</th>
+                        <th>Product</th>
+                        <th>Annealing Profile</th>
                         <th>Composition</th>
-                        <th>Size</th>
+                        <th>Final Size</th>
+                        <th>Semi Size %</th>
                         <th>Semi Final</th>
-                        <th>Min UTS</th>
-                        <th>Max UTS</th>
-                        <th>Min Elog</th>
-                        <th>Max Elog</th>
+                        <th>Final Min UTS</th>
+                        <th>Final Max UTS</th>
+                        <th>Final Min Elog</th>
+                        <th>Final Max Elog</th>
+			
+			<th>Semi Final Min UTS</th>
+                        <th>Semi Final Max UTS</th>
+                        <th>Semi Final Min Elog</th>
                         <th>Action</th>
 
 									</tr>
@@ -173,13 +180,19 @@ error_reporting(0);
 
           										  echo "<tr class='normalRow'>";
           											echo "<td>".$mst_rcd_uts[$key]->party_name."</td>";
+                                                                                                echo "<td>".$mst_rcd_uts[$key]->product."</td>";
+                                                                                                echo "<td>".$mst_rcd_uts[$key]->annealing_profile."</td>";
           											echo "<td><center>".$mst_rcd_uts[$key]->composition."</center></td>";
 										            echo "<td><center>".$mst_rcd_uts[$key]->size."</center></td>";
+                                                                                       echo "<td><center>".$mst_rcd_uts[$key]->semi_size_percentage."</center></td>"; 
           											echo "<td><center>".$mst_rcd_uts[$key]->semi_final."</center></td>";
           											echo "<td><center>".$mst_rcd_uts[$key]->min_uts."</center></td>";
           											echo "<td><center>".$mst_rcd_uts[$key]->max_uts."</center></td>";
           											echo "<td><center>".$mst_rcd_uts[$key]->min_elog."</center></td>";
-                                echo "<td><center>".$mst_rcd_uts[$key]->max_elog."</center></td>";
+                                 echo "<td><center>".$mst_rcd_uts[$key]->max_elog."</center></td>";
+                                 echo "<td><center>".$mst_rcd_uts[$key]->semifinal_min_uts."</center></td>";
+                                 echo "<td><center>".$mst_rcd_uts[$key]->semifinal_max_uts."</center></td>";
+                                 echo "<td><center>".$mst_rcd_uts[$key]->semifinal_min_elog."</center></td>";
                                 ?>
                                  <td style="vertical-align: middle" align="center">
                                       <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"

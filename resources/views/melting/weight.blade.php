@@ -106,6 +106,8 @@
                 <option value="CuZn20">80</option>
                 <option value="CuZn15">85</option>
                 <option value="CuZn10">90</option>
+	        <option value="CuSi1Mn1">99</option>
+                <option value="CuSi-A">95</option>
               </select>      
       </div>
 

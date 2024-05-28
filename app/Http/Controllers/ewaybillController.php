@@ -1465,7 +1465,7 @@ class ewaybillController extends Controller
                      </ENVELOPE>';
 
                      $public_path  = public_path();
-                     $file_name    = $public_path.'\Upload\xml\invoice_'.$inv.'.xml';
+                      $file_name   = $public_path.'\Upload\xml\invoice_'.$inv.'.xml';
 
                      $file_name;
                      $request_xml;
@@ -3225,7 +3225,7 @@ class ewaybillController extends Controller
                       //ob_start();
                       //ob_clean();
                       $public_path = public_path();
-                      $filepath    = $public_path.'\Upload\invoice'.$value.'.pdf';
+                      $filepath    = $public_path.'/Upload/invoice'.$value.'.pdf';
 
                      // file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf',$m->merge());
                      file_put_contents($filepath , $m->merge());
@@ -3270,7 +3270,7 @@ class ewaybillController extends Controller
                         Note:- This reminder mail is being sent automatically.";
 
                         $public_path = public_path();
-                        $file    = $public_path.'\Upload\invoice'.$value.'.pdf';
+                        $file    = $public_path.'/Upload/invoice'.$value.'.pdf';
 
                        // $file = 'C:\xampp\htdocs\laraSMI_APP\public\Upload\invoice'.$value.'.pdf';
                         $data=array(
@@ -3314,7 +3314,7 @@ class ewaybillController extends Controller
 
                         //echo 'in';exit;
                         $public_path = public_path();
-                        $filepath    = $public_path.'\Upload\invoice'.$value.'.pdf';
+                        $filepath    = $public_path.'/Upload/invoice'.$value.'.pdf';
 
                         $content.= file_get_contents($filepath);
 
@@ -3484,25 +3484,27 @@ class ewaybillController extends Controller
                           $finaltrans.="</table>";
 
                         }
-                        //echo $finaltrans; exit;
+                       //echo $finaltrans; exit;
                           //$finaltrans = $trans_head.$trans_body; exit;
 		                        //echo "<script>alert('select data')</script>";
-		                        $m = new Merger();//new class of merger for merging multiple pdf
-		                        $view = view('invoice.invoice')->with(compact('finaltrans'));
-		                        $html = $view->render();//getting data of invoice and tc from view
-		                        $pdf = PDF::loadHTML($html);//load data of invoice and tc into pdf
-		                        $sheet = $pdf->setPaper('c','A4','','','19.5','14');//paper size for invoice and tc
-		                        $m->addRaw($pdf->stream());//add data of invoice and tc into pdf
+			 
+			 		 $m = new Merger();//new class of merger for merging multiple pdf
+		                         $view = view('invoice.invoice')->with(compact('finaltrans'));
+		                         $html = $view->render();//getting data of invoice and tc from view
+		                         $pdf = PDF::loadHTML($html);//load data of invoice and tc into pdf
+		                         $sheet = $pdf->setPaper('c','A4','','','19.5','14');//paper size for invoice and tc
+		                         $m->addRaw($pdf->stream());//add data of invoice and tc into pdf
 
 
 
-                            file_put_contents($public_path.'\Upload\transporter.pdf',$m->merge());
-		                        $content .= file_get_contents($public_path.'\Upload\transporter.pdf');
+                           		file_put_contents($public_path.'/Upload/transporter.pdf',$m->merge());
+		                      	$content .= file_get_contents($public_path.'/Upload/transporter.pdf');
 
 		                        /*file_put_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\transporter.pdf',$m->merge());
 		                        $content .= file_get_contents('C:\xampp\htdocs\laraSMI_APP\public\Upload\transporter.pdf');*/
-		                        $filename = 'print.pdf';
-		                        return response()->make($content, 200, ['Content-Type' => 'application/pdf',
+			 
+			                 $filename = 'print.pdf';
+		                         return response()->make($content, 200, ['Content-Type' => 'application/pdf',
 		                        'Content-Disposition' => 'inline; filename="'. $filename.'"']);
 
 
