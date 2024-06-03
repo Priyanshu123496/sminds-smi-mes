@@ -1,304 +1,451 @@
 @extends('shopfloor.Shopfloorhome')
 @section('section')
 
-<style>
- /* styles for browsers larger than and equal to 768px; */
-@media (min-width: 768px)
- {
-      form {
-               text-align:left;
-               margin: 0 auto;
-               width:610px;
-               min-height:2000px;
 
-
-               }
-               #mytable {
-               width:300px;
-               }
-
-      input[type="text"]{
-
-         margin-top:10px;
-      }
-
-}
-
-/* styles for browsers less than 768px; */
-@media (max-width: 767px)
-{
-  form {
-      text-align:left;
-      margin: 0 auto;
-      width:auto;
-      min-height:2000px;
-
-
-   }
-
-      #mytable{
-      width:auto;
-      }
-
-}
-</style>
 
 <?php
 
 ?>
 
 <!-- spectro data entry -->
-<form method="post" action="{{url('/Spectro')}}"   class="form-horizontal" name="form">
+<form method="post" action="{{url('/Spectro')}}"   class="form-horizontal" enctype="multipart/form-data" name="form">
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container-fluid">
 <center><h1 style="font-size:2.5rem;margin:0px;padding:0px">Spectro Entry </h1></center>
 <hr>
 
+
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+<?php if($posted_data <=0) 
+                        {
+                        
+                        ?>
+                        <div class='form-group' >
+                                <label class="control-label col-sm-5">Batch Type <font color='red'>*</font></label>
+                                
+                                <div class="col-sm-3" style='text-align:left'>
+                                        <select name='batch_type' id='batch_type' class='form-control' required onchange='display_div(this.value);'>
+                                                        <option value="current_batch">Add to current batch</option>
+                                                        <option value="new_batch">Add to New batch</option>
+                                        </select>  
+                                </div>
+                        </div>
+
 <!--------------------------------------------------------------------------------------------------------------------------------------->
 
-<div class='form-group' >
-        <label class="control-label col-sm-3">Batch No</label>
+                        <div class='form-group' id = 'batch_no_div'>
+                                <label class="control-label col-sm-5">Batch No <font color='red'>*</font></label>
+                                
+                                <div class="col-sm-3" style='text-align:left'>
+                                                <input type='hidden' name='post_status' id='post_status' value='-1' >
+
+                                                <select name='batch_no' id='batch_no1' class='form-control'  onchange='get_composition();'>
+                                                <option value="">Select</option>
+                                                <?php foreach($batch_nos_data as $key=>$value) { ?>
+                                                        <option value="<?php echo $batch_nos_data[$key]->batch_no ;?>"><?php  echo $batch_nos_data[$key]->batch_no ;?></option>
+                                                <?php 
+                                                } 
+                                                ?>
+                                                </select>  
+                                </div>
+                        </div>
+
+                        <div class='form-group' id = 'po_div' >
+                                <label class="control-label col-sm-5">P.O. No <font color='red'>*</font></label>                                
+                                <div class="col-sm-3" style='text-align:left'>
+                                <input type='text'  name="po_no" id="po_no"  class ="form-control input-sm" style='width:100px'>
+                                </div>
+                        </div>
+
+                        <div class='form-group' id = 'compo_div'>
+                                <label class="control-label col-sm-5">Composition <font color='red'>*</font></label>                                
+                                <div class="col-sm-3" style='text-align:left'>
+                                <input  list="compo" class="composition form-control input-sm" name="compo" id="compo1" style="width:100%"  onchange='validcompo(this)' >
+                                        <datalist id="compo" name="compo">
+
+                                        <?php
+                                        for($m=0; $m<count($composition); $m++)
+                                        {
+                                                echo "<option value='".$composition[$m]->compo_name."'>".$composition[$m]->compo_name."</option>";
+                                        }
+
+                                        ?>
+                                        </datalist>
+                                </div>
+                        </div>
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+
+
+                        <div  class="form-group" > 
+                        <label class="control-label col-sm-5"> Excel file <font color='red'>*</font></label>    
+                                <div  class="col-sm-3" style='text-align:left'>
+                                        <input type='file' name='file' id='file1' onchange="isXls(this);" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"  />
+                                </div>            
+                        </div>
+
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+
+                        <div class='form-group' >
+                                <label class="control-label col-sm-5"></label>   
+                                <div  class="col-sm-3" style='text-align:left'>
+                                <input type='submit' id='submit' name='submit' class='btn btn-primary'  value='Upload' onclick='return validateUpload();' >&nbsp;
+                                <input type='button' id='Cancelbutton' name='Cancelbutton' class='btn btn-danger'  value='Cancel' value='Cancel' onclick='window.location.href="/Spectro"'>
+                                </div>
+                        </div>
+
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+<?php    } 
+        else
+         {
+                 
+                                if($batch_type == 'current_batch')
+                                {
+                                        $text = "Add to current batch";
+                                }
+                                else
+                                {
+                                        $text = "Add to New batch";
+                                }   
+                        
+                        ?>
+
+                        <div  class="form-group" >
+                        <label for="" class='col-form-label col-sm-6' style='text-align:right'>Batch Type <font style='color:red'>*</font></label>    
+                                <div class="col-sm-3" style='text-align:left'>
+                        <input type='hidden' name="batch_type" id="batch_type" value='{{ $batch_type }}' />       
+                        <input type='text' readOnly name="batch_type_text" id="batch_type_text" value='{{ $text }}' class ="form-control input-sm" style='width:150px'>
+                        </div></div>
+
+                        <div  class="form-group" >
+                        <label for="" class='col-form-label col-sm-6' style='text-align:right'>Batch No <font style='color:red'>*</font></label>    
+                                <div class="col-sm-3" style='text-align:left'>
+                                <input type='hidden' name='post_status' id='post_status' value='1' > 
+                        <input type='text' readOnly name="batch_no" id="batch_no1" value='{{ $batch_no }}' class ="form-control input-sm" style='width:100px'>
+                        </div></div>
         
-        <div class="col-sm-9" style='text-align:left'>
-		    <select name='batch_no' id='batch_no' class='form-control' required onchange='get_composition(this);'>
-          <option value="">Select</option>
-          <?php foreach($batch_nos_data as $key=>$value) { ?>
-                <option value="<?php echo $batch_nos_data[$key]->batch_no ;?>"><?php  echo $batch_nos_data[$key]->batch_no ;?></option>
-          <?php 
-          } 
-          ?>
-        </select>  
-        </div>
-</div>
 
 
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Sample No</label>
-        
-        <div class="col-sm-9" style='text-align:left'>
-        <select name='sample_no' id='sample_no' class='form-control' required>
-          <option value="">Select</option>
-        </select> 
-		    
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Date</label>
-        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="date" name="date_s" id="date_s" autocomplete="off"  class='form-control' required>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Composition</label>
-        
-        <div class="col-sm-9" style='text-align:left'>
-		<input list="compo" name="compo" id="composition" class='form-control' onchange='validcompo()' autocomplete="off" required>
-      	<datalist id='compo' name='compo'>
-        @foreach($composition as $compo)
-        <option value='{{$compo->compo_name}}'>{{$compo->compo_name}}</option>
-        @endforeach
-      </datalist>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Silicon (Si)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Si" name="Si" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='SiMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Manganese (Mn)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Mn" name="Mn" step="any" class='form-control input-sm' style='width:69%;display:inline' autocomplete="off" >&nbsp;
-                <input type="text" readonly='true' id='MnMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Phosphorus (P)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="P" name="P"  step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='PMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Nickel (Ni)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Ni" name="Ni" step="any"  class='form-control input-sm'  autocomplete="off" style='width:69%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='NiMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">copper (Cu)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Cu" name="Cu"  step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline'>&nbsp;
-                <input type="text" readonly='true' id='CuMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-                
-        </div>
-</div>
-
-
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Iron (Fe)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Fe" name="Fe" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='FeMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Lead (Pb)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Pb" name="Pb" step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='PbMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Tin (Sn)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Sn" name="Sn" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='SnMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
+<?php } ?>
 </div>
 
 <!--------------------------------------------------------------------------------------------------------------------------------------->
 
-<div class='form-group' >
-        <label class="control-label col-sm-3">Zinc (Zn)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Zn" name="Zn" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='ZnMinMax' class='form-control input-sm' style='width:28%;display:inline'>
+<div id='data' class='container-fluid'>
+
+</div>
+
+<!--start  -->
+
+<div id='demo'>
+<?php
+
+if($posted_data > 0)
+{
+    
+        $table_elements_array = array("SN" , "PB" , "ZN" , "NI" , "FE" , "P" , "AL" , "MN" , "BI" , "SI" , "ARS" , "S" , "CU" );
+
+
+        if($data_found==1)
+        {
+            echo '<table class="table table-bordered table-condensed" cellpadding="7" cellspacing="0">';
+            echo '<thead><tr>';  
+            echo '<th>Sample No</th>';
+                    foreach($final_array  as $x => $x_value) 
+                    {
+                        if(in_array(strtoupper($x), $table_elements_array))    
+                           {
+                                echo '<th>';
+                                echo  $x ;
+                                echo "</th>";
+                           } 
+           
+                    }    
+
+            echo '</tr></thead>';
+
+            echo '<tbody><tr>';
+            echo '<td>'
+                ?>
+            <select style='width:95%' name="new_sample_no" id="new_sample_no"  class ="form-control input-sm" >
+               
+                  <option value="<?php echo $next_sample;?>"><?php echo $next_sample;?></option>
+                       
+                  <?php
+                      if(count($spectro_testing_data) > 0)
+                      {
+                      
+                          $batch_spectro_testing_entry_data = DB::table('spectro_report')
+                                                  ->where('batch_no', $batch_no) 
+                                                  ->orderby('Spectro_id', 'desc')
+                                                  ->get(); 
+                         
+                          foreach($batch_spectro_testing_entry_data as $ckey => $cvalue)
+                              {
+                              ?>
+                              <option value="<?php echo $batch_spectro_testing_entry_data[$ckey]->sample_no;?>"><?php  echo $batch_spectro_testing_entry_data[$ckey]->sample_no;?></option>                                           
+                              <?php
+                              }
+                      }           
+            
+                ?>
+            </select>
+            <?php
+                    echo '</td>';
+                    foreach($final_array  as $x => $x_value) 
+                    {
+                        if(in_array(strtoupper($x), $table_elements_array)) 
+                        {
+                            echo '<td>';
+                                        $position = strpos($x_value,"<");
+                                        if($position == '0')
+                                        {
+                                                $final_x_value = str_replace("<","-",$x_value);
+                                        }
+                                        else
+                                        {
+                                                $final_x_value = $x_value;
+                                        }
+                                        ?>
+                                        <input type='number'  name='elements[<?php echo $x;?>]' step='any' value='<?php echo $final_x_value ; ?>' oninput="return validateFloatInput_xls(this);" class ="form-control input-sm elements" style='padding-left:0px;'/>     
+                                        
+                            <?php
+                            echo "</td>";
+                                        }
+                                        // else
+                                        // {
+                                        //     if($position == '0')
+                                        //     {
+                                        //         $final_x_value = str_replace("<","-",$x_value);
+                                        //     }
+                                        //     else
+                                        //     {
+                                        //         $final_x_value = $x_value;
+                                        //     }
+                                        //     ?>
+                                        <!-- <input type='number' name='elements[<?php //echo $x;?>]' step='any' value='<?php //echo $final_x_value ; ?>' style='visibility:hidden'/> -->
+                                        <?php     
+                                        // }
+                    }   
+       
+  
+
+        echo '</tr></tbody>';
+        echo '</table><br>';
+        ?>
+
+        <div class='form-group py-2' style='justify-content:flex-start;'>
+    
+        <input type='submit' id='submit' name='submit' class='btn btn-primary'  value='Save' >&nbsp;
+        <input type='button' id='Cancelbutton' name='Cancelbutton' class='btn btn-danger'  value='Cancel' onclick='window.location.href="/Spectro"'>
         </div>
-</div>
 
-<!--------------------------------------------------------------------------------------------------------------------------------------->
+        <?php
+        }
+        else
+        {
+            ?>
+            <p style='text-align:center'>No data found</p>
+            <div class='form-group py-2' style='text-align:center'>     
+                <input type='button' id='Cancelbutton' name='Cancelbutton' class='btn btn-danger'  value='Cancel' onclick='window.location.href="/Spectro"'>
+            </div>
+            <?php
+        }
+}
 
-<div class='form-group' >
-        <label class="control-label col-sm-3">Arsenic (As)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="As" name="As" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='AsMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Alluminium (Al)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Al" name="Al" step="any"  class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='AlMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
+?>
 </div>
 
 
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Bismuth (Bi)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="Bi" name="Bi" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='BiMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-<div class='form-group' >
-        <label class="control-label col-sm-3">Sulfur (S)</label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="number" step="any" id="S" name="S" step="any" class='form-control input-sm' autocomplete="off" style='width:69%;display:inline' >&nbsp;
-                <input type="text" readonly='true' id='SMinMax' class='form-control input-sm' style='width:28%;display:inline'>
-        </div>
-</div>
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
-
-<div class='form-group' >
-        <label class="control-label col-sm-3"></label>        
-        <div class="col-sm-9" style='text-align:left'>
-		<input type="submit" id="submit" name="submit" class="btn btn-primary"  value="Submit">
-        </div>
-</div>
-
-
-<!--------------------------------------------------------------------------------------------------------------------------------------->
+<!--end  -->
 
 
 
-
-
-
-</div>
-
-
-@stop
-@section('js')
-
-
-
-
-@endsection
 
 <script>
+//==================================================================================================================
+document.addEventListener("DOMContentLoaded", function() {
+    var batch_type = document.getElementById('batch_type').value;
+    display_div(batch_type);
 
-//====================================================================================  
+    
+          get_composition();
+        
+   
+});
+
+//===================================================================================================================  
+
+function display_div(batch_type)
+{
+        
+        var post_status = document.getElementById('post_status').value ;
+
+        if(post_status <= 0)
+        {
+                document.getElementById('data').innerHTML = '';
+                if(batch_type == 'current_batch')
+                {
+                        document.getElementById('po_div').style.display = 'none';
+                        document.getElementById('compo_div').style.display = 'none';     
+                        document.getElementById('batch_no_div').style.display = 'block';
+                }
+                else
+                {
+                        document.getElementById('po_div').style.display = 'block';
+                        document.getElementById('compo_div').style.display = 'block';     
+                        document.getElementById('batch_no_div').style.display = 'none'; 
+                }  
+        }
+        
+
+}
+
+//=======================================================================================================================
+
+function get_composition()
+{
+        var batch_type = document.getElementById('batch_type').value;
+        var batch_no = document.getElementById('batch_no1').value ;      //batchnoobj.value;
+        var post_status = document.getElementById('post_status').value ; // ' id='post_status' value='1' > link_to_tc
+
+       alert(batch_type + " " +  batch_no + " " + post_status);
+
+
+                if(batch_no == '' )
+                {
+                return;
+                }
+                else
+                {
+                        if (window.XMLHttpRequest)
+                        {
+                        // code for IE7+, Firefox, Chrome, Opera, Safari
+                        xmlhttp=new XMLHttpRequest();
+                        } else 
+                        { // code for IE6, IE5
+                                xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+                        }
+                        xmlhttp.onreadystatechange=function() {
+                                if (this.readyState==4 && this.status==200) {	
+                                        alert(this.responseText);	
+                                        document.getElementById('data').innerHTML = this.responseText;	
+                                        if(post_status > 0)
+                                        {
+                                                document.getElementById('link_to_tc').style.display = 'none';
+                                        }	
+                                }
+                        }
+                        xmlhttp.open("GET", "Spectro/get_composition?q=" + batch_no ,true);
+                        xmlhttp.send();
+                }
+        
+	
+
+
+}        
+//================================================================================================================
+
+function isXls(input)
+    {
+        var value = input.value;
+        var res = value.substr(value.lastIndexOf('.')) == '.xlsx';
+            if (!res) {
+                input.value = "";
+            }
+        return res;
+    }
+
+//===================================================================================
+
+// function validcompo(compo)
+// {
+  
+//   var item_flag = 0;
+//   var temp_compo = document.getElementById('compo1').value ;
+//   //alert('hello');
+//     for(var item_for=0; item_for < item_array.length;item_for++)
+//     {
+//       if(item_array[item_for].compo_name == temp_compo)
+//       {
+//          item_flag = 1;
+//         break;
+//       }
+//       else
+//       {
+//          item_flag = 0;
+//       }
+//     }
+//     if(item_flag == 0 && temp_compo != '')
+//     {
+//       alert('please Enter Valid composition');
+//       document.getElementById('compo1').value = '';
+//      document.getElementById('compo1').value.focus();
+
+//     }
+//     else
+//     {
+//         //getcompodata code here
+//     }
+// }
+
+
+//====================================================================================
+function validateUpload()
+{
+    var fileinput    = document.getElementById('file1').value;
+   
+    var batch_type   = document.getElementById('batch_type').value; 
+
+    if(batch_type == 'current_batch')
+    {
+       
+        var batch_no     = document.getElementById('batch_no1').value;
+        if(batch_no == '')
+        {
+                alert("Please select batch no.");
+                return false;
+        }
+        else if(fileinput == '')
+        {
+                alert("Please upload excel file.");
+                return false;
+        }
+        else
+        {
+                return true;
+        }  
+    }
+    else
+    {
+        var vpo_no =  document.getElementById('po_no').value; 
+        var vcompo = document.getElementById('compo1').value; 
+
+        if(vpo_no.trim() == '')
+                {
+                  alert('Please enter po number');
+                  return false;
+                }
+        else if(vcompo.trim() == '')        
+                {
+                  alert('Please enter composition');
+                  return false;
+                }
+        else if(fileinput == '')
+        {
+                alert("Please upload excel file.");
+                return false;
+        }
+        else
+        {
+                return true;
+        }  
+
+
+    }
+   
+ }    
+
+//====================================================================================
 //Anjali Omkar : 23-05-2023 :Script to add A-Z alphabets in sample number dropdown
 
 window.onload = function(){    
@@ -351,38 +498,13 @@ function selectbatch(x)
 }
 </script>
 <script>
-//28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no 
-function get_composition(batchnoobj)
-{
-        var batch_no = batchnoobj.value;
 
-        if(batch_no == '' )
-        {
-           return;
-        }
-      
-	if (window.XMLHttpRequest) {
-		// code for IE7+, Firefox, Chrome, Opera, Safari
-		xmlhttp=new XMLHttpRequest();
-	} else { // code for IE6, IE5
-		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-	}
-	xmlhttp.onreadystatechange=function() {
-		if (this.readyState==4 && this.status==200) {			
-                        document.getElementById('composition').value = this.responseText;		
-		}
-	}
-	xmlhttp.open("GET", "Spectro/get_composition?q=" + batch_no ,true);
-	xmlhttp.send();
-
-
-}        
  //=============================================================================================       
 function validcompo()
 {
-  	var compo = document.getElementById('composition').value;
+  	var compo = document.getElementById('compo1').value;
   	var compoflag = 0;
-    var compoarray = <?php echo$composition;?>;
+        var compoarray = <?php echo json_encode($composition);?>;
   	for(var i=0; i < compoarray.length; i++)
   	{
   		if(compo == compoarray[i].compo_name)
@@ -404,292 +526,21 @@ function validcompo()
   	}
         else
         {//
-                //25-06-2023 : Anjali omkar : bring min max rang of elements on selection of composition
-                        if (compo=="" ) 
-                        {                         
-                          return;                        
+                if (window.XMLHttpRequest) 
+                {
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+                } else { // code for IE6, IE5
+                        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+                }
+                xmlhttp.onreadystatechange=function() {
+                        if (this.readyState==4 && this.status==200) {	
+                               // alert(this.responseText);		
+                                document.getElementById('data').innerHTML = this.responseText;	
                         }
-
-                        if (window.XMLHttpRequest) {
-                                // code for IE7+, Firefox, Chrome, Opera, Safari
-                                xmlhttp=new XMLHttpRequest();
-                        } else { // code for IE6, IE5
-                                xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-                        }
-                        xmlhttp.onreadystatechange=function() {
-                                if (this.readyState==4 && this.status==200) 
-                                {
-                                //alert(this.responseText);
-                                if(this.responseText != '0')
-                                    {
-                                     var temp = this.responseText;
-                                     var tempobject = JSON.parse(temp);   
-                                     
-                                     
-                                        //alert(isNaN(parseFloat(tempobject[0].simin)));
-                                        var vsimin = parseFloat(tempobject[0].simin);
-                                        //alert(typeof(vsimin));
-
-                                        var tnan1 = tempobject[0].simin ;
-                                        var vsimin = parseFloat(tempobject[0].simin);
-                                        var vsimax = parseFloat(tempobject[0].simax);
-
-                                     
-                                        if(isNaN(vsimin) == false && isNaN(vsimax) == false)
-                                        {
-                                                document.getElementById("Si").min = vsimin;
-                                                document.getElementById("Si").max = vsimax;   
-                                                document.getElementById("SiMinMax").value = tempobject[0].simin + '-' + tempobject[0].simax;                                     
-                                        }
-                                        else
-                                        {
-                                                document.getElementById("Si").min = 0;
-                                                document.getElementById("Si").max = 0;   
-                                                document.getElementById("SiMinMax").value = tnan1  ;
-                                        }
-                                        
-                                    
-                                        var tnan2 = tempobject[0].mnmin ;
-                                        var vmnmin = parseFloat(tempobject[0].mnmin);
-                                        var vmnmax = parseFloat(tempobject[0].mnmax);
-
-                                    
-                                        if(isNaN(vmnmin) == false && isNaN(vmnmax) == false)
-                                        {
-                                                document.getElementById("Mn").min = parseFloat(tempobject[0].mnmin);
-                                                document.getElementById("Mn").max = parseFloat(tempobject[0].mnmax);  
-                                                document.getElementById("MnMinMax").value = tempobject[0].mnmin + '-' +tempobject[0].mnmax;                                    
-                                        }   
-                                        else
-                                        {
-                                                document.getElementById("Mn").min = 0;
-                                                document.getElementById("Mn").max = 0;   
-                                                document.getElementById("MnMinMax").value =  tnan2 ;
-                                        }
-                                    
-
-                                        var tnan3 = tempobject[0].pmin ;
-                                        var vpmin = parseFloat(tempobject[0].pmin);
-                                        var vpmax = parseFloat(tempobject[0].pmax);
-
-                                        if(isNaN(vpmin) == false && isNaN(vpmax) == false)
-                                                {
-                                                document.getElementById("P").min = parseFloat(tempobject[0].pmin);
-                                                document.getElementById("P").max = parseFloat(tempobject[0].pmax);
-                                                document.getElementById("PMinMax").value = tempobject[0].pmin + '-' +tempobject[0].pmax;
-                                                }   
-                                        else
-                                                {
-                                                document.getElementById("P").min = 0;
-                                                document.getElementById("P").max = 0;
-                                                document.getElementById("PMinMax").value = tnan3 ;
-                                                }
-                                    
-
-                                     var tnan4 = tempobject[0].nimin ;                                    
-                                     var vnimin = parseFloat(tempobject[0].nimin);
-                                     var vnimax =  parseFloat(tempobject[0].nimax);
-
-                                     if(isNaN(vnimin) == false && isNaN(vnimax) == false)
-                                     {
-                                     document.getElementById("Ni").min = parseFloat(tempobject[0].nimin);
-                                     document.getElementById("Ni").max = parseFloat(tempobject[0].nimax);
-                                     document.getElementById("NiMinMax").value = tempobject[0].nimin + '-' + tempobject[0].nimax;
-                                     }
-                                     else
-                                     {
-                                     document.getElementById("Ni").min = 0;
-                                     document.getElementById("Ni").max = 0;
-                                     document.getElementById("NiMinMax").value = tnan4 ;
-                                     }
-                                    
-
-
-                                     var tnan5 = tempobject[0].cumin ;                                    
-                                     var vcumin = parseFloat(tempobject[0].cumin);
-                                     var vcumax = parseFloat(tempobject[0].cumax);
-                                    
-                                     if(isNaN(vcumin) == false && isNaN(vcumax) == false)
-                                     {
-                                     document.getElementById("Cu").min = parseFloat(tempobject[0].cumin);
-                                     document.getElementById("Cu").max = parseFloat(tempobject[0].cumax);
-                                     document.getElementById("CuMinMax").value = tempobject[0].cumin + '-' +tempobject[0].cumax;
-                                     }
-                                     else
-                                     {
-                                     document.getElementById("Cu").min = 0;
-                                     document.getElementById("Cu").max = 0;
-                                     document.getElementById("CuMinMax").value = tnan5 ;
-                                     }
-                                     
-
-                                     var tnan6 = tempobject[0].femin ;                                    
-                                     var vfemin = parseFloat(tempobject[0].femin);
-                                     var vfemax = parseFloat(tempobject[0].femax);
-
-                                     if(isNaN(vfemin) == false && isNaN(vfemax) == false)
-                                     {
-                                        document.getElementById("Fe").min = parseFloat(tempobject[0].femin);
-                                        document.getElementById("Fe").max = parseFloat(tempobject[0].femax);
-                                        document.getElementById("FeMinMax").value = tempobject[0].femin + '-' +tempobject[0].femax;
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Fe").min = 0;
-                                        document.getElementById("Fe").max = 0;
-                                        document.getElementById("FeMinMax").value = tnan6 ;
-                                     }
-                                     
-
-
-                                     var tnan7 = tempobject[0].pbmin ;                                    
-                                     var vpbmin = parseFloat(tempobject[0].pbmin);
-                                     var vpbmax = parseFloat(tempobject[0].pbmax);
-
-                                     if(isNaN(vpbmin) == false && isNaN(vpbmax) == false)
-                                     {
-                                        document.getElementById("Pb").min = parseFloat(tempobject[0].pbmin);
-                                        document.getElementById("Pb").max = parseFloat(tempobject[0].pbmax);
-                                        document.getElementById("PbMinMax").value = tempobject[0].pbmin + '-' +tempobject[0].pbmax;
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Pb").min = 0;
-                                        document.getElementById("Pb").max = 0;
-                                        document.getElementById("PbMinMax").value = tnan7 ;
-                                     }
-                                    
-                                    
-
-
-                                     var tnan8 = tempobject[0].snmin ;                                    
-                                     var vsnmin = parseFloat(tempobject[0].snmin);
-                                     var vsnmax = parseFloat(tempobject[0].snmax);
-
-                                     if(isNaN(vsnmin) == false && isNaN(vsnmax) == false)
-                                     {
-                                        document.getElementById("Sn").min = parseFloat(tempobject[0].snmin);
-                                        document.getElementById("Sn").max = parseFloat(tempobject[0].snmax);
-                                        document.getElementById("SnMinMax").value = tempobject[0].snmin + '-' +tempobject[0].snmax;
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Sn").min = 0;
-                                        document.getElementById("Sn").max = 0;
-                                        document.getElementById("SnMinMax").value = tempobject[0].snmin ;
-                                     }
-
-
-
-
-                                     var tnan9 = tempobject[0].znmin ;                                    
-                                     var vznmin = parseFloat(tempobject[0].znmin);
-                                     var vznmax = parseFloat(tempobject[0].znmax);
-                                     
-                                     
-                                     if(isNaN(vznmin) == false && isNaN(vznmax) == false)
-                                     {
-                                        document.getElementById("Zn").min = parseFloat(tempobject[0].znmin);
-                                        document.getElementById("Zn").max = parseFloat(tempobject[0].znmax);
-                                        document.getElementById("ZnMinMax").value = tempobject[0].znmin + '-' +tempobject[0].znmax;
-                                        
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Zn").min = 0;
-                                        document.getElementById("Zn").max = 0;
-                                        document.getElementById("ZnMinMax").value = tnan9 ;
-                                     }
-                                     
-
-                                     var tnan10 = tempobject[0].Arsmin ;                                    
-                                     var vArsmin = parseFloat(tempobject[0].Arsmin);
-                                     var vArsmax = parseFloat(tempobject[0].Arsmax);
-
-                                     if(isNaN(vArsmin) == false && isNaN(vArsmax) == false)
-                                     {
-                                        document.getElementById("As").min = parseFloat(tempobject[0].Arsmin);
-                                        document.getElementById("As").max = parseFloat(tempobject[0].Arsmax);
-                                        document.getElementById("AsMinMax").value = tempobject[0].Arsmin + '-' +tempobject[0].Arsmax;
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("As").min = 0;
-                                        document.getElementById("As").max = 0;
-                                        document.getElementById("AsMinMax").value = tnan10 ;
-                                     }
-
-
-
-
-                                     var tnan11 = tempobject[0].Arsmin ;                                    
-                                     var valmin = parseFloat(tempobject[0].almin);
-                                     var valmax = parseFloat(tempobject[0].almax);                                     
-                                    
-                                     if(isNaN(valmin) == false && isNaN(valmax) == false)
-                                     {
-                                        document.getElementById("Al").min = parseFloat(tempobject[0].almin);
-                                        document.getElementById("Al").max = parseFloat(tempobject[0].almax);
-                                        document.getElementById("AlMinMax").value = tempobject[0].almin + '-' +tempobject[0].almax;
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Al").min = 0;
-                                        document.getElementById("Al").max = 0;
-                                        document.getElementById("AlMinMax").value = tnan11 ;
-                                     }
-                                    
-                                        
-                                     //alert(tempobject[0].bimin);   
-                                     var tnan12 = tempobject[0].bimin ;                                    
-                                     var vbimin = parseFloat(tempobject[0].bimin);
-                                     var vbimax = parseFloat(tempobject[0].bimax);  
-                                    
-                                     if(isNaN(vbimin) == false && isNaN(vbimax) == false)
-                                     {
-                                        document.getElementById("Bi").min = parseFloat(tempobject[0].bimin);
-                                        document.getElementById("Bi").max = parseFloat(tempobject[0].bimax);
-                                        document.getElementById("BiMinMax").value = tempobject[0].bimin + '-' +tempobject[0].bimax;
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("Bi").min = 0;
-                                        document.getElementById("Bi").max = 0;
-                                        document.getElementById("BiMinMax").value = tnan12 ;
-                                     }
-                                    
-                                    
-
-                                     var tnan13 = tempobject[0].smin ;                                    
-                                     var vsmin = parseFloat(tempobject[0].smin);
-                                     var vsmax = parseFloat(tempobject[0].smax);  
-                                     if(isNaN(vsmin) == false && isNaN(vsmax) == false)
-                                     {
-                                        document.getElementById("S").min = parseFloat(tempobject[0].smin);
-                                        document.getElementById("S").max = parseFloat(tempobject[0].smax);
-                                        document.getElementById("SMinMax").value = tempobject[0].smin + '-' +tempobject[0].smax; 
-                                     }
-                                     else
-                                     {
-                                        document.getElementById("S").min = 0;
-                                        document.getElementById("S").max = 0;
-                                        document.getElementById("SMinMax").value = tnan13 ;
-                                     }
-                                                              
-
-
-                                    
-                                     //alert(tempobject[0].simin);
-                                    }    
-
-                                else{
-                                        alert('no record found');
-                                    }    
-                                
-                                }
-                        }
-                        xmlhttp.open("GET","Spectro/get_compo_specification?q="+compo,true);
-                        xmlhttp.send();
+                }
+                xmlhttp.open("GET", "Spectro/get_composition_data?q=" + compo ,true);
+                xmlhttp.send();
 
         }//
 
@@ -722,4 +573,45 @@ function validbatch()
 
 	}
 }
+//============================================================================================
+function check_onlyOne_tbchk(checkbox) {
+
+        var ctrlname   = checkbox.name;
+        var checkboxes = document.getElementsByName(ctrlname);
+        checkboxes.forEach((item) => {     
+            if (item !== checkbox) item.checked = false
+            
+        })
+
+}
+//============================================================================================
+function validate_checkbox()
+{
+    var chkcountern1 = 0;    
+
+    // fetch selected coil to get coil width
+    var checkboxs = document.getElementsByClassName("checkrecord");  
+                for(var i=0,l=checkboxs.length;i<l;i++)
+                {
+                   if(checkboxs[i].checked)
+                     {
+                        chkcountern1++;                                             
+                     }                 
+                }
+     if(chkcountern1 <= 0)
+       {
+        alert("Please check at least one checkbox");
+        return false;
+       }           
+}
+//============================================================================================
+
 </script>
+
+@stop
+@section('js')
+
+
+
+
+@endsection

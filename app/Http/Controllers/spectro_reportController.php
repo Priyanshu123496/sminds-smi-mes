@@ -8,6 +8,13 @@ use App\uts_test;
 use Illuminate\Support\Facades\Redirect;
 
 use Auth;
+use Mail;
+
+use File; 
+use DOMDocument;
+use Excel;
+include 'PHPExcel/Classes/PHPExcel/PHPExcel_IOFactory.php';
+
 /*
         This controller is created for linking work order with melting batch number:
 
@@ -500,21 +507,236 @@ class spectro_reportController extends Controller
 
      } //end spectro_record function
      //=========================================================================================
+     public function get_composition_data(request $request)
+     {
+        $composition = $request->q;
+
+        if($composition !='')
+          {
+            $composition_master_data = DB::table('compositions')      
+            ->where('compo_name', $composition)
+            ->get(); 
+
+            echo '<br><br><table border="1" cellpadding="7"   style="width:50%" align="center" cellspacing="0" cellpadding="3">';
+
+            echo '<tr>';           
+            echo '<td style="border-right:1px solid black;border-bottom:1px solid black;width:10%">Composition</td>';                
+            echo '</tr>';
+    
+            echo '<tr>';        
+            echo '<td style="border-right:1px solid black;border-bottom:1px solid black;width:10%">'.$composition.'</td>';         
+            echo '</tr>';
+    
+            echo '</table><br>';
+
+            echo '<p style="font-weight:bold">Composition Data</p><table border="1" cellpadding="3" class="table table-bordered table-condensed" style="text-align:center" >';
+
+            echo '<tr>';               
+            echo '<th colspan="2">Zn</th>'; 
+            echo '<th colspan="2">Pb</th>'; 
+            echo '<th colspan="2">Sn</th>';      
+            echo '<th colspan="2">P</th>';  
+            echo '<th colspan="2">Fe</th>'; 
+            echo '<th colspan="2">Ni</th>';  
+            echo '<th colspan="2">Bi</th>';                 
+            echo '<th colspan="2">Al</th>';   
+            echo '<th colspan="2">S</th>'; 
+            echo '<th colspan="2">Cu</th>';   
+            echo '<th colspan="2">Ars</th>';         
+            echo '<th colspan="2">Mn</th>';                                            
+            echo '</tr>';
+
+            echo '<tr>';      
+
+            echo '<td>'.$composition_master_data[0]->znmin.'</td>'; 
+            echo '<td>'.$composition_master_data[0]->znmax.'</td>';   
+            echo '<td>'.$composition_master_data[0]->pbmin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->pbmax.'</td>';  
+            echo '<td>'.$composition_master_data[0]->snmin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->snmax.'</td>';    
+            echo '<td>'.$composition_master_data[0]->pmin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->pmax.'</td>';      
+            echo '<td>'.$composition_master_data[0]->femin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->femax.'</td>';    
+            echo '<td>'.$composition_master_data[0]->nimin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->nimax.'</td>';    
+            echo '<td>'.$composition_master_data[0]->bimin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->bimax.'</td>';  
+           
+            echo '<td>'.$composition_master_data[0]->almin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->almax.'</td>';
+            echo '<td>'.$composition_master_data[0]->smin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->smax.'</td>';
+            echo '<td>'.$composition_master_data[0]->cumin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->cumax.'</td>';
+            echo '<td>'.$composition_master_data[0]->Arsmin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->Arsmax.'</td>';
+            echo '<td>'.$composition_master_data[0]->mnmin.'</td>';      
+            echo '<td>'.$composition_master_data[0]->mnmax.'</td>';
+                                                        
+            echo '</tr>';
+            echo '</table>';
+
+        
+
+          }
+
+     }
+     //=========================================================================================
      //28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no 
      public function get_composition(request $request)
      {
       $batch_no = $request->q;
-      $composition_data = DB::table('melting_batch_wt')  
-                          ->where( 'batch_no', $batch_no)
-                          ->get();
-      if(count($composition_data) > 0)
-                          {
-                            echo $composition_data[0]->compo;
-                          }
-                          else
-                          {
-                            echo '0';
-                          }                    
+
+      if($batch_no !='')
+        {
+            $selected_batch_marking_data = DB::table('melting_batch_wt')  
+                           ->where( 'batch_no', $batch_no)
+                           ->get();
+          $composition_master_data = DB::table('compositions')      
+          ->where('compo_name', $selected_batch_marking_data[0]->compo)
+          ->get(); 
+      
+      
+          
+          
+
+           //Display coil data first
+           echo '<br><br><table border="1" cellpadding="7"   style="width:50%" align="center" cellspacing="0" cellpadding="3">';
+
+           echo '<tr>';
+           echo '<td style="border-right:1px solid black;border-bottom:1px solid black;width:10%">Batch No</td>';
+           echo '<td style="border-right:1px solid black;border-bottom:1px solid black;width:10%">Composition</td>';                
+           echo '</tr>';
+   
+           echo '<tr>';
+           echo '<td style="border-right:1px solid black;border-bottom:1px solid black;width:10%">'.$batch_no.'</td>';
+           echo '<td style="border-right:1px solid black;border-bottom:1px solid black;width:10%">'.$selected_batch_marking_data[0]->compo.'</td>';         
+           echo '</tr>';
+   
+           echo '</table><br>';
+
+           echo '<p style="font-weight:bold">Composition Data</p><table border="1" cellpadding="3" class="table table-bordered table-condensed" style="text-align:center" >';
+
+                echo '<tr>';               
+                echo '<th colspan="2">Zn</th>'; 
+                echo '<th colspan="2">Pb</th>'; 
+                echo '<th colspan="2">Sn</th>';      
+                echo '<th colspan="2">P</th>';  
+                echo '<th colspan="2">Fe</th>'; 
+                echo '<th colspan="2">Ni</th>';  
+                echo '<th colspan="2">Bi</th>';                 
+                echo '<th colspan="2">Al</th>';   
+                echo '<th colspan="2">S</th>'; 
+                echo '<th colspan="2">Cu</th>';   
+                echo '<th colspan="2">Ars</th>';         
+                echo '<th colspan="2">Mn</th>';                                            
+                echo '</tr>';
+
+                echo '<tr>';      
+
+                echo '<td>'.$composition_master_data[0]->znmin.'</td>'; 
+                echo '<td>'.$composition_master_data[0]->znmax.'</td>';   
+                echo '<td>'.$composition_master_data[0]->pbmin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->pbmax.'</td>';  
+                echo '<td>'.$composition_master_data[0]->snmin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->snmax.'</td>';    
+                echo '<td>'.$composition_master_data[0]->pmin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->pmax.'</td>';      
+                echo '<td>'.$composition_master_data[0]->femin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->femax.'</td>';    
+                echo '<td>'.$composition_master_data[0]->nimin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->nimax.'</td>';    
+                echo '<td>'.$composition_master_data[0]->bimin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->bimax.'</td>';  
+               
+                echo '<td>'.$composition_master_data[0]->almin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->almax.'</td>';
+                echo '<td>'.$composition_master_data[0]->smin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->smax.'</td>';
+                echo '<td>'.$composition_master_data[0]->cumin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->cumax.'</td>';
+                echo '<td>'.$composition_master_data[0]->Arsmin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->Arsmax.'</td>';
+                echo '<td>'.$composition_master_data[0]->mnmin.'</td>';      
+                echo '<td>'.$composition_master_data[0]->mnmax.'</td>';
+                                                            
+                echo '</tr>';
+                echo '</table>';
+
+                $spectro_testing_data = DB::table('spectro_report')
+                ->where('batch_no', $batch_no)      
+                ->orderby('spectro_id', 'desc')            
+                ->get();
+
+                if(count($spectro_testing_data) > 0)
+                {
+                  echo '<p style="font-weight:bold">Sample Data</p><div style="height:150px;overflow-y:scroll;overflow-x:scroll;padding:0px;margin:0px" class="table-responsive"><table cellpadding="3" class="table table-bordered table-condensed" style="border-bottom:1px solid #ccc;" >';
+
+                  echo '<tr>';
+                  echo '<th  style="width:5%;border-left:1px solid #ccc;">Coil Marking</th>'; 
+                  echo '<th  style="width:5%;;">Sample No</th>'; 
+                  echo '<th  style="width:5%">Zn</th>'; 
+                  echo '<th  style="width:5%">Pb</th>';   
+                  echo '<th  style="width:5%">Sn</th>';      
+                  echo '<th  style="width:5%">P</th>';    
+                  echo '<th  style="width:5%">Fe</th>';     
+                  echo '<th  style="width:5%">Ni</th>';          
+                  echo '<th  style="width:5%">Bi</th>'; 
+              
+                  echo '<th  style="width:5%">Al</th>';   
+                  echo '<th  style="width:5%">S</th>'; 
+                  echo '<th  style="width:5%">Cu</th>'; 
+                  echo '<th  style="width:5%">Ars</th>'; 
+                  echo '<th  style="width:5%">Mn</th>'; 
+                  echo '<th  style="width:7%">created_at</th>'; 
+                  echo '<th  style="width:5%">status</th>';  
+                  echo '<th  style="width:5%;border-right:1px solid #ccc;"></th>';                                           
+                  echo '</tr>';
+
+                  foreach($spectro_testing_data as $skey => $svalue)
+                    {
+                      echo '<tr>';
+                      echo '<td  style="width:5%;border-left:1px solid #ccc;">'.$batch_no.'</td>'; 
+                      echo '<td  style="width:5%;;">'.$spectro_testing_data[$skey]->sample_no.'</td>'; 
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->zn.'</td>'; 
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->pb.'</td>';   
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->sn.'</td>';      
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->p.'</td>';    
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->fe.'</td>';     
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->ni.'</td>';          
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->bi.'</td>'; 
+                      
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->al.'</td>';   
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->s.'</td>'; 
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->cu.'</td>'; 
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->ars.'</td>'; 
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->mn.'</td>'; 
+                      echo '<td  style="width:7%">'.$spectro_testing_data[$skey]->created_at.'</td>'; 
+                      echo '<td  style="width:5%">'.$spectro_testing_data[$skey]->status.'</td>';  
+                      echo '<td  style="width:5%;border-right:1px solid #ccc;">';
+                      if($spectro_testing_data[$skey]->status == 'OK')
+                                        {
+                                            ?>
+                                            <input type="checkbox" class="checkrecord" name="tc_chk[]"  class="check" value="<?php echo $spectro_testing_data[$skey]->Spectro_id;?>"  <?php if($spectro_testing_data[$skey]->link_to_tc == 1)  { ?>checked<?php } ?>  onclick='check_onlyOne_tbchk(this);';  >
+                                            <?php
+                                                     // if($coil_spectro_testing_data[0]->link_to_tc == 1) { checked<?php } 
+                                        }
+                      echo '</td>';                                           
+                      echo '</tr>';
+                    }
+
+                    echo '</table></div>';
+
+                    echo '<input type="submit" name="submit" id="link_to_tc" value="Link To TC" class="btn btn-primary" onclick="return validate_checkbox();"><br>';
+                }
+
+
+        }    
+
+      
+                          
+
      }
      //=========================================================================================
 
@@ -600,140 +822,570 @@ class spectro_reportController extends Controller
                           ->take(10)
                           ->get();
 
+                          $composition = DB::table('compositions')
+                          ->orderBy('id','asc')
+                          ->get();                   
+
       //print_r($Crucible_id);
         if($request->isMethod('get'))
-        return view('spectro.index',compact('batch_nos_data','PDFContent','pending_mso' ,'sub_type','composition','Crucible_id','batch_id','access_pages'));
+        {
+        return view('spectro.index',compact('composition' ,'batch_nos_data','PDFContent','pending_mso' ,'sub_type','composition','Crucible_id','batch_id','access_pages'));
+        }
         else
         {
-         //if($request->sample_no =='no'||$request->crucible_no =='no'|| $request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100
-         if($request->date_s =='' ||$request->Sn > 100 ||$request->Pb > 100 || $request->Zn > 100 ||$request->Ni > 100 || $request->Fe > 100 ||$request->P > 100 || $request->Al > 100
-         ||$request->Mn > 100 || $request->Bi > 100 ||$request->Si > 100 || $request->As > 100 ||$request->S > 100 || $request->Cu > 100)
+          $posted_data = 1;
+
+          if($request->submit == 'Upload')
           {
-            //Commented by Anjali Omkar
-            /* if($request->crucible_no == 'no')
+            //dd($request->all());
+            $batch_type   = $request->batch_type;      
+            if($batch_type == 'new_batch')
             {
-              echo "<script>
-              alert('Please Select Crucible Number')</script>";
-            }
-            if($request->sample_no == 'no')
-            {
-              echo "<script>
-              alert('Please Select Sample Number')</script>";
-            } */
+                 $compo = $request->compo;
+                 $po_no = $request->po_no;
 
-            if($request->date_s == '')
-            {
-              echo "<script>
-              alert('Please Select date')</script>";
-            }
-            if($request->Sn > 100)
-            {
-              echo "<script>
-              alert('Tin 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Pb > 100)
-            {
-              echo "<script>
-              alert('pb 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Zn > 100)
-            {
-              echo "<script>
-              alert('zinc 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Ni > 100)
-            {
-              echo "<script>
-              alert('Nickle 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Fe > 100)
-            {
-              echo "<script>
-              alert('Iron 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->P > 100)
-            {
-              echo "<script>
-              alert('P copper 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Al > 100)
-            {
-              echo "<script>
-              alert('Aluminum 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Mn > 100)
-            {
-              echo "<script>
-              alert('Manganese 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Bi > 100)
-            {
-              echo "<script>
-              alert('Bismuth 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Si > 100)
-            {
-              echo "<script>
-              alert('Silicon 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->As > 100)
-            {
-              echo "<script>
-              alert('Arsenic 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->S > 100)
-            {
-              echo "<script>
-              alert('Sulfur 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            if($request->Cu > 100)
-            {
-              echo "<script>
-              alert('Copper 100 થી ઓછું હોવુ જોઇએ')</script>";
-            }
-            echo "<script>
-            window.location.replace('/Spectro');</script>";
-          }
-          else
-          {
-            //Anjali Omkar : 23-05-2023 : Check if the combination exists already. If it exists then update else insert.
-            $check_spectro_report = DB::table('spectro_report')
-                                      ->where('batch_no', $request->batch_no)
-                                      ->where('sample_no', $request->sample_no)
-                                      ->get();
+                 // insert new batch with status completted in melting_batch_wt table and get its 
+                 $crucible_no = 1; //commented by Anjali Omkar : 19/08/2022 : SMI -160 : remove crucible number
+                 $melting_status = "completed";
 
-            if(count($check_spectro_report) <= 0)
-              {
-                DB::insert('insert into spectro_report (Crucible_No,batch_no,sample_no,compo,test_ts,sn,pb,zn,ni,fe,p,al,mn,bi,si,ars,s,cu)
-                values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',['1', $request->batch_no , $request->sample_no,$request->compo,$request->date_s,
-                                                      $request->Sn,$request->Pb,
-                                                      $request->Zn,$request->Ni,
-                                                      $request->Fe,$request->P,
-                                                      $request->Al,$request->Mn,
-                                                      $request->Bi,$request->Si,
-                                                      $request->As,$request->S,
-                                                      $request->Cu]);
-                return \App::make('redirect')->back();
+                 $melting_batch = DB::table('melting_batch_wt')
+                 ->orderBy('melting_ba_wid','desc')
+                 ->first();
+                  
+                  if($melting_batch == '')
+                  // if(count($melting_batch) == 0)
+                  {
+                    $batch = 1;
+                  }
+                  else {
+                    $batch = $melting_batch->batch_no + 1;
+                    $row_id = $melting_batch->melting_ba_wid;
+                  }
 
-              }
+                  $c1 = $c2 = $c3 = $c4 = $z1 = $z2 = $z3 = $z4 = -1;
+                  $totalmela = -1;
+                  $new_copper_percentage = -1;
+                  $posted_copper_poid = $po_no;
+                  $posted_zinc_poid = $po_no;
+
+
+                 DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
+                                                                compo, total_kg, Cu_we1,
+                                                                Cu_we2, Cu_we3, Cu_we4,
+                                                                Zn_we1, Zn_we2, Zn_we3, Zn_we4,
+                                                                status , Initial_melting_batch_wt , copper_percentage,copper_purchase_inv_id ,zinc_purchase_inv_id)
+                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                            [$crucible_no,$batch,$compo,$totalmela,
+                                                            $c1,$c2,$c3,$c4,
+                                                            $z1,$z2,$z3,$z4,
+                                                            $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
+
+                $m_id = DB::getPdo()->lastInsertId(); 
+
+                $batch_no_data = DB::table('melting_batch_wt')
+                                  ->where('melting_ba_wid' , $m_id)
+                                  ->get();
+
+                $batch_no = $batch_no_data[0]->batch_no;                    
+            } 
             else
-              {
-                DB::table('spectro_report')
-                ->where('batch_no', $request->batch_no)
-                ->where('sample_no', $request->sample_no)
-                ->update([
-                      'compo' => $request->compo , 'test_ts' => $request->date_s , 'sn' => $request->Sn , 'pb' => $request->Pb ,
-                      'zn' => $request->Zn ,'ni' => $request->Ni, 'fe' =>$request->Fe , 'p' =>$request->P,
-                      'al' =>$request->Al , 'mn' =>$request->Mn , 'bi' =>$request->Bi , 'si' => $request->Si,
-                       'ars' => $request->As , 's' =>$request->S, 'cu' =>$request->Cu
-                     ]);
-                return \App::make('redirect')->back();
+            {
+              $batch_no     = $request->batch_no;
+            }  
+           
 
+            $posted_array = $request->all();
+
+            $filedata = $posted_array['file']; 
+
+            $name      = $filedata->getClientOriginalName();  
+            $extension = $filedata->getClientOriginalExtension();
+            
+            $public_path = public_path(); //public path
+
+            $xfiles = glob($public_path.'/Upload/upload_xls/'); // get all file names
+            foreach($xfiles as $xfile){ // iterate files
+            if(is_file($xfile)) {
+                unlink($xfile); // delete file
+            }
+            } // del old files
+
+            $filedata->move($public_path.'/Upload/upload_xls', $name);
+
+            $current_date = date('dmY_his');
+
+            $old_file_name = $public_path.'/Upload/upload_xls'.'/'.$name;                                       
+            
+
+            $new_file_name = $public_path.'/Upload/upload_xls/X_temp.'.$extension; // create temp fie
+
+            rename($old_file_name , $new_file_name) ;   
+            
+            $inputFileName = $new_file_name;
+
+            try
+              {
+                $inputFileType = PHPExcel_IOFactory::identify($inputFileName);
+                $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+                $objReader->setReadDataOnly(true);
+                $objPHPExcel = $objReader->load($inputFileName);
+                $objWorksheet = $objPHPExcel->getActiveSheet();
+              }
+           catch(Exception $e)
+              {
+                die('Error loading file "'.pathinfo($inputFileName,PATHINFO_BASENAME).'": '.$e->getMessage());
               }
 
 
-          }
+              $allDataInSheet = $objPHPExcel->getActiveSheet()->toArray(null,true,true,true);
+
+              $arrayCount = count($allDataInSheet); // Here get total count of row in that Excel sheet
+
+              $elements_row_number = 0;
+
+              $temp_table_elements_array = array("C" , "NB" , "TI" , "V" , "W" , "T", "SN" , "PB" , "ZN" , "NI" , "FE" , "P" , "AL" , "MN" , "BI" , "SI" , "ARS" , "S" , "CU" );
+
+              for($i=1;$i<=$arrayCount;$i++)
+                  {
+                    if(in_array(strtoupper($allDataInSheet[$i]["B"]), $temp_table_elements_array))  
+                      // if(strtoupper($allDataInSheet[$i]["B"]) == 'SI')
+                           {
+                               $elements_row_number = $i;
+                           }
+                  }
+           
+
+              $reported_row_number = 0;
+
+                  for($i=1;$i<=$arrayCount;$i++)
+                      {
+                         if($allDataInSheet[$i]["A"] == 'Rep')
+                               {
+                                   $reported_row_number = $i;
+                               }
+                      }
+
+                     
+    
+             $data_found = 0;
+             if($elements_row_number <=0 || $reported_row_number <=0)    
+                {
+                   return view('spectro.index' , compact('composition' , 'batch_type','data_found', 'batch_no' ,'posted_data' ,'pending_mso' , 'batch_nos_data','PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages'));  
+                }   
+             else
+                { //main else starts here
+                 
+                          $data_found = 1;
+                          $final_array = array();     
+
+
+                          // Find the max column number in the 5th row with data
+                          $rowNumber = 5;
+                          $maxColumn = -1; $cellName = '';
+
+                          if (isset($allDataInSheet[$rowNumber])) {
+                              $row = $allDataInSheet[$rowNumber];
+                              foreach ($row as $column => $value) {
+                                  if (trim($value) !== '') {
+                                    $maxColumn = \PHPExcel_Cell::columnIndexFromString($column) - 1; // Adjust for zero-based index
+                                    $cellName = \PHPExcel_Cell::stringFromColumnIndex($maxColumn);
+                                  }
+                              }
+                          }
+
+                         // echo $cellName; exit;
+
+
+                         
+
+                          $letter_Arr = array("B" ,"C" , "D" , "E", "F", "G", "H", "I" , "J" , "K" , "L", "M", "N", "O", "P", "Q", "R","S","T" ,"U" , "V" , "W", "X", "Y" , "Z", "AA" ,"AB" ,"AC" , "AD" , "AE", "AF", "AG", "AH", "AI" , "AJ" , "AK" , "AL", "AM", "AN", "AO", "AP", "AQ", "AR","AS","AT" ,"AU" , "AV" , "AW", "AX", "AY" , "AZ");
+                          for($i=0 ; $i< count($letter_Arr) ; $i++)
+                          {
+                               $curr_element_name = $allDataInSheet[$elements_row_number][$letter_Arr[$i]]; 
+
+                              if($allDataInSheet[$reported_row_number][$letter_Arr[$i]] !='')
+                              {
+                                  $curr_reported_val = $allDataInSheet[$reported_row_number][$letter_Arr[$i]];
+                                  $final_array[$curr_element_name] = $curr_reported_val;
+                              }
+
+                          }
+
+                          //exit;
+                                //aa
+                                //===========================file reading ends here========================================================================
+                                $letter_array = array('A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z');                   
+
+                                $spectro_testing_data = DB::table('spectro_report')
+                                                            ->where('batch_no', $batch_no)      
+                                                            ->orderby('Spectro_id', 'desc')            
+                                                            ->get();
+                                $max_testing_data =  DB::table('spectro_report')
+                                                            ->where('batch_no', $batch_no)     
+                                                            ->orderby('Spectro_id', 'desc')  
+                                                            ->take(1)            
+                                                            ->get();    
+                                                            
+                                                            $counter = 0;
+                                                            $next_sample = '';
+                                                                            // Select previous spectro testing data of  coil
+                                if(count($max_testing_data) > 0)
+                                    {
+                                      $max_sample_letter = $max_testing_data[0]->sample_no;
+                                      for($i = 0 ; $i < count($letter_array) ; $i++)
+                                          {
+                                            if($max_sample_letter == $letter_array[$i])
+                                                {
+                                                  $counter = $i;
+                                                  break;
+                                                }
+                        
+                                          }
+                                                                        
+                                      $next_sample = $letter_array[$counter+1];   
+                        
+                                    }
+                                else{
+                                    // if spectro testing is not done then take sample no A 
+                                    
+                                    
+                                            $next_sample = $letter_array[0]; 
+                                      
+                              
+                                    }       
+
+                                    //echo $next_sample; exit;
+                                  
+                                    return view('spectro.index' , compact('composition' , 'batch_type','counter' ,'data_found','batch_no' ,'posted_data' ,'pending_mso' , 'PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages' ,'batch_nos_data', 'final_array' , 'next_sample' , 'letter_array' , 'spectro_testing_data',  'max_testing_data'));  
+
+
+                      
+
+                }  //main else ends here    
+    
+
+          } // Upload button code ends here  
+
+          
+          //=========================================================================================================================
+          if($request->submit == 'Link To TC')
+            {
+               // dd($request);
+                foreach($request->tc_chk as $tkey => $tvalue)
+                {
+
+                    $set_val = 1;
+                    $reset_val = 0;
+
+                    $temp_spectro_data = DB::table('spectro_report')
+                                        ->where('Spectro_id',  $tvalue) 
+                                        ->get();
+
+                  // echo $tvalue; echo '<br><br>';
+                    $temp_batch_no     =  $temp_spectro_data[0]->batch_no; 
+                    
+                    
+                    DB::table('spectro_report')
+                    ->where('batch_no',  $temp_batch_no)                                     
+                    ->update(['link_to_tc' => $reset_val ]);
+                    
+                    DB::table('spectro_report')
+                    ->where('Spectro_id',  $tvalue) 
+                    ->update(['link_to_tc' => $set_val ]);
+
+                }         
+                
+                return \App::make('redirect')->back();  
+            }
+
+          //===========================================================================================================================  
+          
+          if($request->submit == 'Save')
+                         { //save starts here
+                          //dd($request);
+                          $batch_no      = $request->batch_no;
+                          $new_sample_no = $request->new_sample_no;
+                          $elements      = $request->elements;
+
+                          $spectro_data = DB::table('spectro_report')      // check if record exists already
+                          ->where('batch_no' , $batch_no)
+                          ->where('sample_no', $new_sample_no)
+                          ->get();
+
+                          $batchno_data = DB::table('melting_batch_wt')      // check if record exists already
+                          ->where('batch_no' , $batch_no)                         
+                          ->get();
+
+                          $composition_master_data = DB::table('compositions')      
+                                                        ->where('compo_name', $batchno_data[0]->compo)
+                                                        ->get(); 
+
+                                                       
+                              foreach($elements as $key => $value)      
+                                {
+                                  abs((float)$value).'_'.gettype($value); 
+                                }                 
+                                
+                                $sn_status = $pb_status = $zinc_status =   $ni_status   =  $fe_status =   $p_status = $al_status =  $mn_status =  $bi_status = $si_status = 1;
+                                $Ars_status = $s_status = $cu_status =1;
+                              
+                                $statusval = 1;
+
+                                foreach($elements as $key => $value)
+                                {
+                                
+                                    $abs_test_val = abs((float)$value);   
+
+                                    if($key == 'Sn')
+                                    {    
+                                        $snmin =  $composition_master_data[0]->snmin;
+                                        $snmax =  $composition_master_data[0]->snmax;
+                                        $sn_status = $this->calc_status($snmin , $snmax, $abs_test_val);
+                                        $Sn_val = $abs_test_val ;  
+                                    }
+
+                                    if($key == 'Pb')
+                                    {
+                                        $pbmin =  $composition_master_data[0]->pbmin;
+                                        $pbmax =  $composition_master_data[0]->pbmax; 
+                                        $pb_status = $this->calc_status($pbmin , $pbmax, $abs_test_val);
+                                        $Pb_val = $abs_test_val ;   
+                                    }
+
+                                    if($key == 'Zn')
+                                    {
+                                        $znmin   = $composition_master_data[0]->znmin; 
+                                        $znmax   = $composition_master_data[0]->znmax ;
+                                        $zinc_status = $this->calc_status($znmin , $znmax , $abs_test_val);   
+                                        $Zn_val =  $abs_test_val ;                               
+                                    }
+
+                                    if($key == 'Ni')
+                                    {
+                                        $nimin =  $composition_master_data[0]->nimin;
+                                        $nimax =  $composition_master_data[0]->nimax;
+                                        $ni_status = $this->calc_status($nimin , $nimax, $abs_test_val);
+                                        $Ni_val = $abs_test_val;
+                                    }
+
+                                    if($key == 'Fe')
+                                    {
+                                        $femin =  $composition_master_data[0]->femin;
+                                        $femax =  $composition_master_data[0]->femax;
+                                        $fe_status = $this->calc_status($femin , $femax, $abs_test_val);
+                                        $Fe_val = $abs_test_val;
+                                    }
+                                   
+                                    if($key == 'P')
+                                    {
+                                        $pmin =  $composition_master_data[0]->pmin;
+                                        $pmax =  $composition_master_data[0]->pmax;
+                                        $p_status = $this->calc_status($pmin , $pmax, $abs_test_val);
+                                        $P_val = $abs_test_val ; 
+                                    }
+
+                                    if($key == 'Al')
+                                    {
+                                        $almin =  $composition_master_data[0]->almin;
+                                        $almax =  $composition_master_data[0]->almax;
+                                        $al_status = $this->calc_status($almin , $almax, $abs_test_val);
+                                        $Al_val = $abs_test_val ; 
+                                        
+                                    }
+                                    
+                                    if($key == 'Mn')
+                                    {
+                                        $mnmin =  $composition_master_data[0]->mnmin;
+                                        $mnmax =  $composition_master_data[0]->mnmax;
+                                        $mn_status = $this->calc_status($mnmin , $mnmax, $abs_test_val);
+                                        $Mn_val = $abs_test_val ; 
+                                        
+                                    }                                    
+                                    
+                                    if($key == 'Bi')
+                                    {
+                                        $bimin = $composition_master_data[0]->bimin;
+                                        $bimax = $composition_master_data[0]->bimax;
+                                        $bi_status = $this->calc_status($bimin , $bimax, $abs_test_val);      
+                                        $Bi_val = $abs_test_val;                                      
+                                    }
+                                    
+                                    if($key == 'Si')
+                                    {
+                                        $simin =  $composition_master_data[0]->simin;
+                                        $simax = $composition_master_data[0]->simax;
+                                        $si_status = $this->calc_status($simin , $simax, $abs_test_val);
+                                        $Si_val = $abs_test_val;
+                                    }  
+
+                                    if($key == 'Ars')
+                                    {
+                                        $Arsmin =  $composition_master_data[0]->Arsmin;
+                                        $Arsmax =  $composition_master_data[0]->Arsimax;
+                                        $Ars_status = $this->calc_status($Arsmin , $Arsmax, $abs_test_val);
+                                        $Ars_val = $abs_test_val;
+                                    }  
+
+                                    if($key == 'S')
+                                        {
+                                            $smin =  $composition_master_data[0]->smin;
+                                            $smax =  $composition_master_data[0]->smax;
+                                            $s_status = $this->calc_status($smin , $smax, $abs_test_val); 
+                                            $S_val = $abs_test_val;
+                                        }
+
+                                    if($key == 'Cu')
+                                        {
+                                            $cumin = $composition_master_data[0]->cumin; //echo '<br>';
+                                            $cumax =  $composition_master_data[0]->cumax; // echo '<br>';
+                                            
+                                            $cu_status = $this->calc_status($cumin , $cumax, $abs_test_val); 
+                                            $Cu_val    = $abs_test_val;
+                                        }       
+
+                                }
+
+                                $all_element_status =  $sn_status."|".$pb_status."|".$zinc_status."|".$ni_status."|".$fe_status."|".$p_status."|".$al_status."|".$mn_status."|".$bi_status."|".$si_status."|".$Ars_status."|".$s_status."|".$cu_status ;
+                               
+                                if($sn_status ==1 && $pb_status ==1 && $zinc_status ==1 &&   $ni_status ==1 &&  $fe_status ==1 &&  $p_status ==1 && $al_status ==1 &&  $mn_status == 1 &&  $bi_status ==1 &&  $si_status ==1 &&
+                                $Ars_status ==1 && $s_status ==1 && $cu_status ==1 )
+                                  {
+                                    $status = 'OK';
+                                  }
+                                else
+                                  {
+                                    $status = 'NOT OK';
+                                  }  
+
+                                  if(count($spectro_data) <= 0)
+                                  {
+                                    DB::table('spectro_report')->insert([
+                                      'batch_no' => $batch_no,
+                                      'sample_no' =>$new_sample_no,   
+                                       'compo' => $batchno_data[0]->compo,                                    
+                                      'status' =>  $status ,
+                                      'zn' => $Zn_val, 'pb' => $Pb_val , 'sn'=> $Sn_val , 'p' => $P_val,
+                                      'mn'=> $Mn_val, 'fe' => $Fe_val , 'ni' => $Ni_val , 'si'=> $Si_val,
+                                      'ars' => $Ars_val ,
+                                      'bi'=> $Bi_val ,  'al' => $Al_val,
+                                      's' => $S_val ,  'cu' => $Cu_val ,
+                                      'all_element_status' => $all_element_status                                                       
+                                    ]);
+                                    
+                                  }
+                                  else
+                                  {
+                                    DB::table('spectro_report')
+                                    ->where('coil_marking', $coil_marking)    
+                                    ->where('sample_no' ,  $new_sample_no)      
+                                    ->update([
+                                                'status' =>  $status ,
+                                                'zn' => $Zn_val, 'pb' => $Pb_val , 'sn'=> $Sn_val , 'p' => $P_val,
+                                                'mn'=> $Mn_val, 'fe' => $Fe_val , 'ni' => $Ni_val , 'si'=> $Si_val,
+                                                'ars' => $Ars_val ,
+                                                'bi'=> $Bi_val ,  'al' => $Al_val,
+                                                's' => $S_val ,  'cu' => $Cu_val ,
+                                                'all_element_status' => $all_element_status  
+                                         ]);
+
+                                  } 
+                                
+                                //$zinc_status."|".$pb_status."|".$sn_status."|".$p_status."|".$mn_status."|".$fe_status."|".$ni_status."|".$si_status."|".$mg_status."|".$cr_status."|".$Ars_status."|".$bi_status."|".$al_status."|". $s_status."|".."|".$b_status."|".$cu_status;
+
+                            }//save ends here
+
+                            if(isset($request->tc_chk))
+                            {
+                              
+                                $tc_spectro_ids = '';
+                                foreach($request->tc_chk as $tkey => $tvalue)
+                                   {
+
+                                    $set_val = 1;
+                                    $reset_val = 0;
+
+                                    $temp_spectro_data = DB::table('spectro_report')
+                                                        ->where('Spectro_id',  $tvalue) 
+                                                        ->get();
+
+                                    $temp_batch_no     =  $temp_spectro_data[0]->batch_no;
+                                    
+                                    
+                                    DB::table('spectro_report')
+                                    ->where('batch_no',  $temp_batch_no)                                     
+                                    ->update(['link_to_tc' => $reset_val ]);
+                                   
+                                    DB::table('spectro_report')
+                                    ->where('Spectro_id',  $tvalue) 
+                                    ->update(['link_to_tc' => link_to_tc ]);
+
+                                   }                                                            
+
+                            }    
+                            
+                            return \App::make('redirect')->back();  
+
+       
 
         }//end else
      } //end spectro function
+
+     public function calc_status($min_val , $max_val , $val_tocompare) 
+    {
+       
+        $status = '';    
+        
+        $val_tocompare = abs((float)$val_tocompare);
+
+        if(($min_val == '' && $max_val =='')  ||  ((float)$min_val <=0  &&  (float)$max_val <=0) )  // both not defined
+            {
+                $status = '-1'; //'UNDEFINED';  // if both are undefined then result is OK
+               
+            }
+        else if((float)$min_val > 0  &&   ((float)$max_val <=0  ||  $max_val =='') ) // max not defined
+            {
+               if((float)$val_tocompare < (float)$min_val) 
+               {
+                $status = '0'; //'NOT OK';               
+               }
+               else
+               {
+                $status = '1';//'OK';                
+               }
+               
+            }    
+        else if( ((float)$min_val <=0  ||  $min_val=='' ) && (float)$max_val > 0) // min not defined
+            {
+                if((float)$val_tocompare > (float)$max_val) 
+                {
+                    $status = '0'; //'NOT OK'
+                    //echo 'here5';
+                }
+                else
+                {
+                    $status = '1';//'OK';
+                    //echo 'here6';
+                }
+            }    
+
+        else if((float)$min_val > 0  && (float)$max_val > 0) //both are defined
+            {
+                if((float)$val_tocompare > (float)$min_val  &&   (float)$val_tocompare < (float)$max_val)  
+                    {
+                        $status = '1'; 
+                    }
+                    else
+                    {
+                        $status = '0';
+                    }
+            }    
+
+          if($status == '-1')
+          {
+            $status = '1';
+          }
+         return $status; 
+
+    }
+
 } //end controller
