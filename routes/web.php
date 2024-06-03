@@ -376,6 +376,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'list','spectro_reportController@spectro_list');
           Route::match(['get', 'post'], 'get_composition','spectro_reportController@get_composition'); ////28-06-2023 :  anjali Omkar : SMI-190 : Fetch composition on selection of batch no
           Route::match(['get', 'post'], 'get_compo_specification','spectro_reportController@get_compo_specification');////25-06-2023 :  anjali Omkar : SMI-190 : Fetch composition elements min max values
+          Route::match(['get', 'post'], 'get_composition_data','spectro_reportController@get_composition_data');
         });
 
         Route::group(['prefix' =>'die'], function () {
