@@ -308,7 +308,7 @@ function get_composition()
         var batch_no = document.getElementById('batch_no1').value ;      //batchnoobj.value;
         var post_status = document.getElementById('post_status').value ; // ' id='post_status' value='1' > link_to_tc
 
-       alert(batch_type + " " +  batch_no + " " + post_status);
+       //alert(batch_type + " " +  batch_no + " " + post_status);
 
 
                 if(batch_no == '' )
@@ -327,7 +327,7 @@ function get_composition()
                         }
                         xmlhttp.onreadystatechange=function() {
                                 if (this.readyState==4 && this.status==200) {	
-                                        alert(this.responseText);	
+                                        //alert(this.responseText);	
                                         document.getElementById('data').innerHTML = this.responseText;	
                                         if(post_status > 0)
                                         {
