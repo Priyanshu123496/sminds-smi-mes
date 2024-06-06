@@ -145,7 +145,7 @@ if (count($wo_data) > 0) { ?>
 	</tr>
 
 	<tr>
-	<td><input type="number" step="any" name="tarerejection" id="tarerejection"  class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off" value='0' min="0" onchange="calculate_net_wt(this.value);" ><br><br>
+	<td><input type="number" step="any" name="tarerejection" id="tarerejection"  class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off" value='0' min="0" oninput="calculate_net_wt(this.value);" ><br><br>
 
 	    <input type="hidden"  id="tarerejectionhidden" name="tarerejectionhidden" value='0'  />
     </td>

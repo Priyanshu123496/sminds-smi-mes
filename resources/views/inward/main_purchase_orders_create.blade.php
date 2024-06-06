@@ -23,8 +23,11 @@
                           //if($p_name[$key]->status != 'delete')
                           {
                             //echo "<option data-value='{$p_name[$key]->id}' >".$p_name[$key]->party_name."</option>";
-                            $htmlbp_name = htmlspecialchars($p_name[$key]->party_name);
-                            echo "<option value='{$p_name[$key]->id}' >$htmlbp_name</option>";
+                            //$htmlbp_name = htmlspecialchars($p_name[$key]->party_name);
+                            //echo "<option value='{$p_name[$key]->id}' >$htmlbp_name</option>";
+                            ?>
+                                <option value='{{$p_name[$key]->id}}' >{{ $p_name[$key]->party_name }}</option>
+                            <?php
                           }
                         }
                         ?>
@@ -297,7 +300,7 @@ function insertRow()
 
        var partyarray=<?php echo $p_name;?>;
 
-       var itemsarray = <?php echo $item_data;?>;
+       var itemsarray = <?php echo json_encode($item_data);?>;
              
        var x   = document.getElementById("myTable").rows[index - 1].cells;
        var row = $(x).closest('tr');
