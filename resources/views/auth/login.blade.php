@@ -15,13 +15,19 @@
                             <label for="name" class="col-sm-4 col-form-label text-md-right">{{ __('User Name') }}</label>
 
                             <div class="col-md-6">
-                                <input id="name" type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email"  required>
+                                <input id="name" type="text" class="form-control{{ $errors->has('uesrname') ? ' is-invalid' : '' }}" name="username" value="{{ old('username') }}" required>
 
-                                @if ($errors->has('email'))
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>User Name or password incorrect</strong>
-                                    </span>
+                                @if ($errors->has('username'))
+                                         <span class="invalid-feedback" role="alert">
+                                         <strong>{{ $errors->first('username') }}</strong>
+                                                      </span>
                                 @endif
+
+
+
+                                    
+                             
+                                
                             </div>
                         </div>
 
