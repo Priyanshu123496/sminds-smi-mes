@@ -158,11 +158,12 @@ function consolidate()
        var vpartyname = document.getElementById('billing1').value;
        var vdate      = document.getElementById('date').value;
 
-       var partyarray=<?php echo $p_name;?>;
-             
-       var x   = document.getElementById("myTable").rows[index - 1].cells;
-       var row = $(x).closest('tr');
-       $(".post_row_count").val(index);
+       var partyarray= <?php echo json_encode($p_name);?>;
+
+      var x   = document.getElementById("myTable").rows[index - 1].cells;
+      var row = $(x).closest('tr');
+      
+      document.getElementById('post_row_count').value = index;
       
        var party_flag = 0;
      
@@ -246,11 +247,18 @@ function consolidate()
 
             if(invalid == 0)
               {
-                var index = document.getElementById("myTable").rows.length;       
-                $(".post_row_count").val(index);
-                return true;          
+                var index = document.getElementById("myTable").rows.length;
+               // $(".post_row_count").val(index);
+                document.getElementById('post_row_count').value = index;
+                return true;
 
-              }  
+              }
+            else
+             {
+                 document.getElementById('post_row_count').value = index;
+                 return false;
+
+             }
 }   
 
 function DuplicateRow(x)
