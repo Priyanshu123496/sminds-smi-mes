@@ -61,7 +61,7 @@
     <tr>
 		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Invoice</p></td>
 		<td>
-		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);changeStopbtnStatus(this);"   >
+		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this);changeStopbtnStatus(this.value);"   >
         <option value=''>Select</option>
 		<?php
 		$latest_inv_id = $latest_inv_no_data[0]->inw_inv_id;
@@ -259,10 +259,19 @@ function convertDate(inputFormat) {
   return [pad(d.getDate()), pad(d.getMonth()+1), d.getFullYear()].join('/')
 }
 //=================================================================================
+document.addEventListener("DOMContentLoaded", function() {
+    var inwid = document.getElementById('pname').value;
+    changeStopbtnStatus(inwid);
+
+    
+        
+        
+   
+});
 function changeStopbtnStatus(inwid)
 {
 	document.getElementById("stopsubmit").disabled = true;
-	if (inwid.value=="")
+	if (inwid =="")
 	 {
       return;
      }
@@ -297,9 +306,13 @@ function changeStopbtnStatus(inwid)
 					//alert('in');
 					document.getElementById("stopsubmit").disabled = false;
 				   }  
+				else
+				   {
+					document.getElementById("stopsubmit").disabled = true;
+				   }   
 			}
 		}
-		xmlhttp.open("GET","/Inward/get_inv_porders/?q=" + inwid.value,true);
+		xmlhttp.open("GET","/Inward/get_inv_porders/?q=" + inwid,true);
 		xmlhttp.send();
 
 }
