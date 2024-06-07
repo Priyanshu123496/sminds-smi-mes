@@ -52,20 +52,11 @@ if (count($wo_data) > 0) { ?>
 
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
-	<table style="width:80%; height:70%; font-size:16;">
-	<tr>
-
-		<td colspan='2' >
-		<center>
-	    <input type="submit" id="netwtdone" name="submit" disabled class="btn btn-primary" Value="Net Wt = Gross Wt" onclick="return validate_Netwtdone();"/>		
-
-		<input type="submit" id="stopsubmit" name="submit" disabled class="btn btn-primary"  value="Stop" onclick="return check_inw();"><br><br>
-	    </center>
-	    </td>
-	</tr>
+	<table style="width:80%; height:70%; font-size:16;" cellpadding='0'>
+	
 
     <tr>
-		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Invoice</p></td>
+		<td style='vertical-align:top'><p style="width:100px font-size:16px;">Invoice</p></td>
 		<td>
 		<select name="pname" id="pname" style="width:160px;font-size:14px; " class="form-control" onchange="get_inv_porders(this); "  >
         <option value=''>Select</option>
@@ -85,7 +76,7 @@ if (count($wo_data) > 0) { ?>
 	</tr>
 
 	<tr>
-		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Purchase Order</p></td>
+		<td style='vertical-align:top'><p style="width:100px font-size:16;">Purchase Order</p></td>
 		<td>
 		<select name="pocmb" id="pocmb" style="width:160px;font-size:14px; " class="form-control" onchange="get_ActualGrossWt(this);showUser();get_inpacklistdata(this);changeStopbtnStatus(this);"  ><!-- showUser(this); -->
 
@@ -94,7 +85,18 @@ if (count($wo_data) > 0) { ?>
 	</tr>
 
 	<tr>
-		<td style='vertical-align:top'><p style="width:100px; font-size:16;">Type</p></td>
+		<td>
+		
+	    <input type="submit" id="netwtdone" name="submit" disabled class="btn btn-primary" Value="Net Wt = Gross Wt" onclick="return validate_Netwtdone();"/><br> <font>(Loose Weight)</font>	
+	    </td>
+	    <td>
+		<input type="submit" id="stopsubmit" name="submit" disabled class="btn btn-primary"  value="Stop" onclick="return check_inw();"><br><br>
+	    
+	    </td>
+	</tr>
+
+	<tr>
+		<td style='vertical-align:top'><p style="width:100px font-size:16;">Type</p></td>
 		    <td>
 		    <select name="entrytype" id="entrytype" style="width:160px;font-size:14px; " class="form-control"  onchange="get_InwardNetwtSerialNo();" >
         	<option value='0'>Select</option>
@@ -103,45 +105,30 @@ if (count($wo_data) > 0) { ?>
 		</select><br><br></td>
 	</tr>
 
+	
+
 	<tr>
-	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Weighing Scale No</p></td>
+	<td style='vertical-align:top'><p style="width:100px font-size:16;">Sr_No</p></td>
+	<td><input type="number" step="1" name="sr_no" id="sr_no"  class="form-control" style="width:160px; height:50px; font-size:16;"  autocomplete="off"  oninput="get_InwardSerialNoWt(this);" ><br><br></td>
+	</tr>
+	<tr>
+	<td style='vertical-align:top'><p style="width:100px font-size:16;">Pcs</p></td>
+	<td><input type="number" step="1" name="pcs"  id="pcs" class="form-control" style="width:160px; height:50px; font-size:16;" autocomplete="off" value="0"  ><br><br></td>
+	</tr>
+
+	<tr>
+	<td style='vertical-align:top'><p style="width:100px font-size:16;">Weighing Scale No</p></td>
 	<td>
 	<select style="width:160px;font-size:14px; " class="form-control"  name='deviceid' id='deviceid'>
                             <option value='2'>2</option>
                             <option value='4'>4</option>
                             <option value='5'>5</option>
-    </select>
+    </select><br><br>
 	</td>
 	</tr>
 
 	<tr>
-	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Sr_No</p></td>
-	<td><input type="number" step="1" name="sr_no" id="sr_no"  class="form-control" style="width:160px; height:50px; font-size:16;"  autocomplete="off"  oninput="get_InwardSerialNoWt(this);" ><br><br></td>
-	</tr>
-	<tr>
-	<td style='vertical-align:top'><p style="width:100px; font-size:16;">Pcs</p></td>
-	<td><input type="number" step="1" name="pcs"  id="pcs" class="form-control" style="width:160px; height:50px; font-size:16;" autocomplete="off" value="0"  ><br><br></td>
-	</tr>
-
-	<tr>
-	<td rowspan="2" style='vertical-align:top'><p style="width:100px; font-size:16;">Gross WT</p></td>
-
-	</tr>
-
-	<tr>
-	<td><input type="number"  name="gross_wt" id="gross_wt" readonly='true' class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off" onclick="weight(this,document.getElementById('deviceid').value);" ><br><br></td>
-	</tr>
-
-	<tr>
-	<td rowspan="2" style='vertical-align:top'><p style="width:100px; font-size:16;">Current Net Wt</p></td>
-	</tr>
-
-	<tr>
-	<td><input type="number" step="any" name="actual_net_wt" id="actual_net_wt"  class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off" readonly ><br><br></td>
-	</tr>
-
-    <tr>
-	<td rowspan="2" style='vertical-align:top'><p style="width:100px; font-size:16;"> Weight</p></td>
+	<td rowspan="2" style='vertical-align:top'><p style="width:100px font-size:16;"> Weight</p></td>
 	</tr>
 
 	<tr>
@@ -151,9 +138,28 @@ if (count($wo_data) > 0) { ?>
     </td>
 	</tr>
 
+	<tr>
+	<td rowspan="2" style='vertical-align:top'><p style="width:100px font-size:16;">Gross WT</p></td>
+
+	</tr>
+
+	<tr>
+	<td><input type="number"  name="gross_wt" id="gross_wt" readonly='true' class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off" onclick="weight(this,document.getElementById('deviceid').value);" ><br><br></td>
+	</tr>
+
+	<tr>
+	<td rowspan="2" style='vertical-align:top'><p style="width:100px font-size:16;">Previous Net Wt</p></td>
+	</tr>
+
+	<tr>
+	<td><input type="number" step="any" name="actual_net_wt" id="actual_net_wt"  class="form-control"  style="width:160px; height:50px; font-size:16;" autocomplete="off" readonly ><br><br></td>
+	</tr>
+
+    
+
 
     <tr>
-	<td rowspan="2" style='vertical-align:top'><p style="width:100px; font-size:16;">Net Wt</p></td>
+	<td rowspan="2" style='vertical-align:top'><p style="width:100px font-size:16;">Current Net Wt</p></td>
 	</tr>
 
 	<tr>
