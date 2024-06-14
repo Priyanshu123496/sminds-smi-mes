@@ -84,7 +84,12 @@ class work_orderController extends Controller
        }
        else
        {
-         $work_orders = DB::table('work_orders')->where('WO_status',['pending'])->get();
+        $work_orders = DB::table('work_orders')
+		       ->leftjoin('mst_rcd_uts', 'mst_rcd_uts.id', '=', 'work_orders.hmr_no')
+			     ->select('work_orders.*', 'mst_rcd_uts.min_uts', 'mst_rcd_uts.max_uts' , 'mst_rcd_uts.semifinal_min_uts' , 'mst_rcd_uts.semifinal_max_uts' )       
+		       ->where('WO_status',['pending'])
+		       ->get();
+
          $sales_orders = DB::table('sales_orders')->where('SO_status',['pending'])->get();
          $input = Input::all();
            //print_r($work_orders);
