@@ -277,12 +277,16 @@
  $htmml = "<table border='1' style='width:100%;' cellpadding = '5'  cellspacing='0'  >";
  $htmml.="<tr>";
  $htmml.="<td>WO ID</td>";
- $htmml.="<td>રેશિયો</td>";
- $htmml.="<td>ફાઇનલ સાઈઝ</td>";
- $htmml.="<td>સેમી ફાઇનલ સાઈઝ</td>";
+ $htmml.="<td>Ratio</td>";
+ $htmml.="<td>Final Size</td>";
+ $htmml.="<td>Min Load </td>";
+ $htmml.="<td>Max Load </td>";
+ $htmml.="<td>Semi Final Size</td>";
+$htmml.="<td>Min Load </td>";
+ $htmml.="<td>Max Load </td>";
  $htmml.="<td>QTY</td>";
  $htmml.="<td>Note</td>";
- $htmml.="<td>प्रायॉरिटी </td>";
+ $htmml.="<td>Priority</td>";
  $htmml.="</tr>";
 
  		$final_t=0;
@@ -305,10 +309,108 @@
  							$final_size = $cwo_array[$akey]->Size;
  							$semi_final_size = $cwo_array[$akey]->semi_final;
  							$d = $d + $cwo_array[$akey]->Quantity;
+							
+							$temp_min_uts = $cwo_array[$akey]->min_uts; 
+							$temp_max_uts = $cwo_array[$akey]->max_uts; 
+									
+						        $temp_semifinal_min_uts = $cwo_array[$akey]->semifinal_min_uts; 
+                                                        $temp_semifinal_max_uts = $cwo_array[$akey]->semifinal_max_uts; 
+							//new code starts here
+							 $temp_hmr_no  = $cwo_array[$akey]->hmr_no;
 
- 							$htmml.= "<tr><td>".$wo."</td><td>".$ratio."</td><td>".$final_size."</td>
-              <td>".$semi_final_size."</td><td>".$cwo_array[$akey]->Quantity."</td>
-              <td></td><td id='PriorityColtabtwo".$cwo_array[$akey]->id."'></td></tr>";
+                                                        //new code starts here
+
+                                                        if($temp_hmr_no > 0 )
+							{
+
+                                                        $temp_semi_final_size = 0;
+
+							if((float)$semi_final_size > 20)// convert from th to mm
+							{
+							  $temp_semi_final_size = (float)$semi_final_size / 39.37;							 	
+							}	
+							else
+							{
+							 $temp_semi_final_size = (float)$semi_final_size ;
+							}
+							
+					                //echo $temp_semi_final_size; 
+							 $semifinal_size_radius = (float)$temp_semi_final_size / 2;
+
+							 $area_semifinal_size = 3.14 * $semifinal_size_radius * $semifinal_size_radius ; 
+        						if($temp_semifinal_min_uts > 0 && $temp_min_uts !='')
+							{
+							$min_load_semifinalsize = $temp_semifinal_min_uts * $area_semifinal_size;
+							}                                                
+							else
+							{
+							$min_load_semifinalsize = 0;
+							}
+							//echo $min_load_semifinalsize; echo '<br><br><br>';
+                                                        if($temp_semifinal_max_uts  > 0 && $temp_semifinal_max_uts !='')
+                                                        {
+							$max_load_semifinalsize = $temp_semifinal_max_uts * $area_semifinal_size;
+							}
+							else
+							{
+							$max_load_semifinalsize = 0;
+							}
+							
+							//====================================================
+
+							$temp_final_size = 0;
+
+                                                        if((float)$final_size > 20)// convert from th to mm
+                                                        {
+                                                          $temp_final_size =  (float)$final_size / 39.37;
+                                                        }
+                                                        else
+                                                        {
+                                                         $temp_final_size = $final_size ;
+                                                        }
+							$final_size_radius =  (float)$temp_final_size / 2;
+
+							$area_final_size = 3.14 * $final_size_radius * $final_size_radius ;
+						        if($temp_min_uts > 0 && $temp_min_uts !='')
+							{
+                                                        $min_load_finalsize = $temp_min_uts * $area_final_size;
+                                                        }
+							else
+							{
+							 $min_load_finalsize =0;
+							}
+							if($temp_max_uts  > 0 && $temp_max_uts !='')
+							{
+							$max_load_finalsize = $temp_max_uts * $area_final_size;
+							}
+							else
+							{
+							 $max_load_finalsize = 0;
+							}
+						
+							}	
+							else
+							{
+							$min_load_semifinalsize = 0;
+							$max_load_semifinalsize = 0;
+							$min_load_finalsize = 0;
+							$max_load_finalsize = 0;
+							}
+							//new code ends here
+
+ 							$htmml.= "<tr>";
+							$htmml.="<td>".$wo."</td>";
+							$htmml.="<td>".$ratio."</td>";
+							$htmml.="<td>".$final_size."</td>";
+             						$htmml.="<td>".round($min_load_finalsize  , 2)."</td>";
+							$htmml.="<td>".round($max_load_finalsize , 2)."</td>";
+							$htmml.="<td>".$semi_final_size."</td>";
+							$htmml.="<td>".round($min_load_semifinalsize , 2)."</td>";
+							$htmml.="<td>".round($max_load_semifinalsize , 2)."</td>";
+							$htmml.="<td>".$cwo_array[$akey]->Quantity."</td>";
+              						$htmml.="<td></td>";
+							$htmml.="<td id='PriorityColtabtwo".$cwo_array[$akey]->id."'></td>";
+							$htmml.="</tr>";
  							$count++;
  						}
  					}
@@ -319,7 +421,7 @@
  					<td></td>
  					<td></td>
  					<td><font color='Blue'><b>".$d."</b></font></td>
- 					<td></td>
+ 					<td colspan='5'></td>
  					<td><font color='Blue'><b>".$d."</b></font></td>
  					<td></td>
  					<td></td>
@@ -329,7 +431,7 @@
  			}
 
  				$htmml.= "<tr>
- 				<td colspan='4' align='center'>Total($cvalue)</td>
+ 				<td colspan='8' align='center'>Total($cvalue)</td>
  				<td><font color='Blue'><b>".$t."</b></font></td>
  				<td></td>
  				<td></td>
@@ -338,7 +440,7 @@
  				$final_t = $final_t+$t;
  		}
  		$htmml.= "<tr>
- 				<td colspan='4' align='center'>FINAL TOTAL</td>
+ 				<td colspan='8' align='center'>FINAL TOTAL</td>
  				<td><font color='Red'><b>".$final_t."</b></font></td>
  				<td></td>
  				<td></td>
