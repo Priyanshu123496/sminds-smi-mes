@@ -69,10 +69,12 @@ class work_orderController extends Controller
         $work_orders = DB::table('work_orders')
             ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
             ->leftjoin('mst_rcd_uts', 'work_orders.hmr_no', '=', 'mst_rcd_uts.id')
-            ->select('work_orders.*', 'sales_orders.booking', 'sales_orders.rate','sales_orders.note','mst_rcd_uts.min_uts','mst_rcd_uts.max_uts','mst_rcd_uts.min_elog','mst_rcd_uts.max_elog')
+            ->select('work_orders.*', 'sales_orders.booking', 'sales_orders.rate','sales_orders.note','mst_rcd_uts.min_uts','mst_rcd_uts.max_uts','mst_rcd_uts.min_elog','mst_rcd_uts.max_elog' , 'mst_rcd_uts.semifinal_min_uts' , 'mst_rcd_uts.semifinal_max_uts')
             ->where('work_orders.WO_status',['pending'])
              ->orderBy('work_orders.id','asc')
              ->paginate(50);
+
+            // print_r($work_orders); exit;
        if($request->isMethod('get'))
        {
          if ($request->ajax())
