@@ -111,8 +111,8 @@
 
            <th style="width:30px;vertical-align:top">Ramp Up <br>laststep</th>
            <th style="width:30px;vertical-align:top">Ramp Down <br>laststep</th> 
-           <th style="width:30px;vertical-align:top">Switch 1</th>
-           <th style="width:30px;vertical-align:top">Switch 2</th> 
+           <!-- <th style="width:30px;vertical-align:top">Switch 1</th>
+           <th style="width:30px;vertical-align:top">Switch 2</th>  -->
     </thead>
 
 
@@ -154,8 +154,8 @@
            <td><input type="text" name='ramp_up_laststep[<?php echo $i;?>]' id='ramp_up_laststep[<?php echo $i;?>]' value=" {{ $temp->ramp_up_laststep }} " class="form-control input-sm ramp_up_laststep"  onkeypress="return isNumber(this , event);" style="width:55px" /></td>
            
            <td><input type="text" name='ramp_down_laststep[<?php echo $i;?>]' id='ramp_down_laststep[<?php echo $i;?>]' value=" {{ $temp->ramp_down_laststep }} " class="form-control input-sm ramp_down_laststep" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-           <td><input type="text" name='switch1[<?php echo $i;?>]' id='switch1[<?php echo $i;?>]' value=" {{ $temp->switch1 }} " class="form-control input-sm switch1" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-           <td><input type="text" name='switch2[<?php echo $i;?>]' id='switch2[<?php echo $i;?>]' value=" {{ $temp->switch2 }} " class="form-control input-sm switch2" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
+           <!-- <td><input type="text" name='switch1[<?php //echo $i;?>]' id='switch1[<?php //echo $i;?>]' value=" {{ $temp->switch1 }} " class="form-control input-sm switch1" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
+           <td><input type="text" name='switch2[<?php //echo $i;?>]' id='switch2[<?php //echo $i;?>]' value=" {{ $temp->switch2 }} " class="form-control input-sm switch2" onkeypress="return isNumber(this , event);" style="width:55px" /></td> -->
            </tr>
            <?php  $i++; ?>
            @endforeach
@@ -202,8 +202,8 @@ else
                                 <td><input type="text" name='ramp_up_laststep[<?php echo $i;?>]' id='ramp_up_laststep[<?php echo $i;?>]'  class="form-control input-sm ramp_up_laststep"  onkeypress="return isNumber(this , event);" style="width:55px" /></td>
                                 
                                 <td><input type="text" name='ramp_down_laststep[<?php echo $i;?>]' id='ramp_down_laststep[<?php echo $i;?>]'  class="form-control input-sm ramp_down_laststep" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='switch1[<?php echo $i;?>]' id='switch1[<?php echo $i;?>]'  class="form-control input-sm switch1" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='switch2[<?php echo $i;?>]' id='switch2[<?php echo $i;?>]'  class="form-control input-sm switch2" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
+                                <!-- <td><input type="text" name='switch1[<?php //echo $i;?>]' id='switch1[<?php //echo $i;?>]'  class="form-control input-sm switch1" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
+                                <td><input type="text" name='switch2[<?php// echo $i;?>]' id='switch2[<?php //echo $i;?>]'  class="form-control input-sm switch2" onkeypress="return isNumber(this , event);" style="width:55px" /></td> -->
                                 </tr>
                                 
                                 
@@ -219,10 +219,10 @@ else
 
 <?php } ?>
 <br>
-<?php if($flag > 0) { ?> 
+
 
 <div class="userflex-container">
-
+<?php if($flag  !=-1) { ?>
 <div>
         <label style='font-weight: normal;font-size: 13px;'>(To) Composition :&nbsp;</label>
         <input onfocus="this.select();" list="compoto" name="compoto" id='compo2'   class="form-control input-sm" >
@@ -256,24 +256,50 @@ else
         <option value='2'>37-47</option>
         </select>
 </div>    
+<?php  } ?>
 
+<?php if($flag > 0) { ?> 
 
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary copy"  value='Copy' style="margin-top:0" onclick="return validate_copydata();">
+      </div>
 
-<div>
-<input type="submit" id="submit" name='submit' class="btn btn-primary copy"  value='Copy' style="margin-top:0" onclick="return validate_copydata();">
-</div>
+      <div>
 
-<div>
-
-<input type='submit' name='submit' id='submit' value='Update' class="btn btn-primary" style="margin-top:0" onclick="return validateservoprograms();" />
-</div>     
+      <input type='submit' name='submit' id='submit' value='Update' class="btn btn-primary" style="margin-top:0" onclick="return validateservoprograms();" />
+      </div>     
 
 </div>
 
 <?php  } 
 else {
         if($flag  !=-1) { ?>
-          <center><input type='submit' name='submit' id='submit' value='Save' class="btn btn-primary" onclick="return validateservoprograms();"/></center>
+          
+            <div>
+                  &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch1 :&nbsp;</label>
+                  <select name="switch1combo" id="switch1combo" class="form-control input-sm" >
+                  <option value=''> Select</option>    
+                  <option value='1'>1</option>
+                  <option value='2'>2</option>
+                  <option value='3'>3</option>
+                  </select>
+            </div>    
+
+            <div>
+                  &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch2 :&nbsp;</label>
+                  <select name="switch2combo" id="switch2combo" class="form-control input-sm" >
+                  <option value=''> Select</option>    
+                  <option value='1'>1</option>
+                  <option value='2'>2</option>
+                  <option value='3'>3</option>
+                  </select>
+            </div>
+
+      
+
+            <div>
+            <input type='submit' name='submit' id='submit' value='Save' class="btn btn-primary" onclick="return validateservoprograms();"/>
+            </div>
          <?php          } 
      } ?>
 <script type='text/javascript'>
@@ -430,7 +456,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vreq_length =='' || vreq_length <= 0)
+          else if(vreq_length =='' || vreq_length < 0)
           {
                 alert('Please enter req_length');
                 row.find('.req_length').focus();
@@ -438,7 +464,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vfwd_stk =='' || vfwd_stk <= 0)
+          else if(vfwd_stk =='' || vfwd_stk < 0)
           {
                 alert('Please enter fwd_stk');
                 row.find('.fwd_stk').focus();
@@ -446,7 +472,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vfwd_stk_time =='' || vfwd_stk_time <= 0)
+          else if(vfwd_stk_time =='' || vfwd_stk_time < 0)
           {
                 alert('Please enter fwd_stk_time');
                 row.find('.fwd_stk_time').focus();
@@ -454,7 +480,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vfwd_dwel_time =='' || vfwd_dwel_time <= 0)
+          else if(vfwd_dwel_time =='' || vfwd_dwel_time < 0)
           {
                 alert('Please enter fwd_dwel_time');
                 row.find('.fwd_dwel_time').focus();
@@ -462,7 +488,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vrev_stk_time =='' || vrev_stk_time <= 0)
+          else if(vrev_stk_time =='' || vrev_stk_time < 0)
           {
                 alert('Please enter rev_stk_time');
                 row.find('.rev_stk_time').focus();
@@ -470,7 +496,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }  
-          else if(vrev_dwel_time =='' || vrev_dwel_time <= 0)
+          else if(vrev_dwel_time =='' || vrev_dwel_time < 0)
           {
                 alert('Please enter rev_dwel_time');
                 row.find('.rev_dwel_time').focus();
@@ -478,7 +504,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }    
-          else if(vrev_stk =='' || vrev_stk <= 0)
+          else if(vrev_stk =='' || vrev_stk < 0)
           {
                 alert('Please enter rev_stk');
                 row.find('.rev_stk').focus();
@@ -486,7 +512,7 @@ else {
                 invalid = invalid + 1 ; 
                 return false;
           }  
-          else if(vrev2_stk_time =='' || vrev2_stk_time <= 0)
+          else if(vrev2_stk_time =='' || vrev2_stk_time < 0)
           {
                 alert('Please enter rev2_stk_time');
                 row.find('.rev2_stk_time').focus();
@@ -494,7 +520,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vrev2_dwel_time =='' || vrev2_dwel_time <= 0)
+          else if(vrev2_dwel_time =='' || vrev2_dwel_time < 0)
           {
                 alert('Please enter rev2_dwel_time');
                 row.find('.rev2_dwel_time').focus();
@@ -502,7 +528,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vrev2_stk == '' || vrev2_stk <= 0 )
+          else if(vrev2_stk == '' || vrev2_stk < 0 )
           {
                 alert('Please enter rev2_stk');
                 row.find('.rev2_stk').focus();
@@ -518,7 +544,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_req_length == '' ||  vrd_req_length <= 0 )
+          else if(vrd_req_length == '' ||  vrd_req_length < 0 )
           {
                 alert('Please enter rd_req_length');
                 row.find('.rd_req_length').focus();
@@ -526,7 +552,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_fwd_stk == '' ||  vrd_fwd_stk <= 0 )
+          else if(vrd_fwd_stk == '' ||  vrd_fwd_stk < 0 )
           {
                 alert('Please enter rd_fwd_stk');
                 row.find('.rd_fwd_stk').focus();
@@ -534,7 +560,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_fwd_stk_time == '' ||  vrd_fwd_stk_time <= 0 )
+          else if(vrd_fwd_stk_time == '' ||  vrd_fwd_stk_time < 0 )
           {
                 alert('Please enter rd_fwd_stk_time');
                 row.find('.rd_fwd_stk_time').focus();
@@ -542,7 +568,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;  
           }
-          else if(vrd_fwd_dwel_time == '' ||  vrd_fwd_dwel_time <= 0 )
+          else if(vrd_fwd_dwel_time == '' ||  vrd_fwd_dwel_time < 0 )
           {
                 alert('Please enter rd_fwd_dwel_time');
                 row.find('.rd_fwd_dwel_time').focus();
@@ -550,7 +576,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev_stk_time == '' ||  vrd_rev_stk_time <= 0 )
+          else if(vrd_rev_stk_time == '' ||  vrd_rev_stk_time < 0 )
           {
                 alert('Please enter rd_rev_stk_time');
                 row.find('.rd_rev_stk_time').focus();
@@ -558,7 +584,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;  
           }
-          else if(vrd_rev_dwel_time == '' ||  vrd_rev_dwel_time <= 0 )
+          else if(vrd_rev_dwel_time == '' ||  vrd_rev_dwel_time < 0 )
           {
                 alert('Please enter rd_rev_dwel_time');
                 row.find('.rd_rev_dwel_time').focus();
@@ -566,7 +592,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev_stk == '' || vrd_rev_dwel_time <= 0)
+          else if(vrd_rev_stk == '' || vrd_rev_dwel_time < 0)
           {
                 alert('Please enter rd_rev_stk');
                 row.find('.rd_rev_stk').focus();
@@ -574,7 +600,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_stk_time == '' ||  vrd_rev2_stk_time <= 0 )
+          else if(vrd_rev2_stk_time == '' ||  vrd_rev2_stk_time < 0 )
           {
                 alert('Please enter rd_rev2_stk_time');
                 row.find('.rd_rev2_stk_time').focus();
@@ -582,7 +608,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_dwel_time == '' ||  vrd_rev2_dwel_time <= 0 )
+          else if(vrd_rev2_dwel_time == '' ||  vrd_rev2_dwel_time < 0 )
           {
                 alert('Please enter rd_rev2_dwel_time');
                 row.find('.rd_rev2_dwel_time').focus();
@@ -590,7 +616,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_dwel_time == '' ||  vrd_rev2_dwel_time <= 0 )
+          else if(vrd_rev2_dwel_time == '' ||  vrd_rev2_dwel_time < 0 )
           {
                 alert('Please enter rd_rev2_dwel_time');
                 row.find('.rd_rev2_dwel_time').focus();

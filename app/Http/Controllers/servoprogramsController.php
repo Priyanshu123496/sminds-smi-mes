@@ -146,9 +146,11 @@ class servoprogramsController extends Controller
 
           $min_temp = 37;
           $max_temp = 47;
-          $sw1 = 0;
-          $sw2 = 0;
-          //echo $compo;
+         
+          $sw1 = $sw1_param;
+         
+          $sw2 = $sw2_param;
+         
           $compo_substr= substr($composition_val,0,4);
 
 
@@ -420,8 +422,8 @@ class servoprogramsController extends Controller
                    $vramp_up_laststep    = $request->ramp_up_laststep[$i] ;
                    $vramp_down_laststep  = $request->ramp_down_laststep[$i] ;
          
-                   $vswitch1             = $request->switch1[$i] ;
-                   $vswitch2             = $request->switch2[$i] ;
+                  // $vswitch1             = //$request->switch1[$i] ;
+                  // $vswitch2             = //$request->switch2[$i] ;
                    
                    $j = $i-1;
                    $vservopid            = $new_rec_data[$j]->id;
@@ -463,8 +465,8 @@ class servoprogramsController extends Controller
                                       'ramp_up_laststep' => $vramp_up_laststep   ,
                                       'ramp_down_laststep' => $vramp_down_laststep ,
                  
-                                      'switch1' =>  $vswitch1, 
-                                      'switch2' => $vswitch2 
+                                      'switch1' => $new_rec_data[$j]->switch1 , //$vswitch1, 
+                                      'switch2' => $new_rec_data[$j]->switch2  //$vswitch2 
 
                          ]);
 
@@ -473,6 +475,7 @@ class servoprogramsController extends Controller
                }//if ends here
                else
                {
+                dd($request);
                 $qry_txt = "SELECT MAX(program_no) AS MAXPRONO FROM cc_servo2_programs";                  
 
                 $max_rec_data =  DB::select(DB::raw($qry_txt));  
@@ -483,6 +486,9 @@ class servoprogramsController extends Controller
                 $New_rod_size = $request->sizecmbto;
                 $New_min_temp = $temp1;
                 $New_max_temp = $temp2;
+
+                $vswitch1     = $request->switch1combo ;
+                $vswitch2     = $request->switch2combo ;
                 
 
                 for ($i = 1; $i < $row_count; $i++)
@@ -524,8 +530,7 @@ class servoprogramsController extends Controller
                    $vramp_up_laststep    = $request->ramp_up_laststep[$i] ;
                    $vramp_down_laststep  = $request->ramp_down_laststep[$i] ;
          
-                   $vswitch1             = $request->switch1[$i] ;
-                   $vswitch2             = $request->switch2[$i] ;
+                  
 
                    DB::insert('insert into cc_servo2_programs(program_no , composition , rod_size , min_temperature ,	max_temperature , cycle_no , cycle_time, 	req_length , 	fwd_stk , fwd_stk_time , fwd_dwel_time , rev_stk_time , rev_dwel_time , rev_stk , rev2_stk_time , rev2_dwel_time , rev2_stk , rd_cycle_time , 	rd_req_length ,rd_fwd_stk , rd_fwd_stk_time	 , 	rd_fwd_dwel_time , 	rd_rev_stk_time , 	rd_rev_dwel_time , rd_rev_stk , rd_rev2_stk_time , rd_rev2_dwel_time , rd_rev2_stk , ramp_up_laststep , ramp_down_laststep , switch1 , switch2
                     )

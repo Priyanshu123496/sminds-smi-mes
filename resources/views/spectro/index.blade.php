@@ -142,7 +142,7 @@
 if($posted_data > 0)
 {
     
-        $table_elements_array = array("SN" , "PB" , "ZN" , "NI" , "FE" , "P" , "AL" , "MN" , "BI" , "SI" , "ARS" , "S" , "CU" );
+        $table_elements_array = array("SN" , "PB" , "ZN" , "NI" , "FE" , "P" , "AL" , "MN" , "BI" , "SI" , "AS" , "S" , "CU" );
 
 
         if($data_found==1)
