@@ -1412,11 +1412,13 @@ class meltingController extends Controller
     public function m_index (request $request)
     {
         $check_melting_status =  DB::table('melting_batch_wt')
+                                ->where('status', 'started')
                                 ->orderBy('melting_ba_wid','desc')
                                 ->first();
         $melting_status =  $check_melting_status->status ;
 
         $melting = DB::table('melting_batch_wt')
+                ->where('status', 'started')
                 ->orderBy('melting_ba_wid','desc')
                 ->first();
 
@@ -1844,7 +1846,7 @@ class meltingController extends Controller
                         DB::table('melting_batch_wt')
                         ->where('status', 'started')
                         ->update([
-                          'status' => 'completed',
+                          'status' => 'completed'
                         ]);
 
 

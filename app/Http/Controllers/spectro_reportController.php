@@ -1218,7 +1218,7 @@ class spectro_reportController extends Controller
                                         $Si_val = $abs_test_val;
                                     }  
 
-                                    if($key == 'Ars')
+                                    if($key == 'Ars' || $key == 'As')
                                     {
                                         $Arsmin =  $composition_master_data[0]->Arsmin;
                                         $Arsmax =  $composition_master_data[0]->Arsimax;
