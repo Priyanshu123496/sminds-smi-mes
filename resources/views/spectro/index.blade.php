@@ -73,11 +73,25 @@
                                         </datalist>
                                 </div>
                         </div>
+
+
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+
+                        <div class='form-group' >
+                                <label class="control-label col-sm-5">Entry Type <font color='red'>*</font></label>
+                                
+                                <div class="col-sm-3" style='text-align:left'>
+                                        <select name='entry_type' id='entry_type' class='form-control' required onchange='display_hide_exceldiv();'>
+                                                        <option value="excel">Excel</option>
+                                                        <option value="manual">Manual</option>
+                                        </select>  
+                                </div>
+                        </div>
 <!--------------------------------------------------------------------------------------------------------------------------------------->
 
 
-                        <div  class="form-group" > 
-                        <label class="control-label col-sm-5"> Excel file <font color='red'>*</font></label>    
+                        <div  class="form-group" id ='excel_div'> 
+                        <label class="control-label col-sm-5"> Excel file <font color='red'></font></label>    
                                 <div  class="col-sm-3" style='text-align:left'>
                                         <input type='file' name='file' id='file1' onchange="isXls(this);" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"  />
                                 </div>            
@@ -85,7 +99,7 @@
 
 <!--------------------------------------------------------------------------------------------------------------------------------------->
 
-                        <div class='form-group' >
+                        <div class='form-group' id='Upload_div'>
                                 <label class="control-label col-sm-5"></label>   
                                 <div  class="col-sm-3" style='text-align:left'>
                                 <input type='submit' id='submit' name='submit' class='btn btn-primary'  value='Upload' onclick='return validateUpload();' >&nbsp;
@@ -128,11 +142,68 @@
 <?php } ?>
 </div>
 
+
+
 <!--------------------------------------------------------------------------------------------------------------------------------------->
+
 
 <div id='data' class='container-fluid'>
 
 </div>
+
+
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+
+
+<div id='manual_data_div' style='display:none'>
+<?php        
+        $table_elements_array = array("Sn" , "Pb" , "Zn" , "Ni" , "Fe" , "P" , "Al" , "Mn" , "Bi" , "Si" , "As" , "S" , "Cu" );
+        $total_elements       = count($table_elements_array);
+        echo '<table class="table table-bordered table-condensed" cellpadding="7" cellspacing="0">';
+        echo '<thead><tr>';  
+        echo '<th>Sample No manual</th>';
+                foreach($table_elements_array as $x) 
+                {
+                
+                        echo '<th>';
+                        echo  $x ;
+                        echo "</th>";
+                
+
+                }    
+
+        echo '</tr></thead>';
+      
+        
+
+        echo '<tbody><tr>';
+
+        echo '<td>';
+        ?>
+        <select name="manual_entry_sampleno" id="manual_entry_sampleno" class='form-control input-sm'>
+
+        </select>
+        <?php
+        echo '</td>';
+
+        for($i = 0 ; $i < $total_elements ; $i++)
+                {
+                        echo '<td>'; ?>
+                        <input type='number'  name='elements[<?php echo $table_elements_array[$i];?>]' step='any' oninput="return validateFloatInput_xls(this);" class ="form-control input-sm elements" style='padding-left:0px;'/>       
+                        <?php
+                        echo '</td>';
+                        
+                }
+
+        echo '</tr></tbody>';
+        echo '</table>';
+?>
+<input type='submit' name='submit' id='submit' value='Save Manual Entry' class='btn btn-primary' />
+</div>
+
+
+<!--------------------------------------------------------------------------------------------------------------------------------------->
+
 
 <!--start  -->
 
@@ -273,6 +344,91 @@ document.addEventListener("DOMContentLoaded", function() {
    
 });
 
+//===================================================================================================================
+function display_hide_exceldiv()
+{
+
+        var entry_type = document.getElementById('entry_type').value;
+        var batch_type   = document.getElementById('batch_type').value;
+
+
+        if(entry_type == 'manual')
+        {
+                document.getElementById('excel_div').style.display = 'none';
+                document.getElementById('Upload_div').style.display    = 'none'; 
+                document.getElementById('manual_data_div').style.display    = 'block'; 
+                //========================================================================================================
+                if(batch_type == 'current_batch')
+                {
+                        var batch_no   = document.getElementById('batch_no1').value;
+
+                        if (window.XMLHttpRequest) {
+                        // code for IE7+, Firefox, Chrome, Opera, Safari
+                        xmlhttp=new XMLHttpRequest();
+                        } else { // code for IE6, IE5
+                        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+                        }
+                        xmlhttp.onreadystatechange=function() {
+                        if (this.readyState==4 && this.status==200) {
+                                //alert(this.responseText);
+                                //=========================================================================================
+
+                                var responseArray = JSON.parse(this.responseText);
+                                var selectTag = document.getElementById('manual_entry_sampleno');
+                                
+                                // Clear existing options
+                                selectTag.innerHTML = '';
+
+                                // Append new options
+                                responseArray.forEach(function(sampleNo) {
+                                        var option = document.createElement('option');
+                                        option.value = sampleNo;
+                                        option.text = sampleNo;
+                                        selectTag.appendChild(option);
+                                });
+
+                                // Select the last option
+                                if (selectTag.options.length > 0) {
+                                        selectTag.options[selectTag.options.length - 1].selected = true;
+                                }
+
+                                //==========================================================================================
+                        }
+                        }
+                        xmlhttp.open("GET", "Spectro/get_sample_no?q=" + batch_no ,true);
+                        xmlhttp.send();
+
+                }
+                else
+                {
+                       
+                        var selectTag = document.getElementById('manual_entry_sampleno');
+                                
+                                // Clear existing options
+                                selectTag.innerHTML = '';
+
+                                // Append new options
+                               
+                                        var option = document.createElement('option');
+                                        option.value = 'A';
+                                        option.text = 'A';
+                                        selectTag.appendChild(option);
+                                 
+                }
+        
+
+
+        //=========================================================================================================
+        }
+        else
+        {
+        document.getElementById('excel_div').style.display = 'block';
+        document.getElementById('Upload_div').style.display    = 'block';
+        document.getElementById('manual_data_div').style.display    = 'none';
+        }
+
+}
+
 //===================================================================================================================  
 
 function display_div(batch_type)
@@ -307,8 +463,11 @@ function get_composition()
         var batch_type = document.getElementById('batch_type').value;
         var batch_no = document.getElementById('batch_no1').value ;      //batchnoobj.value;
         var post_status = document.getElementById('post_status').value ; // ' id='post_status' value='1' > link_to_tc
+        var entry_type = document.getElementById('entry_type').value;
+        
+        
 
-       //alert(batch_type + " " +  batch_no + " " + post_status);
+        //alert(batch_type + " " +  batch_no + " " + post_status);
 
 
                 if(batch_no == '' )
@@ -329,6 +488,10 @@ function get_composition()
                                 if (this.readyState==4 && this.status==200) {	
                                         //alert(this.responseText);	
                                         document.getElementById('data').innerHTML = this.responseText;	
+                                        if(entry_type == 'manual')
+                                        {
+                                                display_hide_exceldiv();
+                                        }
                                         if(post_status > 0)
                                         {
                                                 document.getElementById('link_to_tc').style.display = 'none';
@@ -396,6 +559,8 @@ function validateUpload()
    
     var batch_type   = document.getElementById('batch_type').value; 
 
+    var entry_type   = document.getElementById('entry_type').value;
+
     if(batch_type == 'current_batch')
     {
        
@@ -405,7 +570,7 @@ function validateUpload()
                 alert("Please select batch no.");
                 return false;
         }
-        else if(fileinput == '')
+        else if(fileinput == '' && entry_type !='manual' )
         {
                 alert("Please upload excel file.");
                 return false;
@@ -430,7 +595,7 @@ function validateUpload()
                   alert('Please enter composition');
                   return false;
                 }
-        else if(fileinput == '')
+        else if(fileinput == '' && entry_type !='manual')
         {
                 alert("Please upload excel file.");
                 return false;
@@ -449,6 +614,7 @@ function validateUpload()
 //Anjali Omkar : 23-05-2023 :Script to add A-Z alphabets in sample number dropdown
 
 window.onload = function(){    
+        
 const selectHtmlElement = document.querySelector("#sample_no");
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
