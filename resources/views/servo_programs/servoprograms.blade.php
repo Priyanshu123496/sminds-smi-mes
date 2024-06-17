@@ -12,7 +12,7 @@
 
 <center><h1 style="font-size: 2.5rem">Servo Programs</h1></center>
 
-        <?php //echo $flag ;?>   
+        <?php //echo $btn_name ;?>   
 
 
 <div class="userflex-container">
@@ -20,6 +20,7 @@
      <input type="hidden" value="{{ $rod_size }}" id="newsizecmbhidden">
      <input type="hidden" value="{{ $tempcomboval }}" id="newtempcmbhidden"> 
 
+     <?php if($btn_name == '') { ?>
     <div>
             <label style='font-weight: normal;font-size: 13px;'>(From) Composition :&nbsp;</label>
             <input onfocus="this.select();" list="compo" name="compo" id='compo1'  value="{{ $compo_name }}" class="form-control input-sm" required <?php if($btn_name == 'Display'){?> readOnly <?php } ?> >
@@ -37,7 +38,7 @@
 
     <div>
             &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Rod Size :&nbsp;</label>
-            <select name="newsizecmb" id="newsizecmb" class="form-control input-sm" required <?php if($btn_name == 'Display'){?> disabled <?php } ?>>
+            <select name="newsizecmb" id="newsizecmb" class="form-control input-sm" required >
             <option value=''> Select</option>
             <option <?php if($rod_size == 8) { ?>selected <?php } ?>> 8 </option>
             <option <?php if($rod_size == 10) { ?>selected <?php } ?>> 10 </option>
@@ -47,18 +48,76 @@
 
     <div>
             &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Temperature :&nbsp;</label>
-            <select name="newtempcmb" id="newtempcmb" class="form-control input-sm" required <?php if($btn_name == 'Display'){?> disabled <?php } ?>>
+            <select name="newtempcmb" id="newtempcmb" class="form-control input-sm" required >
             <option value=''> Select</option>    
             <option value='1' <?php if($tempcomboval == 1) { ?>selected <?php } ?> >27-37</option>
             <option value='2' <?php if($tempcomboval == 2) { ?>selected <?php } ?> >37-47</option>
             </select>
     </div>    
 
+    <div>
+                  &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch1 :&nbsp;</label>
+                  <select name="switch1displaycmb" id="switch1displaycmb" class="form-control input-sm" required >
+                  <option value=''> Select</option>    
+                  <option value='1' <?php if($posted_switch1 == 1) { ?>selected <?php } ?>>1</option>
+                  <option value='2' <?php if($posted_switch1 == 2) { ?>selected <?php } ?>>2</option>
+                  <option value='3' <?php if($posted_switch1 == 3) { ?>selected <?php } ?>>3</option>
+                  </select>
+            </div>    
+
+            <div>
+                  &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch2 :&nbsp;</label>
+                  <select name="switch2displaycmb" id="switch2displaycmb" class="form-control input-sm" required >
+                  <option value=''> Select</option>    
+                  <option value='1' <?php if($posted_switch2 == 1) { ?>selected <?php } ?>>1</option>
+                  <option value='2' <?php if($posted_switch2 == 2) { ?>selected <?php } ?>>2</option>
+                  <option value='3' <?php if($posted_switch2 == 3) { ?>selected <?php } ?>>3</option>
+                  </select>
+            </div>
+
 
 
     <div>
     <input type="submit" id="submit" name='submit' class="btn btn-primary display"  value='Display' style="margin-top:0">
     </div>
+
+    <?php } 
+     else {
+    ?>
+             <div>
+             <label style='font-weight: normal;font-size: 13px;'>(From) Composition :&nbsp;</label>
+             <input type='text' name="compo" id='compo1' value ='{{ $compo_name }}' readOnly class="form-control input-sm" style='width:120px'/>
+             </div>
+
+             <div>
+            &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Rod Size :&nbsp;</label>
+            <input type='text' name="newsizecmb" id="newsizecmb" value='{{ $rod_size  }}' readOnly class="form-control input-sm" style='width:120px' />
+             </div>
+
+             <div>
+             &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Temperature :&nbsp;</label>
+             <?php if($tempcomboval == 1 ) 
+                        {  
+                              $temp_combo_val = '27-37';
+                        } 
+                   else {
+                              $temp_combo_val = '37-47';
+                        }     
+             
+             ?>
+            <input type='text' name="newtempcmb" id="newtempcmb" value='{{ $temp_combo_val }}' readOnly class="form-control input-sm" style='width:120px'/>  
+            </div>
+
+            <div>
+                  &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch1 :&nbsp;</label>                
+                  <input type='text' name="switch1displaycmb" id="switch1displaycmb" value='{{ $posted_switch1 }}' readOnly class="form-control input-sm"  style='width:120px' />
+            </div>
+            
+            <div>
+                  &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch2:&nbsp;</label> 
+                  <input type='text' name="switch2displaycmb" id="switch2displaycmb" value='{{ $posted_switch2 }}' readOnly class="form-control input-sm"  style='width:120px'/>                
+            </div>
+    <?php } ?>
 
     <div>
           <a href="{{url('/servo_programs')}}" class="btn btn-primary" style="margin-top:0">Clear Selection</a>
@@ -69,10 +128,16 @@
 
 <input type="hidden" class='post_row_count' id='post_row_count' name='post_row_count' value=''>
 
+<?php if($programno) { ?>
+<center><label style='font-size:15px'>Program No . {{ $programno }} </label> </center> 
+<?php }
+      else
+      {
+?>
 
- 
+<?php } ?>
  <?php if($flag != -1) { ?>  
-    <center><label style='font-size:15px'>Program No . {{ $programno }} </label> </center>     
+       
 <div class="tableFixHead" style='padding:0px;margin:0px;min-height:48em' >
 <table id='myTable' >
     <thead>
@@ -90,9 +155,7 @@
            
            <th style="width:30px;vertical-align:top">Rev2 Stk <br>Time</th>
            <th style="width:30px;vertical-align:top">Rev2 Dwel <br>Time</th>
-           <th style="width:30px;vertical-align:top">Rev2 Stk</th>
-          
-          
+           <th style="width:30px;vertical-align:top">Rev2 Stk</th>                   
 
            <th style="width:30px;vertical-align:top">Rd Cycle <br>Time</th>
            <th style="width:30px;vertical-align:top">Rd Req <br>Length</th>
@@ -111,8 +174,7 @@
 
            <th style="width:30px;vertical-align:top">Ramp Up <br>laststep</th>
            <th style="width:30px;vertical-align:top">Ramp Down <br>laststep</th> 
-           <!-- <th style="width:30px;vertical-align:top">Switch 1</th>
-           <th style="width:30px;vertical-align:top">Switch 2</th>  -->
+         
     </thead>
 
 
@@ -154,8 +216,7 @@
            <td><input type="text" name='ramp_up_laststep[<?php echo $i;?>]' id='ramp_up_laststep[<?php echo $i;?>]' value=" {{ $temp->ramp_up_laststep }} " class="form-control input-sm ramp_up_laststep"  onkeypress="return isNumber(this , event);" style="width:55px" /></td>
            
            <td><input type="text" name='ramp_down_laststep[<?php echo $i;?>]' id='ramp_down_laststep[<?php echo $i;?>]' value=" {{ $temp->ramp_down_laststep }} " class="form-control input-sm ramp_down_laststep" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-           <!-- <td><input type="text" name='switch1[<?php //echo $i;?>]' id='switch1[<?php //echo $i;?>]' value=" {{ $temp->switch1 }} " class="form-control input-sm switch1" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-           <td><input type="text" name='switch2[<?php //echo $i;?>]' id='switch2[<?php //echo $i;?>]' value=" {{ $temp->switch2 }} " class="form-control input-sm switch2" onkeypress="return isNumber(this , event);" style="width:55px" /></td> -->
+          
            </tr>
            <?php  $i++; ?>
            @endforeach
@@ -169,41 +230,32 @@ else
                     { ?>
                                     
                                     <tr> 
-                                <td><input type="text" name='cycle_no[<?php echo $i;?>]' id='cycle_no[<?php echo $i;?>]' value="{{ $i }}" class="form-control input-sm" readonly="readonly" style="width:30px" />  </td>
-                                <td><input type="text" name='cycle_time[<?php echo $i;?>]' id='cycle_time[<?php echo $i;?>]'  class="form-control input-sm cycle_time" onkeypress="return isNumber(this , event);" style="width:55px"  /></td>
-                                <td><input type="text" name='req_length[<?php echo $i;?>]' id='req_length[<?php echo $i;?>]'  class="form-control input-sm req_length" onkeypress="return isNumber(this , event);" style="width:55px"/></td>
+                                    <td><input type="text" name='cycle_no[<?php echo $i;?>]' id='cycle_no[<?php echo $i;?>]' value="{{ $i }}" class="form-control input-sm" readonly="readonly" style="width:30px" />  </td>
+                                    <td><input type="text" name='cycle_time[<?php echo $i;?>]' id='cycle_time[<?php echo $i;?>]'  class="form-control input-sm cycle_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='req_length[<?php echo $i;?>]' id='req_length[<?php echo $i;?>]'  class="form-control input-sm req_length" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='fwd_stk[<?php echo $i;?>]' id='fwd_stk[<?php echo $i;?>]'   class="form-control input-sm fwd_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" value="0" /></td> 
+                                    <td><input type="text" name='fwd_stk_time[<?php echo $i;?>]' id='fwd_stk_time[<?php echo $i;?>]'    class="form-control input-sm fwd_stk_time"  onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='fwd_dwel_time[<?php echo $i;?>]' id='fwd_dwel_time[<?php echo $i;?>]'  class="form-control input-sm fwd_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rev_stk_time[<?php echo $i;?>]' id='rev_stk_time[<?php echo $i;?>]'  class="form-control input-sm rev_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rev_dwel_time[<?php echo $i;?>]' id='rev_dwel_time[<?php echo $i;?>]' class="form-control input-sm rev_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rev_stk[<?php echo $i;?>]' id='rev_stk[<?php echo $i;?>]'  class="form-control input-sm rev_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rev2_stk_time[<?php echo $i;?>]' id='rev2_stk_time[<?php echo $i;?>]'  class="form-control input-sm rev2_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rev2_dwel_time[<?php echo $i;?>]' id='rev2_dwel_time[<?php echo $i;?>]' class="form-control input-sm rev2_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rev2_stk[<?php echo $i;?>]' id='rev2_stk[<?php echo $i;?>]'  class="form-control input-sm rev2_stk"  onkeypress="return AllowDecimal(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_cycle_time[<?php echo $i;?>]' id='rd_cycle_time[<?php echo $i;?>]' class="form-control input-sm rd_cycle_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_req_length[<?php echo $i;?>]' id='rd_req_length[<?php echo $i;?>]'  class="form-control input-sm rd_req_length" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_fwd_stk[<?php echo $i;?>]' id='rd_fwd_stk[<?php echo $i;?>]'  class="form-control input-sm rd_fwd_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_fwd_stk_time[<?php echo $i;?>]' id='rd_fwd_stk_time[<?php echo $i;?>]'  class="form-control input-sm rd_fwd_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_fwd_dwel_time[<?php echo $i;?>]' id='rd_fwd_dwel_time[<?php echo $i;?>]'  class="form-control input-sm rd_fwd_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_rev_stk_time[<?php echo $i;?>]' id='rd_rev_stk_time[<?php echo $i;?>]'  class="form-control input-sm rd_rev_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_rev_dwel_time[<?php echo $i;?>]' id='rd_rev_dwel_time[<?php echo $i;?>]'  class="form-control input-sm rd_rev_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_rev_stk[<?php echo $i;?>]' id='rd_rev_stk[<?php echo $i;?>]'  class="form-control input-sm rd_rev_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_rev2_stk_time[<?php echo $i;?>]' id='rd_rev2_stk_time[<?php echo $i;?>]'  class="form-control input-sm rd_rev2_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_rev2_dwel_time[<?php echo $i;?>]' id='rd_rev2_dwel_time[<?php echo $i;?>]' class="form-control input-sm rd_rev2_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='rd_rev2_stk[<?php echo $i;?>]' id='rd_rev2_stk[<?php echo $i;?>]'  class="form-control input-sm rd_rev2_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='ramp_up_laststep[<?php echo $i;?>]' id='ramp_up_laststep[<?php echo $i;?>]'  class="form-control input-sm ramp_up_laststep"  onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
+                                    <td><input type="text" name='ramp_down_laststep[<?php echo $i;?>]' id='ramp_down_laststep[<?php echo $i;?>]'  class="form-control input-sm ramp_down_laststep" onkeypress="return isNumber(this , event);" style="width:55px" value="0" /></td>
 
-                                <td><input type="text" name='fwd_stk[<?php echo $i;?>]' id='fwd_stk[<?php echo $i;?>]'   class="form-control input-sm fwd_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" /></td> 
-                                <td><input type="text" name='fwd_stk_time[<?php echo $i;?>]' id='fwd_stk_time[<?php echo $i;?>]'    class="form-control input-sm fwd_stk_time"  onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='fwd_dwel_time[<?php echo $i;?>]' id='fwd_dwel_time[<?php echo $i;?>]'  class="form-control input-sm fwd_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-
-                                <td><input type="text" name='rev_stk_time[<?php echo $i;?>]' id='rev_stk_time[<?php echo $i;?>]'  class="form-control input-sm rev_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rev_dwel_time[<?php echo $i;?>]' id='rev_dwel_time[<?php echo $i;?>]' class="form-control input-sm rev_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rev_stk[<?php echo $i;?>]' id='rev_stk[<?php echo $i;?>]'  class="form-control input-sm rev_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" /> </td>
-
-                                <td><input type="text" name='rev2_stk_time[<?php echo $i;?>]' id='rev2_stk_time[<?php echo $i;?>]'  class="form-control input-sm rev2_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rev2_dwel_time[<?php echo $i;?>]' id='rev2_dwel_time[<?php echo $i;?>]' class="form-control input-sm rev2_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rev2_stk[<?php echo $i;?>]' id='rev2_stk[<?php echo $i;?>]'  class="form-control input-sm rev2_stk"  onkeypress="return AllowDecimal(this , event);" style="width:55px" /></td>
-
-                                <td><input type="text" name='rd_cycle_time[<?php echo $i;?>]' id='rd_cycle_time[<?php echo $i;?>]' class="form-control input-sm rd_cycle_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rd_req_length[<?php echo $i;?>]' id='rd_req_length[<?php echo $i;?>]'  class="form-control input-sm rd_req_length" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rd_fwd_stk[<?php echo $i;?>]' id='rd_fwd_stk[<?php echo $i;?>]'  class="form-control input-sm rd_fwd_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" /></td>
-
-                                <td><input type="text" name='rd_fwd_stk_time[<?php echo $i;?>]' id='rd_fwd_stk_time[<?php echo $i;?>]'  class="form-control input-sm rd_fwd_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rd_fwd_dwel_time[<?php echo $i;?>]' id='rd_fwd_dwel_time[<?php echo $i;?>]'  class="form-control input-sm rd_fwd_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rd_rev_stk_time[<?php echo $i;?>]' id='rd_rev_stk_time[<?php echo $i;?>]'  class="form-control input-sm rd_rev_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-
-                                <td><input type="text" name='rd_rev_dwel_time[<?php echo $i;?>]' id='rd_rev_dwel_time[<?php echo $i;?>]'  class="form-control input-sm rd_rev_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rd_rev_stk[<?php echo $i;?>]' id='rd_rev_stk[<?php echo $i;?>]'  class="form-control input-sm rd_rev_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='rd_rev2_stk_time[<?php echo $i;?>]' id='rd_rev2_stk_time[<?php echo $i;?>]'  class="form-control input-sm rd_rev2_stk_time" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-
-                                <td><input type="text" name='rd_rev2_dwel_time[<?php echo $i;?>]' id='rd_rev2_dwel_time[<?php echo $i;?>]' class="form-control input-sm rd_rev2_dwel_time" onkeypress="return isNumber(this , event);" style="width:55px"/></td>
-                                <td><input type="text" name='rd_rev2_stk[<?php echo $i;?>]' id='rd_rev2_stk[<?php echo $i;?>]'  class="form-control input-sm rd_rev2_stk" onkeypress="return AllowDecimal(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='ramp_up_laststep[<?php echo $i;?>]' id='ramp_up_laststep[<?php echo $i;?>]'  class="form-control input-sm ramp_up_laststep"  onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                
-                                <td><input type="text" name='ramp_down_laststep[<?php echo $i;?>]' id='ramp_down_laststep[<?php echo $i;?>]'  class="form-control input-sm ramp_down_laststep" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <!-- <td><input type="text" name='switch1[<?php //echo $i;?>]' id='switch1[<?php //echo $i;?>]'  class="form-control input-sm switch1" onkeypress="return isNumber(this , event);" style="width:55px" /></td>
-                                <td><input type="text" name='switch2[<?php// echo $i;?>]' id='switch2[<?php //echo $i;?>]'  class="form-control input-sm switch2" onkeypress="return isNumber(this , event);" style="width:55px" /></td> -->
                                 </tr>
                                 
                                 
@@ -222,7 +274,7 @@ else
 
 
 <div class="userflex-container">
-<?php if($flag  !=-1) { ?>
+<?php if($flag  > 0) { ?>
 <div>
         <label style='font-weight: normal;font-size: 13px;'>(To) Composition :&nbsp;</label>
         <input onfocus="this.select();" list="compoto" name="compoto" id='compo2'   class="form-control input-sm" >
@@ -256,26 +308,8 @@ else
         <option value='2'>37-47</option>
         </select>
 </div>    
-<?php  } ?>
 
-<?php if($flag > 0) { ?> 
-
-      <div>
-      <input type="submit" id="submit" name='submit' class="btn btn-primary copy"  value='Copy' style="margin-top:0" onclick="return validate_copydata();">
-      </div>
-
-      <div>
-
-      <input type='submit' name='submit' id='submit' value='Update' class="btn btn-primary" style="margin-top:0" onclick="return validateservoprograms();" />
-      </div>     
-
-</div>
-
-<?php  } 
-else {
-        if($flag  !=-1) { ?>
-          
-            <div>
+<div>
                   &nbsp;&nbsp;<label style='font-weight: normal;font-size: 13px;'>Switch1 :&nbsp;</label>
                   <select name="switch1combo" id="switch1combo" class="form-control input-sm" >
                   <option value=''> Select</option>    
@@ -295,24 +329,38 @@ else {
                   </select>
             </div>
 
-      
+<?php  } ?>
+
+<?php if($flag > 0) { ?> 
+
+      <div>
+      <input type="submit" id="submit" name='submit' class="btn btn-primary copy"  value='Copy' style="margin-top:0" onclick="return validate_copydata();">
+      </div>
+
+      <div>
+
+      <input type='submit' name='submit' id='submit' value='Update' class="btn btn-primary" style="margin-top:0" onclick="return validateservoprograms();" />
+      </div>     
+
+</div>
+
+<?php  } 
+else {
+        if($flag  !=-1) { ?>
+          
+              
 
             <div>
             <input type='submit' name='submit' id='submit' value='Save' class="btn btn-primary" onclick="return validateservoprograms();"/>
             </div>
          <?php          } 
      } ?>
+
+
 <script type='text/javascript'>
  function validate_copydata()
  {
-    /*
-     <input type="hidden" value="{{ $compo_name }}" id="compo1hidden">
-     <input type="hidden" value="{{ $rod_size }}" id="newsizecmbhidden">
-     <input type="hidden" value="{{ $tempcomboval }}" id="newtempcmbhidden">   
      
-    */  
-   //alert('in');
-    
      let txt = "Are you sure";
 
      if (confirm(txt) == true) 
@@ -324,47 +372,65 @@ else {
                         var vtosize     =  document.getElementById("sizecmbto").value ;  
                         var vtotemp     =  document.getElementById("tempcmbto").value ; 
 
+                        var vswitch1display = document.getElementById("switch1displaycmb").value ;   
+                        var vswitch2display = document.getElementById("switch2displaycmb").value ;    
+
+                        var vswitch1combo =  document.getElementById("switch1combo").value ; 
+                        var vswitch2combo =  document.getElementById("switch2combo").value ;
+
                         if(vfromcompo == '')
                         {
                               alert('Please select (from)composition');
-                              document.getElementById("compo").focus()
+                              document.getElementById("compo").focus();
                               return false;
                         }
                         else if(vfromsize =='')
                         {
                               alert('Please select (from)rod size');
-                              document.getElementById("newsizecmb").focus()
+                              document.getElementById("newsizecmb").focus();
                               return false;
                         }
                         else if(vfromtemp =='')
                         {
                               alert('Please select (from)temperature');
-                              document.getElementById("newtempcmb").focus()
+                              document.getElementById("newtempcmb").focus();
                               return false;
                         }
                         else if(vtocompo =='')
                         {
                               alert('Please select (to)composition');
-                              document.getElementById("compoto").focus()
+                              document.getElementById("compoto").focus();
                               return false;
                         }
                         else if(vtosize =='')
                         {
                               alert('Please select (to)rod size');
-                              document.getElementById("sizecmbto").focus()
+                              document.getElementById("sizecmbto").focus();
                               return false;
                         }
                         else if(vtotemp =='')
                         {
                               alert('Please select (to)temperature');
-                              document.getElementById("tempcmbto").focus()
+                              document.getElementById("tempcmbto").focus();
+                              return false;
+                        }
+                        else if(vswitch1combo =='')
+                        {
+                              alert('Please select switch1');
+                              document.getElementById("vswitch1combo").focus();
+                              return false;
+                        }
+                        else if(vswitch2combo =='')
+                        {
+                              alert('Please select switch2');
+                              document.getElementById("vswitch2combo").focus();
                               return false;
                         }
                         else
                         {
                                     //alert(vfromcompo); alert(vtocompo); alert(vfromsize); alert(vtosize);
                                     //alert(vfromtemp); alert(vtotemp);
-                                    if((vfromcompo == vtocompo) &&  (vfromsize == vtosize)  &&  (vfromtemp == vtotemp))
+                                    if((vfromcompo == vtocompo) &&  (vfromsize == vtosize)  &&  (vfromtemp == vtotemp) && (vswitch1display == vswitch1combo) && (vswitch2display == vswitch2combo))
                                     {                 
                                           alert("Please enter different combinations for copy functionality");
                                           return false;
@@ -443,12 +509,12 @@ else {
           var vramp_up_laststep    = row.find('.ramp_up_laststep').val();
           var vramp_down_laststep  = row.find('.ramp_down_laststep').val();
 
-          var vswitch1             = row.find('.switch1').val();
-          var vswitch2             = row.find('.switch2').val();
+      //     var vswitch1             = row.find('.switch1').val();
+      //     var vswitch2             = row.find('.switch2').val();
 
           var invalid = 0;
 
-          if(vcycle_time =='')
+          if(vcycle_time < 0 || vcycle_time == '')
           {
                 alert('Please enter cycle time');
                 row.find('.cycle_time').focus();
@@ -456,7 +522,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vreq_length =='' || vreq_length < 0)
+          else if(vreq_length < 0 || vreq_length =='')
           {
                 alert('Please enter req_length');
                 row.find('.req_length').focus();
@@ -464,7 +530,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vfwd_stk =='' || vfwd_stk < 0)
+          else if(vfwd_stk < 0 || vfwd_stk == '')
           {
                 alert('Please enter fwd_stk');
                 row.find('.fwd_stk').focus();
@@ -472,7 +538,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vfwd_stk_time =='' || vfwd_stk_time < 0)
+          else if(vfwd_stk_time < 0 || vfwd_stk_time == '')
           {
                 alert('Please enter fwd_stk_time');
                 row.find('.fwd_stk_time').focus();
@@ -480,7 +546,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vfwd_dwel_time =='' || vfwd_dwel_time < 0)
+          else if(vfwd_dwel_time < 0 || vfwd_dwel_time == '')
           {
                 alert('Please enter fwd_dwel_time');
                 row.find('.fwd_dwel_time').focus();
@@ -488,7 +554,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vrev_stk_time =='' || vrev_stk_time < 0)
+          else if(vrev_stk_time < 0 || vrev_stk_time == '')
           {
                 alert('Please enter rev_stk_time');
                 row.find('.rev_stk_time').focus();
@@ -496,7 +562,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }  
-          else if(vrev_dwel_time =='' || vrev_dwel_time < 0)
+          else if(vrev_dwel_time < 0 || vrev_dwel_time == '')
           {
                 alert('Please enter rev_dwel_time');
                 row.find('.rev_dwel_time').focus();
@@ -504,7 +570,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }    
-          else if(vrev_stk =='' || vrev_stk < 0)
+          else if(vrev_stk < 0 || vrev_stk =='')
           {
                 alert('Please enter rev_stk');
                 row.find('.rev_stk').focus();
@@ -512,7 +578,7 @@ else {
                 invalid = invalid + 1 ; 
                 return false;
           }  
-          else if(vrev2_stk_time =='' || vrev2_stk_time < 0)
+          else if(vrev2_stk_time < 0 || vrev2_stk_time =='')
           {
                 alert('Please enter rev2_stk_time');
                 row.find('.rev2_stk_time').focus();
@@ -520,7 +586,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vrev2_dwel_time =='' || vrev2_dwel_time < 0)
+          else if(vrev2_dwel_time < 0 || vrev2_dwel_time == '')
           {
                 alert('Please enter rev2_dwel_time');
                 row.find('.rev2_dwel_time').focus();
@@ -528,7 +594,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           } 
-          else if(vrev2_stk == '' || vrev2_stk < 0 )
+          else if(vrev2_stk < 0 || vrev2_stk =='')
           {
                 alert('Please enter rev2_stk');
                 row.find('.rev2_stk').focus();
@@ -536,7 +602,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_cycle_time == '')
+          else if(vrd_cycle_time < 0 || vrd_cycle_time =='')
           {
                 alert('Please enter rd_cycle_time');
                 row.find('.rd_cycle_time').focus();
@@ -544,7 +610,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_req_length == '' ||  vrd_req_length < 0 )
+          else if(vrd_req_length < 0 || vrd_req_length =='')
           {
                 alert('Please enter rd_req_length');
                 row.find('.rd_req_length').focus();
@@ -552,7 +618,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_fwd_stk == '' ||  vrd_fwd_stk < 0 )
+          else if(vrd_fwd_stk < 0 || vrd_fwd_stk =='')
           {
                 alert('Please enter rd_fwd_stk');
                 row.find('.rd_fwd_stk').focus();
@@ -560,7 +626,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_fwd_stk_time == '' ||  vrd_fwd_stk_time < 0 )
+          else if(vrd_fwd_stk_time < 0 || vrd_fwd_stk_time == '')
           {
                 alert('Please enter rd_fwd_stk_time');
                 row.find('.rd_fwd_stk_time').focus();
@@ -568,7 +634,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;  
           }
-          else if(vrd_fwd_dwel_time == '' ||  vrd_fwd_dwel_time < 0 )
+          else if(vrd_fwd_dwel_time < 0 || vrd_fwd_dwel_time == '')
           {
                 alert('Please enter rd_fwd_dwel_time');
                 row.find('.rd_fwd_dwel_time').focus();
@@ -576,7 +642,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev_stk_time == '' ||  vrd_rev_stk_time < 0 )
+          else if(vrd_rev_stk_time < 0 || vrd_rev_stk_time == '')
           {
                 alert('Please enter rd_rev_stk_time');
                 row.find('.rd_rev_stk_time').focus();
@@ -584,7 +650,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;  
           }
-          else if(vrd_rev_dwel_time == '' ||  vrd_rev_dwel_time < 0 )
+          else if(vrd_rev_dwel_time < 0  ||  vrd_rev_dwel_time == '' )
           {
                 alert('Please enter rd_rev_dwel_time');
                 row.find('.rd_rev_dwel_time').focus();
@@ -592,7 +658,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev_stk == '' || vrd_rev_dwel_time < 0)
+          else if(vrd_rev_stk < 0 || vrd_rev_stk == '')
           {
                 alert('Please enter rd_rev_stk');
                 row.find('.rd_rev_stk').focus();
@@ -600,7 +666,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_stk_time == '' ||  vrd_rev2_stk_time < 0 )
+          else if(vrd_rev2_stk_time < 0 || vrd_rev2_stk_time == '')
           {
                 alert('Please enter rd_rev2_stk_time');
                 row.find('.rd_rev2_stk_time').focus();
@@ -608,7 +674,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_dwel_time == '' ||  vrd_rev2_dwel_time < 0 )
+          else if(vrd_rev2_dwel_time < 0 || vrd_rev2_dwel_time == '')
           {
                 alert('Please enter rd_rev2_dwel_time');
                 row.find('.rd_rev2_dwel_time').focus();
@@ -616,15 +682,15 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_dwel_time == '' ||  vrd_rev2_dwel_time < 0 )
-          {
+          else if(vrd_rev2_dwel_time < 0 || vrd_rev2_dwel_time == '')
+          { 
                 alert('Please enter rd_rev2_dwel_time');
                 row.find('.rd_rev2_dwel_time').focus();
                 row.find('.rd_rev2_dwel_time').val('');
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vrd_rev2_stk == '' || vrd_rev2_stk <=0)
+          else if(vrd_rev2_stk < 0 || vrd_rev2_stk == '')
           {
                 alert('Please enter rd_rev2_stk');
                 row.find('.rd_rev2_stk').focus();
@@ -632,7 +698,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vramp_up_laststep == '' ||  vramp_up_laststep <=0)
+          else if(vramp_up_laststep < 0 || vramp_up_laststep == '')
           {
                 alert('Please enter ramp_up_laststep');
                 row.find('.ramp_up_laststep').focus();
@@ -640,7 +706,7 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vramp_down_laststep == '' ||  vramp_down_laststep <=0)
+          else if(vramp_down_laststep < 0 || vramp_down_laststep == '')
           {
                 alert('Please enter ramp_down_laststep');
                 row.find('.ramp_down_laststep').focus();
@@ -648,22 +714,22 @@ else {
                 invalid = invalid + 1 ;
                 return false;
           }
-          else if(vswitch1 == '' ||  vswitch1 <=0)
-          {
-                alert('Please enter switch1');
-                row.find('.switch1').focus();
-                row.find('.switch1').val('');
-                invalid = invalid + 1 ;
-                return false;
-          }
-          else if(vswitch2 == '' ||  vswitch2 <=0)
-          {
-                alert('Please enter switch2');
-                row.find('.switch2').focus();
-                row.find('.switch2').val('');
-                invalid = invalid + 1 ;
-                return false;
-          }
+      //     else if(vswitch1 == '' ||  vswitch1 <=0)
+      //     {
+      //           alert('Please enter switch1');
+      //           row.find('.switch1').focus();
+      //           row.find('.switch1').val('');
+      //           invalid = invalid + 1 ;
+      //           return false;
+      //     }
+      //     else if(vswitch2 == '' ||  vswitch2 <=0)
+      //     {
+      //           alert('Please enter switch2');
+      //           row.find('.switch2').focus();
+      //           row.find('.switch2').val('');
+      //           invalid = invalid + 1 ;
+      //           return false;
+      //     }
             
 
          } 
