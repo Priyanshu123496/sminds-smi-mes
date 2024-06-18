@@ -15,9 +15,9 @@
                             <label for="name" class="col-sm-4 col-form-label text-md-right">{{ __('User Name') }}</label>
 
                             <div class="col-md-6">
-                                <input id="name" type="name" class="form-control{{ $errors->has('name') ? ' is-invalid' : '' }}" name="name" value="{{ old('name') }}" required>
+                                <input id="name" type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email"  required>
 
-                                @if ($errors->has('name'))
+                                @if ($errors->has('email'))
                                     <span class="invalid-feedback" role="alert">
                                         <strong>User Name or password incorrect</strong>
                                     </span>
@@ -62,4 +62,3 @@
     </div>
 </div>
 @endsection
-?>
