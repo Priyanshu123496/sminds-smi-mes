@@ -108,9 +108,9 @@ if($latest_min_temp == 37)
 
 
 <div class='row' >
-            <div class='col-sm-6 col-md-3'  style="text-align:left"><label>Size<font style='color:red'>*</font></label></div>
+            <div class='col-sm-6 col-md-3'  style="text-align:left"><label>Temperature<font style='color:red'>*</font></label></div>
             <div class='col-sm-6 col-md-2'>
-            <select name="newtempcmb" id="newtempcmb" class="form-control input-sm " style='width:100%' >
+            <select name="newtempcmb" id="newtempcmb" class="form-control input-sm " style='width:100%' required >
             <option value='1' <?php if($latestcomboval == 1) { ?>selected <?php } ?> >27-37</option>
             <option value='2' <?php if($latestcomboval == 2) { ?>selected <?php } ?> >37-47</option>
             </select>
@@ -140,6 +140,7 @@ function validate_servoload()
  var temp_newsizecmb        = document.getElementById('newsizecmb').value;  newswitch2text
  var temp_newswitch1text    = document.getElementById('newswitch1text').value;
  var temp_newswitch2text    = document.getElementById('newswitch2text').value;
+ var temp_newtempcmb        = document.getElementById('newtempcmb').value; 
     if(temp_newcompositioncmb == '')
     {
         alert('Please select composition');
@@ -163,6 +164,12 @@ function validate_servoload()
         alert('Please select switch 2');
         document.getElementById('newswitch2text').focus();
         return false;
+    }
+    else if(temp_newtempcmb =='')
+    {
+        alert('Please select temperature');
+        document.getElementById('newtempcmb').focus();
+        return false;   
     }
     else
     {
