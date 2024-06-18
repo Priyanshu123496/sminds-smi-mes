@@ -82,7 +82,8 @@
                                 
                                 <div class="col-sm-3" style='text-align:left'>
                                         <select name='entry_type' id='entry_type' class='form-control' required onchange='display_hide_exceldiv();'>
-                                                        <option value="excel">Excel</option>
+                                                        <option value="excel">Excel-Unitech</option>
+                                                        <option value="excel_smi">Excel-SMI</option>
                                                         <option value="manual">Manual</option>
                                         </select>  
                                 </div>
@@ -93,7 +94,7 @@
                         <div  class="form-group" id ='excel_div'> 
                         <label class="control-label col-sm-5"> Excel file <font color='red'></font></label>    
                                 <div  class="col-sm-3" style='text-align:left'>
-                                        <input type='file' name='file' id='file1' onchange="isXls(this);" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"  />
+                                <input type='file' name='file' id='file1' onchange="validateFile(this);"  />    <!-- accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" -->
                                 </div>            
                         </div>
 
@@ -120,6 +121,19 @@
                                 {
                                         $text = "Add to New batch";
                                 }   
+
+                                if($entry_type == 'excel_smi')
+                                {
+                                        $entry_type_text = "Excel-SMI";
+                                }
+                                else if($entry_type == 'excel')
+                                {
+                                        $entry_type_text = "Excel-Unitech";
+                                }   
+                                else
+                                {
+                                        $entry_type_text = "Manual";   
+                                }
                         
                         ?>
 
@@ -135,6 +149,13 @@
                                 <div class="col-sm-3" style='text-align:left'>
                                 <input type='hidden' name='post_status' id='post_status' value='1' > 
                         <input type='text' readOnly name="batch_no" id="batch_no1" value='{{ $batch_no }}' class ="form-control input-sm" style='width:100px'>
+                        </div></div>
+
+                        <div  class="form-group" >
+                        <label for="" class='col-form-label col-sm-6' style='text-align:right'>Entry Type <font style='color:red'>*</font></label>    
+                                <div class="col-sm-3" style='text-align:left'>
+                                <input type='hidden' name="entry_type" id="entry_type" value='{{ $entry_type }}' />    
+                        <input type='text' readOnly name="entry_type_text" id="entry_type_text" value='{{ $entry_type_text }}' class ="form-control input-sm" style='width:100px'>
                         </div></div>
         
 
@@ -507,50 +528,15 @@ function get_composition()
 
 }        
 //================================================================================================================
+function validateFile(input) {
+    const allowedExtensions = /(\.xls|\.xlsx)$/i;
 
-function isXls(input)
-    {
-        var value = input.value;
-        var res = value.substr(value.lastIndexOf('.')) == '.xlsx';
-            if (!res) {
-                input.value = "";
-            }
-        return res;
+    if (!allowedExtensions.exec(input.value)) {
+        alert('Please upload file having extensions .xls or .xlsx only.');
+        input.value = '';
+        return false;
     }
-
-//===================================================================================
-
-// function validcompo(compo)
-// {
-  
-//   var item_flag = 0;
-//   var temp_compo = document.getElementById('compo1').value ;
-//   //alert('hello');
-//     for(var item_for=0; item_for < item_array.length;item_for++)
-//     {
-//       if(item_array[item_for].compo_name == temp_compo)
-//       {
-//          item_flag = 1;
-//         break;
-//       }
-//       else
-//       {
-//          item_flag = 0;
-//       }
-//     }
-//     if(item_flag == 0 && temp_compo != '')
-//     {
-//       alert('please Enter Valid composition');
-//       document.getElementById('compo1').value = '';
-//      document.getElementById('compo1').value.focus();
-
-//     }
-//     else
-//     {
-//         //getcompodata code here
-//     }
-// }
-
+}
 
 //====================================================================================
 function validateUpload()
@@ -711,8 +697,9 @@ function validcompo()
         }//
 
 }
-</script>
-<script>
+
+//======================================================================================================
+
 function validbatch()
 {
 	var batchval = document.getElementById('sample').value;
@@ -739,6 +726,7 @@ function validbatch()
 
 	}
 }
+
 //============================================================================================
 function check_onlyOne_tbchk(checkbox) {
 
@@ -776,8 +764,4 @@ function validate_checkbox()
 
 @stop
 @section('js')
-
-
-
-
 @endsection
