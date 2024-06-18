@@ -34,10 +34,23 @@
 
 <?php  //print_r($servo_latest_running); echo '<br>';
 
-$latest_compo   =  $servo_latest_running[0]->composition;
-$latest_size    =  $servo_latest_running[0]->size;
-$latest_switch1 =   $servo_latest_running[0]->switch1;
-$latest_switch2 =   $servo_latest_running[0]->switch2;
+$latest_compo    =  $servo_latest_running[0]->composition;
+$latest_size     =  $servo_latest_running[0]->size;
+$latest_switch1  =  $servo_latest_running[0]->switch1;
+$latest_switch2  =  $servo_latest_running[0]->switch2;
+$latest_min_temp =  $servo_latest_running[0]->min_temp;
+$latest_max_temp =  $servo_latest_running[0]->max_temp;
+
+if($latest_min_temp == 27)
+{
+    $latestcomboval = 1;
+}
+
+if($latest_min_temp == 37)
+{
+    $latestcomboval = 2;
+}
+
 
 ?>
 
@@ -95,11 +108,22 @@ $latest_switch2 =   $servo_latest_running[0]->switch2;
 
 
 <div class='row' >
+            <div class='col-sm-6 col-md-3'  style="text-align:left"><label>Size<font style='color:red'>*</font></label></div>
+            <div class='col-sm-6 col-md-2'>
+            <select name="newtempcmb" id="newtempcmb" class="form-control input-sm " style='width:100%' >
+            <option value='1' <?php if($latestcomboval == 1) { ?>selected <?php } ?> >27-37</option>
+            <option value='2' <?php if($latestcomboval == 2) { ?>selected <?php } ?> >37-47</option>
+            </select>
+            </div>
+</div>
+
+
+<div class='row' >
             <div class='col-sm-6 col-md-3' ></div>
             <div class='col-sm-6 col-md-9' style='text-align:left'>
             <input type='submit' name='submit1' id='submit1' value='Save' class='btn btn-primary' onclick='return validate_servoload();' />
             </div>
-     </div>
+</div>
 
 
 
