@@ -137,15 +137,29 @@ class servoprogramsController extends Controller
          return view('servo_programs.servo_load',compact('pending_mso', 'servo_latest_running'));
         }
     else{
-         // dd($request);
+          //dd($request);
           $rod_size        = $request->newsizecmb;
           $composition_val = $request->newcompositioncmb;
 
           $sw1_param       = $request->newswitch1text;
           $sw2_param       = $request->newswitch2text;
 
-          $min_temp = 37;
-          $max_temp = 47;
+                    
+          $posted_temp_combo = $request->newtempcmb;
+
+          if($posted_temp_combo == 1)
+          {
+            $min_temp = 27;
+            $max_temp = 37;
+          }
+
+          if($posted_temp_combo == 2)
+          {
+            $min_temp = 37;
+            $max_temp = 47;
+          }  
+          
+          
          
           $sw1 = $sw1_param;
          
@@ -779,4 +793,5 @@ class servoprogramsController extends Controller
 
     }
 
-}//end controller    
+}//end controller  
+?>  
