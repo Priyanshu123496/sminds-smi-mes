@@ -200,6 +200,8 @@ class servoprogramsController extends Controller
    		  ->where('rod_size', $rod_size)
    		  ->where('min_temperature', $min_temp)
    		  ->where('max_temperature', $max_temp)
+        ->where('switch1', $sw1_param)
+        ->where('switch2', $sw2_param)
    		  ->get()
 		  ->toArray();
 
