@@ -1,6 +1,5 @@
 <?php
-
-if($_SERVER['REQUEST_METHOD']=='POST'){
+ if($_SERVER['REQUEST_METHOD']=='POST'){
 	// echo $_SERVER["DOCUMENT_ROOT"];
   //including the database connection file
 		 include_once("config.php");
