@@ -1,7 +1,7 @@
 <?php
 $servername = "localhost";
 $username = "root";
-$password = "";
+$password = "larsminds@786";
 $dbname = "lara_database";
 
 $json="[";
