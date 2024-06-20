@@ -1,7 +1,7 @@
 <?php
 $servername = "localhost";
 $username = "root";
-$password = "larsminds@786";
+$password = "";
 $dbname = "lara_database";
 
 $json="[";
@@ -19,7 +19,7 @@ catch(PDOException $e)
 //$sql2 = "SELECT size_th FROM size_lists";
 
 //nagashree: 100522 - choose size_type to display strip sizes
-$sql1 = "SELECT shape, size_mm, size_mmw FROM size_lists";
+$sql1 = "SELECT shape, size_mm, size_mmw , size_th , size_thw FROM size_lists";
 $sql2 = "SELECT shape, size_th, size_thw FROM size_lists";
 
 $sth = $conn_php->prepare($sql1);
