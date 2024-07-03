@@ -196,11 +196,31 @@ public function planning (request $request)  {
     ->groupby('draw.Machine_no')
     ->get();
 
+   
+
     $WOsForAllMachines = DB::table('draw')
     ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
     ->select('draw.Machine_no' , 'draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
     ->where('draw.planning_status','!=','finished')   
     ->where('draw.Machine_no', '>' , '0')
+    ->get();
+
+    $AllEmployees = DB::table('draw')
+    ->leftJoin('employee', 'draw.emp_name', '=', 'employee.emp_name')
+    ->select('draw.emp_name'  )
+    ->where('draw.planning_status','!=','finished')   
+    ->where('draw.Machine_no', '>' , '0')
+    ->where('draw.emp_name' , '!=' , '')
+    ->groupby('draw.emp_name')
+    ->get();
+
+    $EmployeewiseMachines = DB::table('draw')
+    ->leftJoin('employee', 'draw.emp_name', '=', 'employee.emp_name')
+    ->leftJoin('work_orders', 'draw.wo_no', '=', 'work_orders.id')
+    ->select('draw.emp_name', 'draw.Machine_no' , 'draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
+    ->where('draw.planning_status','!=','finished')   
+    ->where('draw.Machine_no', '>' , '0')
+    ->where('draw.emp_name' , '!=' , '')
     ->get();
 
     $WOsForMachine1 = DB::table('draw')
@@ -250,6 +270,10 @@ $WOsForMachine7 = DB::table('draw')
     ->select('draw.draw_id' ,'draw.wo_no', 'draw.planning_status' , 'draw.Inlet_wire_size' , 'draw.Die_size' , 'work_orders.Composition', 'work_orders.Size' , 'draw.WT' )
     ->where('draw.planning_status','!=','finished')
     ->where('draw.Machine_no', 7)
+    ->get();
+
+
+    $employees_search_data = DB::table('employee')
     ->get();
 
 
@@ -345,14 +369,16 @@ $WOsForMachine7 = DB::table('draw')
                                     ->where('WO_status','pending')
                                     ->get();
 
+                               //     print_r($EmployeewiseMachines);
+
 
       if ($request->isMethod('get'))
         {
-          return view('Draw.planning',compact('AllMachines' ,'WOsForAllMachines' , 'Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
+          return view('Draw.planning',compact('AllEmployees' , 'EmployeewiseMachines' , 'employees_search_data' , 'AllMachines' ,'WOsForAllMachines' , 'Allcompositions' , 'draw_data','flag','access_pages','sub_type' , 'DistinctMachineNo' , 'NotDispatchedWorkOrdersarray' , 'WOsForMachine1' , 'WOsForMachine2' , 'WOsForMachine3' , 'WOsForMachine4' , 'WOsForMachine5' , 'WOsForMachine6' , 'WOsForMachine7'));
         }
       else
         {//else1
-                //dd($request);
+               // dd($request);
                 $submit_value = $request->submit;
                if($submit_value == "save")
                 {
@@ -375,6 +401,7 @@ $WOsForMachine7 = DB::table('draw')
                                   $submitted = 0;
                                   $NewCompo = '' ;
                                   $NewSize  = '';
+                                  $concat_emp_name = '';
 
 
                                 for ($i = $originalrows; $i <= $row_count; $i++)
@@ -388,6 +415,8 @@ $WOsForMachine7 = DB::table('draw')
                                           $concat_inletwiresize = $request->inletwiresize[$i];
                                           $concat_diesize       = $request->diesize[$i];
                                           $concat_WT            = $request->WT[$i];
+                                          $concat_emp_name      = $request->emp_name[$i];
+
 
                                           DB::table('draw')->insert([
                                             'Machine_no' => $MachineNo,
@@ -397,7 +426,8 @@ $WOsForMachine7 = DB::table('draw')
                                             'Inlet_wire_size' => $concat_inletwiresize,
                                             'Die_size' =>  $concat_diesize ,
                                             'WT' => $concat_WT ,
-                                            'planning_status' => 'planned'
+                                            'planning_status' => 'planned',
+                                            'emp_name' => $concat_emp_name
                                           ]);
 
                                            //Anjali Omkar : 23-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
@@ -417,6 +447,7 @@ $WOsForMachine7 = DB::table('draw')
                                         $concat_inletwiresize = $request->inletwiresize[$i];
                                         $concat_diesize       = $request->diesize[$i];
                                         $concat_WT            = $request->WT[$i];
+                                        $concat_emp_name      = $request->emp_name[$i];
 
                                         DB::table('draw')->insert([
                                           'Machine_no' => $MachineNo,
@@ -426,7 +457,8 @@ $WOsForMachine7 = DB::table('draw')
                                           'Inlet_wire_size' => $concat_inletwiresize,
                                           'Die_size' =>  $concat_diesize ,
                                           'WT' => $concat_WT ,
-                                          'planning_status' => 'planned'
+                                          'planning_status' => 'planned',
+                                          'emp_name' => $concat_emp_name
                                         ]);
                                       }
 
@@ -435,6 +467,7 @@ $WOsForMachine7 = DB::table('draw')
                                   $concat_inletwiresize   ="";
                                   $concat_quantity = '';
                                   $submitted = 0;
+                                  $concat_emp_name = '';
 
                                 if($i == $row_count)
                                 {
@@ -529,6 +562,13 @@ $WOsForMachine7 = DB::table('draw')
             ->where('draw.planning_status','!=','finished')
             ->where('draw.Machine_no', $q)
             ->get(); */
+
+           $employees_search_data = DB::table('employee')
+            ->where('emp_role' , 'operator')
+            ->get();
+
+
+
       $WOsForMachine = DB::table('draw')
             ->where('draw.planning_status','!=','finished')
             ->where('draw.Machine_no', $q)
@@ -560,6 +600,8 @@ $WOsForMachine7 = DB::table('draw')
 
                     echo "<th style='width:50px'>Status <br> (स्टेटस)</th>";
 
+                    echo "<th style='width:50px'>Employee <br> </th>";
+
                     echo "<th style='width:50px'><a class='btn btn-success' title='Add' style='font-size:14px;' onclick='insertRow();'>
                                     + </a></th>";
       echo "</tr>";
@@ -590,6 +632,8 @@ $WOsForMachine7 = DB::table('draw')
                             echo "<td style='width:50px'>".$WOsForMachine[$key]->WT."</td>";
 
                             echo "<td style='width:50px'>".$WOsForMachine[$key]->planning_status."</td>";
+
+                            echo "<td style='width:50px'>".$WOsForMachine[$key]->emp_name."</td>";
 
 
                             echo "<td style='width:50px'>";

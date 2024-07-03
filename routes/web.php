@@ -459,4 +459,12 @@ Route::group(['middleware' => ['auth']], function ()
       Route::match(['get', 'post'], 'user/create', 'Auth\RegisterController@create')->middleware(['AdminAnalyst']);
       Route::match(['get', 'put'], 'user/update/{id}', 'Auth\RegisterController@update')->middleware(['AdminAnalyst']);
       Route::delete('user/delete/{id}', 'Auth\RegisterController@delete')->middleware(['AdminAnalyst']);
+
+      Route::group(['prefix' =>'employee'], function () {
+        Route::match(['get', 'post', 'delete'], '/', 'EmployeeMasterController@index');    
+        Route::match(['get', 'post'], 'create', 'EmployeeMasterController@create');   
+        Route::match(['get', 'put'], 'update/{id}', 'EmployeeMasterController@update');   
+        Route::match(['get', 'post'], 'list', 'EmployeeMasterController@list')->middleware(['ReportsM']);    
+        Route::delete('delete/{id}', 'EmployeeMasterController@delete');    
+      });
 });
