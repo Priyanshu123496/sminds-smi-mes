@@ -143,10 +143,7 @@ class EmployeeMasterController  extends Controller
     public function delete($id)
     {
         DB::table('employee')->where('id','=',$id)->delete();
-        return redirect()->route('employee.index')
-        ->with('flash_message',
-         'Employee successfully deleted.');
-        
+                
     }   
 }
 
