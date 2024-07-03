@@ -167,7 +167,7 @@ error_reporting(0);
     </nav>
     <div id="DivIdToPrint" class="details" style="display:none">
     <table border='1' id='test'  style='width:100%'>
-      <thead class="bg-dark" style="color: white">
+      <thead>
       <tr>
           <!--<th width="60px" style="vertical-align: middle;text-align: center">No</th>-->
           <th style="vertical-align: middle">
