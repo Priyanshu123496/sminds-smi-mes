@@ -1491,15 +1491,19 @@ class InwardController extends Controller
                       //       } 
                       // }   
 
-                      for ($i = 1; $i <= $row_count; $i++)
-                       {
-                          $delimiter = ($i < $row_count) ? '|' : '';
-                  
-                          $concat_item .= $request->input("item.$i") . $delimiter;
-                          $concat_qty .= $request->input("qty.$i") . $delimiter;
-                          $concat_rate .= $request->input("rate.$i") . $delimiter;
-                          $concat_description .= $request->input("description.$i") . $delimiter;
-                      }
+                      for ($i = 1; $i <= $row_count; $i++) {
+                        $concat_item .= $request->input("item.$i") . '|';
+                        $concat_qty .= $request->input("qty.$i") . '|';
+                        $concat_rate .= $request->input("rate.$i") . '|';
+                        $concat_description .= $request->input("description.$i") . '|';
+                    }
+                
+                    // Remove the last extra delimiter
+                    $concat_item = rtrim($concat_item, '|');
+                    $concat_qty = rtrim($concat_qty, '|');
+                    $concat_rate = rtrim($concat_rate, '|');
+                    $concat_description = rtrim($concat_description, '|');
+                
                       if($main == 'Save')
                         {
                                   DB::table('main_purchase_orders')
