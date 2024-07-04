@@ -1470,26 +1470,36 @@ class InwardController extends Controller
                     $concat_rate = "";
                     $concat_description=" ";
     
-                      for ($i = 1; $i <= $row_count; $i++)
-                      {
+                      // for ($i = 1; $i <= $row_count; $i++)
+                      // {
           
-                            if(($i < $row_count && $row_count > 1) )
-                            {
+                      //       if(($i < $row_count && $row_count > 1) )
+                      //       {
                             
-                              $concat_item.= $request->item[$i].'|';
-                              $concat_qty.= $request->qty[$i].'|';
-                              $concat_rate.= $request->rate[$i].'|';
-                              $concat_description.= $request->description[$i].'|';
+                      //         $concat_item.= $request->item[$i].'|';
+                      //         $concat_qty.= $request->qty[$i].'|';
+                      //         $concat_rate.= $request->rate[$i].'|';
+                      //         $concat_description.= $request->description[$i].'|';
                               
-                            }
-                            else
-                            {
-                              $concat_item.= $request->item[$i];
-                              $concat_qty.= $request->qty[$i];
-                              $concat_rate.= $request->rate[$i];
-                              $concat_description.= $request->description[$i];
-                            } 
-                      }   
+                      //       }
+                      //       else
+                      //       {
+                      //         $concat_item.= $request->item[$i];
+                      //         $concat_qty.= $request->qty[$i];
+                      //         $concat_rate.= $request->rate[$i];
+                      //         $concat_description.= $request->description[$i];
+                      //       } 
+                      // }   
+
+                      for ($i = 1; $i <= $row_count; $i++)
+                       {
+                          $delimiter = ($i < $row_count) ? '|' : '';
+                  
+                          $concat_item .= $request->input("item.$i") . $delimiter;
+                          $concat_qty .= $request->input("qty.$i") . $delimiter;
+                          $concat_rate .= $request->input("rate.$i") . $delimiter;
+                          $concat_description .= $request->input("description.$i") . $delimiter;
+                      }
                       if($main == 'Save')
                         {
                                   DB::table('main_purchase_orders')
