@@ -1456,42 +1456,22 @@ class InwardController extends Controller
               
               
                 $main      = $request->submit;
-                $row_count = $request->post_row_count;            
+               // $row_count = $request->post_row_count;            
     
                 $party_id   = $request->post_billing;
                 $date       = $request->date;
     
-                $row_count = $row_count-1;   
-               
+                $row_count = count($request->item); 
     
                
                     $concat_item = "";
                     $concat_qty  = "";
                     $concat_rate = "";
-                    $concat_description=" ";
-    
-                      // for ($i = 1; $i <= $row_count; $i++)
-                      // {
-          
-                      //       if(($i < $row_count && $row_count > 1) )
-                      //       {
-                            
-                      //         $concat_item.= $request->item[$i].'|';
-                      //         $concat_qty.= $request->qty[$i].'|';
-                      //         $concat_rate.= $request->rate[$i].'|';
-                      //         $concat_description.= $request->description[$i].'|';
-                              
-                      //       }
-                      //       else
-                      //       {
-                      //         $concat_item.= $request->item[$i];
-                      //         $concat_qty.= $request->qty[$i];
-                      //         $concat_rate.= $request->rate[$i];
-                      //         $concat_description.= $request->description[$i];
-                      //       } 
-                      // }   
+                    $concat_description=" ";   
+                    
 
-                      for ($i = 1; $i <= $row_count; $i++) {
+                    for ($i = 1; $i <= $row_count; $i++) 
+                    {
                         $concat_item .= $request->input("item.$i") . '|';
                         $concat_qty .= $request->input("qty.$i") . '|';
                         $concat_rate .= $request->input("rate.$i") . '|';
