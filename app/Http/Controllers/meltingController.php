@@ -1902,10 +1902,12 @@ class meltingController extends Controller
 
                           }
                            // 22-03-2020 Nagashree : coiler counters reset python
-                        exec('C:\python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+
+                        exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
                         //var_dump($output);
                         if ($ret != 0) {
-                          exec('C:\python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+                          exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+
 
                            }
 
@@ -2344,9 +2346,11 @@ class meltingController extends Controller
                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
 
 
-                 exec('C:\python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
+
+                 exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
 					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
-								 exec("C:\python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+								 exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+
                                   if($ret == 2000 || $ret == 3000)
                                   {
                                     $msg = " मशीन  1 बंद है ";
@@ -2581,7 +2585,9 @@ class meltingController extends Controller
                                     'coiler_no3' => $coiler_no3 , 'coiler_no4' => $coiler_no4  , 'coiler_no5' => $coiler_no5 ,
                                     'coiler_no6' => $coiler_no6  , 'coiler_no7' => $coiler_no7 , 'coiler_no8' => $coiler_no8
                                   ]);
-                       exec("C:\python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+
+                       exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+
 
 
                           return \App::make('redirect')->back();
@@ -2634,10 +2640,12 @@ class meltingController extends Controller
 
 
                            // 22-03-2020 Nagashree : coiler counters reset python
-                        exec('C:\python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+
+                        exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
                         //var_dump($output);
                         if ($ret != 0) {
-                          exec('C:\python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+                          exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+
 
                            }
                         return \App::make('redirect')->back();

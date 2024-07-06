@@ -181,7 +181,9 @@ class servoprogramsController extends Controller
           DB::insert('insert into servo_latest_running(switch1 , switch2 , composition , size , min_temp , max_temp)values(?,?,?,?,?,?)',       
           [$sw1_param , $sw2_param , $composition_val , $rod_size , $min_temp , $max_temp ]);
 
-  // exec("C:\python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
+
+  // exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
+
          
                                //   if($ret == 2000 || $ret == 3000)
                                //   {
@@ -200,6 +202,8 @@ class servoprogramsController extends Controller
    		  ->where('rod_size', $rod_size)
    		  ->where('min_temperature', $min_temp)
    		  ->where('max_temperature', $max_temp)
+        ->where('switch1', $sw1_param)
+        ->where('switch2', $sw2_param)
    		  ->get()
 		  ->toArray();
 

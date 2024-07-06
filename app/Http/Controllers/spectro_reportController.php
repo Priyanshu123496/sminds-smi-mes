@@ -888,8 +888,12 @@ class spectro_reportController extends Controller
 
           if($request->submit == 'Upload')
           {
+            
             //dd($request->all());
-            $batch_type   = $request->batch_type;      
+            $batch_type   = $request->batch_type;  
+            $entry_type   = $request->entry_type;
+
+           
             if($batch_type == 'new_batch')
             {
                  $compo = $request->compo;
@@ -943,178 +947,318 @@ class spectro_reportController extends Controller
             {
               $batch_no     = $request->batch_no;
             }  
+
            
 
             $posted_array = $request->all();
 
-            $filedata = $posted_array['file']; 
+                  $filedata = $posted_array['file']; 
+      
+                  $name      = $filedata->getClientOriginalName();  
+                  $extension = $filedata->getClientOriginalExtension();
+                  
+                  $public_path = public_path(); //public path
+      
+                  $xfiles = glob($public_path.'/Upload/upload_xls/'); // get all file names
+                  foreach($xfiles as $xfile){ // iterate files
+                  if(is_file($xfile)) {
+                      unlink($xfile); // delete file
+                  }
+                  } // del old files
+  
+                  $filedata->move($public_path.'/Upload/upload_xls', $name);
+      
+                  $current_date = date('dmY_his');
+      
+                  $old_file_name = $public_path.'/Upload/upload_xls'.'/'.$name;                                       
+                  
+      
+                  $new_file_name = $public_path.'/Upload/upload_xls/X_temp.'.$extension; // create temp fie
+      
+                  rename($old_file_name , $new_file_name) ;   
+                  
+                  $inputFileName = $new_file_name;
+  
+                  try
+                    {
+                      $inputFileType = PHPExcel_IOFactory::identify($inputFileName);
+                      $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+                      $objReader->setReadDataOnly(true);
+                      $objPHPExcel = $objReader->load($inputFileName);
+                      $objWorksheet = $objPHPExcel->getActiveSheet();
+                    }
+                catch(Exception $e)
+                    {
+                      die('Error loading file "'.pathinfo($inputFileName,PATHINFO_BASENAME).'": '.$e->getMessage());
+                    }
+  
+  
+                  $allDataInSheet = $objPHPExcel->getActiveSheet()->toArray(null,true,true,true);
+    
+                  $arrayCount = count($allDataInSheet); // Here get total count of row in that Excel sheet
 
-            $name      = $filedata->getClientOriginalName();  
-            $extension = $filedata->getClientOriginalExtension();
-            
-            $public_path = public_path(); //public path
 
-            $xfiles = glob($public_path.'/Upload/upload_xls/'); // get all file names
-            foreach($xfiles as $xfile){ // iterate files
-            if(is_file($xfile)) {
-                unlink($xfile); // delete file
-            }
-            } // del old files
-
-            $filedata->move($public_path.'/Upload/upload_xls', $name);
-
-            $current_date = date('dmY_his');
-
-            $old_file_name = $public_path.'/Upload/upload_xls'.'/'.$name;                                       
-            
-
-            $new_file_name = $public_path.'/Upload/upload_xls/X_temp.'.$extension; // create temp fie
-
-            rename($old_file_name , $new_file_name) ;   
-            
-            $inputFileName = $new_file_name;
-
-            try
-              {
-                $inputFileType = PHPExcel_IOFactory::identify($inputFileName);
-                $objReader = PHPExcel_IOFactory::createReader($inputFileType);
-                $objReader->setReadDataOnly(true);
-                $objPHPExcel = $objReader->load($inputFileName);
-                $objWorksheet = $objPHPExcel->getActiveSheet();
-              }
-           catch(Exception $e)
-              {
-                die('Error loading file "'.pathinfo($inputFileName,PATHINFO_BASENAME).'": '.$e->getMessage());
-              }
-
-
-              $allDataInSheet = $objPHPExcel->getActiveSheet()->toArray(null,true,true,true);
-
-              $arrayCount = count($allDataInSheet); // Here get total count of row in that Excel sheet
-
+            if($entry_type == 'excel_smi')
+            { // entry_type = excel_smi
+              
               $elements_row_number = 0;
 
-              $temp_table_elements_array = array("C" , "NB" , "TI" , "V" , "W" , "T", "SN" , "PB" , "ZN" , "NI" , "FE" , "P" , "AL" , "MN" , "BI" , "SI" , "ARS" , "S" , "CU" );
+              $temp_table_elements_array = array("ZN" , "SN" , "PB" , "FE" , "NI" , "SI" , "MN" , "AL" ,  "Cr" , "Bi" , "AS" , "S" , "P" , "CU" );
+    
 
               for($i=1;$i<=$arrayCount;$i++)
-                  {
-                    if(in_array(strtoupper($allDataInSheet[$i]["B"]), $temp_table_elements_array))  
-                      // if(strtoupper($allDataInSheet[$i]["B"]) == 'SI')
-                           {
-                               $elements_row_number = $i;
-                           }
-                  }
-           
-
-              $reported_row_number = 0;
-
-                  for($i=1;$i<=$arrayCount;$i++)
                       {
-                         if($allDataInSheet[$i]["A"] == 'Rep')
-                               {
-                                   $reported_row_number = $i;
-                               }
+                        if(strtoupper($allDataInSheet[$i]["A"]) == 'ELEMENTS') 
+                          // if(strtoupper($allDataInSheet[$i]["B"]) == 'SI')
+                              {
+                                  //echo $allDataInSheet[$i]["A"]; echo '<br>';
+                                  $elements_row_number = $i;
+                              }
                       }
 
-                     
-    
-             $data_found = 0;
-             if($elements_row_number <=0 || $reported_row_number <=0)    
-                {
-                   return view('spectro.index' , compact('composition' , 'batch_type','data_found', 'batch_no' ,'posted_data' ,'pending_mso' , 'batch_nos_data','PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages'));  
-                }   
-             else
-                { //main else starts here
-                 
-                          $data_found = 1;
-                          $final_array = array();     
+                      $elements_row_number;
 
+                      $data_row_number = $elements_row_number + 1; echo '<br>';
 
-                          // Find the max column number in the 5th row with data
-                          $rowNumber = 5;
-                          $maxColumn = -1; $cellName = '';
+                      $MeanRowNumber = 0;
 
-                          if (isset($allDataInSheet[$rowNumber])) {
-                              $row = $allDataInSheet[$rowNumber];
-                              foreach ($row as $column => $value) {
-                                  if (trim($value) !== '') {
-                                    $maxColumn = \PHPExcel_Cell::columnIndexFromString($column) - 1; // Adjust for zero-based index
-                                    $cellName = \PHPExcel_Cell::stringFromColumnIndex($maxColumn);
-                                  }
-                              }
-                          }
+                      for ($row = 1; $row <= $arrayCount; $row++) {
+                        foreach ($allDataInSheet[$row] as $col => $cellValue) {
+                            if (strtoupper($cellValue) == 'MEAN') {
+                                $MeanRowNumber = $row;
+                                $MeanColumnNumber = $col;
+                                break; // Exit both loops once 'Mean' is found
+                            }
+                        }
+                    }         
 
-                         // echo $cellName; exit;
+                    //echo $data_row_number ; echo '<br>' ; echo $MeanRowNumber; echo '<br>';
 
-
-                         
-
-                          $letter_Arr = array("B" ,"C" , "D" , "E", "F", "G", "H", "I" , "J" , "K" , "L", "M", "N", "O", "P", "Q", "R","S","T" ,"U" , "V" , "W", "X", "Y" , "Z", "AA" ,"AB" ,"AC" , "AD" , "AE", "AF", "AG", "AH", "AI" , "AJ" , "AK" , "AL", "AM", "AN", "AO", "AP", "AQ", "AR","AS","AT" ,"AU" , "AV" , "AW", "AX", "AY" , "AZ");
-                          for($i=0 ; $i< count($letter_Arr) ; $i++)
+                    if( $MeanRowNumber > 0 && $elements_row_number > 0)
+                    {
+                        $data_found = 1;
+                        $lastElementRowNumber = 0;
+                        
+                        for ($row = $data_row_number ; $row <= $arrayCount; $row++) 
                           {
-                               $curr_element_name = $allDataInSheet[$elements_row_number][$letter_Arr[$i]]; 
-
-                              if($allDataInSheet[$reported_row_number][$letter_Arr[$i]] !='')
+                            if (!empty($allDataInSheet[$row]["A"])) 
                               {
-                                  $curr_reported_val = $allDataInSheet[$reported_row_number][$letter_Arr[$i]];
-                                  $final_array[$curr_element_name] = $curr_reported_val;
+                                $lastElementRowNumber = $row;
                               }
-
                           }
 
-                          //exit;
-                                //aa
-                                //===========================file reading ends here========================================================================
-                                $letter_array = array('A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z');                   
+                          $final_array = array(); 
+                        for ($row = $data_row_number ; $row <= $lastElementRowNumber; $row++)   
+                            {
+                                $curr_element_name = $allDataInSheet[$row]["A"]; 
+                                $curr_reported_val = $allDataInSheet[$row][$MeanColumnNumber];
+                                $final_array[$curr_element_name] = $curr_reported_val;
+                            } 
 
-                                $spectro_testing_data = DB::table('spectro_report')
-                                                            ->where('batch_no', $batch_no)      
-                                                            ->orderby('Spectro_id', 'desc')            
-                                                            ->get();
-                                $max_testing_data =  DB::table('spectro_report')
-                                                            ->where('batch_no', $batch_no)     
-                                                            ->orderby('Spectro_id', 'desc')  
-                                                            ->take(1)            
-                                                            ->get();    
-                                                            
-                                                            $counter = 0;
-                                                            $next_sample = '';
-                                                                            // Select previous spectro testing data of  coil
-                                if(count($max_testing_data) > 0)
-                                    {
-                                      $max_sample_letter = $max_testing_data[0]->sample_no;
-                                      for($i = 0 ; $i < count($letter_array) ; $i++)
-                                          {
-                                            if($max_sample_letter == $letter_array[$i])
-                                                {
-                                                  $counter = $i;
-                                                  break;
-                                                }
-                        
-                                          }
-                                                                        
-                                      $next_sample = $letter_array[$counter+1];   
-                        
-                                    }
-                                else{
-                                    // if spectro testing is not done then take sample no A 
-                                    
-                                    
-                                            $next_sample = $letter_array[0]; 
+
+                            //sample no code start 
+
+                            $letter_array = array('A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z');                   
+  
+
+                            $spectro_testing_data = DB::table('spectro_report')
+                                                              ->where('batch_no', $batch_no)      
+                                                              ->orderby('Spectro_id', 'desc')            
+                                                              ->get();
+                                  $max_testing_data =  DB::table('spectro_report')
+                                                              ->where('batch_no', $batch_no)     
+                                                              ->orderby('Spectro_id', 'desc')  
+                                                              ->take(1)            
+                                                              ->get();    
+                                                              
+                                                              $counter = 0;
+                                                              $next_sample = '';
+                                                                              // Select previous spectro testing data of  coil
+                                  if(count($max_testing_data) > 0)
+                                      {
+                                        $max_sample_letter = $max_testing_data[0]->sample_no;
+                                        for($i = 0 ; $i < count($letter_array) ; $i++)
+                                            {
+                                              if($max_sample_letter == $letter_array[$i])
+                                                  {
+                                                    $counter = $i;
+                                                    break;
+                                                  }
+                          
+                                            }
+                                                                          
+                                        $next_sample = $letter_array[$counter+1];   
+                          
+                                      }
+                                  else{
+                                      // if spectro testing is not done then take sample no A 
                                       
-                              
-                                    }       
+                                      
+                                              $next_sample = $letter_array[0]; 
+                                        
+                                
+                                      }       
+  
+                                      //echo $next_sample; exit;
+                                    
+                                      return view('spectro.index' , compact('entry_type' , 'composition' , 'batch_type','counter' ,'data_found','batch_no' ,'posted_data' ,'pending_mso' , 'PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages' ,'batch_nos_data', 'final_array' , 'next_sample' , 'letter_array' , 'spectro_testing_data',  'max_testing_data'));  
+  
+  
+                            
 
-                                    //echo $next_sample; exit;
-                                  
-                                    return view('spectro.index' , compact('composition' , 'batch_type','counter' ,'data_found','batch_no' ,'posted_data' ,'pending_mso' , 'PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages' ,'batch_nos_data', 'final_array' , 'next_sample' , 'letter_array' , 'spectro_testing_data',  'max_testing_data'));  
+                            //sample no code end
+                    
+                    
+                    }
+                    else
+                    {
+                      $data_found = 0;
+                      return view('spectro.index' , compact('entry_type' ,'composition' , 'batch_type','data_found', 'batch_no' ,'posted_data' ,'pending_mso' , 'batch_nos_data','PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages'));  
+                     
+                    }
+                    
+                 // print_r($final_array);
+                  
+                       
 
 
-                      
+                 //  exit;
 
-                }  //main else ends here    
+
+            }  // entry_type = excel_smi ends here          
+            else 
+            { 
+              
+                  //unitech entry starts here                 
     
+                  $elements_row_number = 0;
+    
+                  $temp_table_elements_array = array("C" , "NB" , "TI" , "V" , "W" , "T", "SN" , "PB" , "ZN" , "NI" , "FE" , "P" , "AL" , "MN" , "BI" , "SI" , "ARS" , "S" , "CU" );
+    
+                  for($i=1;$i<=$arrayCount;$i++)
+                      {
+                        if(in_array(strtoupper($allDataInSheet[$i]["B"]), $temp_table_elements_array))  
+                          // if(strtoupper($allDataInSheet[$i]["B"]) == 'SI')
+                              {
+                                  $elements_row_number = $i;
+                              }
+                      }
+             
+  
+                      $reported_row_number = 0;
+        
+                          for($i=1;$i<=$arrayCount;$i++)
+                              {
+                                if($allDataInSheet[$i]["A"] == 'Rep')
+                                      {
+                                          $reported_row_number = $i;
+                                      }
+                              }
+  
+                       
+      
+                      $data_found = 0;
+                      if($elements_row_number <=0 || $reported_row_number <=0)    
+                          {
+                            return view('spectro.index' , compact('entry_type' , 'composition' , 'batch_type','data_found', 'batch_no' ,'posted_data' ,'pending_mso' , 'batch_nos_data','PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages'));  
+                          }   
+                      else
+                          { //main else starts here
+                          
+                                $data_found = 1;
+                                $final_array = array();     
+      
+      
+                                // Find the max column number in the 5th row with data
+                                $rowNumber = 5;
+                                $maxColumn = -1; $cellName = '';
+      
+                                if (isset($allDataInSheet[$rowNumber])) {
+                                    $row = $allDataInSheet[$rowNumber];
+                                    foreach ($row as $column => $value) {
+                                        if (trim($value) !== '') {
+                                          $maxColumn = \PHPExcel_Cell::columnIndexFromString($column) - 1; // Adjust for zero-based index
+                                          $cellName = \PHPExcel_Cell::stringFromColumnIndex($maxColumn);
+                                        }
+                                    }
+                                }
+      
+                              // echo $cellName; exit;
+      
+      
+                              
+      
+                                $letter_Arr = array("B" ,"C" , "D" , "E", "F", "G", "H", "I" , "J" , "K" , "L", "M", "N", "O", "P", "Q", "R","S","T" ,"U" , "V" , "W", "X", "Y" , "Z", "AA" ,"AB" ,"AC" , "AD" , "AE", "AF", "AG", "AH", "AI" , "AJ" , "AK" , "AL", "AM", "AN", "AO", "AP", "AQ", "AR","AS","AT" ,"AU" , "AV" , "AW", "AX", "AY" , "AZ");
+                                for($i=0 ; $i< count($letter_Arr) ; $i++)
+                                {
+                                    $curr_element_name = $allDataInSheet[$elements_row_number][$letter_Arr[$i]]; 
+      
+                                    if($allDataInSheet[$reported_row_number][$letter_Arr[$i]] !='')
+                                    {
+                                        $curr_reported_val = $allDataInSheet[$reported_row_number][$letter_Arr[$i]];
+                                        $final_array[$curr_element_name] = $curr_reported_val;
+                                    }
+      
+                                }
+  
+                            //exit;
+                                  //aa
+                                  //===========================file reading ends here========================================================================
+                                  $letter_array = array('A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z');                   
+  
+                                  $spectro_testing_data = DB::table('spectro_report')
+                                                              ->where('batch_no', $batch_no)      
+                                                              ->orderby('Spectro_id', 'desc')            
+                                                              ->get();
+                                  $max_testing_data =  DB::table('spectro_report')
+                                                              ->where('batch_no', $batch_no)     
+                                                              ->orderby('Spectro_id', 'desc')  
+                                                              ->take(1)            
+                                                              ->get();    
+                                                              
+                                                              $counter = 0;
+                                                              $next_sample = '';
+                                                                              // Select previous spectro testing data of  coil
+                                  if(count($max_testing_data) > 0)
+                                      {
+                                        $max_sample_letter = $max_testing_data[0]->sample_no;
+                                        for($i = 0 ; $i < count($letter_array) ; $i++)
+                                            {
+                                              if($max_sample_letter == $letter_array[$i])
+                                                  {
+                                                    $counter = $i;
+                                                    break;
+                                                  }
+                          
+                                            }
+                                                                          
+                                        $next_sample = $letter_array[$counter+1];   
+                          
+                                      }
+                                  else{
+                                      // if spectro testing is not done then take sample no A 
+                                      
+                                      
+                                              $next_sample = $letter_array[0]; 
+                                        
+                                
+                                      }       
+  
+                                      //echo $next_sample; exit;
+                                    
+                                      return view('spectro.index' , compact('entry_type' ,'composition' , 'batch_type','counter' ,'data_found','batch_no' ,'posted_data' ,'pending_mso' , 'PDFContent','sub_type','composition','Crucible_id','batch_id','access_pages' ,'batch_nos_data', 'final_array' , 'next_sample' , 'letter_array' , 'spectro_testing_data',  'max_testing_data'));  
+  
+  
+                        
+  
+                  }  //main else ends here      
 
+            } //unitech entry stops here
+
+
+           
+            
+            
           } // Upload button code ends here  
 
           
@@ -1450,10 +1594,10 @@ class spectro_reportController extends Controller
                                                         ->get(); 
 
                                                        
-                              foreach($elements as $key => $value)      
-                                {
-                                  abs((float)$value).'_'.gettype($value); 
-                                }                 
+                              // foreach($elements as $key => $value)      
+                              //   {
+                              //     abs((float)$value).'_'.gettype($value); 
+                              //   }                 
                                 
                                 $sn_status = $pb_status = $zinc_status =   $ni_status   =  $fe_status =   $p_status = $al_status =  $mn_status =  $bi_status = $si_status = 1;
                                 $Ars_status = $s_status = $cu_status =1;

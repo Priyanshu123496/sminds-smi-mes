@@ -31,6 +31,11 @@
        class="btn btn-primary" style='font-size:16px' >Print</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
     </div>
 
+    <div  align='center'  style='float:right;margin-bottom:10px'>
+    <a onclick="printDiv2();"
+       class="btn btn-primary" style='font-size:16px' >Employeewise Print</a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    </div>
+
 
       <?php // echo $NotDispatchedWorkOrdersarray ;?>
 
@@ -48,30 +53,32 @@
   				<th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(शुरू)<br>Start Time</th>
   				<th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(ख़तम)<br>End Time</th>
           <th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(ख़तम)<br>Status</th>
+          <th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(कर्मचारी का नाम)<br>Employee Name</th>
   			</tr>
 </thead>
 <tbody>
   			<tr>
   				<?php
           if($flag==1)
- {
-   foreach($draw_data AS $key => $value)
-   {
-       echo "<tr>";
-       echo "<td><center>".$draw_data[$key]->Machine_no."</center></td>";
-       $round_wo1 = (int)$draw_data[$key]->wo_no % 1000;
-       echo "<td><center>".$round_wo1."</center></td>";
-       echo "<td><center>".$draw_data[$key]->Melting_Batch_No."</center></td>";
-       echo "<td><center>".$draw_data[$key]->wo_final_size."</center></td>";
-       echo "<td><center>".$draw_data[$key]->Inlet_wire_size."</center></td>";
-       echo "<td><center>".$draw_data[$key]->Die_size."</center></td>";
-       echo "<td><center>".$draw_data[$key]->WT."</center></td>";
-       echo "<td><center>".$draw_data[$key]->Start_Time."</center></td>";
-       echo "<td><center>".$draw_data[$key]->End_Time."</center></td>";
-       echo "<td><center>".$draw_data[$key]->planning_status."</center></td>";
-     echo "</tr>";
-   }
- }
+              {
+                foreach($draw_data AS $key => $value)
+                {
+                    echo "<tr>";
+                    echo "<td><center>".$draw_data[$key]->Machine_no."</center></td>";
+                    $round_wo1 = (int)$draw_data[$key]->wo_no % 1000;
+                    echo "<td><center>".$round_wo1."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->Melting_Batch_No."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->wo_final_size."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->Inlet_wire_size."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->Die_size."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->WT."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->Start_Time."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->End_Time."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->planning_status."</center></td>";
+                    echo "<td><center>".$draw_data[$key]->emp_name."</center></td>";
+                  echo "</tr>";
+                }
+              }
   				?>
   			</tr>
       </tbody>
@@ -133,6 +140,65 @@
  $i=1;
 ?>
 
+
+<div id="DivIdToPrint2" style='display:none'>
+        <div style='width:100%;text-align:center;font-size:14px'>Draw Planning</div>
+        <div style='width:100%;text-align:right;font-size:14px'> Date: <?php echo date('d-m-Y');?> </div>
+        <br>
+
+        <?php
+
+          foreach($AllEmployees AS $akey => $avalue)
+          {
+          ?>
+
+
+
+               <center><?php echo $AllEmployees[$akey]->emp_name ; ?></center>
+               <table border='1' cellpadding='5' cellspacing='0' style='line-height:15px;text-align:right;vertical-align:top'>
+                       <thead>
+                         <tr>
+                         <th style='text-align:left;vertical-align:top'>(वर्क आर्डर न.)<br>wo No</th>
+                         <th style='text-align:left;vertical-align:top'>(कम्पोझीशन) <br>composition</th>
+                         <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
+                         <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
+                         <th style='vertical-align:top'>(वजन)<br>Quantity</th>
+                         <th style='vertical-align:top'>(मशीन न.)<br>Machine No</th>
+                        
+                          </tr>
+                       </thead>
+                       <tbody>
+                         <?php //'AllEmployees' , 'EmployeewiseMachines'
+                          foreach($EmployeewiseMachines as $wkey=>$wvalue) {
+                            if($AllEmployees[$akey]->emp_name == $EmployeewiseMachines[$wkey]->emp_name)
+                            {
+                            $round_wo = $EmployeewiseMachines[$wkey]->wo_no % 1000;
+
+                            echo '<tr>';
+                            echo "<td style='text-align:left;vertical-align:top'>".$round_wo."</td>";
+                            echo "<td style='text-align:left;vertical-align:top'>".$EmployeewiseMachines[$wkey]->Composition."</td>";
+
+                            echo '<td>'.$EmployeewiseMachines[$wkey]->Inlet_wire_size.'</td>';
+                            echo '<td>'.$EmployeewiseMachines[$wkey]->Die_size.'</td>';
+                            echo '<td>'.$EmployeewiseMachines[$wkey]->WT.'</td>';
+                            echo '<td>'.$EmployeewiseMachines[$wkey]->Machine_no.'</td>';
+                            echo '</tr>';
+                            }
+                          }
+                          ?>
+                       </tbody>
+              </table>
+
+
+        
+          <?php
+     
+        }
+
+        ?>
+
+</div>
+
 <div id="DivIdToPrint" class="details" style='display:none' >
         <div style='width:100%;text-align:center;font-size:14px'>Draw Planning</div>
         <div style='width:100%;text-align:right;font-size:14px'> Date: <?php echo date('d-m-Y');?> </div>
@@ -171,6 +237,7 @@
                          <th style='vertical-align:top'>(स्टार्ट साइज)<br>Inlet Wire Size</th>
                          <th style='vertical-align:top'>(डाई साइज)<br>Die Size</th>
                          <th style='vertical-align:top'>(वजन)<br>Quantity</th>
+                        
                           </tr>
                        </thead>
                        <tbody>
@@ -186,7 +253,7 @@
 
                             echo '<td>'.$WOsForAllMachines[$wkey]->Inlet_wire_size.'</td>';
                             echo '<td>'.$WOsForAllMachines[$wkey]->Die_size.'</td>';
-                            echo '<td>'.$WOsForAllMachines[$wkey]->WT.'</td>';
+                            echo '<td>'.$WOsForAllMachines[$wkey]->Machine_no.'</td>';
                             echo '</tr>';
                             }
                           }
@@ -211,6 +278,14 @@
         ?>
 
 </div>
+
+<!------------------------------------------------------------------------------------------------------------------------------------->
+
+
+
+
+<!------------------------------------------------------------------------------------------------------------------------------------->
+
 
 
 <script>
@@ -270,21 +345,7 @@ function confirmdel(id , drawid)
   if (confirm("Are you sure!"))
   {
     return true;
-    //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh
-    /* var xhttp = new XMLHttpRequest();
-        var url = '/Draw/delete/'+ id ;
-        xhttp.open('POST', url);
-        xhttp.setRequestHeader('X-CSRF-TOKEN',   $('meta[name="csrf-token"]').attr('content'));
-        xhttp.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
-        xhttp.onreadystatechange = function() {//Call a function when the state changes.
-        /* if(xhttp.readyState == 4 && xhttp.status == 200)
-        {
-
-          document.getElementById("txtHint").innerHTML="";
-          showUser(drawid);
-        }
-        }
-        xhttp.send(); */
+   
   }
   else
   {
@@ -431,16 +492,25 @@ function consolidate(){
                                                  return false;
 
                                     }
-             /*  else
-              {
-               invaliddata = 0;
-               return true;
-              } */
+              else if(row.find('.emp_name').val() == '')
+                  {
+                    //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
+                    var newLine = "\r\n";
+                    var message = "Please select employee name";
+                    message += newLine;
+                    message += "कृपया कर्मचारी का नाम सिलेक्ट करे";
+                    alert(message);
+                                    //alert("Please select work order");
+                                    row.find('.emp_name').focus();
+                                    row.find('.emp_name').val('');
+                                    invalidata = 1;
+
+                  }
 
 
              } //for loop ends here
 
-             alert(invaliddata);
+             //alert(invaliddata);
 
              if(invaliddata == 0)
               {
@@ -742,7 +812,22 @@ function showsize(wonum, index)
                                                  row.find('.WT').val('');
                                                  invalidata = 1;
 
-                                    }
+                                    }//
+            else if(row.find('.emp_name').val() == '')
+                  {
+                    //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
+                    var newLine = "\r\n";
+                    var message = "Please select employee name";
+                    message += newLine;
+                    message += "कृपया वर्क आर्डर सिलेक्ट करे";
+                    alert(message);
+                                    //alert("Please select work order");
+                                    row.find('.emp_name').focus();
+                                    row.find('.emp_name').val('');
+                                    invalidata = 1;
+
+                  }
+
               else
                 {
                   invalidata = 0;
@@ -752,9 +837,12 @@ function showsize(wonum, index)
 
           }
 
+
+
        if(invalidata == 0)
        {
-                var WOarray = <?php echo $NotDispatchedWorkOrdersarray;?>;  //compositionlabel sizelabel inletwiresize
+                var WOarray    = <?php echo json_encode($NotDispatchedWorkOrdersarray);?>;  //compositionlabel sizelabel inletwiresize
+                var vemployees = <?php echo json_encode($employees_search_data) ; ?>;
 
                 var compoarray = <?php echo $Allcompositions ;?>;
                 $(".post_row_count").val(index);
@@ -819,6 +907,21 @@ function showsize(wonum, index)
                         markup += "<td style='width:70px'><input type='number' style='width:70px;' step='any' class='WT form-control input-sm '  name='WT["+index+"]' id='WT["+index+"]'  /></td>";
 
                         markup += "<td style='width:50px'></td>";
+
+                      
+                        markup += "<td style='width:70px'>";
+
+                        markup += "<select style='width:70px;display:inline;' class='emp_name form-control input-sm' name='emp_name["+index+"]' id='emp_name"+index+"'  required >";
+                        markup += "<option value=''>Select</option>";
+                      
+                        for(i = 0; i < vemployees.length; i++)
+                                  {
+                                     
+                                      markup += "<option value='"+ vemployees[i].emp_name+"'>"+ vemployees[i].emp_name +"</option>";
+                                  }
+                      
+                        markup += "</select>";
+                        markup +="</td>";
 
                         markup += "<td style='width:50px'><button type='button' class='btn btn-info' id='btndel' title='Delete' onClick='deleteRow(this)' style='padding-left:5px;padding-right:5px;font-size:14px;' > x </button> </td>";
 
@@ -915,6 +1018,29 @@ newWin.document.close();
 setTimeout(function(){newWin.close();},10);
 
 }
+
+
+//======================================================================================
+function printDiv2()
+{
+
+var divToPrint=document.getElementById('DivIdToPrint2');
+
+var newWin=window.open('','Print-Window');
+
+newWin.document.open();
+
+newWin.document.write('<html><body onload="window.print()">'+divToPrint.innerHTML+'</body></html>');
+
+newWin.document.close();
+
+setTimeout(function(){newWin.close();},10);
+
+}
+
+
+
+//======================================================================================
 
 function isNumber(el , evt) {
     evt = (evt) ? evt : window.event;
