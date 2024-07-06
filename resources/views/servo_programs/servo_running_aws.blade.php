@@ -10,8 +10,7 @@
 <br>
 
 <?php 
-//print_r($output);
-
+error_reporting(0);
 
 $parameters = explode(",",$output);
 $msg = NULL;

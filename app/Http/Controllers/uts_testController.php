@@ -1650,7 +1650,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
           $melting_batch_last = DB::table('melting')
                               //  ->where('status', '=', 'started')
-                              ->orderBy('id','dsc')
+                              ->orderBy('id','DESC')
                               ->LIMIT(5)
                               ->get();
 
