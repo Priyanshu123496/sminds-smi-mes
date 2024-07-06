@@ -19,24 +19,28 @@ catch(PDOException $e)
 //$sql2 = "SELECT size_th FROM size_lists";
 
 //nagashree: 100522 - choose size_type to display strip sizes
-$sql1 = "SELECT shape, size_mm, size_mmw , size_th , size_thw FROM size_lists";
-$sql2 = "SELECT shape, size_th, size_thw FROM size_lists";
+$sql1 = "SELECT size_mm FROM size_lists";
+$sql2 = "SELECT size_th FROM size_lists";
 
 $sth = $conn_php->prepare($sql1);
 $sth->execute();
 $result = $sth->fetchAll();
-
-foreach( $result as $row )
+foreach( $result as $row ) 
 {
-                $shape= $row['shape'];
-                if($shape == "Shape")
-                {
-                        $tem->size = $row['size_th']." X ".$row['size_thw'];
-                }
-                else
-                {
-                        $tem->size= $row['size_th'];
-                }
+
+                $tem->size= $row['size_mm'];
+                //$tem = $row;
+                $json .= json_encode($tem);
+                $json .= ",";
+}
+$sth = $conn_php->prepare($sql2);
+$sth->execute();
+$result = $sth->fetchAll();
+foreach( $result as $row ) 
+{
+
+        $tem->size= $row['size_th'];
+                //$tem = $row;
 
                 $json .= json_encode($tem);
                 $json .= ",";
