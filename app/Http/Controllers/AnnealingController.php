@@ -2463,7 +2463,7 @@ public function EMappingdata(request $request)
                     }
                   }
 
-		  return \App::make('redirect')->back(); */
+		  return \App::make('redirect')->back(); 
 		  //new dydns connection code starts here
 
 		  
