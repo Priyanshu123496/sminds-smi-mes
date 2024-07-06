@@ -1071,7 +1071,9 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                       }
 
                 		}
+
                     exec("C:\Python312\python C:\Users\admin\PycharmProjects\reset_draw_counters\reset_draw_counters.py $machine");
+
             	}//end start button
 
             //on stop button update data
@@ -1207,7 +1209,9 @@ echo $FetchSizeVal[0]->Inlet_wire_size;
                    }
 
 
+
                   exec("C:\Python312\python C:\Users\admin\PycharmProjects\reset_draw_counters\move_draw_to_registers.py $machine");
+
               		return \App::make('redirect')->back();
             }//end stop
             return \App::make('redirect')->back();

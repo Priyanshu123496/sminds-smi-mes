@@ -374,9 +374,11 @@ class uts_testController extends Controller
 public function getutsvalues(Request $request)//getting uts data from to uts machine
 {
     //exec("C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
+
   //  exec("C:\Python312\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
 
       exec("C:\Python312\python C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
+
 
      //Print the $out right now
     // print_r($out);exit;
@@ -568,7 +570,9 @@ if ($response === false)
 
 public function casted_pytnweight_4(Request $request)//getting weight data from to weighing machine for net weight and gross weight
 {
+
      exec("C:\Python312\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read_4.py", $out, $status);
+
     $i = $out[0];
     //echo $i."<br>";
 

@@ -1,4 +1,5 @@
 <?php
+
  if($_SERVER['REQUEST_METHOD']=='POST'){
 	// echo $_SERVER["DOCUMENT_ROOT"];
   //including the database connection file
@@ -33,4 +34,5 @@
 		  } else{
 						  echo json_encode(array( "status" => "false","message" => "Error occured, please try again!") );
 		  }
+
 ?>
