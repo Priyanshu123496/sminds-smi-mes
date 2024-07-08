@@ -2813,10 +2813,54 @@ public function EMappingdata(request $request)
               }
             }
 
+
           //Anjali Omkar : 23-05-2022 : SMI-140 :fetching all wos code ends here
+            
+                 //new dydns connection code starts here 
+                  // Specify the URL of your local machine's script
+                  $localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
+
+                  // Construct the command
+
+                  $command = "C:\python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
+
+                  // Prepare POST data
+                  $postData = ['command' => $command];
+
+                  // Initialize cURL session
+                  $curl = curl_init();
+
+                  // Set cURL options
+                  curl_setopt_array($curl, [
+                    CURLOPT_URL => $localScriptUrl,
+                      CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                    CURLOPT_POST => true, // Use POST method
+                      CURLOPT_POSTFIELDS => http_build_query($postData), // Set POST data
+                    CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'], // Set content type
+                  ]);
+
+                  // Execute cURL request
+                  $response = curl_exec($curl);
+
+                  // Check for cURL errors
+                  if ($response === false)
+                          {
+                        // cURL error occurred
+                      $error = curl_error($curl);
+                      echo "cURL Error: $error\n";
+                    }
+                        else {
+                      // Request was successful, output the response
+                      echo "Response from local machine:\n";
+                      echo $response;
+                      }
+
+                  // Close cURL session
+                  curl_close($curl);
+                  //new code dyndns ends here
 
 
-     	exec("C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8");
+     	//exec("C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8");
 
            return \App::make('redirect')->back();
 
