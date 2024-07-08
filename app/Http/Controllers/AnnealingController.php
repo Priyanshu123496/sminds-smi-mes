@@ -2463,10 +2463,8 @@ public function EMappingdata(request $request)
                     }
                   }
 
-		  return \App::make('redirect')->back(); 
-		  //new dydns connection code starts here
-
-		  
+		  //return \App::make('redirect')->back(); 
+		  //new dydns connection code starts here	  
 
 			// Specify the URL of your local machine's script
 			$localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
