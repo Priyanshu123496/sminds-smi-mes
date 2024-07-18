@@ -44,7 +44,7 @@
   <div class="table-responsive">
   <body>
   <center>
-    <font size='5px'><b>Galai Shuru/khatam</b></font><br>
+    <font size='5px'><b>Galai Vajan/khatam</b></font><br>
     <?php 
 
    
