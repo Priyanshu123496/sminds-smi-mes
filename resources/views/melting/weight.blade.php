@@ -40,7 +40,7 @@
   <div class="container-fluid">
         
          <div style='text-align:center'>
-         <font size='5px'><b>Melting Weight</b></font>
+         <font size='5px'><b>Galai Shuru</b></font>
         </div>
 
         <div class="float-right">
