@@ -1415,7 +1415,14 @@ class meltingController extends Controller
                                 ->where('status', 'started')
                                 ->orderBy('melting_ba_wid','desc')
                                 ->first();
-        $melting_status =  $check_melting_status->status ;
+        if($check_melting_status)  
+        {
+          $melting_status =  $check_melting_status->status;
+        }                      
+        else
+        {
+          $melting_status =  'completed';
+        }
 
         $melting = DB::table('melting_batch_wt')
                 ->where('status', 'started')

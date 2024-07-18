@@ -44,15 +44,15 @@
   <div class="table-responsive">
   <body>
   <center>
-    <font size='5px'><b>Melting</b></font><br>
+    <font size='5px'><b>Galai Shuru/khatam</b></font><br>
     <?php 
 
    
 
     //Anjali Omkar :06-05-2023 : If melting is started then only button should be visible to user else hide
-    if($melting_status == 'started' || $melting_status == 'Started' ) { ?>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop'>
-    <?php } ?> 
+    if(strtoupper($melting_status) == 'STARTED') { ?>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' onclick="return confirm('Are you sure?');">
+    
   </center>
   <hr/>
   <div  class='table-responsive' style='width:98%;margin:1%;overflow-x:auto;overflow-y:auto;border:1px solid #ddd;max-height:35em;padding:0px'>
@@ -458,6 +458,16 @@
       ?>
         <input type="hidden" name="hidden_copper_percentage" id="hidden_copper_percentage" value="<?php echo $copper_percentage;?>"/>
   		</center>
+      <?php }
+         else {
+                   ?>
+                         <div class="alert alert-warning">
+                            <strong>पहले गलाइ शुरु कीजिये !</strong> 
+                          </div>
+                   <?php
+         }
+      ?> 
+
   	</form>
     @endsection
 </div>

@@ -217,8 +217,8 @@
             <li><a class="dropdown-item" href="{{ url ('/melting') }}">Casting </a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
 
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
-            <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Melting Wt</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Mela </a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}"> Galai Shuru/khatam</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}"> Galai Shuru </a></li>
             <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> Weight Calibrate</a></li>
               <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       -->
@@ -312,8 +312,8 @@
             <li><a class="dropdown-item" href="{{ url ('/melting') }}">ढलाई  (Casting)</a> <!--Anjali Omkar : 18-06-2022 : SMI-148 :  casting page to add meubar  -->
 
            <!--  <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile') }}"> Annealing Profile</a></li> -->
-            <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}">गलाइ वजन (Melting)</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}">गलाइ मेला (Melting Weight) </a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/melting/m_index') }}">गलाइ शुरु/ख़तम  (Galai Shuru/Khatam)</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/melting/weight') }}">गलाइ शुरु  (Galai Shuru) </a></li>
             <!-- //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen -->
             <li><a class="dropdown-item"   href="{{ url ('/weight_calibration') }}"> वजनकाटा कॅलिब्रेशन (Weight Calibrate)</a></li>
               <!-- //Anjali omkar : 08-06-22 :SMI-143 : Route for servo load screen       -->
