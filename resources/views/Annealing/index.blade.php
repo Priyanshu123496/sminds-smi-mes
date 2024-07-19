@@ -202,7 +202,7 @@ function validate_savereading()
           
           if ((startReading > 0) || (stopReading > 0) )
            {
-            alert(isValid);
+            //alert(isValid);
             isValid = 1;
             break;
            }
