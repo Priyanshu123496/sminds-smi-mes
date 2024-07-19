@@ -1644,15 +1644,20 @@ public function EMappingdata(request $request)
 
 
           $annealing_data_created = DB::table('annealing')
-            ->where('status','!=','started')
-            ->where('status','!=','completed')
-            ->get();
+                                    ->where('status', 'created')
+                                    ->get();
+            // ->where('status','!=','started')
+            // ->where('status','!=','completed')
+            
           $ann_id_max_row = DB::table('annealing')
                               ->orderBy('an_id','DESC')
                               ->first();
           $ann_id_max =  $ann_id_max_row->An_no + 1;
             //$ann_id_max = $ann_id_max_row->an_id + 1;
-          $annealing_data = DB::table('annealing')
+          $annealing_data = DB::table('annealing')                            
+                              ->where('status' , 'started')
+                              ->orwhere('status' , 'created')
+                              ->orwhere('status' , 'completed')
                               ->orderBy('an_id','DESC')
                               ->take(3)
                               ->get();
@@ -1701,8 +1706,25 @@ public function EMappingdata(request $request)
           else
           {
             //form Data
-            //dd($request);
+           //dd($request);
             error_reporting(0);
+            if($request->submit == 'Save Reading')
+              {
+                  foreach($request->start_reading as $skey=>$svalue)
+                    {
+                      DB::table('annealing')
+                      ->where('an_id' , $skey)
+                      ->update(['start_reading'=>$svalue]);                      
+                    }
+
+                    foreach($request->stop_reading as $pkey=>$pvalue)
+                    {
+                      DB::table('annealing')
+                      ->where('an_id' , $pkey)
+                      ->update(['stop_reading'=>$pvalue]);                      
+                    }
+                    return \App::make('redirect')->back();
+              }
 
             if($request->submit == 'submit')
               {
@@ -1933,6 +1955,8 @@ public function EMappingdata(request $request)
                    $final_profile_value = $profile_compare[1];
                  }
                  print_r($final_profile_value);
+
+                 //print_r($db_status);exit;
                  if ( is_null($ann_row) )
                  {
                    if($db_status == "")
@@ -2016,6 +2040,8 @@ public function EMappingdata(request $request)
                   
                   }
                    else {
+                    
+                     $db_status = 'deleted';
                      DB::insert('insert into annealing (An_no,date,
                                                         M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
                                                         M_O_No_3, Size_3, W_T_3,M_O_No_4,Size_4,W_T_4,
@@ -2028,6 +2054,10 @@ public function EMappingdata(request $request)
                    
                   //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
                   //new code starts here 
+
+                   ?>
+                        <script>alert('Entry was deleted because of mis-match.Please add new record');</script>
+                   <?php
 
                   $last_inserted_anid =  DB::getPdo()->lastInsertId();
 
@@ -2093,14 +2123,15 @@ public function EMappingdata(request $request)
                                           ]);              
                     }               
                                  
-
+                
                   
 
 
                   //new code ends here
                    
-
-
+                
+                  
+                
                    }
                  }
                  else {

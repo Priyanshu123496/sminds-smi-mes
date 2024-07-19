@@ -1,6 +1,6 @@
 @extends ('shopfloor.Shopfloorhome')
 @section('section')
-<form method="post" action="{{action('AnnealingController@index')}}" class="form">
+<form method="post" id="annealingForm" action="{{action('AnnealingController@index')}}" class="form" enctype='multipart/form-data'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container">
@@ -21,7 +21,9 @@
         <th >An no<br>(तपाई न)</th>
 				<th>Date<br>(तारीख)</th>
 			  <th>Heat on Time<br>(तपाई शुरू टाइम )</th>
+        <th>Start Reading <br> (तपाइ चालू रीडिंग)</th>
 				<th>Heat off Time<br>(तपाई ख़तम टाइम )</th>
+        <th>Stop Reading (तपाइ ख़तम रीडिंग)</th>
 				<th>WO 1<br>(वर्क आर्डर 1)</th>
 			  <th>Size 1<br>(साइज 1)</th>
 				<th>WT 1<br>(वजन 1)</th>
@@ -47,6 +49,7 @@
   				<?php
           if($flag==1)
            {
+            $i = 0;
              foreach($annealing_data AS $key => $value)
              {
                if($annealing_data[$key]->status == "mis-comp" || $annealing_data[$key]->status == "mis-hardness" || $annealing_data[$key]->status == "mis-profile" || $annealing_data[$key]->status == "mis-size")
@@ -58,8 +61,10 @@
               }
                 echo "<td>".$annealing_data[$key]->An_no."</td>";
                 echo "<td>".$annealing_data[$key]->date."</td>";
-                echo "<td>".$annealing_data[$key]->Heat_on_Time."</td>";
-                echo "<td>".$annealing_data[$key]->Heat_off_Time."</td>";
+                echo "<td>".$annealing_data[$key]->Heat_on_Time."</td>";?>
+                <td><input type='number' step='1' name='start_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='start_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->start_reading; ?> class='form-control input-sm' /></td><?php
+                echo "<td>".$annealing_data[$key]->Heat_off_Time."</td>";?>
+                <td><input type='number' step='1' name='stop_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->stop_reading; ?> class='form-control input-sm'/></td><?php
                 if($annealing_data[$key]->M_O_No_1 != "")
                 {
                   $an = $annealing_data[$key]->M_O_No_1;
@@ -135,7 +140,7 @@
                 echo "</td>";
                 echo "</font>";
                 echo "</tr>";
-                
+                $i++;
              }//endforeach
            }//end if flag
            else
@@ -151,6 +156,9 @@
       </tbody>
     </table>
     <br>
+
+    <input type='submit' name='submit' id='submit' value='Save Reading' class='btn btn-primary' onclick='return validate_savereading();' />
+    <br><br><br>
     <div style="color:#0000FF">
       <center>
         तपाई न.<br>(An no)<br>
@@ -178,6 +186,44 @@
 </div>
 <!-- after entering annealing number display the data -->
 <script>
+//===========================================================================================================
+function validate_savereading()
+{
+  
+  var isValid = 0;
+    var index = 1;
+
+    for(i=0 ; i<3 ; i++) 
+    {
+          id1 = 'start_reading' + i;
+          id2 = 'stop_reading' + i;
+          var startReading = document.getElementById(id1).value;
+          var stopReading = document.getElementById(id2).value;
+          
+          if ((startReading > 0) || (stopReading > 0) )
+           {
+            alert(isValid);
+            isValid = 1;
+            break;
+           }
+
+        
+    }
+
+    if (isValid == 0) {
+        alert('At least one textbox must be filled with a non-zero number.');
+        return false; // Prevent form submission
+    }
+   else
+   {
+       return true; // Allow form submission
+   }
+   
+}
+
+
+
+//============================================================================================================ 
 
 	function showUser(str) {
     //var maxid =document.getElementById("ann_max").value;
@@ -185,11 +231,7 @@
     document.getElementById("txtHint").innerHTML="";
     return;
   }
-  /*if (str.value > maxid) {
-    document.getElementById("txtHint").innerHTML="please enter a value less than or equal to max value";
-    return;
-  }*/
-
+  
   if (window.XMLHttpRequest) {
     // code for IE7+, Firefox, Chrome, Opera, Safari
     xmlhttp=new XMLHttpRequest();
@@ -204,7 +246,10 @@
   xmlhttp.open("GET","Annealing/data?q="+str.value,true);
   xmlhttp.send();
 }
+//===============================================================================================================
+
 </script>
+
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
   <!-- For total weight -->
 <script type="text/javascript">
