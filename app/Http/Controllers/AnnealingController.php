@@ -1439,7 +1439,7 @@ public function EMappingdata(request $request)
             }
           else
             {
-             // dd($request);
+              dd($request);
 
               $q = intval($request->s_profile);
 
@@ -1655,12 +1655,65 @@ public function EMappingdata(request $request)
           $ann_id_max =  $ann_id_max_row->An_no + 1;
             //$ann_id_max = $ann_id_max_row->an_id + 1;
           $annealing_data = DB::table('annealing')                            
-                              ->where('status' , 'started')
-                              ->orwhere('status' , 'created')
-                              ->orwhere('status' , 'completed')
+                              // ->where('status' , 'started')
+                              // ->orwhere('status' , 'created')
+                              // ->orwhere('status' , 'completed')
                               ->orderBy('an_id','DESC')
-                              ->take(3)
+                              ->take(5)
                               ->get();
+
+          $annnealing_wos_data = DB::select(DB::raw("SELECT combined_results.an_id, combined_results.status, combined_results.WO, combined_results.size, combined_results.WT, combined_results.final_size, combined_results.semi_final
+                              FROM (
+                                  SELECT a.an_id, a.status, SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1)) AS WO, a.Size_1 AS size, a.W_T_1 AS WT, wo.Size AS final_size, wo.semi_final
+                                  FROM annealing a
+                                  LEFT JOIN work_orders wo ON wo.id = SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1))
+                                  WHERE SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1)) > 0 AND a.status != 'deleted'
+                          
+                                  UNION
+                          
+                                  SELECT a.an_id, a.status, SUBSTR(a.M_O_No_2, 1, (POSITION('-' IN a.M_O_No_2)-1)) AS WO, a.Size_2 AS size, a.W_T_2 AS WT, wo.Size AS final_size, wo.semi_final
+                                  FROM annealing a
+                                  LEFT JOIN work_orders wo ON wo.id = SUBSTR(a.M_O_No_2, 1, (POSITION('-' IN a.M_O_No_2)-1))
+                                  WHERE SUBSTR(a.M_O_No_2, 1, (POSITION('-' IN a.M_O_No_2)-1)) > 0 AND a.status != 'deleted'
+                          
+                                  UNION
+                          
+                                  SELECT a.an_id, a.status, SUBSTR(a.M_O_No_3, 1, (POSITION('-' IN a.M_O_No_3)-1)) AS WO, a.Size_3 AS size, a.W_T_3 AS WT, wo.Size AS final_size, wo.semi_final
+                                  FROM annealing a
+                                  LEFT JOIN work_orders wo ON wo.id = SUBSTR(a.M_O_No_3, 1, (POSITION('-' IN a.M_O_No_3)-1))
+                                  WHERE SUBSTR(a.M_O_No_3, 1, (POSITION('-' IN a.M_O_No_3)-1)) > 0 AND a.status != 'deleted'
+                          
+                                  UNION
+                          
+                                  SELECT a.an_id, a.status, SUBSTR(a.M_O_No_4, 1, (POSITION('-' IN a.M_O_No_4)-1)) AS WO, a.Size_4 AS size, a.W_T_4 AS WT, wo.Size AS final_size, wo.semi_final
+                                  FROM annealing a
+                                  LEFT JOIN work_orders wo ON wo.id = SUBSTR(a.M_O_No_4, 1, (POSITION('-' IN a.M_O_No_4)-1))
+                                  WHERE SUBSTR(a.M_O_No_4, 1, (POSITION('-' IN a.M_O_No_4)-1)) > 0 AND a.status != 'deleted'
+                          
+                                  UNION
+                          
+                                  SELECT a.an_id, a.status, SUBSTR(a.M_O_No_5, 1, (POSITION('-' IN a.M_O_No_5)-1)) AS WO, a.Size_5 AS size, a.W_T_5 AS WT, wo.Size AS final_size, wo.semi_final
+                                  FROM annealing a
+                                  LEFT JOIN work_orders wo ON wo.id = SUBSTR(a.M_O_No_5, 1, (POSITION('-' IN a.M_O_No_5)-1))
+                                  WHERE SUBSTR(a.M_O_No_5, 1, (POSITION('-' IN a.M_O_No_5)-1)) > 0 AND a.status != 'deleted'
+                              ) AS combined_results
+                              JOIN (
+                                  SELECT DISTINCT an_id 
+                                  FROM annealing
+                                  WHERE status != 'deleted'
+                                  ORDER BY an_id DESC
+                                  LIMIT 5
+                              ) AS last_five_an_ids ON combined_results.an_id = last_five_an_ids.an_id
+                              ORDER BY combined_results.an_id DESC"));
+
+                            //  print_r($annnealing_wos_data) ; echo '<br><br><br>';
+                            //  foreach($annnealing_wos_data as $pk => $pval)
+                            //    {
+                            //     echo $pk; echo '<br>';
+                            //     echo $annnealing_wos_data[$pk]->semi_final; echo '<br>';
+                            //    }
+                            //   exit;
+
           if(count($annealing_data) > 0)
           {
             $flag=1;
@@ -1698,9 +1751,11 @@ public function EMappingdata(request $request)
             }
 
             $sub_type=array_unique($sub_type);
+
+           
           if ($request->isMethod('get'))
             {
-               return view('Annealing.index',compact('annealing_data','annealing_data_created','flag','access_pages','sub_type','ann_id_max'));
+               return view('Annealing.index',compact('annnealing_wos_data','annealing_data','annealing_data_created','flag','access_pages','sub_type','ann_id_max'));
             }
           //on submit code
           else
@@ -1843,7 +1898,7 @@ public function EMappingdata(request $request)
                            $hardness[$i] = 'D'; //dead soft
                          }
                          else {
-                           $hardness[$i] = 'S'; // semi final
+                           $hardness[$i] = 'S'; // quarter hard
                          }
                        }
                        else {
@@ -2041,7 +2096,7 @@ public function EMappingdata(request $request)
                   }
                    else {
                     
-                     $db_status = 'deleted';
+                     //$db_status = 'deleted';
                      DB::insert('insert into annealing (An_no,date,
                                                         M_O_No_1, Size_1, W_T_1,M_O_No_2,Size_2,W_T_2,
                                                         M_O_No_3, Size_3, W_T_3,M_O_No_4,Size_4,W_T_4,
@@ -2322,7 +2377,24 @@ public function EMappingdata(request $request)
             }
             else
             {//2
-	      //dd($request);
+	            //dd($request);
+              //Anjali Omkar :24-7-2024 :SMI-219 : edit , delete buttons submit code
+              foreach($request->edit AS $ekey => $evalue)
+              {//2
+                $tapai_no = $evalue;
+                DB::table('annealing')->where('an_id','=',$tapai_no)->delete();
+                return \App::make('redirect')->back();
+
+              }//2  
+              foreach($request->delete AS $dkey => $dvalue)
+              {//2
+                $tapai_no = $dvalue;
+                DB::table('annealing')->where('an_id','=',$tapai_no)->delete();
+                return \App::make('redirect')->back();
+
+
+              }//2 
+
               //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for start button from grid
               foreach($request->start AS $key => $value)
               {//1
@@ -2502,7 +2574,7 @@ public function EMappingdata(request $request)
 
 			// Construct the command
 
-			$command = "C:\python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
+			$command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
 
                 
 			// Prepare POST data
@@ -2851,7 +2923,7 @@ public function EMappingdata(request $request)
 
                   // Construct the command
 
-                  $command = "C:\python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
+                  $command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
 
                   // Prepare POST data
                   $postData = ['command' => $command];
@@ -3192,14 +3264,14 @@ public function data(request $request)
         </tr>
       </table>
       <br><br>
-      <table style="width:60%; font-size:20;">
+      <!-- <table style="width:60%; font-size:20;">
         <tr>
           <td>टोटल वजन<br>(Total WT)</td>
-          <td><input type="number" id="total"  step="0.001" name="total" value="<?php echo $total;?>" autocomplete="off"  style="width:110px; height:50px; font-size:24;" readonly></td>
+          <td><input type="number" id="total"  step="0.001" name="total" value="<?php //echo $total;?>" autocomplete="off"  style="width:110px; height:50px; font-size:24;" readonly></td>
           <td>टोटल एम्पेयर<br>(Total AMP)</td>
-          <td><input type="number" step="0.001" id="total_a" value="<?php echo $total_a;?>" name="total_a" autocomplete="off"  style="width:110px; height:50px; font-size:24;" readonly></td>
+          <td><input type="number" step="0.001" id="total_a" value="<?php //echo $total_a;?>" name="total_a" autocomplete="off"  style="width:110px; height:50px; font-size:24;" readonly></td>
         </tr>
-      </table>
+      </table> -->
       <br><br>
       <table>
         <tr>
@@ -3402,88 +3474,115 @@ public function record(request $request)
     }
     else
     {
-        //on submit
-                      $to = $request->to;
-                      $from = $request->from;
-
-                      if($to != "")
+      //dd($request);
+        //on submit  
+                    if($request->submit == 'OK')
                       {
-                        $to1 = str_replace('/', '-', $to);
-                        $f_to =  date('Y-m-d', strtotime($to1));
-                      }
-                      else
-                      {
-                        $f_to = "";
-                      }
-
-                      if($from != "")
-                      {
-                        $from1 = str_replace('/', '-', $from);
-                        $f_from =  date('Y-m-d', strtotime($from1));
-                      }
-                      else
-                      {
-                        $f_from = "";
-                      }
-
-                      $flag=0;
-                      $n=1;
-                      //to date exists
-                      if($f_from == "" && $f_to != "")
-                          {
-                                  $date = date("Y-m-d");
-                                  $record=DB::table('annealing')
-                                        ->where('date',$f_to)
-                                        ->get();
-                                      $n=0;
-                                    //print_r($record);
-                          }
-                          //form date exists
-                          elseif($f_to == "" && $f_from != "")
-                          {
-                                    $record=DB::table('annealing')
-                                    ->where('date',$f_from)
-                                    ->get();
-                              $n=0;
-
-                          }
-                          //both date exists
-                          elseif($f_from != "" && $f_to != "")
-                          {
-                              if($f_from < $f_to)
-                              {
-
-
-                                $record=DB::table('annealing')
-                                       ->whereBetween('date', array("$f_from","$f_to"))
-                                        ->get();
-                                  $n=0;
-                              }
-                              else
-                              {
-                                echo "<script>alert('To Date થી From Date ઓછી હોવી જોઈએ');
-                                      window.location.replace('/Annealing/record');
-                                </script>";
-                              }
-
-                          } //endelseif
-                          //both date not exists
-                          elseif($f_from == "" && $f_to == "")
-                          {
-                                $date = date("Y/m/d");
-                                $record=DB::table('annealing')
-                                       ->where('date',$date)
-                                        ->get();
-                                  $n=0;
-
-                          }
+                        //code for ok button starts here
+                        $to = $request->to;
+                        $from = $request->from;
+  
+                        if($to != "")
+                        {
+                          $to1 = str_replace('/', '-', $to);
+                          $f_to =  date('Y-m-d', strtotime($to1));
+                        }
                         else
                         {
-                           $flag=1;
+                          $f_to = "";
                         }
-                  $from = $request->from;
-                  $to = $request->to;
-                 return view('Annealing.record',compact('record','flag','n','from','to','access_pages','sub_type'));
+  
+                        if($from != "")
+                        {
+                          $from1 = str_replace('/', '-', $from);
+                          $f_from =  date('Y-m-d', strtotime($from1));
+                        }
+                        else
+                        {
+                          $f_from = "";
+                        }
+  
+                        $flag=0;
+                        $n=1;
+                        //to date exists
+                        if($f_from == "" && $f_to != "")
+                            {
+                                    $date = date("Y-m-d");
+                                    $record=DB::table('annealing')
+                                          ->where('date',$f_to)
+                                          ->get();
+                                        $n=0;
+                                      //print_r($record);
+                            }
+                            //form date exists
+                            elseif($f_to == "" && $f_from != "")
+                            {
+                                      $record=DB::table('annealing')
+                                      ->where('date',$f_from)
+                                      ->get();
+                                $n=0;
+  
+                            }
+                            //both date exists
+                            elseif($f_from != "" && $f_to != "")
+                            {
+                                if($f_from < $f_to)
+                                {
+  
+  
+                                  $record=DB::table('annealing')
+                                         ->whereBetween('date', array("$f_from","$f_to"))
+                                          ->get();
+                                    $n=0;
+                                }
+                                else
+                                {
+                                  echo "<script>alert('To Date થી From Date ઓછી હોવી જોઈએ');
+                                        window.location.replace('/Annealing/record');
+                                  </script>";
+                                }
+  
+                            } //endelseif
+                            //both date not exists
+                            elseif($f_from == "" && $f_to == "")
+                            {
+                                  $date = date("Y/m/d");
+                                  $record=DB::table('annealing')
+                                         ->where('date',$date)
+                                          ->get();
+                                    $n=0;
+  
+                            }
+                          else
+                          {
+                             $flag=1;
+                          }
+                            $from = $request->from;
+                            $to = $request->to;
+                          return view('Annealing.record',compact('record','flag','n','from','to','access_pages','sub_type'));
+                        //code for ok button stops here
+                      }
+                      if($request->submit == 'Save Reading')
+                      {
+                        foreach($request->start_reading as $skey=>$svalue)
+                        {
+                          DB::table('annealing')
+                          ->where('an_id' , $skey)
+                          ->update(['start_reading'=>$svalue]);                      
+                        }
+    
+                        foreach($request->stop_reading as $pkey=>$pvalue)
+                        {
+                          DB::table('annealing')
+                          ->where('an_id' , $pkey)
+                          ->update(['stop_reading'=>$pvalue]);                      
+                        }
+                        return \App::make('redirect')->back();
+                          
+                      }      
+
+
+                     
     }//end else
 }//record function over
 

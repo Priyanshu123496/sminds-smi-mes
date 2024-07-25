@@ -3,10 +3,10 @@
 <form method="post" id="annealingForm" action="{{action('AnnealingController@index')}}" class="form" enctype='multipart/form-data'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
-<div class="container">
-<div class="float-left">
+<div class="container-fluid">
+
     <font size='5px'><b>तपाई डेटा</b></font>
-        </div>
+        
   <hr/>
 
     </div>
@@ -15,15 +15,15 @@
 
       <?php  //date("h:i");?>
 
-  			<table class='table-bordered table-condensed' height='10%' width='90%'>
-          <thead>
+  			<table class='table-bordered table-condensed' style='width:100%'>
+        <thead>
   			<tr>
         <th >An no<br>(तपाई न)</th>
 				<th>Date<br>(तारीख)</th>
 			  <th>Heat on Time<br>(तपाई शुरू टाइम )</th>
-        <th>Start Reading <br> (तपाइ चालू रीडिंग)</th>
+        <th>Start Reading<br>(तपाइ<br>चालू<br>रीडिंग)</th>
 				<th>Heat off Time<br>(तपाई ख़तम टाइम )</th>
-        <th>Stop Reading (तपाइ ख़तम रीडिंग)</th>
+        <th>Stop Reading<br>(तपाइ ख़तम रीडिंग)</th>
 				<th>WO 1<br>(वर्क आर्डर 1)</th>
 			  <th>Size 1<br>(साइज 1)</th>
 				<th>WT 1<br>(वजन 1)</th>
@@ -41,6 +41,7 @@
 				<th>WT 5<br>(वजन 5)</th>
 				<th>Total<br>(टोटल वजन)</th>
         <th>Status<br>(तपाई शुरू)</th>
+        <th>Note</th>
         <th></th>
   			</tr>
 </thead>
@@ -60,11 +61,11 @@
                 echo "<tr>";
               }
                 echo "<td>".$annealing_data[$key]->An_no."</td>";
-                echo "<td>".$annealing_data[$key]->date."</td>";
+                echo "<td>".date('d-m-Y' , strtotime($annealing_data[$key]->date))."</td>";
                 echo "<td>".$annealing_data[$key]->Heat_on_Time."</td>";?>
-                <td><input type='number' step='1' name='start_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='start_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->start_reading; ?> class='form-control input-sm' /></td><?php
+                <td><input type='number' step='1' name='start_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='start_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->start_reading; ?> class='form-control input-sm' style='width:50px' /></td><?php
                 echo "<td>".$annealing_data[$key]->Heat_off_Time."</td>";?>
-                <td><input type='number' step='1' name='stop_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->stop_reading; ?> class='form-control input-sm'/></td><?php
+                <td><input type='number' step='1' name='stop_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->stop_reading; ?> class='form-control input-sm' style='width:50px'/></td><?php
                 if($annealing_data[$key]->M_O_No_1 != "")
                 {
                   $an = $annealing_data[$key]->M_O_No_1;
@@ -122,11 +123,52 @@
                 echo "<td>".$annealing_data[$key]->W_T_5."</td>";
                 echo "<td>".$annealing_data[$key]->Total."</td>";
                 echo "<td>".$annealing_data[$key]->status."</td>";
-                echo "<td>";
+                echo "<td style='width:110px'>";
+                $note =  '';
+               
+                $semi_final_array = [];
+                $size_array = [];
+                $wo_array = [];
+
+                if($annealing_data[$key]->status == 'mis-size')
+                {
+                  foreach($annnealing_wos_data as $pk => $pval)
+                  {     
+                   if($annnealing_wos_data[$pk]->an_id == $annealing_data[$key]->an_id)
+                      {                         
+                          //$semi_final_array[] = $annnealing_wos_data[$pk]->semi_final;
+                          //$size_array[] = $annnealing_wos_data[$pk]->size;
+                         
+                          if((float)$annnealing_wos_data[$pk]->size < (float)$annnealing_wos_data[$pk]->semi_final)
+                          {
+                            $wo_array[] = $annnealing_wos_data[$pk]->WO;
+                            
+                          }
+                          
+                      }
+                  }
+                  $wo_list = implode(', ', $wo_array);
+                  $note = "वर्क आर्डर न. $wo_list में अभी की साइज वर्क आर्डर के सेमीफइनल साइज से काम नहीं होनी चाहिए ";
+                }
+
+                if($annealing_data[$key]->status == 'mis-comp')
+                {
+                  $note = "कॉपर पीतल और ब्रोंज में से कोई एक मटेरियल की ही तपाई एक साथ हो सकती है। ";
+                }
+                if($annealing_data[$key]->status == 'mis-hardness')
+                {
+                  $note = "Two different types of hardness combination compositions entered together";
+                }
+                echo $note;
+                echo "</td>";
+                echo "<td style='width:85px'>";
+
                 if($annealing_data[$key]->status == 'created')
                 {
                   ?>
-                  <button type='submit' name='start[]' id="submit" class='btn-success btn-xs' value="<?php echo $annealing_data[$key]->an_id;?>" >START</button>
+                   <button type='submit' name='start[]' id="submit" class='btn-success btn-xs' value="<?php echo $annealing_data[$key]->an_id;?>" >START</button> 
+                  <button type='submit' name='delete[]' id="submit" class='btn-danger btn-xs' value="<?php echo $annealing_data[$key]->an_id;?>" ><i class="fa fa-trash-o"></i></button>
+                  
                   <?php
                 }
                 if($annealing_data[$key]->status == 'started')
@@ -169,9 +211,9 @@
                 // Iterating through the  array
                 foreach($annealing_data_created AS $key => $value)
                 {
-             ?>
-            <option value="<?php echo $annealing_data_created[$key]->An_no; ?>"><?php echo $annealing_data_created[$key]->An_no; ?></option>
-             <?php
+                  ?>
+                  <option value="<?php echo $annealing_data_created[$key]->An_no; ?>"><?php echo $annealing_data_created[$key]->An_no; ?></option>
+                  <?php
                 }
              ?>
              <option value="<?php echo $ann_id_max; ?>"><?php echo $ann_id_max; ?></option>
