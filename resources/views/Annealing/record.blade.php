@@ -159,30 +159,32 @@ label {
     <table  class='table table-bordered' style='padding-left:0px;margin-left:0px'>
   <thead>
 								<tr>
-                   <th style='vertical-align:top'><div style='width:120px;'>Annealing No</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Date</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Heat on Time</div></th>
-									<!--  <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat on</div></th> -->
-									 <th style='vertical-align:top'><div style='width:120px;'>Heat off Time</div></th>
-									<!--  <th style='vertical-align:top'><div style='width:120px;'>AMP reading heat off</div></th> -->
-									<th style='vertical-align:top'><div style='width:120px;'>Total</div></th> 
-                  <th style='vertical-align:top'><div style='width:120px;'>M_O No 1</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Size 1</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>WT 1</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 2</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Size 2</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>WT 2</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 3</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Size 3</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>WT 3</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 4</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Size 4</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>WT 5</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>M_O No 6</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>Size 6</div></th>
-									 <th style='vertical-align:top'><div style='width:120px;'>WT 6</div></th>
+                   <th style='vertical-align:top'><div style='width:90px;'>Annealing No</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Date</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Heat on Time</div></th>
+                   <th style='vertical-align:top'><div style='width:90px;'>Start Reading</div></th>
+									<!--  <th style='vertical-align:top'><div style='width:90px;'>AMP reading heat on</div></th> -->
+									 <th style='vertical-align:top'><div style='width:90px;'>Heat off Time</div></th>
+                   <th style='vertical-align:top'><div style='width:90px;'>Stop Reading</div></th>
+									<!--  <th style='vertical-align:top'><div style='width:90px;'>AMP reading heat off</div></th> -->
+									<th style='vertical-align:top'><div style='width:90px;'>Total</div></th> 
+                  <th style='vertical-align:top'><div style='width:90px;'>M_O No 1</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Size 1</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>WT 1</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>M_O No 2</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Size 2</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>WT 2</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>M_O No 3</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Size 3</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>WT 3</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>M_O No 4</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Size 4</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>WT 5</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>M_O No 6</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>Size 6</div></th>
+									 <th style='vertical-align:top'><div style='width:90px;'>WT 6</div></th>
 									 
-								<!-- 	 <th style='vertical-align:top'><div style='width:120px;'>Total AMP consumed</div></th> -->
+								<!-- 	 <th style='vertical-align:top'><div style='width:90px;'>Total AMP consumed</div></th> -->
 									</tr>
 
 								</thead>
@@ -198,7 +200,7 @@ label {
                 if(empty($record[0]))
                 {
 
-                  echo "<tr><td colspan='23'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
+                  echo "<tr><td colspan='25'><center><br><br><br><font color='red'><h2><b>No Data Found</b></h2></font></center></td></tr>";
                 }
 
                 $sum=0;
@@ -208,10 +210,18 @@ label {
                     echo "<td><font color='RED'><center><b>".$record[$key]->An_no."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->date."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Heat_on_Time."</b></center></font></td>";
-                 /*    echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_on."</b></center></font></td>"; */
+                    echo "<td><font color='RED'><center>";?>
+                    <input type='number' step='1' name='start_reading[<?php echo $record[$key]->an_id;?>]' id='start_reading<?php echo $i;?>' value=<?php echo $record[$key]->start_reading; ?> class='form-control input-sm' style='width:80px' />
+                   
+                    <?php
+                    echo "</center></font></td>";
+                
                     echo "<td><font color='RED'><center><b>".$record[$key]->Heat_off_Time."</b></center></font></td>";
-    /*                 echo "<td><font color='RED'><center><b>".$record[$key]->AMP_reading_heat_off."</b></center></font></td>"; */
-
+                    echo "<td><font color='RED'><center>";?>
+                    <input type='number' step='1' name='stop_reading[<?php echo $record[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $record[$key]->stop_reading; ?> class='form-control input-sm' style='width:80px'/>
+                    <?php
+                    echo "</center></font></td>";
+ 
     echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->M_O_No_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Size_1."</b></center></font></td>";
@@ -236,6 +246,8 @@ label {
                 //total quantity code
                 echo "<tr class='normalRow'>";
                     echo "<td><font color='RED'><b>Total Quantity</b></font></td>";
+                    echo "<td></td>";
+                    echo "<td></td>";
                     echo "<td></td>";
                     echo "<td></td>";
                     echo "<td></td>";
@@ -269,6 +281,7 @@ label {
           </tbody>
         </table>
         </div>
+        <input type='submit' name='submit' id='submit' value='Save Reading' class='btn btn-primary'  />
 
 
 </form>
