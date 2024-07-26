@@ -5,12 +5,52 @@
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <div class="container-fluid">
 
+    <center>
     <font size='5px'><b>तपाई प्रोफाइल लोड </b></font>
-
-    
-        
+    </center>        
   <hr/>
+  
+  <div style='text-align:center'> 
+        <div class="form-group py-5" >
+            <label class="col-sm-6" style='text-align:right'>Annealing Type <font color='red'>*</font></label>
+
+            
+            <div class="col-sm-1">
+            <select id="annealing_profile_master_cmb" name="annealing_profile_master_cmb" class='form-control input-sm' required style='width:100px' onchange='display_profile_data(this.value);'>
+                        <option value="">Select</option>
+                        <?php
+                        foreach ($annealing_type as $key => $value)
+                        {
+                            //$temp_val = $profiles[$key]->p_value.'_'.$profiles[$key]->Sv1.'Sv1_'.$profiles[$key]->Ramp1.'Ramp1_'.$profiles[$key]->Out1.'Out1_'.$profiles[$key]->Sv2.'Sv2_'.$profiles[$key]->Soak2.'Soak2_'.$profiles[$key]->Out2.'Out2';
+                            
+                            echo "<option value='".$annealing_type[$key]->id."' >".$annealing_type[$key]->annealing_type."</option>";
+                        }
+                        ?>
+                    </select>
+            </div>
+
+            
+        </div>
+
+        <div class="form-group" >
+        <label class="col-sm-6" ></label>
+        <div class="col-sm-1">
+            <input type='submit' id='submit' name='submit'  value='Load' class='btn btn-primary' onclick='return validate_submit();' />
+        </div>
+
+        </div>
+
+
+  </div>
+ 
+  
+  <div class="row py-3" id='profile_data_div' style='clear:both' >
+  
+    
+  </div>
+
   <br><br>
+
   <div class="tableFixHead" style='overflow-x:scroll;overflow-y:scroll;width:99%;margin:0.5%;padding:0px;max-height:200px'>
     <table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word' id='sotable'>
     <thead>
@@ -46,33 +86,6 @@
     </tbody>
    
   </table>
-  </div>
-  <div class="form-group row py-5" >
-      <label class="col-sm-1">Annealing Type <font color='red'>*</font></label>
-
-     
-      <div class="col-sm-1">
-      <select id="annealing_profile_master_cmb" name="annealing_profile_master_cmb" class='form-control input-sm' required style='width:100px' onchange='display_profile_data(this.value);'>
-                <option value="">Select</option>
-				<?php
-				foreach ($annealing_type as $key => $value)
-				{
-                    //$temp_val = $profiles[$key]->p_value.'_'.$profiles[$key]->Sv1.'Sv1_'.$profiles[$key]->Ramp1.'Ramp1_'.$profiles[$key]->Out1.'Out1_'.$profiles[$key]->Sv2.'Sv2_'.$profiles[$key]->Soak2.'Soak2_'.$profiles[$key]->Out2.'Out2';
-					
-                    echo "<option value='".$annealing_type[$key]->id."' >".$annealing_type[$key]->annealing_type."</option>";
-				}
-				?>
-			</select>
-       </div>
-
-       <div class="col-sm-2">
-       <input type='submit' id='submit' name='submit'  value='Load' class='btn btn-primary' onclick='return validate_submit();' />
-       </div>
-  </div>
-  
-  <div class="row" id='profile_data_div' >
-  
-    
   </div>
 
 </div>

@@ -24,6 +24,8 @@
         <th>Start Reading<br>(तपाइ<br>चालू<br>रीडिंग)</th>
 				<th>Heat off Time<br>(तपाई ख़तम टाइम )</th>
         <th>Stop Reading<br>(तपाइ ख़तम रीडिंग)</th>
+        <th>Total Amp<br>(टोटल रीडिंग)</th>
+        <th>Annealing Type<br>(तपाइ प्रकार)</th>
 				<th>WO 1<br>(वर्क आर्डर 1)</th>
 			  <th>Size 1<br>(साइज 1)</th>
 				<th>WT 1<br>(वजन 1)</th>
@@ -65,7 +67,13 @@
                 echo "<td>".$annealing_data[$key]->Heat_on_Time."</td>";?>
                 <td><input type='number' step='1' name='start_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='start_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->start_reading; ?> class='form-control input-sm' style='width:50px' /></td><?php
                 echo "<td>".$annealing_data[$key]->Heat_off_Time."</td>";?>
-                <td><input type='number' step='1' name='stop_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->stop_reading; ?> class='form-control input-sm' style='width:50px'/></td><?php
+                <td><input type='number' step='1' name='stop_reading[<?php echo $annealing_data[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $annealing_data[$key]->stop_reading; ?> class='form-control input-sm' style='width:50px'/></td>
+                <td><?php if((float)$annealing_data[$key]->stop_reading <=0 || (float)$annealing_data[$key]->stop_reading =='') { ?>0 <?php } else { echo (float)$annealing_data[$key]->stop_reading - (float)$annealing_data[$key]->start_reading; } ?></td>
+                <td><?php if($annealing_data[$key]->annealing_type == 'NA') { echo 'तपाइ  मास्टर  में नाम एंटर करे , नाम उपलब्ध नहीं है ';}else {  echo $annealing_data[$key]->annealing_type;  } ?></td>
+                
+                <?php
+                
+                
                 if($annealing_data[$key]->M_O_No_1 != "")
                 {
                   $an = $annealing_data[$key]->M_O_No_1;
