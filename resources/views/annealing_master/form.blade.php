@@ -43,7 +43,7 @@ error_reporting(0);
 				{
                     $temp_val = $profiles[$key]->p_value.'_'.$profiles[$key]->Sv1.'Sv1_'.$profiles[$key]->Ramp1.'Ramp1_'.$profiles[$key]->Out1.'Out1_'.$profiles[$key]->Sv2.'Sv2_'.$profiles[$key]->Soak2.'Soak2_'.$profiles[$key]->Out2.'Out2';
 					
-                    echo "<option value='".$profiles[$key]->profile_id."' >".$temp_val."</option>";
+                    echo "<option value='".$profiles[$key]->p_value."' >".$temp_val."</option>";
 				}
 				?>
 			</select>

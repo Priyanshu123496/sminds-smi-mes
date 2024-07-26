@@ -209,6 +209,7 @@
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             <li><a class="dropdown-item"  href="{{ url ('/wo_galai') }}">Wo V/S Galai</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Annealing') }}"> Annealing</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile_load') }}"> Annealing Profile Load</a></li>
 
             <li><a class="dropdown-item"  href="{{ url ('/Draw') }}"> Draw Entry</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Draw/planning') }}"> Draw Planning</a></li>
@@ -304,6 +305,7 @@
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             <li><a class="dropdown-item"  href="{{ url ('/wo_galai') }}">वर्क आर्डर - गलाय (Wo V/S Galai)</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Annealing') }}"> तपाई (Annealing)</a></li>
+            <li><a class="dropdown-item"  href="{{ url ('/Annealing/profile_load') }}"> तपाई प्रोफाइल लोड (Annealing Profile Load)</a></li>
 
             <li><a class="dropdown-item"  href="{{ url ('/Draw') }}"> ड्रॉ एन्ट्री  (Draw Entry)</a></li>
             <li><a class="dropdown-item"  href="{{ url ('/Draw/planning') }}">  ड्रॉ प्लानिंग (Draw Planning)</a></li>

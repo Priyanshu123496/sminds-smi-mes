@@ -82,7 +82,7 @@
                 {?>
                     <tr>
                         <td>{{ $annealing_types[$akey]->annealing_type }}</td>
-                        <td>{{ $annealing_types[$akey]->profile_id }}</td>
+                        <td>{{ $annealing_types[$akey]->p_value }}</td>
                         <td>
                                 <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
                                   data-href="{{url('annealing_master/annealing_master_update/'.$annealing_types[$akey]->id)}}">
