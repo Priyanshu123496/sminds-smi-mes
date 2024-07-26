@@ -72,29 +72,43 @@
                 </datalist>
             </td>
             <td></td>
-        </tr>    
-        <?php 
-            foreach($annealing_types as $akey => $avalue)
-            {?>
-        <tr>
-            <td>{{ $annealing_types[$akey]->annealing_type }}</td>
-            <td>{{ $annealing_types[$akey]->profile_id }}</td>
-            <td>
-                    <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
-                       data-href="{{url('annealing_master/annealing_master_update/'.$annealing_types[$akey]->id)}}">
-                       <i class="fa fa-pencil"></i></a>
-                    <input type="hidden" name="_method" value="delete"/>
-                    <a class="btn btn-danger" title="Delete" data-toggle="modal"
-                       href="#modalDelete"
-                       data-id="{{$annealing_types[$akey]->id}}"
-                       data-token="{{csrf_token()}}">
-                       <i class="fa fa-trash-o"></i>
-                    </a>
-            </td>
-        </tr>
-        <?php } ?> 
-        </thead>
+        </tr>   
+        </thead> 
         <tbody>
+        <?php 
+            if(count($annealing_types) > 0)
+            {
+                foreach($annealing_types as $akey => $avalue)
+                {?>
+                    <tr>
+                        <td>{{ $annealing_types[$akey]->annealing_type }}</td>
+                        <td>{{ $annealing_types[$akey]->profile_id }}</td>
+                        <td>
+                                <a class="btn btn-primary" title="Edit" href="#modalForm" data-toggle="modal"
+                                  data-href="{{url('annealing_master/annealing_master_update/'.$annealing_types[$akey]->id)}}">
+                                  <i class="fa fa-pencil"></i></a>
+                                <input type="hidden" name="_method" value="delete"/>
+                                <a class="btn btn-danger" title="Delete" data-toggle="modal"
+                                  href="#modalDelete"
+                                  data-id="{{$annealing_types[$akey]->id}}"
+                                  data-token="{{csrf_token()}}">
+                                  <i class="fa fa-trash-o"></i>
+                                </a>
+                        </td>
+                    </tr>
+            <?php }
+            }
+            else
+            {
+              ?>
+              <tr>
+                <td colspan='3'  style='text-align:center;color:red'>No Records Found!</td>
+              </tr>
+              <?php
+            }  
+        ?> 
+       
+       
 
         </tbody>      
         </table>    

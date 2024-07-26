@@ -27,7 +27,7 @@ error_reporting(0);
 
      
       <div class="col-sm-10">
-        <input type='text' class='form-control input-sm' name='annealing_type' id='annealing_type' required/>
+        <input type='text' autocomplete='off' class='form-control input-sm' name='annealing_type' id='annealing_type' required onchange="return check_unique_name(this);"/>
        </div>
   </div>
   <!--------------------------------------------------------------------------------------------------------------------------------------------------->
@@ -68,7 +68,59 @@ error_reporting(0);
 //======================================================================================
 function validate_form()
 {
+   var temp_type =   document.getElementById('annealing_type').value.trim() ;
+   var profile   =   document.getElementById('profile_cmb').value;
+
+   if(temp_type =='')
+   {
+        alert('Please enter annealing type');
+        document.getElementById('annealing_type').value = '';
+        document.getElementById('annealing_type').focus();
+        return false;
+   }
+   else if(profile =='')
+   {
+        alert('Please select profile');       
+        document.getElementById('profile_cmb').focus();
+        return false;
+   }
+   else
+   {
+    return true;
+   }
+    
+}
+function check_unique_name(obj)
+{
+   var vname = obj.name;
+   var vid   = obj.id;
+   var vval  = obj.value;
+   var trimmed_value = vval.trim();
+   var existing_type_arr = <?php if($annealing_type){echo json_encode($annealing_type);}?>;
+   var flag = 0;
+   console.log(existing_type_arr.length);
+   for(var i=0 ; i < existing_type_arr.length ; i++)
+        {
+            var trimmed_existing_type = existing_type_arr[i].annealing_type;
+            if(vval.toUpperCase() == trimmed_existing_type.toUpperCase())
+              {
+                flag++;
+                break;
+              }
+        }
+
+   if(flag > 0)
+   {
+        alert('This annealing type already exists.Please enter another name');
+        document.getElementById(vid).value = '';
+        return false;
+   }
+   else
+   {
+    return true;
+   }
    
+
 }
 
 

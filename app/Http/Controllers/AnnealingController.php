@@ -73,11 +73,14 @@ class AnnealingController extends Controller
 
         $profiles = DB::table('annealing_profile')
                   ->get();
-        //print_r('in');exit;
+
+        $annealing_type = DB::table('annealing_type_m')                  
+                          ->get();            
+       
          
           if ($request->isMethod('get'))
               {
-                return view('annealing_master.form' , compact('profiles'));
+                return view('annealing_master.form' , compact('profiles' , 'annealing_type'));
               }             
           else 
               {                    
