@@ -41,10 +41,10 @@ error_reporting(0);
 				<?php
 				foreach ($profiles as $key => $value)
 				{
-                    $temp_profile_id = $annealing_type[0]->profile_id;
+                    $temp_profile_val = $annealing_type[0]->p_value;
                     $temp_val        = $profiles[$key]->p_value.'_'.$profiles[$key]->Sv1.'Sv1_'.$profiles[$key]->Ramp1.'Ramp1_'.$profiles[$key]->Out1.'Out1_'.$profiles[$key]->Sv2.'Sv2_'.$profiles[$key]->Soak2.'Soak2_'.$profiles[$key]->Out2.'Out2';
 					?>
-                    <option value='<?php echo $profiles[$key]->profile_id;?>' <?php if($temp_profile_id == $profiles[$key]->profile_id) { ?>selected<?php } ?>><?php echo $temp_val;?></option>
+                    <option value='<?php echo $profiles[$key]->p_value;?>' <?php if($temp_profile_val == $profiles[$key]->profile_id) { ?>selected<?php } ?>><?php echo $temp_val;?></option>
                     <?php
 				}
 				?>

@@ -27,6 +27,252 @@ class AnnealingController extends Controller
 {
   
   //==========================================================================================================
+  public function get_profile_data(request $request)
+  {
+    $annealing_master_id = intval($request->q);
+    $annealing_type = DB::table('annealing_type_m')   
+                      ->where('id',  $annealing_master_id)               
+                      ->get(); 
+
+    $annealing_profile_data = DB::table('annealing_profile')
+                     ->where('p_value',  $annealing_type[0]->p_value )
+                      ->get();                  
+
+   
+    echo "<div  class='table-responsive' style='width:100%;overflow:auto;border:1px solid #ddd'>";
+    echo "<table class='table-bordered table-condensed' style='width:100%;line-height:7px;border:1px solid #ddd' cellpadding='0' cellspacing='0' style='text-align:right;overflow:auto;padding:0px;margin:0px'>";
+    ?>
+    <thead>
+    <tr>
+        <th>profile_id</th>
+        <th>p_value</th>
+
+        <th>Sv1</th>
+        <th>Ramp1</th>
+        <th>Out1</th>
+
+        <th>Sv2</th>
+        <th>Soak2</th>
+        <th>Out2</th>
+
+        <th>Sv3</th>
+        <th>Ramp3</th>
+        <th>Out3</th>
+
+        <th>Sv4</th>
+        <th>Soak4</th>
+        <th>Out4</th>
+
+        <th>Sv5</th>
+        <th>Ramp5</th>
+        <th>Out5</th>
+
+        <th>Sv6</th>
+        <th>Soak6</th>
+        <th>Out6</th>
+
+        <th>Sv7</th>
+        <th>Ramp7</th>
+        <th>Out7</th>
+
+        <th>Sv8</th>
+        <th>Soak8</th>
+        <th>Out8</th>
+  </tr>
+  </thead>
+  <tbody>
+  <?php foreach($annealing_profile_data AS $key => $value)   {  ?>
+                     
+                     <tr>
+                     
+                      <td><?php echo $annealing_profile_data[$key]->profile_id ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->p_value;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv1 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Ramp1 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out1 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv2 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Soak2 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out2 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv3 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Ramp3 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out3 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv4 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Soak4;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out4 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv5 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Ramp5 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out5 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv6 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Soak6 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out6 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv7 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Ramp7 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out7 ;  ?></td>
+
+                      <td><?php echo $annealing_profile_data[$key]->Sv8 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Soak8 ;  ?></td>
+                      <td><?php echo $annealing_profile_data[$key]->Out8 ;  ?></td>
+                  </tr> 
+                  <?php } ?>
+  </tbody>
+
+   <?php
+
+    echo '</table></div>';
+
+  }
+  //================================================================================
+  public function profile_load(request $request)
+  {
+      $profiles = DB::table('annealing_profile')
+      ->get();
+
+      $annealing_type = DB::table('annealing_type_m')                  
+              ->get();      
+              
+      $annealing_profile_load_data = DB::table('annealing_profile_load')
+                                      ->leftjoin('annealing_type_m', 'annealing_profile_load.annealing_profile_master_id', '=', 'annealing_type_m.id')
+                                      ->get();
+
+      if ($request->isMethod('get'))
+      {
+        return view('Annealing.profile_load' , compact('profiles' , 'annealing_type' , 'annealing_profile_load_data'));
+      } 
+      else
+      {
+
+        //Fetch current annealing id
+        $annealing_started_data = DB::table('annealing')
+                                  ->where('status', 'started')
+                                  ->orderby('an_id','DESC')
+                                  ->take(1)
+                                  ->get();
+        
+        if(count( $annealing_started_data) > 0)
+        {
+          $current_annealing_id = $annealing_started_data[0]->an_id;
+        }
+        else
+        {
+          $current_annealing_id = 0;
+        }
+
+        
+       
+        //submit current chosen profile
+        $annealing_profile_master_id = $request->annealing_profile_master_cmb;
+
+        DB::table('annealing_profile_load')->insert([
+          'annealing_id' => $current_annealing_id,                      
+          'annealing_profile_master_id' => $annealing_profile_master_id             // this is primary of master table annealing_type_m
+        ]);
+
+        
+       //from master
+        $annealing_type = DB::table('annealing_type_m')  
+        ->where('id' , $annealing_profile_master_id)             
+        ->get();
+
+         $p_value =  $annealing_type[0]->p_value; 
+
+        //get data from annealing profile
+        $an_profile = DB::table('annealing_profile')
+                                      ->where('p_value',$p_value)
+                                      ->first();
+               
+                $s_profile = 9; //the value to write to default register
+                $sv1   =$an_profile->Sv1;
+                $ramp1 =$an_profile->Ramp1;
+                $out1  =$an_profile->Out1;
+                $sv2   =$an_profile->Sv2;
+                $soak2 =$an_profile->Soak2;
+                $out2  =$an_profile->Out2;
+                $sv3   =$an_profile->Sv3;
+                $ramp3 =$an_profile->Ramp3;
+                $out3  =$an_profile->Out3;
+                $sv4   =$an_profile->Sv4;
+                $soak4 =$an_profile->Soak4;
+                $out4  =$an_profile->Out4;
+                $sv5   =$an_profile->Sv5;
+                $ramp5 =$an_profile->Ramp5;
+                $out5  =$an_profile->Out5;
+                $sv6   =$an_profile->Sv6;
+                $soak6 =$an_profile->Soak6;
+                $out6  =$an_profile->Out6;
+                $sv7   =$an_profile->Sv7;
+                $ramp7 =$an_profile->Ramp7;
+                $out7  =$an_profile->Out7;
+                $sv8   =$an_profile->Sv7;
+                $soak8 =$an_profile->Soak8;
+                $out8  =$an_profile->Out8;
+
+
+        //Call local python script through dyndns
+
+        $localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
+			  // Construct the command
+
+			  $command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
+
+        // Prepare POST data
+        $postData = ['command' => $command];
+
+            // Initialize cURL session
+            $curl = curl_init();
+
+            // Set cURL options
+            curl_setopt_array($curl, [
+              CURLOPT_URL => $localScriptUrl,
+                CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+              CURLOPT_POST => true, // Use POST method
+                CURLOPT_POSTFIELDS => http_build_query($postData), // Set POST data
+              CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'], // Set content type
+            ]);
+
+            // Execute cURL request
+            $response = curl_exec($curl);
+
+            // Check for cURL errors
+            if ($response === false)
+                    {
+                  // cURL error occurred
+                $error = curl_error($curl);
+                echo "cURL Error: $error\n";
+              }
+                  else {
+                // Request was successful, output the response
+                echo "Response from local machine:\n";
+                echo $response;
+                }
+
+            // Close cURL session
+           curl_close($curl);
+         
+         //echo $p_value; exit;
+
+         // if annealing is started then updated current loaded profile
+         if($current_annealing_id > 0)
+           {
+            DB::table('annealing')           
+            ->where('an_id', $current_annealing_id)
+            ->update(['profile_id' => $p_value]);            
+           }
+
+          return \App::make('redirect')->back();
+
+
+      }  
+
+  }
+
+  //=================================================================================================================
 
   public function annealing_master(request $request)
   {
@@ -59,7 +305,7 @@ class AnnealingController extends Controller
                   }
                   if($request->profile_id !='')
                   {
-                    $annealing_types->where('profile_id','=',''.$request->profile_id.'');
+                    $annealing_types->where('p_value','=',''.$request->profile_id.'');
                   }
                   $annealing_types        = $annealing_types->paginate(8);
                   return view('annealing_master.ajax', compact('profiles','annealing_types','search_annealing_types'));
@@ -89,7 +335,7 @@ class AnnealingController extends Controller
 
                     DB::table('annealing_type_m')->insert([
                       'annealing_type' => $annealing_type,                      
-                      'profile_id' =>$profile
+                      'p_value' =>$profile
                     ]);
 
                     return \App::make('redirect')->back();
@@ -121,7 +367,7 @@ class AnnealingController extends Controller
                     ->where('id', $id)
                     ->update([
                       'annealing_type' => $annealing_type,                      
-                      'profile_id' =>$profile
+                      'p_value' =>$profile
                     ]);
 
                     return \App::make('redirect')->back();

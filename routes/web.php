@@ -340,7 +340,9 @@ Route::group(['middleware' => ['auth']], function ()
             Route::match(['get', 'post'],'start', 'AnnealingController@start');
             Route::match(['get','post'],'data', 'AnnealingController@data');
             Route::match(['get','post'],'data_start', 'AnnealingController@data_start');
+            Route::match(['get'],'get_profile_data', 'AnnealingController@get_profile_data');
             Route::match(['get', 'post'], 'record', 'AnnealingController@record')->middleware('Permission');
+            Route::match(['get', 'post'],'profile_load', 'AnnealingController@profile_load');
             Route::match(['get','post'],'profile_auto', 'AnnealingController@profile_auto');
             Route::match(['get','post'],'profile_trial', 'AnnealingController@profile_trial');
             Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
