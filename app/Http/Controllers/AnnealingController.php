@@ -25,6 +25,112 @@ use Auth;
 
 class AnnealingController extends Controller
 {
+  
+  //==========================================================================================================
+
+  public function annealing_master(request $request)
+  {
+      
+
+      //dd($request);
+      $profiles = DB::table('annealing_profile')
+      ->get();
+           
+      if ($request->isMethod('get'))
+              {
+               
+                  $annealing_types        = DB::table('annealing_type_m');
+                  $annealing_types        = $annealing_types->orderBy('id','asc');
+                  $search_annealing_types = $annealing_types;
+                  $annealing_types        = $annealing_types->paginate(8);
+                return view('annealing_master.ajax', compact('profiles','annealing_types','search_annealing_types'));
+              }
+         else{
+                  //dd($request);
+                
+                  // "submit" => "Display"
+                  // "search_type" => "half_hard"
+                  // "profile_id" => null
+                  $annealing_types        = DB::table('annealing_type_m');
+                  $search_annealing_types = $annealing_types;
+                  if($request->search_type !='')
+                  {
+                    $annealing_types->where('annealing_type','like','%'.$request->search_type.'%');
+                  }
+                  if($request->profile_id !='')
+                  {
+                    $annealing_types->where('profile_id','=',''.$request->profile_id.'');
+                  }
+                  $annealing_types        = $annealing_types->paginate(8);
+                  return view('annealing_master.ajax', compact('profiles','annealing_types','search_annealing_types'));
+             }       
+  }
+
+  //==========================================================================================================
+
+  public function annealing_master_create(Request $request) //function for creating composition
+      {       
+
+        $profiles = DB::table('annealing_profile')
+                  ->get();
+        //print_r('in');exit;
+         
+          if ($request->isMethod('get'))
+              {
+                return view('annealing_master.form' , compact('profiles'));
+              }             
+          else 
+              {                    
+                    $annealing_type = $request->annealing_type;
+                    $profile        = $request->profile_cmb;
+
+                    DB::table('annealing_type_m')->insert([
+                      'annealing_type' => $annealing_type,                      
+                      'profile_id' =>$profile
+                    ]);
+
+                    return \App::make('redirect')->back();
+                    
+              }
+        } 
+  //====================================================================================================================
+  public function annealing_master_update(Request $request,$id) //function for creating composition
+      {       
+
+        $profiles = DB::table('annealing_profile')
+                  ->get();
+        //print_r('in');exit;
+
+        $annealing_type = DB::table('annealing_type_m')
+                          ->where('id', $id)
+                          ->get();
+         
+          if ($request->isMethod('get'))
+              {
+                return view('annealing_master.update' , compact('profiles' , 'id' , 'annealing_type'));
+              }             
+          else 
+              {                    
+                    $annealing_type = $request->annealing_type;
+                    $profile        = $request->profile_cmb;
+
+                    DB::table('annealing_type_m')
+                    ->where('id', $id)
+                    ->update([
+                      'annealing_type' => $annealing_type,                      
+                      'profile_id' =>$profile
+                    ]);
+
+                    return \App::make('redirect')->back();
+                    
+              }
+        }       
+  //===================================================================================================================
+  public function annealing_master_delete($id)
+  {
+    DB::table('annealing_type_m')->where('id','=',$id)->delete();
+  }            
+  //====================================================================================================================
  public function cannealing(request $request)
  {
    
