@@ -166,6 +166,8 @@ label {
 									<!--  <th style='vertical-align:top'><div style='width:90px;'>AMP reading heat on</div></th> -->
 									 <th style='vertical-align:top'><div style='width:90px;'>Heat off Time</div></th>
                    <th style='vertical-align:top'><div style='width:90px;'>Stop Reading</div></th>
+                   <th style='vertical-align:top'><div style='width:90px;'>Total Amp</div></th>
+                   <th style='vertical-align:top'><div style='width:90px;'>Annealing Type</div></th>
 									<!--  <th style='vertical-align:top'><div style='width:90px;'>AMP reading heat off</div></th> -->
 									<th style='vertical-align:top'><div style='width:90px;'>Total</div></th> 
                   <th style='vertical-align:top'><div style='width:90px;'>M_O No 1</div></th>
@@ -217,12 +219,27 @@ label {
                     echo "</center></font></td>";
                 
                     echo "<td><font color='RED'><center><b>".$record[$key]->Heat_off_Time."</b></center></font></td>";
+                       
+                   
+                    
+                  
+                  
+                   
+
                     echo "<td><font color='RED'><center>";?>
                     <input type='number' step='1' name='stop_reading[<?php echo $record[$key]->an_id;?>]' id='stop_reading<?php echo $i;?>' value=<?php echo $record[$key]->stop_reading; ?> class='form-control input-sm' style='width:80px'/>
                     <?php
                     echo "</center></font></td>";
+
+                    echo "<td>";
+                    if((float)$record[$key]->stop_reading <=0 || (float)$record[$key]->stop_reading =='') { echo 0 ;  } else { echo (float)$record[$key]->stop_reading - (float)$record[$key]->start_reading; }
+                    echo "</td>";
+
+                    echo "<td>";
+                    if($record[$key]->annealing_type == 'NA') { echo 'तपाइ  मास्टर  में नाम एंटर करे , नाम उपलब्ध नहीं है ';}else {  echo $record[$key]->annealing_type;  } 
+                    echo "</td>";
  
-    echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
+                    echo "<td><font color='RED'><center><b>".$record[$key]->Total."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->M_O_No_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->Size_1."</b></center></font></td>";
                     echo "<td><font color='RED'><center><b>".$record[$key]->W_T_1."</b></center></font></td>";

@@ -139,6 +139,8 @@ class AnnealingController extends Controller
               
       $annealing_profile_load_data = DB::table('annealing_profile_load')
                                       ->leftjoin('annealing_type_m', 'annealing_profile_load.annealing_profile_master_id', '=', 'annealing_type_m.id')
+                                      ->select('annealing_profile_load.*', 'annealing_type_m.annealing_type', 'annealing_type_m.p_value' )
+                                      ->orderby('annealing_profile_load.id' , 'desc')
                                       ->get();
 
       if ($request->isMethod('get'))
@@ -255,7 +257,7 @@ class AnnealingController extends Controller
             // Close cURL session
            curl_close($curl);
          
-         //echo $p_value; exit;
+       
 
          // if annealing is started then updated current loaded profile
          if($current_annealing_id > 0)
@@ -265,7 +267,25 @@ class AnnealingController extends Controller
             ->update(['profile_id' => $p_value]);            
            }
 
-          return \App::make('redirect')->back();
+         // return \App::make('redirect')->back();
+
+         $msg = " तपाई प्रोफाइल लोड हो गया ";
+        echo "<script type='text/javascript'>alert('$msg');</script>";
+
+
+        $profiles = DB::table('annealing_profile')
+        ->get();
+  
+        $annealing_type = DB::table('annealing_type_m')                  
+                ->get();      
+                
+        $annealing_profile_load_data = DB::table('annealing_profile_load')
+                                        ->leftjoin('annealing_type_m', 'annealing_profile_load.annealing_profile_master_id', '=', 'annealing_type_m.id')
+                                        ->select('annealing_profile_load.*', 'annealing_type_m.annealing_type', 'annealing_type_m.p_value' )
+                                        ->orderby('annealing_profile_load.id' , 'desc')
+                                        ->get();
+
+         return view('Annealing.profile_load' , compact('profiles' , 'annealing_type' , 'annealing_profile_load_data'));
 
 
       }  
@@ -317,8 +337,12 @@ class AnnealingController extends Controller
   public function annealing_master_create(Request $request) //function for creating composition
       {       
 
-        $profiles = DB::table('annealing_profile')
-                  ->get();
+        $profiles =  DB::table('annealing_profile')
+        ->whereNotIn('p_value', function($query) {
+            $query->select('p_value')
+                  ->from('annealing_type_m');
+        })
+        ->get();
 
         $annealing_type = DB::table('annealing_type_m')                  
                           ->get();            
@@ -345,14 +369,22 @@ class AnnealingController extends Controller
   //====================================================================================================================
   public function annealing_master_update(Request $request,$id) //function for creating composition
       {       
-
-        $profiles = DB::table('annealing_profile')
-                  ->get();
-        //print_r('in');exit;
-
+        
         $annealing_type = DB::table('annealing_type_m')
                           ->where('id', $id)
                           ->get();
+
+        $current_rec_pval = $annealing_type[0]->p_value;                
+
+        // $profiles = DB::table('annealing_profile')
+        //                   ->get();       
+        $profiles = DB::table('annealing_profile')
+                    ->whereNotIn('p_value', function($query) {
+                        $query->select('p_value')
+                              ->from('annealing_type_m');
+                    })
+                    ->orWhere('p_value', $current_rec_pval)
+                    ->get();           
          
           if ($request->isMethod('get'))
               {
@@ -1794,7 +1826,7 @@ public function EMappingdata(request $request)
             }
           else
             {
-              dd($request);
+              //dd($request);
 
               $q = intval($request->s_profile);
 
@@ -2009,13 +2041,22 @@ public function EMappingdata(request $request)
                               ->first();
           $ann_id_max =  $ann_id_max_row->An_no + 1;
             //$ann_id_max = $ann_id_max_row->an_id + 1;
-          $annealing_data = DB::table('annealing')                            
-                              // ->where('status' , 'started')
-                              // ->orwhere('status' , 'created')
-                              // ->orwhere('status' , 'completed')
-                              ->orderBy('an_id','DESC')
-                              ->take(5)
-                              ->get();
+          // $annealing_data = DB::table('annealing') 
+          //                     ->leftjoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+          //                     ->select('annealing.*', 'annealing_type_m.annealing_type' )
+          //                     ->orderBy('an_id','DESC')
+          //                     ->take(5)
+          //                     ->get();
+
+          $annealing_data = DB::table('annealing')
+          ->leftJoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+          ->select(
+              'annealing.*',
+              DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') as annealing_type")
+          )
+          ->orderBy('an_id', 'DESC')
+          ->take(5)
+          ->get();
 
           $annnealing_wos_data = DB::select(DB::raw("SELECT combined_results.an_id, combined_results.status, combined_results.WO, combined_results.size, combined_results.WT, combined_results.final_size, combined_results.semi_final
                               FROM (
@@ -3863,18 +3904,40 @@ public function record(request $request)
                         if($f_from == "" && $f_to != "")
                             {
                                     $date = date("Y-m-d");
-                                    $record=DB::table('annealing')
+                                    // $record=DB::table('annealing')
+                                    //       ->where('date',$f_to)
+                                    //       ->get();
+                                    $record = DB::table('annealing')
+                                          ->leftJoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+                                          ->select(
+                                              'annealing.*',
+                                              DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') as annealing_type")
+                                          )
                                           ->where('date',$f_to)
-                                          ->get();
+                                          ->orderBy('an_id', 'DESC')                                         
+                                          ->get();      
+
+
+
+
                                         $n=0;
                                       //print_r($record);
                             }
                             //form date exists
                             elseif($f_to == "" && $f_from != "")
                             {
-                                      $record=DB::table('annealing')
+                                      // $record=DB::table('annealing')
+                                      // ->where('date',$f_from)
+                                      // ->get();
+                                      $record = DB::table('annealing')
+                                      ->leftJoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+                                      ->select(
+                                          'annealing.*',
+                                          DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') as annealing_type")
+                                      )
                                       ->where('date',$f_from)
-                                      ->get();
+                                      ->orderBy('an_id', 'DESC')                                         
+                                      ->get();    
                                 $n=0;
   
                             }
@@ -3885,9 +3948,20 @@ public function record(request $request)
                                 {
   
   
-                                  $record=DB::table('annealing')
-                                         ->whereBetween('date', array("$f_from","$f_to"))
-                                          ->get();
+                                  // $record=DB::table('annealing')
+                                  //        ->whereBetween('date', array("$f_from","$f_to"))
+                                  //         ->get();
+
+                                  $record = DB::table('annealing')
+                                  ->leftJoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+                                  ->select(
+                                      'annealing.*',
+                                      DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') as annealing_type")
+                                  )
+                                  ->whereBetween('date', array("$f_from","$f_to"))
+                                  ->orderBy('an_id', 'DESC')                                         
+                                  ->get();    
+
                                     $n=0;
                                 }
                                 else
@@ -3902,9 +3976,18 @@ public function record(request $request)
                             elseif($f_from == "" && $f_to == "")
                             {
                                   $date = date("Y/m/d");
-                                  $record=DB::table('annealing')
-                                         ->where('date',$date)
-                                          ->get();
+                                  // $record=DB::table('annealing')
+                                  //        ->where('date',$date)
+                                  //         ->get();
+                                  $record = DB::table('annealing')
+                                  ->leftJoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+                                  ->select(
+                                      'annealing.*',
+                                      DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') as annealing_type")
+                                  )
+                                  ->where('date',$date)
+                                  ->orderBy('an_id', 'DESC')                                         
+                                  ->get();
                                     $n=0;
   
                             }
@@ -3917,6 +4000,9 @@ public function record(request $request)
                           return view('Annealing.record',compact('record','flag','n','from','to','access_pages','sub_type'));
                         //code for ok button stops here
                       }
+
+                      //====================================================================================================
+
                       if($request->submit == 'Save Reading')
                       {
                         foreach($request->start_reading as $skey=>$svalue)
