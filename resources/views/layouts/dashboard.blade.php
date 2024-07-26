@@ -59,7 +59,7 @@
             <li><a class="dropdown-item" href="{{ url ('/size_list') }}">Size List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/composition') }}">Composition List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/employee') }}">Employee List</a></li>
-
+            <li><a class="dropdown-item" href="{{ url ('/annealing_master') }}">Annealing Type Master</a></li>
 
           </ul>
         </li>

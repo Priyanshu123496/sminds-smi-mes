@@ -324,6 +324,16 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'profile_data', 'AnnealingController@profile_data');
           }); */
 
+          //annealing_master
+           //Added by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
+           Route::group(['prefix' =>'annealing_master'], function () {
+            Route::match(['get', 'post','delete'],'/',  'AnnealingController@annealing_master');
+            Route::match(['get', 'post'], 'annealing_master_create', 'AnnealingController@annealing_master_create');
+            Route::match(['get', 'post'], 'annealing_master_update/{id}', 'AnnealingController@annealing_master_update');
+            Route::delete('delete/{id}', 'AnnealingController@annealing_master_delete');
+           
+           });
+
           //Added by Anjali Omkar:18/12/2021:Jira task SMIERP/SMI-29
           Route::group(['prefix' =>'Annealing'], function () {
             Route::match(['get', 'post'],'/', 'AnnealingController@index');
