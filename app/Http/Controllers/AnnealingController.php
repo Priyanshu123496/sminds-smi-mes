@@ -27,6 +27,166 @@ class AnnealingController extends Controller
 {
   
   //==========================================================================================================
+  public function annealing_profileset_master(Request $request) 
+  {
+      
+   
+      
+
+      if ($request->isMethod('get'))
+         {
+            $annealing_profiles_data        = DB::table('annealing_profile');
+            $annealing_profiles_data        = $annealing_profiles_data->orderBy('profile_id','asc');
+            $search_annealing_profiles_data = DB::table('annealing_profile')->get();
+          
+            $annealing_profiles_data        = $annealing_profiles_data->paginate(8);
+         }
+      else
+         {
+            //dd($request);
+
+            $annealing_profiles_data        = DB::table('annealing_profile');
+            $search_annealing_profiles_data = DB::table('annealing_profile')->get();
+            if($request->profile_id !='')
+            {
+              $annealing_profiles_data->where('profile_id', $request->profile_id);
+            }
+          
+            $annealing_profiles_data        = $annealing_profiles_data->paginate(8);
+         
+         }   
+      return view('annealing_profileset.ajax', compact('annealing_profiles_data','search_annealing_profiles_data'));
+  }
+
+   //==========================================================================================================
+   public function annealing_profileset_master_create(Request $request)
+   {
+        if ($request->isMethod('get'))
+        {
+          return view('annealing_profileset.form');
+        }             
+        else 
+        {                    
+              // $annealing_type = $request->annealing_type;
+              // $profile        = $request->profile_cmb;
+
+              // DB::table('annealing_type_m')->insert([
+              //   'annealing_type' => $annealing_type,                      
+              //   'p_value' =>$profile
+              // ]);
+
+              // return \App::make('redirect')->back();
+              //dd($request);
+              $sv1 = $request->e_sv1;
+              $sv2 = $request->e_sv2;
+              $sv3 = $request->e_sv3;
+              $sv4 = $request->e_sv4;
+              $sv5 = $request->e_sv5;
+              $sv6 = $request->e_sv6;
+              $sv7 = $request->e_sv7;
+              $sv8 = $request->e_sv8;
+
+              $out1 = $request->e_out1;
+              $out2 = $request->e_out2;
+              $out3 = $request->e_out3;
+              $out4 = $request->e_out4;
+              $out5 = $request->e_out5;
+              $out6 = $request->e_out6;
+              $out7 = $request->e_out7;
+              $out8 = $request->e_out8;
+
+              $soak2 = $request->st2;
+              $soak4 = $request->st4;
+              $soak6 = $request->st6;
+              $soak8 = $request->st8;
+
+              $ramp1 = $request->rt1;
+              $ramp3 = $request->rt3;
+              $ramp5 = $request->rt5;
+              $ramp7 = $request->rt7;
+  		
+       
+              DB::insert('insert into annealing_profile (Sv1,Ramp1,Out1,Sv2,Soak2,Out2,
+                                                          Sv3,Ramp3,Out3,Sv4,Soak4,Out4,Sv5,Ramp5,Out5,
+                                                          Sv6,Soak6,Out6,Sv7,Ramp7,Out7,Sv8, Soak8, Out8)
+                                                          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                          [$sv1,$ramp1,$out1,$sv2,$soak2,$out2,$sv3,$ramp3,$out3,
+                                                          $sv4,$soak4,$out4,$sv5,$ramp5,$out5,$sv6,$soak6,$out6,$sv7,$ramp7,
+                                                          $out7,$sv8,$soak8,$out8]);
+
+              $last_inserted_anpid =  DB::getPdo()->lastInsertId();
+              DB::table('annealing_profile')->where('profile_id' , $last_inserted_anpid)->update(['p_value'=> $last_inserted_anpid]);
+
+  		        return \App::make('redirect')->back();
+              
+        }
+     
+   }
+
+   //==========================================================================================================
+   public function annealing_profileset_master_update(Request $request,$id)
+   {
+   
+    $selectedprofiledata = DB::table('annealing_profile')
+                          ->where('profile_id', $id)
+                          ->get();
+
+      if($request->isMethod('get'))
+        {
+          return view('annealing_profileset.update' , compact('selectedprofiledata' , 'id'));
+        }             
+      else 
+        {     
+
+          $sv1 = $request->e_sv1;
+          $sv2 = $request->e_sv2;
+          $sv3 = $request->e_sv3;
+          $sv4 = $request->e_sv4;
+          $sv5 = $request->e_sv5;
+          $sv6 = $request->e_sv6;
+          $sv7 = $request->e_sv7;
+          $sv8 = $request->e_sv8;
+          $out1 = $request->e_out1;
+          $out2 = $request->e_out2;
+          $out3 = $request->e_out3;
+          $out4 = $request->e_out4;
+          $out5 = $request->e_out5;
+          $out6 = $request->e_out6;
+          $out7 = $request->e_out7;
+          $out8 = $request->e_out8;
+          $soak2 = $request->st2;
+          $soak4 = $request->st4;
+          $soak6 = $request->st6;
+          $soak8 = $request->st8;
+          $ramp1 = $request->rt1;
+          $ramp3 = $request->rt3;
+          $ramp5 = $request->rt5;
+          $ramp7 = $request->rt7;
+         
+          DB::table('annealing_profile')
+          ->where('profile_id', $id)
+          ->update([
+                  'Sv1'=>$sv1,'Ramp1'=>$ramp1,'Out1'=>$out1,
+                  'Sv2'=>$sv2,'Soak2'=>$soak2,'Out2'=>$out2,
+                  'Sv3'=>$sv3,'Ramp3'=>$ramp3,'Out3'=>$out3,
+                  'Sv4'=>$sv4,'Soak4'=>$soak4,'Out4'=>$out4,
+                  'Sv5'=>$sv5,'Ramp5'=>$ramp5,'Out5'=>$out5,
+                  'Sv6'=>$sv6,'Soak6'=>$soak6,'Out6'=>$out6,
+                  'Sv7'=>$sv7,'Ramp7'=>$ramp7,'Out7'=>$out7,
+                  'Sv8'=>$sv8,'Soak8'=>$soak8,'Out8'=>$out8
+                  ]);
+
+          return \App::make('redirect')->back();
+
+        }
+   }
+
+   //==========================================================================================================
+   public function annealing_profileset_master_delete($id)
+   {
+    DB::table('annealing_profile')->where('profile_id','=',$id)->delete();
+   }
+  //==========================================================================================================
   public function get_profile_data(request $request)
   {
     $annealing_master_id = intval($request->q);
@@ -365,7 +525,7 @@ class AnnealingController extends Controller
                     return \App::make('redirect')->back();
                     
               }
-        } 
+      } 
   //====================================================================================================================
   public function annealing_master_update(Request $request,$id) //function for creating composition
       {       
