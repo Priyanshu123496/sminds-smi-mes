@@ -258,7 +258,7 @@
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             
               <!-- Anjali Omkar :21-04-2022 : SMI-128 : changed position of sub menu for screen Annealing Profileset -->
-             <li><a class="dropdown-item"  href="{{ url ('/Annealing/Profileset') }}"> Annealing Profileset</a></li>
+             <!-- <li><a class="dropdown-item"  href="{{ url ('/Annealing/Profileset') }}"> Annealing Profileset</a></li> -->
              <!-- Anjali Omkar :21-04-2022 : SMI-128 : changed position of sub menu for screen Annealing map -->
              <li><a class="dropdown-item"  href="{{ url ('/Annealing/mapping') }}"> Annealing map</a></li>
 
