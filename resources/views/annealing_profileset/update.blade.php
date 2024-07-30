@@ -14,7 +14,7 @@ error_reporting(0);
 </style>
 <?php
 
-     echo  $sv1   = $selectedprofiledata[0]->Sv1;
+      $sv1   = $selectedprofiledata[0]->Sv1;
       $ramp1 = $selectedprofiledata[0]->Ramp1;
       $out1  = $selectedprofiledata[0]->Out1;
 
@@ -48,90 +48,90 @@ error_reporting(0);
 
 ?>
 <div class="modal-header">
-    <h5 class="modal-title">New Annealing Type</h5>
+    <h5 class="modal-title">New Annealing Profile</h5>
     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
         <span aria-hidden="true">&times;</span>
     </button>
 </div>
 <div class="modal-body" >
-     <font color='red'><b>* Mandatory Fields</b></font>
+     <p style='color:red'><b>* Mandatory Fields</b></p>
 
 
       <div  class='table-responsive' style='width:100%;overflow:auto;'>
       <table  id='anntable' cellpadding='5'>
       <tr>
 				<td><center></center></td>
-				<td><center>SV</center></td>
-				<td><center>Ramp Time</center></td>
-				<td><center>Soak Time</center></td>
-				<td><center>Out<center></td>
+				<td><center>SV</center>&nbsp;</td>
+				<td><center>Ramp Time</center>&nbsp;</td>
+				<td><center>Soak Time</center>&nbsp;</td>
+				<td><center>Out<center>&nbsp;</td>
 
 			</tr>
 
 
 
      <tr>
-     <td><center>1</center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_sv1' value='{{ $sv1 }}'  ></center>&nbsp;</td>
-     <td><center><input  class='form-control input-sm'type='number'  style='width:65px'   name='rt1' value='{{ $ramp1 }}'  ></center>&nbsp;</td>
+     <td><center>1</center>&nbsp;</td>    
+     <td><center><font color='red'> * </font><input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_sv1' id='e_sv1' value='<?php echo $sv1; ?>' required min='1' ></center>&nbsp;</td>
+     <td><center><font color='red'> * </font><input  class='form-control input-sm'type='number'  style='width:60px;display:inline'   name='rt1'  value='<?php echo $ramp1; ?>' required min='1' ></center>&nbsp;</td>
      <td></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_out1' value='{{ $out1 }}'  ></center>&nbsp;</td>
+     <td><center><font color='red'> * </font><input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_out1' value='<?php echo $out1; ?>' required min='1' ></center>&nbsp;</td>
    </tr>
 
    <tr>
      <td><center>2</center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_sv2' value='{{ $sv2 }}'  ></center>&nbsp;</td>
+     <td><center><font color='red'> * </font><input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_sv2' value='<?php echo $sv2; ?>' required min='1'  ></center>&nbsp;</td>
      <td></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='st2' value='{{ $soak2 }}'  ></center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_out2' value='{{ $out2 }}'  ></center>&nbsp;</td>
+     <td><center><font color='red'> * </font><input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='st2' value='<?php echo $soak2; ?>' required min='1' ></center>&nbsp;</td>
+     <td><center><font color='red'> * </font><input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_out2' value='<?php echo $out2; ?>'  required min='1'></center>&nbsp;</td>
    </tr>
 
    <tr>
-     <td><center>3</center></td>
-     <td><center><input class='form-control input-sm'  type='number'  style='width:65px'   name='e_sv3' value='{{ $sv3 }}'  ></center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='rt3' value='{{ $ramp3 }}'></center>&nbsp;</td>
+     <td><center>3</center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm'  type='number'  style='width:60px;display:inline'   name='e_sv3' value='<?php echo $sv3; ?>'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='rt3' value='<?php echo $ramp3; ?>'></center>&nbsp;</td>
      <td></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_out3' value='{{ $out3 }}'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_out3' value='<?php echo $out3; ?>'  ></center>&nbsp;</td>
    </tr>
 
    <tr>
-     <td><center>4</center></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_sv4' value='{{ $sv4 }}'  ></center>&nbsp;</td>
+     <td><center>4</center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_sv4' value='<?php echo $sv4; ?>'  ></center>&nbsp;</td>
      <td></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='st4' value='{{ $soak4 }}'  ></center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_out4' value='{{ $out4 }}'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='st4' value='<?php echo $soak4; ?>'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_out4' value='<?php echo $out4; ?>'  ></center>&nbsp;</td>
    </tr>
 
    <tr>
-     <td><center>5</center></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_sv5' value='{{ $sv5 }}'  ></center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='rt5' value='{{ $ramp5 }}'  ></center>&nbsp;</td>
+     <td><center>5</center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_sv5' value='<?php echo $sv5; ?>'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='rt5' value='<?php echo $ramp5; ?>'  ></center>&nbsp;</td>
      <td></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_out5' value='{{ $out5 }}'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_out5' value='<?php echo $out5; ?>'  ></center>&nbsp;</td>
    </tr>
 
    <tr>
-     <td><center>6</center></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_sv6' value='{{ $sv6 }}'  ></center>&nbsp;</td>
+     <td><center>6</center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_sv6' value='<?php echo $sv6; ?>'  ></center>&nbsp;</td>
      <td></td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='st6' value='{{ $soak6 }}'  ></center>&nbsp;</td>
-     <td><center><input class='form-control input-sm' type='number'  style='width:65px'   name='e_out6' value='{{ $out6}}' ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='st6' value='<?php echo $soak6; ?>'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input class='form-control input-sm' type='number'  style='width:60px;display:inline'   name='e_out6' value='<?php echo $out6; ?>' ></center>&nbsp;</td>
    </tr>
 
    <tr>
      <td><center>7</center>&nbsp;</td>
-     <td><center><input type='number'  style='width:65px'   class='form-control input-sm' name='e_sv7' value='{{ $sv7 }}'  ></center>&nbsp;</td>
-     <td><center><input type='number'  style='width:65px'   class='form-control input-sm' name='rt7' value='{{ $ramp7 }}'></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input type='number'  style='width:60px;display:inline'   class='form-control input-sm' name='e_sv7' value='<?php echo $sv7; ?>'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input type='number'  style='width:60px;display:inline'   class='form-control input-sm' name='rt7' value='<?php echo $ramp7; ?>'></center>&nbsp;</td>
      <td></td>
-     <td><center><input type='number'  style='width:65px'   class='form-control input-sm' name='e_out7' value='{{ $out7 }}'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input type='number'  style='width:60px;display:inline'   class='form-control input-sm' name='e_out7' value='<?php echo $out7; ?>'  ></center>&nbsp;</td>
    </tr>
 
    <tr>
-     <td><center>8</center></td>
-     <td><center><input type='number'  style='width:65px'   class='form-control input-sm' name='e_sv8' value='{{ $sv8 }}'  ></center>&nbsp;</td>
+     <td><center>8</center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input type='number'  style='width:60px;display:inline'   class='form-control input-sm' name='e_sv8' value='<?php echo $sv8; ?>'  ></center>&nbsp;</td>
      <td></td>
-     <td><center><input type='number'  style='width:65px'   class='form-control input-sm' name='st8' value='{{ $soak8 }}'  ></center>&nbsp;</td>
-     <td><center><input type='number'  style='width:65px'   class='form-control input-sm' name='e_out8' value='{{ $out8 }}'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input type='number'  style='width:60px;display:inline'   class='form-control input-sm' name='st8' value='<?php echo $soak8; ?>'  ></center>&nbsp;</td>
+     <td><center>&nbsp;&nbsp;<input type='number'  style='width:60px;display:inline'   class='form-control input-sm' name='e_out8' value='<?php echo $out8; ?>'  ></center>&nbsp;</td>
    </tr>
 
 
@@ -146,5 +146,11 @@ error_reporting(0);
     {!! Form::submit("Update",["class"=>"btn btn-primary" , 'style'=>'padding-left:15px;padding-right:15px' , 'onclick'=>'return validate_form();'])!!}
     <button type="button" class="btn btn-danger" data-dismiss="modal"> Close</button>
 </div>
+
+<div style='padding-left:10px;'>
+      Note: For any value in Out1 to Out8 enter its 10th multiple. <br>
+      eg 100 * 10 = 1000 (actual value 100 . Entered value 1000)
+</div><br><br>
+
 
 {!! Form::close() !!}
