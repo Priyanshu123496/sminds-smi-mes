@@ -482,9 +482,9 @@ $WOsForMachine7 = DB::table('draw')
                   }
                   else
                   {
-                      // dd($request);      
+                       //dd($request);      
                         //Anjali Omkar : 29-12-2022 : Changed code from ajax call for delete functionality to submit form for page refresh             
-                        $delArr = $request->drawarr;
+                        $delArr = $request->delete;
                         foreach($delArr as  $value) 
                         {
                           $del_id =  $value;
@@ -640,7 +640,7 @@ $WOsForMachine7 = DB::table('draw')
                             echo "<input type = 'hidden' id=drawarr['".$WOsForMachine[$key]->draw_id."'] name=drawarr['".$WOsForMachine[$key]->draw_id."'] value='".$WOsForMachine[$key]->draw_id."' />";
                             if($WOsForMachine[$key]->planning_status == 'Planned' || $WOsForMachine[$key]->planning_status == 'planned')
                             {
-                              echo "<button type='submit' class='btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$WOsForMachine[$key]->draw_id." , $q );'>
+                              echo "<button type='submit' name='delete[".$WOsForMachine[$key]->draw_id."]' value='".$WOsForMachine[$key]->draw_id."' class='btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$WOsForMachine[$key]->draw_id." , $q );'>
                                     <i class='fa fa-trash-o'></i></button> ";
                             }
                             echo "</td>";
