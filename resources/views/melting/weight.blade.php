@@ -98,22 +98,21 @@
           <label style='font-weight: normal;font-size: 13px;'>नया मेला: <br>(कम्पोझीशन)</label> 
           <select name="compo" id="compo"  required=""  class="form-control input-sm" onchange="fillup_CuCombo(this);">
                 <option value="">Compo</option>
-                <option value="CuZn40">60</option>
-                <option value="CuZn37">63</option>
-                <option value="CuZn35">65</option>
-                <option value="CuZn30">70</option>
-                <option value="CuZn25">75</option>
-                <option value="CuZn20">80</option>
-                <option value="CuZn15">85</option>
-                <option value="CuZn10">90</option>
-	        <option value="CuSi1Mn1">99</option>
-                <option value="CuSi-A">95</option>
+               
+                <?php foreach($compositions as $composition) 
+                     { 
+                        ?>
+                         <option value="<?php echo $composition->compo_name; ?>"><?php echo $composition->compo_name ; ?></option>
+
+                <?php } ?>
+	              <option value="99">CuSi1Mn1</option>
+                <option value="95">CuSi-A</option>
               </select>      
       </div>
 
       <div>
           <label style='font-weight: normal;font-size: 13px;'>नए मेले में <br> तांबा की मात्रा :&nbsp;</label>  
-          <!-- <input type="number" id="txtcompo" name="txtcompo" class="form-control input-sm" step="any" > -->
+          
           <select name="txtcompo" id="txtcompo"  class="form-control input-sm" > 
             <option value="">Select</option> 
           </select>   
@@ -257,41 +256,73 @@ function check_mweight(inw_inv_id)
 //======================================================================================== 
 function fillup_CuCombo(selTag)
 {
-  var counter = selTag.options[selTag.selectedIndex].text; 
-  //alert(counter);
-  var limit   = parseFloat(counter) + 1;
-  limit       = limit.toFixed(1);
-  var x = document.getElementById('txtcompo');
+//alert(drawid.value);
+var compo_val = selTag.value;
 
-while(x.length != 0) // remove old
-{
- x.remove(x.length-1);
+var x = document.getElementById('txtcompo');
+    // Remove old options
+    while (x.options.length > 0) {
+        x.remove(0);
+    }
+
+if (compo_val =="") 
+{        
+ return;
 }
 
-var tempoption   = document.createElement('option');
-                 tempoption.innerHTML = 'Select';
-                 tempoption.value     = '';
-                 x.appendChild(tempoption);
-                 
-var temp = 0;
+if (window.XMLHttpRequest) 
+  {
+          // code for IE7+, Firefox, Chrome, Opera, Safari
+          xmlhttp=new XMLHttpRequest();
+  }
+else
+  { // code for IE6, IE5
+       xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+  }
+xmlhttp.onreadystatechange=function()
+ {
+          if (this.readyState==4 && this.status==200) {            
+           
 
-for(var ancounter = 0 ; ancounter < 9 ; ancounter++)
-	{ 
-                  var temp  =  parseFloat(counter) + parseFloat(0.1);
-                  temp      = temp.toFixed(1);
-                  var option = document.createElement('option');
-                  option.innerHTML = parseFloat(temp) ;
-                  option.value = parseFloat(temp) ;
-									x.appendChild(option);
-                  counter = parseFloat(temp);
-  }           
+                                  var counter =  parseFloat(this.responseText) ;
+                                  //alert(counter);
+                                      
+                                      // Define the limit as counter + 1, rounded to one decimal place
+                                      var lowerlimit  = (counter - 1.5).toFixed(1);
+                                      var lowerlimit_val = parseFloat(lowerlimit) ;
+                                      var limit = (counter + 1.5).toFixed(1);
+                                      var x = document.getElementById('txtcompo');
 
-  var option = document.createElement('option');
-                  option.innerHTML = parseFloat(limit) ;
-                  option.value =  parseFloat(limit) ;
-									x.appendChild(option);
-                  counter = parseFloat(temp);
+                                      // Remove old options
+                                      while (x.options.length > 0) {
+                                          x.remove(0);
+                                      }
 
+                                      // Add default 'Select' option
+                                      var defaultOption = document.createElement('option');
+                                      defaultOption.innerHTML = 'Select';
+                                      defaultOption.value = '';
+                                      x.appendChild(defaultOption);
+
+                                      // Populate the dropdown with options from counter + 0.1 to counter + 0.9
+                                      for (var i = 0; i <= 30; i++) {
+                                          var tempValue = (lowerlimit_val + i * 0.1).toFixed(1);
+                                           //alert(tempValue);                                         
+                                          {
+                                              var option = document.createElement('option');
+                                              option.innerHTML = tempValue;
+                                              option.value = tempValue;
+                                              x.appendChild(option);
+                                          }
+                                      }
+
+                                      
+
+            ///
+          }
+ }
+   xmlhttp.open("GET","/melting/get_copper_per?q="+compo_val,true);
+   xmlhttp.send();
 } 
 
 //=======================================================================================

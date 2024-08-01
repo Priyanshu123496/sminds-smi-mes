@@ -27,6 +27,27 @@ use Auth;
 class meltingController extends Controller
 {
     //======================================================================================
+    public function get_copper_per(request $request)
+    {
+      $compo_name = $request->q;
+
+      $compo_data = DB::table('compositions')
+                    ->where('compo_name' , $compo_name)
+                    ->get();
+
+       $per =  $compo_data[0]->cu;       
+       
+       if($per == '' || $per <= 0)
+        {
+          $per = 0;
+        }
+
+        echo $per;
+
+    } 
+
+    //======================================================================================
+
     public function getBatchNos(request $request)
     {
 
@@ -685,6 +706,18 @@ class meltingController extends Controller
     public function meltingwt (request $request)
     {
       error_reporting(0);
+
+      //Anjali Omkar:1-08-2024:smi-227: take compositions from master
+      $compositions = DB::table('compositions')
+    ->select('compo_name')
+    ->where(function ($query) {
+        $query->where('compo_name', 'LIKE', 'CuZn%')
+              ->orWhere('compo_name', 'LIKE', 'CuSn%');
+    })
+    ->whereRaw('LENGTH(compo_name) <= 6')
+    ->orderBy('compo_name', 'asc')
+    ->get();
+
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
                 ->pluck('company_name');
@@ -733,13 +766,13 @@ class meltingController extends Controller
       }
           if($request->isMethod('get'))
           {
-              return view('melting.weight',compact('inv_Zinc','inv_Copper','access_pages','sub_type' ));
+              return view('melting.weight',compact('compositions','inv_Zinc','inv_Copper','access_pages','sub_type' ));
           }
 
           //on submit code start
           else
           {
-           // dd($request);
+            //dd($request);
            //12-01-2023 : Added By Anjali Omkar
             $new_copper_percentage = $request->txtcompo;
 
@@ -749,47 +782,47 @@ class meltingController extends Controller
 
             $posted_zinc_poid = $request->Zn_pocmb;
 
-            if($new_copper_percentage == '')
-            {
-              $temp_per = $request->compo;
+            // if($new_copper_percentage == '')
+            // {
+            //   $temp_per = $request->compo;
 
-              if($temp_per == "CuZn40")
-                {
-                  $new_copper_percentage = 60;
-                }
-                elseif($temp_per == "CuZn37")
-                {
-                  $new_copper_percentage = 63;
-                }
-                elseif($temp_per == "CuZn35")
-                {
-                  $new_copper_percentage = 65;
-                }
-                elseif($temp_per == "CuZn30")
-                {
-                  $new_copper_percentage = 70;
-                }
-                elseif($temp_per == "CuZn25")
-                {
-                  $new_copper_percentage = 75;
-                }
-                elseif($temp_per == "CuZn20")
-                {
-                  $new_copper_percentage = 80;
-                }
-                elseif($temp_per == "CuZn15")
-                {
-                  $new_copper_percentage = 85;
-                }
-                elseif($temp_per == "CuZn10")
-                {
-                  $new_copper_percentage = 90;
-                }
-                elseif($$temp_per == "Cu")
-                {
-                  $new_copper_percentage = 100;
-                }
-            }
+            //   if($temp_per == "CuZn40")
+            //     {
+            //       $new_copper_percentage = 60;
+            //     }
+            //     elseif($temp_per == "CuZn37")
+            //     {
+            //       $new_copper_percentage = 63;
+            //     }
+            //     elseif($temp_per == "CuZn35")
+            //     {
+            //       $new_copper_percentage = 65;
+            //     }
+            //     elseif($temp_per == "CuZn30")
+            //     {
+            //       $new_copper_percentage = 70;
+            //     }
+            //     elseif($temp_per == "CuZn25")
+            //     {
+            //       $new_copper_percentage = 75;
+            //     }
+            //     elseif($temp_per == "CuZn20")
+            //     {
+            //       $new_copper_percentage = 80;
+            //     }
+            //     elseif($temp_per == "CuZn15")
+            //     {
+            //       $new_copper_percentage = 85;
+            //     }
+            //     elseif($temp_per == "CuZn10")
+            //     {
+            //       $new_copper_percentage = 90;
+            //     }
+            //     elseif($temp_per == "Cu")
+            //     {
+            //       $new_copper_percentage = 100;
+            //     }
+            // }
 
             $melting_status = "started";
             $melting_row = DB::table('melting_batch_wt')

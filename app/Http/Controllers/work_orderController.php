@@ -96,7 +96,7 @@ class work_orderController extends Controller
        {
         //dd($request);
         $posted_priority = $request->priority;
-        $posted_note     = $request->note;
+        $posted_note     = $request->wo_note;
         
         if(!empty($posted_priority))
         {
