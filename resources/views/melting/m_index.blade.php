@@ -38,7 +38,7 @@
    
 ?>
 
-<form id="form" method="post" action="{{action('meltingController@m_index')}}" onsubmit="return submit_check()" class="form">
+<form id="form" method="post" action="{{action('meltingController@m_index')}}"  class="form"> <!-- onsubmit="return submit_check()" -->
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
   <div class="table-responsive">
@@ -439,7 +439,7 @@
       </div>
 
       <div class="container my-5">
-        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add' onclick="return confirm('Are you sure?')">
+        <input type="submit" id="submit" name='submit' class="btn btn-primary" value='Add' onclick="return submit_check();";>
        
       </div>
 
