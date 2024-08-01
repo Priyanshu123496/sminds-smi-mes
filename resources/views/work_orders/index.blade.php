@@ -55,10 +55,10 @@
 
 
 
-<div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0%;padding:0px;'>
+<div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0%;padding:0px;min-height:500px;'>
 <table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word;margin:0%;padding:0px;vertical-align:top'>
       <thead>
-      <tr>
+      <tr style='z-index:4001;background:white;'>
        
           <th style='vertical-align:top;background:white;width:90px' >सेल्स आर्डर न.</th>
         
@@ -66,9 +66,9 @@
 
           <th  style='vertical-align:top;background:white'>पार्टी नाम</th>
 
-          <th  style='vertical-align:top;background:white'>बुकिंग</th>
+          <th  style='vertical-align:top;background:white;'>बुकिंग</th>
 
-          <th  style='vertical-align:top;background:white'> रेश्यो</th>
+          <th  style='vertical-align:top;background:white;width:70px'> रेश्यो</th>
             
           <th  style='vertical-align:top;background:white;width:70px'> रेट</th>
              
@@ -218,7 +218,7 @@
 function printSelectedRows() {
     const checkboxes = document.querySelectorAll('.quantity-checkbox');
     const printArea = document.getElementById('printArea');
-    let selectedData = '<table border="1"><thead><tr><th>सेल्स आर्डर न.</th><th>वर्क आर्डर न.</th><th>पार्टी नाम</th><th>बुकिंग</th><th>रेश्यो</th><th>रेट</th><th>फाइनल साइज</th><th>सेमि फाइनल साइज</th><th>क्वांटिटी(Kg)</th><th>Priority</th><th>Note</th></tr></thead><tbody>';
+    let selectedData = '<table border="1" cellpadding="5" cellspacing="0"><thead><tr><th style="vertical-align:top;text-align:left">सेल्स आर्डर न.</th><th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th><th style="vertical-align:top;text-align:left">पार्टी नाम</th><th style="vertical-align:top">बुकिंग</th><th style="vertical-align:top">रेश्यो</th><th style="vertical-align:top">रेट</th><th style="vertical-align:top">फा. साइज</th><th style="vertical-align:top">सेमि फा.<br>साइज</th><th style="vertical-align:top">क्वांटिटी<br>(Kg)</th><th style="vertical-align:top">प्रायो<br>रिटी</th><th style="vertical-align:top">नोट</th></tr></thead><tbody>';
     let finalTotal = 0;
 
     let currentComposition = '';
@@ -291,9 +291,9 @@ function printSelectedRows() {
                 <td>${cells[5].innerText.trim()}</td>
                 <td>${cells[6].innerText.trim()}</td>
                 <td>${cells[7].innerText.trim()}</td>
-                <td>${quantity}</td>
-                <td>${priority}</td>
-                <td>${note}</td>
+                <td style="text-align:right">${quantity}</td>
+                <td style="text-align:right">${priority}</td>
+                <td style="text-align:left;width:15%">${note}</td>
             </tr>`;
 
             compoSubtotal += quantity;
@@ -304,16 +304,16 @@ function printSelectedRows() {
     });
 
     if (currentSemiFinal) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal}</td><td colspan='1'></td></tr>`;
+        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal}</td><td colspan='2'></td></tr>`;
     }
     if (currentFinalSize) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal}</td><td colspan='1'></td></tr>`;
+        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal}</td><td colspan='2'></td></tr>`;
     }
     if (currentComposition) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal}</td><td colspan='1'></td></tr>`;
+        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal}</td><td colspan='2'></td></tr>`;
     }
 
-    selectedData += `<tr class="final-total-row"><td colspan="8" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal}</td><td colspan='1'></td></tr>`;
+    selectedData += `<tr class="final-total-row"><td colspan="8" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal}</td><td colspan='2'></td></tr>`;
     selectedData += '</tbody></table>';
 
     printArea.innerHTML = selectedData;
