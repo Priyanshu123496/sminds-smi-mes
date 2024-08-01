@@ -66,10 +66,20 @@ class work_orderController extends Controller
           $sub_type[]=$access_pages[$key]->sub_type;
         }
         $mst_rcd_uts =  DB::table('mst_rcd_uts');
+       
+        $distinct_compo_data = DB::select(DB::raw("SELECT DISTINCT Composition FROM work_orders WHERE WO_status = 'pending'"));  
+         
+        $distinct_final_size_data = DB::select(DB::raw("SELECT DISTINCT Size FROM work_orders WHERE WO_status = 'pending'"));
+
+        $distinct_semi_final_size_data = DB::select(DB::raw("SELECT DISTINCT semi_final FROM work_orders WHERE WO_status = 'pending'"));
+
+      
+   
+
         $work_orders = DB::table('work_orders')
             ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
             ->leftjoin('mst_rcd_uts', 'work_orders.hmr_no', '=', 'mst_rcd_uts.id')
-            ->select('work_orders.*', 'sales_orders.booking', 'sales_orders.rate','sales_orders.note','mst_rcd_uts.min_uts','mst_rcd_uts.max_uts','mst_rcd_uts.min_elog','mst_rcd_uts.max_elog' , 'mst_rcd_uts.semifinal_min_uts' , 'mst_rcd_uts.semifinal_max_uts')
+            ->select('work_orders.*', 'sales_orders.booking', 'sales_orders.rate','work_orders.note','mst_rcd_uts.min_uts','mst_rcd_uts.max_uts','mst_rcd_uts.min_elog','mst_rcd_uts.max_elog' , 'mst_rcd_uts.semifinal_min_uts' , 'mst_rcd_uts.semifinal_max_uts')
             ->where('work_orders.WO_status',['pending'])
              ->orderBy('work_orders.id','asc')
              ->paginate(50);
@@ -78,12 +88,35 @@ class work_orderController extends Controller
        if($request->isMethod('get'))
        {
          if ($request->ajax())
-             return view('work_orders.index', compact('work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));//display search wise record
+             return view('work_orders.index', compact('distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));//display search wise record
          else
-             return view('work_orders.ajax', compact('work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));
+             return view('work_orders.ajax', compact('distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));
        }
        else
        {
+        //dd($request);
+        $posted_priority = $request->priority;
+        $posted_note     = $request->note;
+        
+        if(!empty($posted_priority))
+        {
+             foreach($posted_priority as $pkey => $pvalue)
+                {
+                    DB::table('work_orders')
+                    ->where('id', $pkey)
+                    ->update(['priority' => $pvalue]);
+                }
+        }
+
+        if(!empty($posted_note))
+        {
+             foreach($posted_note as $nkey => $nvalue)
+                {
+                    DB::table('work_orders')->where('id', $nkey)->update(['note' => $nvalue]);
+                }
+        }
+
+
         $work_orders = DB::table('work_orders')
 		       ->leftjoin('mst_rcd_uts', 'mst_rcd_uts.id', '=', 'work_orders.hmr_no')
 			     ->select('work_orders.*', 'mst_rcd_uts.min_uts', 'mst_rcd_uts.max_uts' , 'mst_rcd_uts.semifinal_min_uts' , 'mst_rcd_uts.semifinal_max_uts' )       

@@ -850,8 +850,16 @@ nagashree*/
 
                              try
                              {
-                                  DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
-                                  values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,$value,$order_id,'pending','no',$hmr_no]);
+
+                                  //Anjali Omkar : 30-7-2024 : smi-225 : Add so_note to note in wo while generating new one.
+                                  $fetched_so_note = 'NA';
+                                  $so_note_data   = DB::table('sales_orders')
+                                                  ->where('id', $order_id)
+                                                  ->get();
+                                  $fetched_so_note =   $so_note_data[0]->note; 
+
+                                  DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no, note)
+                                  values(?,?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,$value,$order_id,'pending','no',$hmr_no,$fetched_so_note]);
 
                                   DB::table('sales_orders')
                                   ->where('id', $key)
@@ -910,12 +918,22 @@ nagashree*/
 
                 $wo = intval($value/500);
                 $wo1=$wo;
+
+                //Anjali Omkar : 30-7-2024 : smi-225 : Add so_note to note in wo while generating new one.
+                $fetched_so_note = 'NA';
+                $so_note_data   = DB::table('sales_orders')
+                                ->where('id', $order_id)
+                                ->get();
+                $fetched_so_note =   $so_note_data[0]->note; 
+
+                
+
                 //echo $wo;
                 while($wo > 0)
                 {
                   //inserting record in work order hi Sir
-                   DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no)
-                                                 values(?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,'500',$order_id,'pending','no',$hmr_no]);
+                   DB::insert('insert into work_orders (party_name,Composition,Size,semi_final,Quantity,so_id,WO_status,post_status,hmr_no , note)
+                                                 values(?,?,?,?,?,?,?,?,?,?)',[$name,$ratio,$final_size,$semi_final_size,'500',$order_id,'pending','no',$hmr_no, $fetched_so_note]);
 /*
                    $values = (string)['party_name' => $name ,'Composition' => $ratio,
                                    'Size'=>$final_size,'semi_final' =>$semi_final_size,
