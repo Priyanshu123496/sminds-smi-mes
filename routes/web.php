@@ -237,7 +237,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'batch_melting_data_analysis', 'meltingController@batch_melting_data_analysis')->middleware('Analyst');
           Route::match(['get', 'post'], 'svpv_alarm_setack', 'meltingController@svpv_alarm_setack')->middleware('Analyst');
           Route::get('getBatchNos','meltingController@getBatchNos')->middleware('Permission')->middleware('Permission');
-          Route::get('get_copper_per','meltingController@get_copper_per')->middleware('Permission')->middleware('Permission')  ;
+          Route::get('get_copper_per','meltingController@get_copper_per');
 
         });
 
