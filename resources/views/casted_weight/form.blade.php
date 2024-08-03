@@ -31,7 +31,7 @@ body{
     <?php
 	       foreach($melting_batch_last as $key => $value) /* Added by Anjali Omkar : 5/5/2022 :SMI-134 : display records using loop */
 		         {  ?>
-		   				<option value="<?php echo $melting_batch_last[$key]->id; ?>"   ><?php echo $melting_batch_last[$key]->id ?></option>
+		   				<option value="<?php echo $melting_batch_last[$key]->batch_no; ?>"   ><?php echo $melting_batch_last[$key]->batch_no ?></option>
            <?php } ?>
 
 

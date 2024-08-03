@@ -106,7 +106,7 @@ class spectro_reportController extends Controller
 
       $batch_array =  DB::table('melting')
                       ->orderBy('id','DESC')
-                      ->select('id','Grade')
+                      ->select('id','Grade','Batch_no')
                       ->get();
 
       //Anjali Omkar : 17-05-2023 :
@@ -136,13 +136,6 @@ class spectro_reportController extends Controller
             return view('wo_galai.form', compact('NULL_COUNTER' , 'no_batch_nos_data','batch_array','work_order_composition','sub_type','work_orders','access_pages'));
         else
          {
-          //dd($request);
-               /*$ncompo[]= "";
-               $nwo[]= "";
-               $nbatch[]= "";*/
-
-               //dd($request);
-
                // code added by anjali omkar:24/01/2021: jira task 46
                //code starts here
                // Anjali Omkar: 20-04-2022 : SMI 46 : allow mutiple row add and submit in WO/galai
@@ -158,57 +151,18 @@ class spectro_reportController extends Controller
                       $batchid="sample_no";
                       $batchid.= $i;
 
-                      //Anjali Omkar : SMI-182 : define variable for casting_id
-                      $casting_id = $request->$batchid;
+                      //Anjali Omkar :03-08-2024 : SMI-229 : define variable for melting_batch_no
+                      $posted_melting_batch_no = $request->$batchid;
 
 
-                      if($casting_id !='' && $casting_id > 0) //14-08-2023:Anjali Omkar: Only one entry for linkning wo/vs is mandatory.
+                      if($posted_melting_batch_no !='' && $posted_melting_batch_no > 0) //14-08-2023:Anjali Omkar: Only one entry for linkning wo/vs is mandatory.
                       {
-                      $fetch_batch_no = DB::table('melting')
-                                        ->where('id', $casting_id)
+                      $fetch_casting_data = DB::table('melting')
+                                        ->where('Batch_No', $posted_melting_batch_no)
                                         ->get();
 
 
-
-                      //Anjali Omkar : 12-05-2023 : SMI-182 : Commented by Anjali Omkar :
-                      //Previous code was in work_orders table spectro_id was saved in batch_no column
-                      //Now the casting id is saved in batch number column of work_orders table
-
-                       /*
-                       $spectro = DB::table('spectro_report')
-                      //->where('batch_no', $request->$batchid)
-                      ->where('batch_no', $fetch_batch_no[0]->Batch_No)
-                      ->where('compo',$request->$compoid)
-                      ->orderBy('Spectro_id', 'desc')
-                      ->get();
-
-
-                       if(count($spectro) > 0 )
-                        {
-                            $spectro_id = $spectro[0]->Spectro_id;
-
-                            DB::table('work_orders')
-                              ->where('id',$request->$woid)
-                              ->update([
-                                    'batch_no' => $spectro_id
-                                   ]);
-                        }
-                        else
-                        {
-                                $max_spectro_data = DB::table('spectro_report')
-                                ->where('compo',$request->$compoid)
-                                ->orderBy('Spectro_id', 'desc')
-                                ->take(1)
-                                ->get();
-                                $spectro_id = $max_spectro_data[0]->Spectro_id;
-
-                                DB::table('work_orders')
-                                  ->where('id',$request->$woid)
-                                  ->update([
-                                        'batch_no' => $spectro_id
-                                       ]);
-                        } */
-
+                       $casting_id = $fetch_casting_data[0]->id;
 
                       //Anjali Omkar : 12-05-2023 : SMI-182 :
                       //Previous code was in work_orders table spectro_id was saved in batch_no column
@@ -907,12 +861,12 @@ class spectro_reportController extends Controller
                  ->orderBy('melting_ba_wid','desc')
                  ->first();
                   
-                  if($melting_batch == '')
-                  // if(count($melting_batch) == 0)
+                  if($melting_batch == '')                 
                   {
                     $batch = 1;
                   }
-                  else {
+                  else
+                  {
                     $batch = $melting_batch->batch_no + 1;
                     $row_id = $melting_batch->melting_ba_wid;
                   }
@@ -928,12 +882,12 @@ class spectro_reportController extends Controller
                                                                 compo, total_kg, Cu_we1,
                                                                 Cu_we2, Cu_we3, Cu_we4,
                                                                 Zn_we1, Zn_we2, Zn_we3, Zn_we4,
-                                                                status , Initial_melting_batch_wt , copper_percentage,copper_purchase_inv_id ,zinc_purchase_inv_id)
-                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                status , Initial_melting_batch_wt , copper_percentage,copper_purchase_inv_id ,zinc_purchase_inv_id,note)
+                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                                             [$crucible_no,$batch,$compo,$totalmela,
                                                             $c1,$c2,$c3,$c4,
                                                             $z1,$z2,$z3,$z4,
-                                                            $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
+                                                            $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , 'for spectro entry']);
 
                 $m_id = DB::getPdo()->lastInsertId(); 
 
@@ -941,7 +895,97 @@ class spectro_reportController extends Controller
                                   ->where('melting_ba_wid' , $m_id)
                                   ->get();
 
-                $batch_no = $batch_no_data[0]->batch_no;                    
+                $batch_no = $batch_no_data[0]->batch_no;     
+                
+                //03-08-2024: Anjali Omkar: smi-229:insert new stopped status casting batch to keep same melting batch no and casting id
+                // code starts here
+
+                $machine_gas_stop = "0";
+
+                      $ServoID = "0";
+
+                      $water_line_no_1 = 'line1';
+                      $water_line_no_2 = 'line2';
+                      $water_line_no_3 = 'line3';
+                      $water_line_no_4 = 'line4';
+                      $water_line_no_5 = 'line5';
+                      $water_line_no_6 = 'line6';
+                      $water_line_no_7 = 'line7';
+                      $water_line_no_8 = 'line8';
+
+                      $crucible_no = '1';
+                      $galai_no = $batch_no;
+                      $start_time = 0;
+                      $gas_read_start = 0;
+                      $compo = $compo;
+                      $machine_start = 0;
+                      $machine_gas_start = 0;
+                      $machine_stop = 0;
+                      $machine_gas_stop = '0';
+
+                      $rod1 = 1;
+                      $dia1 = 1;
+                      $new1 = 1;
+                      $rod2 = 1;
+                      $dia2 = 1;
+                      $new2 = 1;
+                      $rod3 = 1;
+                      $dia3 = 1;
+                      $new3 = 1;
+                      $rod4 = 1;
+                      $dia4 = 1;
+                      $new4 = 1;
+                      $rod5 = 1;
+                      $dia5 = 1;
+                      $new5 = 1;
+                      $rod6 = 1;
+                      $dia6 = 1;
+                      $new6 = 1;
+                      $rod7 = 1;
+                      $dia7 = 1;
+                      $new7 = 1;
+                      $rod8 = 1;
+                      $dia8 = 1;
+                      $new8 = 1;
+
+                      $pulley = '0';
+                      $density = '0';
+                      $status_casting = 'completed';
+                      $ServoID = '-1';
+
+                      $coiler_no1 = 1;
+                      $coiler_no2 = 1;
+                      $coiler_no3 = 1;
+                      $coiler_no4 = 1;
+                      $coiler_no5 = 1;
+                      $coiler_no6 = 1;
+                      $coiler_no7 = 1;
+                      $coiler_no8 = 1;
+
+
+                        DB::insert('insert into melting (Crucible_No,Batch_No,
+                                                                               Melting_Start_time,Gas_reading_Melting_Start_time,
+                                                                               Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
+                                                                               M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,
+                                                                               die_Size_1,D_C_No_1,New_Die_added_1,die_Size_2,D_C_No_2,
+                                                                               New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
+                                                                               D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
+                                                                               die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
+                                                                                 die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program , water_line_no_1 , water_line_no_2 , water_line_no_3 , water_line_no_4, water_line_no_5 , water_line_no_6, water_line_no_7 , water_line_no_8 , coiler_no1 ,coiler_no2 , coiler_no3 , coiler_no4 , coiler_no5 , coiler_no6 , coiler_no7 , coiler_no8, note)
+                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                           [$crucible_no,$galai_no,$start_time,$gas_read_start,
+                                                                           $compo,$machine_start,$machine_gas_start,$machine_stop,
+                                                                           $machine_gas_stop, $rod1,$dia1,$new1,
+                                                                           $rod2,$dia2,$new2,$rod3,$dia3,$new3,
+                                                                           $rod4,$dia4,$new4,$rod5,$dia5,$new5,
+                                                                           $rod6,$dia6,$new6,$rod7,$dia7,$new7,
+                                                                           $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8 , 'for spectro entery']);
+
+
+                
+                
+                //code ends here
+
             } 
             else
             {

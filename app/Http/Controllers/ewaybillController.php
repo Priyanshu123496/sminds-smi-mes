@@ -2369,7 +2369,7 @@ class ewaybillController extends Controller
                       //tc function start
                       if (in_array($value,$tc))
                       {
-
+                           
                           $pdf_generate_flag = 1;
                           $inv_data= DB::table('invoice_det')
                                       ->where('inv_no','=',$value)
@@ -2381,7 +2381,7 @@ class ewaybillController extends Controller
                                       $podate = $inv_data[0]->po_date;
                                       $compo = $inv_data[0]->compo;
                                       $size = $inv_data[0]->size;
-                                      $quantity = $inv_data[0]->quantity;
+                                      $quantity = $inv_data[0]->quantity; 
 
                            //======================================================================================================
                            $format = 'y';
@@ -2405,7 +2405,7 @@ class ewaybillController extends Controller
                          //$distinct_melting_batch_qrytxt; echo '<br>';
                           $distinct_melting_batch_data = DB::select(DB::raw($distinct_melting_batch_qrytxt));
 
-                         //print_r($distinct_melting_batch_data);
+                         //print_r($distinct_melting_batch_data); exit;
 
                          $r_tc = '';
 
@@ -2512,20 +2512,21 @@ class ewaybillController extends Controller
                             $r_tc.="</td>";
 
                               $j = 0;
-                            if(count($casting_id_data) > 0 && $casting_id_data[0] > 0)
-                            {
-                                $r_tc.= "<td style='text-align:right'>Casting Batch No.: ";
-                              foreach($casting_id_data as $cckey => $ccvalue)
-                              {
-                                $r_tc.=$casting_id_data[$cckey]->id;
+                            // if(count($casting_id_data) > 0 && $casting_id_data[0] > 0)
+                            // {
+                            //     $r_tc.= "<td style='text-align:right'>Casting Batch No.: ";
+                            //   foreach($casting_id_data as $cckey => $ccvalue)
+                            //   {
+                            //     $r_tc.=$casting_id_data[$cckey]->id;
 
-                                  if($j <  count($casting_id_data)-1)
-                                    {
-                                      $r_tc.=' , ';
-                                    }
-                                    $j++;
-                              }
-                            }
+                            //       if($j <  count($casting_id_data)-1)
+                            //         {
+                            //           $r_tc.=' , ';
+                            //         }
+                            //         $j++;
+                            //   }
+                            // }
+                             $r_tc.=$current_melting_batch_no;
                             $r_tc.="</td></tr>";
 
                             $r_tc.="</table><br>";

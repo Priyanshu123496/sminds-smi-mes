@@ -89,31 +89,7 @@ class uts_testController extends Controller
                                       window.location.replace('/net_weight')</script>";
                       }
                       if($bundle_no!='' || $wt!='')
-		      {
-			    // Commented by Anjali Omkar :4-4-2024 : Comment out weight related conditions 
-
-                           /* if($bundle_no > 300 && $wt < 200)
-                            {
-
-                              echio "<script>alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
-                                            window.location.replace('/net_weight')</script>";
-                            }
-                            elseif($wt > 200 && $bundle_no < 300)
-                            {
-
-                              echo "<script>alert('વજન 200 કિગ્રા કરતાં ઓછું હોવું જોઈએ');
-                                            window.location.replace('/net_weight')</script>";
-                            }
-                            elseif($wt > 200 && $bundle_no > 300)
-                            {
-
-                              echo "<script type='text/javascript'>alert('વજન 200 કિગ્રા કરતાં ઓછું હોવું જોઈએ...');
-                                alert('બંડલ નંબર 300 થી ઓછી હોવી જોઈએ');
-                                            window.location.replace('/net_weight')</script>";
-                            }
-                            else*/
-                             {
-
+		                  {		   
                                $uts_tests = DB::table('bun_data')
                                              ->where('wo_id', '=', $w_id)
                                              ->get();
@@ -289,7 +265,7 @@ class uts_testController extends Controller
                                }
                                \Artisan::call('cache:clear');
                                    return redirect()->back()->with('status','Cache Cleared!');
-                            }//end else
+                            
 
                     }//end if
                   }//end else
@@ -373,36 +349,9 @@ class uts_testController extends Controller
 
 public function getutsvalues(Request $request)//getting uts data from to uts machine
 {
-    //exec("C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
-
-  //  exec("C:\Python312\python C:\Users\admin\PycharmProjects\modbus_read\modbus_read.py", $out, $status);
-
+   
       exec("C:\Python312\python C:\Users\admin\PycharmProjects\Uts_automate\Uts_automate.py", $out, $status);
-
-
-     //Print the $out right now
-    // print_r($out);exit;
-
-    //$out = print_r($out); exit
-
-    //$out = json_decode($out);
-
-
-
-//     $output = array_map(function($val) {
-//     return explode(',', $val);
-// }, $out);
- //$output = $out[0];
-
- //echo gettype($output);//exit;
-
-   //print_r($output);exit;
-
-   // $max_weight = str_replace( '[' , ''  , $output[0][0] );
-   //
-   // $break_elongation = str_replace( ']' , ''  , $output[0][3]);
-
-    //print_r($output);
+   
 
     $output = explode("|", $out[0]);
     $max_weight = (float)$output[0];
@@ -1639,37 +1588,18 @@ public function grosswt(request $request)// display gross weight record after wo
         // code...
         $sub_type[]=$access_pages[$key]->sub_type;
       }
-      // 28-06-2021: Priyanshu : change to get last two rows from melting batch wt
-      //$melting_batch_last = DB::table('melting_batch_wt')
-        //            ->where('status', '=', 'started')
-        //            ->get();
-
+    
         //05/04/2022 Anjali Omkar: SMI-134 : fetch data from melting table instead of melting_batch_wt
 
-        /* $melting_batch_last = DB::table('melting_batch_wt')
-                    //  ->where('status', '=', 'started')
+      $melting_batch_last = DB::table('melting_batch_wt')                   
                       ->orderBy('batch_no','dsc')
-                      ->LIMIT(2)
-                      ->get(); */
-
-          $melting_batch_last = DB::table('melting')
-                              //  ->where('status', '=', 'started')
-                              ->orderBy('id','DESC')
-                              ->LIMIT(5)
-                              ->get();
+                      ->LIMIT(5)
+                      ->get(); 
 
 
-        //05/04/2022 Anjali Omkar: SMI-134 : check column melting.id instead of batch no
-      /* $casted_weight_data = DB::table('casted_weight')
-                    ->where('Melting_no', '=', $melting_batch_last[0]->batch_no )
-                    ->get(); */
-
-          $casted_weight_data = DB::table('casted_weight')
+      $casted_weight_data = DB::table('casted_weight')
                     ->where('Melting_no', '=', $melting_batch_last[0]->id )
                     ->get();
-
-
-
 
 
       $latest_coil_no = count($casted_weight_data);
@@ -1683,7 +1613,12 @@ public function grosswt(request $request)// display gross weight record after wo
                       $flag  = 1;
                       $flag1 = 1;
 
-                      $melting_id = $request->melting_id;
+                      $fetch_casting_data = DB::table('melting')
+                                        ->where('Batch_No', $request->melting_id)
+                                        ->get();
+                      $melting_id =   $fetch_casting_data[0]->id;                 
+
+                    //  $melting_id = $request->melting_id;
                     //  $dc_id      = $request->dc_id;
                       $coil_id    = $request->coil_id;
                       $wt         = $request->wt;
@@ -1701,49 +1636,7 @@ public function grosswt(request $request)// display gross weight record after wo
                       }
                       if($wt!='')
                       {
-                               /* $casted_wt_latest = DB::table('casted_weight')
-                                             ->where('melting_no', '=', $melting_id)
-                                             ->get();
-                               if(count($casted_wt_latest) > 0  )
-                               {
-
-                               $flag=0;
-
-                               }
-                               if($wt != 0)
-                               {
-                               if($flag == 0) // if record exists flag
-                                 {
-                                   foreach($casted_wt_latest AS $nkey => $nvalue)
-                                   {
-                                    if($casted_wt_latest[$nkey]->melting_no == $melting_id && $casted_wt_latest[$nkey]->coil_no == $coil_no)
-                                     {
-                                       DB::table('casted_weight')
-                                       ->where('melting_no', $melting_id)
-                                       ->where('coil_no',$casted_wt_latest[$nkey]->coil_no)
-                                       ->update([
-                                                'coil_wt' => $wt
-                                               ]);
-                                             $flag1=0;
-                                     }
-                                    }
-                                   if($flag1==1)
-                                   {
-                                     DB::insert('insert into casted_weight (melting_no,dc_no,coil_no,coil_wt)
-                                                                   values(?,?,?,?)',[$melting_id,$dc_id,$coil_id,$wt]);
-                                   }
-                                 }
-                               else
-                               {
-                                 DB::insert('insert into casted_weight (melting_no,dc_no,coil_no,coil_wt)
-                                                               values(?,?,?,?)',[$melting_id,$dc_id,$coil_id,$wt]);
-                                 }
-                               }
-
-                               \Artisan::call('cache:clear');
-                                   return redirect()->back()->with('status','Cache Cleared!'); */
-
-
+                               
                                     //05/04/2022 Anjali Omkar: SMI-134 : if combination of Casting No & coil_no exists then update record else insert new.
                                    $casted_wt_latest = DB::table('casted_weight')
                                    ->where('melting_no', $melting_id)

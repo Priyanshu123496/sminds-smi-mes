@@ -74,7 +74,7 @@ class invoiceController extends Controller
 
     $batch_array =  DB::table('melting')
                       ->orderBy('id','DESC')
-                      ->select('id','Grade')
+                      ->select('id','Grade','Batch_no')
                       ->get();
 
 
@@ -98,15 +98,18 @@ class invoiceController extends Controller
                     $batchid="sample_no";
                     $batchid.= $i;
 
-                    //Anjali Omkar : SMI-182 : define variable for casting_id
-                     $casting_id = $request->$batchid;
+                    //Anjali Omkar : SMI-229: define variable for melting_batch_no
+                    $posted_melting_batch_no= $request->$batchid;
 
 
-                    if($casting_id !='' && $casting_id > 0) //14-08-2023:Anjali Omkar: Only one entry for linkning wo/vs is mandatory.
+                    if($posted_melting_batch_no!='' && $posted_melting_batch_no > 0) //14-08-2023:Anjali Omkar: Only one entry for linkning wo/vs is mandatory.
                     {
-                        $fetch_batch_no = DB::table('melting')
-                                      ->where('id', $casting_id)
-                                      ->get();
+                      $fetch_casting_data = DB::table('melting')
+                      ->where('Batch_No', $posted_melting_batch_no)
+                      ->get();
+
+
+                        $casting_id = $fetch_casting_data[0]->id;
 
                                       DB::table('work_orders')
                                       ->where('id', $request->$woid)
@@ -3683,19 +3686,20 @@ else
            $r_tc.="</td>";
 
              $j = 0;
-           if(count($casting_id_data) > 0 && $casting_id_data[0] > 0)
+           //if(count($casting_id_data) > 0 && $casting_id_data[0] > 0)
            {
-               $r_tc.= "<td style='text-align:right'>Casting Batch No.: ";
-             foreach($casting_id_data as $cckey => $ccvalue)
-             {
-               $r_tc.=$casting_id_data[$cckey]->id;
+               $r_tc.= "<td style='text-align:right'>Melting Batch No.: ";
+            //  foreach($casting_id_data as $cckey => $ccvalue)
+            //  {
+            //    $r_tc.=$casting_id_data[$cckey]->id;
 
-                 if($j <  count($casting_id_data)-1)
-                   {
-                     $r_tc.=' , ';
-                   }
-                   $j++;
-             }
+            //      if($j <  count($casting_id_data)-1)
+            //        {
+            //          $r_tc.=' , ';
+            //        }
+            //        $j++;
+            //  }
+            $r_tc.=$current_melting_batch_no;
            }
            $r_tc.="</td></tr>";
 
