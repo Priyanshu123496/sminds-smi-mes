@@ -592,8 +592,6 @@ class meltingController extends Controller
               error_reporting(0);
               $main = $request->submit;
 
-
-
               if($main == 'Save')
                   {
                     $master_data     = DB::table('melting_sv_set_m')
@@ -667,9 +665,7 @@ class meltingController extends Controller
                 //dd($request);
                 $btn_name   = $main;
                  $counter = count($request->compo);
-               // $compo_name = $request->compo;
-               // $rod_size   = $request->newsizecmb;
-               // $set_value  = $request->set_value ;
+              
                 for($i = 1 ; $i <= $counter ; $i++)
                 {
                       $compo_name = $request->compo[$i];
@@ -782,47 +778,7 @@ class meltingController extends Controller
 
             $posted_zinc_poid = $request->Zn_pocmb;
 
-            // if($new_copper_percentage == '')
-            // {
-            //   $temp_per = $request->compo;
-
-            //   if($temp_per == "CuZn40")
-            //     {
-            //       $new_copper_percentage = 60;
-            //     }
-            //     elseif($temp_per == "CuZn37")
-            //     {
-            //       $new_copper_percentage = 63;
-            //     }
-            //     elseif($temp_per == "CuZn35")
-            //     {
-            //       $new_copper_percentage = 65;
-            //     }
-            //     elseif($temp_per == "CuZn30")
-            //     {
-            //       $new_copper_percentage = 70;
-            //     }
-            //     elseif($temp_per == "CuZn25")
-            //     {
-            //       $new_copper_percentage = 75;
-            //     }
-            //     elseif($temp_per == "CuZn20")
-            //     {
-            //       $new_copper_percentage = 80;
-            //     }
-            //     elseif($temp_per == "CuZn15")
-            //     {
-            //       $new_copper_percentage = 85;
-            //     }
-            //     elseif($temp_per == "CuZn10")
-            //     {
-            //       $new_copper_percentage = 90;
-            //     }
-            //     elseif($temp_per == "Cu")
-            //     {
-            //       $new_copper_percentage = 100;
-            //     }
-            // }
+            
 
             $melting_status = "started";
             $melting_row = DB::table('melting_batch_wt')
@@ -831,25 +787,16 @@ class meltingController extends Controller
             if(count($melting_row) == 0)
               {
                    //fetching data
-                   //  $crucible_no = $request->txtcruce;
-                   //   $batch = $request->txtbatch;
-
-
+                
                      $compo = $request->compo;
                      $c1 = $request->txtc1;
                      $c2 = $request->txtc2;
                      $c3 = $request->txtc3;
-                     $c4 = $request->txtc4;
-
-                  //   $c5 = $request->txtc5;
-                  //   $c6 = $request->txtc6;
+                     $c4 = $request->txtc4;                
                      $z1 = $request->txtz1;
                      $z2 = $request->txtz2;
                      $z3 = $request->txtz3;
                      $z4 = $request->txtz4;
-
-                  //   $p1 = $request->txtp1;
-                 //    $p2 = $request->txtp2;
 
                      $totalc = $request->txttotal;
                      $totalz = $request->totalz;
@@ -857,35 +804,13 @@ class meltingController extends Controller
 
                      $accepz = $request->txtez;
                      $accepc = $request->txtec;
-                 //    $accepp = $request->txtep;
+               
                      $copcr = $request->txtcr;
                      $zinr = $request->txtzr;
-                 //    $pbr = $request->txtpbr;
-                 //    $scrap = $request->scrap;
+               
                      $rmela = $request->rmela;
 
-                     /* if($zinr > 0.200)
-                			{
-                        echo"<script>
-                				alert('तांबा के मुताबिक जस्ता ' + $zinr + ' किलोग्राम  कम है' );
-                        window.location.replace('/melting/weight');
-                			</script>";
-                			}
-                			if($copcr > 0.200)
-                			{
-                        echo"<script>
-                				alert(' जस्ता के  मुताबिक तांबा  ' + $copcr + ' किलोग्राम  कम है' );
-                        window.location.replace('/melting/weight');
-                			</script>";
-                			}
-                			if($pbr > 0.200)
-                			{
-                        echo"<script>
-                				alert(' पी तांबा  ' + $pbr + ' किलोग्राम  कम है' );
-                        window.location.replace('/melting/weight');
-                			</script>";
-                			}
-                     */
+                    
 
                     //Anjali Omkar : 19-08-2022 : SMI -160 : phosphorus functionality is not added yet
                     $totalp = 0;
@@ -899,31 +824,6 @@ class meltingController extends Controller
                 					   //	$totalmela = $totalc + $totalz + $scrap + $rmela;
                             $totalmela = $totalc + $totalz +  $rmela ;
                 				}
-
-                			/* if($crucible_no == 0)
-                			{
-                				$crucible_no = 0;
-                				echo " <script> alert('...क्रूसिबल नंबर दर्ज करें...');
-                        window.location.replace('/melting/weight');
-                        </script>";
-                				//return \App::make('redirect')->back();
-                			}
-                			if($batch == 0)
-                			{
-                				$batch = 0;
-                				echo " <script> alert(''...बैच संख्या दर्ज करें...');
-                        window.location.replace('/melting/weight');
-                        </script>";
-                			     //return \App::make('redirect')->back();
-                			}
-                			if($compo == "null")
-                			{
-                				$compo =null;
-                				echo  "<script> alert('...Composition दर्ज करें ...');
-                        window.location.replace('/melting/weight');
-                        </script>";
-                			//return \App::make('redirect')->back();
-                			} */
 
                 			if($c1 == 0)
                 			{
@@ -941,14 +841,7 @@ class meltingController extends Controller
                 			{
                 				$c4 = 0;
                 			}
-                			// if($c5 == 0)
-                			// {
-                			// 	$c5 = 0;
-                			// }
-                			// if($c6 == 0)
-                			// {
-                			// 	$c6 = 0;
-                			// }
+                			
                 			if($z1 == 0)
                 			{
                 				$z1 = 0;
@@ -965,14 +858,7 @@ class meltingController extends Controller
                 			{
                 				$z4 = 0;
                 			}
-                			// if($p1 == 0)
-                			// {
-                			// 	$p1 = 0;
-                			// }
-                			// if($p2 == 0)
-                			// {
-                			// 	$p2 = 0;
-                			// }
+                		
                       $melting_batch = DB::table('melting_batch_wt')
                                       ->orderBy('melting_ba_wid','desc')
                                       ->first();
@@ -1245,30 +1131,7 @@ class meltingController extends Controller
                                       ]);
                           }
 
-                       /*  $existing_copper_melted =  DB::table('purchase_orders')
-                                                  ->where('id',$posted_copper_poid)
-                                                  ->get();
-                        $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
-                        $final_copper_wt = $copper_tobe_melted  + $existing_copper_melted[0]->melted_weight;
-
-                        DB::table('purchase_orders')
-                        ->where('id',$posted_copper_poid)
-                        ->update([
-                                  'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
-                                  ]);
-
-
-
-                         if((float)$final_copper_wt >= (float)$copper_actual_netwt)
-                            {
-                               DB::table('purchase_orders')
-                              ->where('id',$posted_copper_poid)
-                              ->update([
-                                        'inventory_status' => 'over'
-                                      ]);
-
-
-                            } */
+                       
 
                      }
 
@@ -1301,30 +1164,6 @@ class meltingController extends Controller
                             }
 
 
-                           /*  $existing_zinc_melted =  DB::table('purchase_orders')
-                            ->where('id',$posted_zinc_poid)
-                            ->get();
-
-                            $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;
-                            $final_zinc_wt    =   $zinc_tobe_melted  + $existing_zinc_melted[0]->melted_weight ;
-
-
-                              DB::table('purchase_orders')
-                                  ->where('id',$posted_zinc_poid)
-                                  ->update([
-                                      'melted_weight' => $final_zinc_wt , 'inventory_status' => 'melting_started'
-                                    ]);
-
-
-                              if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
-                              {
-                              DB::table('purchase_orders')
-                              ->where('id', $posted_zinc_poid)
-                              ->update([
-                                        'inventory_status' => 'over'
-                                      ]);
-
-                              } */
 
                      }
 
@@ -1657,30 +1496,6 @@ class meltingController extends Controller
                                 'inventory_status' => 'over'
                                 ]);
                     }
-
-                 /* $existing_copper_melted =  DB::table('purchase_orders')
-                  ->where('id',$posted_copper_poid)
-                  ->get();
-
-                  $copper_actual_netwt =   $existing_copper_melted[0]->actual_net_wt;
-                  $final_copper_wt = $copper_wt  + $existing_copper_melted[0]->melted_weight;
-
-                  DB::table('purchase_orders')
-                  ->where('id',$posted_copper_poid)
-                  ->update([
-                  'melted_weight' =>  $final_copper_wt , 'inventory_status' => 'melting_started'
-                  ]);
-
-                  if((float)$final_copper_wt >= (float)$copper_actual_netwt)
-                  {
-                  DB::table('purchase_orders')
-                  ->where('id',$posted_copper_poid)
-                  ->update([
-                  'inventory_status' => 'over'
-                  ]);
-                  } */
-
-
             }
 
 
@@ -1716,28 +1531,6 @@ class meltingController extends Controller
                             }
 
 
-                /* $existing_zinc_melted =  DB::table('purchase_orders')
-                ->where('id',$posted_zinc_poid)
-                ->get();
-
-                $zinc_actual_net_wt =   $existing_zinc_melted[0]->actual_net_wt;
-                $final_zinc_wt    =   $zinc_wt + $existing_zinc_melted[0]->melted_weight ;
-
-                  DB::table('purchase_orders')
-                  ->where('id',$posted_zinc_poid)
-                  ->update([
-                  'melted_weight' => $final_zinc_wt ,  'inventory_status' => 'melting_started'
-                  ]);
-
-
-                  if((float)$final_zinc_wt >= (float)$zinc_actual_net_wt)
-                  {
-                  DB::table('purchase_orders')
-                  ->where('id',$posted_copper_poid)
-                  ->update([
-                  'inventory_status' => 'over'
-                  ]);
-                  } */
 
               }
 
@@ -1772,33 +1565,6 @@ class meltingController extends Controller
                               ]);
                   }
 
-                /* $existing_brass_melted =  DB::table('purchase_orders')
-                ->where('id',$posted_brass_poid )
-                ->get();
-
-                //print_r($existing_zinc_melted);
-
-                $brass_actual_net_wt =   $existing_brass_melted[0]->actual_net_wt;
-                $final_brass_wt      =  $brass_qty + $existing_brass_melted[0]->melted_weight ;
-
-                   DB::table('purchase_orders')
-                  ->where('id',$posted_brass_poid)
-                  ->update([
-                  'melted_weight' => $final_brass_wt ,  'inventory_status' => 'melting_started'
-                  ]);
-
-
-
-
-                  if((float)$final_brass_wt >= (float)$brass_actual_net_wt)
-                  {
-                  DB::table('purchase_orders')
-                  ->where('id', $posted_brass_poid)
-                  ->update([
-                  'inventory_status' => 'over'
-                  ]);
-                  }  */
-
               }
 
 
@@ -1819,62 +1585,14 @@ class meltingController extends Controller
     else{
             //22-03-2020 Nagashree : add the code for "Stop" here
 
-
-
             //10-02-2024 Anjali : Stop casting after stopping melting
-
-            // $casting_status = "started";
-            // //22-03-2020 Nagashree : checking if casting is on
-            // $casting_row = DB::table('melting')
-            //               ->where('status',$casting_status)
-            //               ->get();
-            // if(count($casting_row) > 0)
-            // {
-            //       $crucible_no = 1;
-            //       echo"<script>
-            //       alert ('पहले ढलाई बैच बंद करो' );
-            //       window.location.replace('/melting/m_index');
-            //     </script>";
-            //  }
-            //else
-             {
-                //22-03-2020 Nagashree : Changing the status of melting to completed
+            //22-03-2020 Nagashree : Changing the status of melting to completed
                 $melting_status = "started";
                 $melting_row = DB::table('melting_batch_wt')
                             ->where('status',$melting_status)
                             ->get();
 
-                // if(count($melting_row) > 1){
-                //     }
-                // elseif (count($melting_row)== 0){
-                //
-                //   echo"<script>
-                //   alert ('No Melting batch to stop.' );
-                //   window.location.replace('/melting/m_index');
-                // </script>";
-                // }
-                // else{
-                //     $melting_status = "completed";
-                //     $melting_id = $melting_row[0]->melting_ba_wid;
-                //     DB::table('melting_batch_wt')
-                //             ->where('melting_ba_wid',$melting_id)
-                //             ->update([
-                //                     'status' => $melting_status,
-                //                     ]);
-                //
-                //   //Anjali Omkar : 09-02-2023 : Update all melting process alarms status to 'alarm_solved' when process is completted
-                //
-                //   date_default_timezone_set('Asia/Kolkata');
-                //   $solved_time = date("Y-m-d H:i:s");
-                //
-                //   DB::table('allprocess_alarms_trs')
-                //       ->where('process_trs_id', $melting_id)
-                //       ->where('process_name', 'Melting')
-                //       ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
-                //
-                //
-                //   }
-              // return \App::make('redirect')->back();
+                
                 if(count($melting_row)== 0)
                     {
                       echo"<script>
@@ -1959,10 +1677,11 @@ class meltingController extends Controller
                         </script>";
                       }
 
-              }
           }
       }
   }
+
+  //========================================================================================================================
 
     //melting function start
     public function index (request $request)
