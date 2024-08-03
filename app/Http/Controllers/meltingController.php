@@ -1069,7 +1069,6 @@ class meltingController extends Controller
                       $water_line_no_7 = 'line7';
                       $water_line_no_8 = 'line8';
 
-
                         DB::insert('insert into melting (Crucible_No,Batch_No,
                                                                                Melting_Start_time,Gas_reading_Melting_Start_time,
                                                                                Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,

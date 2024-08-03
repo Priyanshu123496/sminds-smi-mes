@@ -51,8 +51,8 @@
     <tr>
 							<th style='width:20%'>WO</th>
 							<th style='width:20%'>Composition</th>
-							<th style='width:20%'>Casting ID</th>
-							<th style='width:20%'>Melting ID</th>
+							<th style='width:20%'>Melting Batch No</th>
+						
 							<th style='width:5%'>
 							<!-- Commented by Anjali Omkar : Only work orders from query output will be displayed -->
 							<!-- <input type="button" id="btnAdd" class="btn btn-success" onClick="insertRow()" value="+"></input> -->
@@ -77,14 +77,12 @@
 							</td>
 
 							<td>
-							<input list="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" id="sample<?php echo $index;?>" class='batchno form-control input-sm' style="width:100%;" onfocus="getautobatch(this)" onfocusout='validbatch(this)' onchange='get_melting_batchno(this.value, <?php echo $index;?>);' autocomplete="off" >
+							<input list="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>" id="sample<?php echo $index;?>" class='batchno form-control input-sm' style="width:100%;" onfocus="getautobatch(this)" onfocusout='validbatch(this)'  autocomplete="off" >
 								<datalist id="sample_no<?php echo $index;?>" name="sample_no<?php echo $index;?>">
 
 								</datalist>
 							</td>
-							<td>
-							<input type='text' readonly id='MELTINGBATCH_NO<?php echo $index;?>' class='MELTINGBATCH_NO form-control input-sm'/>
-							</td>
+							
 						     </tr>
 					<?php
 				$index++;
@@ -459,7 +457,7 @@ function getautobatch(compoobject)
 				//for loop for not allow duplicate batch number in option value
 				for(var dupli = 0; dupli < batchlength; dupli++)
 				{
-					if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].id)
+					if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].Batch_no)
 					{
 						duplibatch = 1;//flag became 1 if batch number already present in previously
 						break;
@@ -475,8 +473,8 @@ function getautobatch(compoobject)
 					{
             //alert(lastbatcharray[i].Batch_No);
             //alert(lastbatcharray[i].Grade);
-						validation_batch_array.push(lastbatcharray[i].id); // change batch no to casting id.
-						markup +=  '<option value="'+lastbatcharray[i].id+'" />'; //combined option values
+						validation_batch_array.push(lastbatcharray[i].Batch_no); // change batch no to casting id.
+						markup +=  '<option value="'+lastbatcharray[i].Batch_no+'" />'; //combined option values
 						var my_list=document.getElementById("sample_no"+current_row_no+"");//finding id of batch
 						 my_list.innerHTML = markup;//APPENDING DATA INTO DATALIST OGF BATCH
 					}
