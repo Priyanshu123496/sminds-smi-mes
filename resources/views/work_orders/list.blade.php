@@ -320,10 +320,10 @@ $htmml.="<td>Min Load </td>";
 
                                                         //new code starts here
 
-                                                        if($temp_hmr_no > 0 )
+              if($temp_hmr_no > 0 )
 							{
 
-                                                        $temp_semi_final_size = 0;
+              $temp_semi_final_size = 0;
 
 							if((float)$semi_final_size > 20)// convert from th to mm
 							{
@@ -347,8 +347,8 @@ $htmml.="<td>Min Load </td>";
 							$min_load_semifinalsize = 0;
 							}
 							//echo $min_load_semifinalsize; echo '<br><br><br>';
-                                                        if($temp_semifinal_max_uts  > 0 && $temp_semifinal_max_uts !='')
-                                                        {
+              if($temp_semifinal_max_uts  > 0 && $temp_semifinal_max_uts !='')
+              {
 							$max_load_semifinalsize = $temp_semifinal_max_uts * $area_semifinal_size;
 							}
 							else

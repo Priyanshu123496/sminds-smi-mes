@@ -9222,3 +9222,16 @@ input[type=number] {
 .readonly {
   background:grey;
 }
+
+/*datatable button css*/
+.buttons-excel ,.buttons-print,.buttons-copy , .buttons-csv , .buttons-pdf{
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 2.5px;
+  padding: 4px 7px;
+    cursor: pointer;
+    font-size: 16px;
+  margin:0px;
+  display:inline;
+}
