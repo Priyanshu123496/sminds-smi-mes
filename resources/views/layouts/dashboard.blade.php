@@ -26,6 +26,18 @@
 <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
 <script src="https://cdn.datatables.net/fixedheader/3.4.0/js/dataTables.fixedHeader.min.js"></script>
 
+<script src="https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js"></script>
+<script src="https://cdn.datatables.net/select/2.0.4/js/dataTables.select.js"></script>
+<script src="https://cdn.datatables.net/select/2.0.4/js/select.dataTables.js"></script>
+<script src='https://cdn.datatables.net/2.1.3/css/dataTables.dataTables.css'></script>
+
+<script src='https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js'></script>
+<script src='https://cdn.datatables.net/select/2.0.4/js/dataTables.select.js'></script>
+<script src='https://cdn.datatables.net/select/2.0.4/js/select.dataTables.js'></script>
+
+
+
+
 <!-- <script src="/js/datatables_scripts.js"></script> -->
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -34,6 +46,8 @@
 
 <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/fixedheader/3.4.0/css/fixedHeader.dataTables.min.css">
+<link rel='stylesheet' href='https://cdn.datatables.net/2.1.3/css/dataTables.dataTables.css'>
+<link rel='stylesheet' href='https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css'>
 
 <style>
   a.btn{

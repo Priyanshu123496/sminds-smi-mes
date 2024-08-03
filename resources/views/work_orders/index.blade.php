@@ -1,48 +1,48 @@
 @extends ('layouts.dashboard')
-@section('section')
+@section('css')
 <style>
-  .final-total-row {
-    position: sticky;
-    bottom: 0;
-    background: #f4f4f4;
-    font-weight: bold;
-    z-index: 4000;
+.dt-button, .buttons-excel, .buttons-print, .buttons-copy, .buttons-csv, .buttons-pdf {
+    background-color: #0d6efd !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 2.5px !important;
+    padding: 4px 7px !important;
+    cursor: pointer !important;
+    font-size: 16px !important;
+    margin: 0 !important;
+    display: inline !important;
 }
 </style>
+@endsection
+@section('section')
+
+
+<!-- 
+<link rel="stylesheet" href="https://cdn.datatables.net/2.1.3/css/dataTables.dataTables.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.1/css/buttons.dataTables.css"> -->
+
+
+
+
 <!-- list of pending work order -->
-<form method="post" action="{{action('work_orderController@index')}}" class="form">
+<form method="post" action="{{action('work_orderController@index')}}" class="form" enctype='multipart/form-data'>
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
 <center><font size='5%'><b>Work Order &nbsp;&nbsp;</b></font></center>
 
 <div class="userflex-container">
-<div class="userflex-item-left" >
 
-  <!-- <a onclick="printDivqc();" class="btn btn-danger" >QC</a>&nbsp; -->
-
-  <?php
-  //print_r($work_orders);
-  if(!empty($work_orders[0]))
-      {
-  ?>
-  <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Back'>&nbsp;
-   <!-- <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Combined List'></button>&nbsp; -->
-  <?php
-  }
- ?>
-
-
-</div>
- 
  <?php
  if(!empty($work_orders[0]))
   {
   ?>
 <div class="userflex-item-right" >
-      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value=' Submit ( OK )' onclick='return confirm("Are you sure ?");'>
-
-      <button onclick="printSelectedRows()" class='btn btn-primary'>Print Selected Rows</button>
+<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Back'>&nbsp;
+ <a href="{{url('work_orders')}}" class="btn btn-primary">Clear Selection</a>
+<button type="button" id='showTextboxesBtn'class="btn btn-primary" onclick="displaytextboxes();">Edit Priority & Note</button>
+<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Combined List'></button>&nbsp;
+      <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='submit'>
      
 </div>
  <?php
@@ -51,69 +51,59 @@
 
 </div>
 
-</div>
 
+<br><br>
 
+<table  id='sales' class="cell-border display compact wrap order-column"  style="width:100%;">
 
-<div class="tableFixHead" style='overflow-x:scroll;width:99%;margin:0%;padding:0px;min-height:500px;'>
-<table  class='table table-bordered' style='padding:0px;margin-left:0px;word-wrap:break-word;margin:0%;padding:0px;vertical-align:top'>
       <thead>
-      <tr style='z-index:4001;background:white;'>
+          <tr>
        
-          <th style='vertical-align:top;background:white;width:90px' >सेल्स आर्डर न.</th>
+          <th>सेल्स आर्डर न.</th>
         
-          <th  style='vertical-align:top;background:white;width:70px'>वर्क आर्डर न.</th>
+          <th>वर्क आर्डर न.</th>
 
-          <th  style='vertical-align:top;background:white'>पार्टी नाम</th>
+          <th>पार्टी नाम</th>
 
-          <th  style='vertical-align:top;background:white;'>बुकिंग</th>
+          <th>बुकिंग</th>
 
-          <th  style='vertical-align:top;background:white;width:70px'> रेश्यो</th>
+          <th> रेश्यो</th>
             
-          <th  style='vertical-align:top;background:white;width:70px'> रेट</th>
+          <th> रेट</th>
              
-          <th  style='vertical-align:top;background:white;width:70px'>फाइनल साइज</th>
+          <th>फाइनल साइज</th>
           
-          <th  style='vertical-align:top;background:white;width:70px'>सेमि फाइनल साइज</th>
+          <th>सेमि फाइनल साइज</th>
            
-          <th  style='vertical-align:top;background:white'>क्वांटिटी(Kg)</th>
+          <th>क्वांटिटी(Kg)</th>
 
-          <th  style='vertical-align:top;background:white'>Priority</th>
+          <th>Priority</th>
           
-          <th  style='vertical-align:top;background:white;width:150px;'>Note</th>
-
-
-             
+          <th>Note</th>
             
-          <th  style='vertical-align:top;background:white;width:60px'> डिस्पैच(Kgs)</th>
+          <th> डिस्पैच(Kgs)</th>
 
-          <th  style='vertical-align:top;background:white;width:60px'> डिस्पैच</th>
-                          
+          <th> डिस्पैच</th>                          
           
-          <th  style='vertical-align:top;background:white;width:60px'>डिलीट</th>
+          <th>डिलीट</th>
 
-          <th  style='vertical-align:top;background:white;width:60px'>प्रिंट <br><br>
-
-          Select All <input type="checkbox" id="toggle-all-checkboxes" onclick="toggleAllCheckboxes(this)">
-          </th>
-
+         
        
       </tr>
       </thead>
-    
+       
       <tbody>
-        @php $finalTotal = 0; @endphp
-        @foreach($distinct_compo_data as $dkey => $dvalue)
-            @php $compoSubtotal = 0; @endphp
-            @foreach($distinct_final_size_data as $fkey => $fvalue)
-                @php $finalSizeSubtotal = 0; @endphp
-                @foreach($distinct_semi_final_size_data as $skey => $svalue)
-                    @php $semiFinalSubtotal = 0; @endphp
-                    @foreach($work_orders as $work_order)
-                        @if(($work_order->Composition == $distinct_compo_data[$dkey]->Composition) &&
-                            ($work_order->Size == $distinct_final_size_data[$fkey]->Size) &&
-                            ($work_order->semi_final == $distinct_semi_final_size_data[$skey]->semi_final))
-                            <tr>
+
+        @php
+            $i=0;
+            $quantity=0;
+          
+
+        @endphp
+
+      @foreach($work_orders as $work_order)
+
+      <tr>
                                 <td style="vertical-align: middle" align="center">{!! Form::label("so_id", $work_order->so_id, ['id' => 'focus', 'readonly']) !!}</td>
                                 <td style="vertical-align: middle" align="center">{!! Form::label("id", ($work_order->id) % 1000, ['id' => 'focus', 'readonly']) !!}</td>
                                 <td>{!! Form::label("party_name", $work_order->party_name, ['id' => 'focus', 'readonly']) !!}</td>
@@ -122,10 +112,12 @@
                                 <td class='numericvalcol' style='font-weight:bold'><?php echo $work_order->rate;?></td>
                                 <td class='<?php echo $work_order->Size; ?>'>{!! Form::label("Size", $work_order->Size, ['id' => 'focus', 'readonly']) !!}</td>
                                 <td class='<?php echo $work_order->semi_final; ?>'>{!! Form::label("semi_final", $work_order->semi_final, ['id' => 'focus', 'readonly']) !!}</td>
-                                <td class='numericvalcol quantity'>{!! Form::label("Quantity", $work_order->Quantity, ['id' => 'focus', 'readonly']) !!}</td>
+                                <td class='numericvalcol quantity'><?php echo $work_order->Quantity ;?></td>
                               
-                                <td><input type='number' step='1' class='form-control input-sm'  style='width:70px' name='priority[<?php echo $work_order->id ;?>]' value='<?php echo $work_order->priority ;?>'/></td>
-                                <td  style='width:150px'><input type="text" class='form-control input-sm' value='<?php echo $work_order->note ;?>' name='wo_note[<?php echo $work_order->id ;?>]'></td>
+                                <td>
+                                  <input type='number' step='1' class='form-control input-sm priority'  style='width:70px;display:none' id='priority<?php echo $work_order->id ;?>' name='priority[<?php echo $work_order->id ;?>]' value='<?php echo $work_order->priority ;?>'/><?php echo $work_order->priority ;?></td>
+                                <td style='width:150px;'>
+                                  <input type="text" class='form-control input-sm wo_note' style='display:none' id='wo_note<?php echo $work_order->id ;?>' name='wo_note[<?php echo $work_order->id ;?>]' value='<?php echo $work_order->note ;?>'/><?php echo $work_order->note ;?></td>
                                 <td>
                                   {!! Form::number("text_id[]",$work_order->wo_dispatched,["class"=>"form-control input-sm".($errors->has('person_name')?" is-invalid":""),'id'=>'focus','readonly','style'=>'width:70px']) !!}
                                   {!! Form::hidden("hide[]",$work_order->id,['id'=>'focus','readonly']) !!}
@@ -138,217 +130,264 @@
                                 <td>
                                 <input type='checkbox' name='chklistdel[]' id='chklistdel<?php echo $work_order->id;?>' onclick="change_inputstatus2(<?php echo $work_order->id;?>);" value="{{$work_order->id }} " >
                                 </td>
-                                <td><input type="checkbox" class="quantity-checkbox"></td>
+                               
+                               
                               </tr>
-                            @php
-                                $compoSubtotal += $work_order->Quantity;
-                                $finalSizeSubtotal += $work_order->Quantity;
-                                $semiFinalSubtotal += $work_order->Quantity;
-                                $finalTotal += $work_order->Quantity;
-                            @endphp
-                        @endif
-                    @endforeach
-                    @if($semiFinalSubtotal > 0)
-                        <tr>
-                            <td colspan="8" align="right" style='color:blue'><strong>({{ $distinct_compo_data[$dkey]->Composition }}) - ({{ $distinct_final_size_data[$fkey]->Size }}) - ({{ $distinct_semi_final_size_data[$skey]->semi_final }}):</strong></td> <!-- Semi Final Subtotal for -->
-                            <td align="right" style='font-weight:bold'>{{ $semiFinalSubtotal }}</td>
-                            <td colspan='6' ></td>
-                        </tr>
-                    @endif
-                @endforeach
-                @if($finalSizeSubtotal > 0)
-                    <tr>
-                        <td colspan="8" align="right" style='color:blue'><strong>({{ $distinct_compo_data[$dkey]->Composition }}) - ({{ $distinct_final_size_data[$fkey]->Size }}):</strong></td> <!-- Final Size Subtotal for  -->
-                        <td  align="right" style='font-weight:bold'>{{ $finalSizeSubtotal }}</td>
-                        <td colspan='6' ></td>
-                    </tr>
-                @endif
-            @endforeach
-            @if($compoSubtotal > 0)
-                <tr>
-                    <td colspan="8" align="right" style='color:blue'><strong>( {{ $distinct_compo_data[$dkey]->Composition }}):</strong></td><!-- Composition Subtotal for -->
-                    <td  align="right" style='font-weight:bold'>{{ $compoSubtotal }}</td>
-                    <td colspan='6' ></td>
-                </tr>
-            @endif
-        @endforeach
-        <tr class="final-total-row" >
-            <td style='background: #f4f4f4;'></td>
-            <td colspan="7" align="right"><strong>Final Total Quantity:</strong></td>
-            <td align="right" style='font-weight:bold' >{{ $finalTotal }}</td>
-            <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                               
-                               
-                               
+    @php
+    $i=$i+1;
+   @endphp
+        @endforeach      
+        
+        </tbody>
+        <tfoot>
+        <tr>
+          <td style='border-left:1px solid #00000026;border-right:1px solid #00000026;border-bottom:1px solid #00000026' ><b>Total</b></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+          <td style='border-right:1px solid #00000026;border-bottom:1px solid #00000026'></td>
+         
+        
         </tr>
-    </tbody>
+        </tfoot>
 
-       
-       
-
-    </table>
-    </div>
+    </table>   
   </form>
 
-  <br>
+
+</div>
+<script>
+
+
+
+let table2;   // Define the table variable in a higher scope
+
+document.addEventListener("DOMContentLoaded", function () {
+    // Setup - add a text input to each footer cell
     
 
-    <div id="printArea" style="display:none;"></div>
+   
+
+    const tableHeadRow = document.querySelector('#sales thead tr');
+    const filtersRow = tableHeadRow.cloneNode(true);
+    filtersRow.classList.add('filters');
+    document.querySelector('#sales thead').appendChild(filtersRow);
+
+    table2 = new DataTable('#sales', {
+     
+      fixedColumns: {
+        start: 1      
+      },
+
+      columnDefs: [
+        {
+            targets: 8,
+            className: 'dt-body-right'
+        }],
+
+      "orderCellsTop": true, 
+      fixedHeader: true,
+                                                    "dom":"lBfrtip",
+                                                    "bFilter": true,
+                                                    "fixedHeader": true,
+                                                    "paging": false,
+                                                    "responsive": false, 
+                                                    scrollY: 300,
+                                                    scrollX: true,
+                                                    scroller: true , 
+        ordering: true,
+
+        "aaSorting": [[1,'DESC']],  //initially sort by datetime desc   
+        "scrollX": true,
+       
+        "select":true,
 
 
-    
-  <script>
+        buttons: [
+      {
+        extend: 'print',
+        text: 'Print All',
+        title:'Work Orders',
+        exportOptions: {
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        }
+      },
+      {
+        extend: 'print',
+        text: 'Print Selected',
+        title:'Work Orders',
+        exportOptions: {
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          modifier: {
+                      selected: true
+                    }
+        }
+      },
+      {
+        extend: 'excel',
+        exportOptions: {
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        }
+      },
+      {
+        extend: 'csv',
+        exportOptions: {
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        }
+      },
+      {
+        extend: 'copy',
+        exportOptions: {
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        }
+      }
+    ],
+   
+        // "pageLength": 5, // Set the number of rows per page
+        // "lengthMenu": [5, 10, 25, 50], // Optionally allow users to choose from these options
+        // Add more DataTables options as needed
+       
+        initComplete: function () {
+            var api = this.api();
 
-//===============================================================================================================================================================================================================================================================     
+            // For each column
+            api.columns().eq(0).each(function (colIdx) {
 
-    function toggleAllCheckboxes(source) {
-    const checkboxes = document.querySelectorAll('.quantity-checkbox');
-    checkboxes.forEach((checkbox) => {
-        checkbox.checked = source.checked;
+              var cell = filtersRow.querySelector('th:nth-child(' + ($(api.column(colIdx).header()).index() + 1) + ')');
+                var title = cell.textContent;
+
+                if ((colIdx < api.columns().eq(0).length -5)) {
+
+                // Set the header cell to contain the input element
+               
+                cell.innerHTML = '<input style="width:100%"  class="form-control input-sm" type="text"  />';
+
+                // On every keypress in this input
+                var input = cell.querySelector('input');
+
+                input.removeEventListener('change', handleInputChange2);
+                input.removeEventListener('keyup', handleInputChange2);                                                       
+                                                        
+               
+                input.addEventListener('change', handleInputChange2);
+                input.addEventListener('keyup', handleInputChange2);
+              }
+              else
+              {
+                cell.innerHTML = '';
+               // cell.style.border    = '1px solid #666';
+              }
+
+            });
+        },
+
+      
+          footerCallback: function (row, data, start, end, display) {
+        let api = this.api();
+ 
+        // Remove the formatting to get integer data for summation
+        let intVal = function (i) {
+            return typeof i === 'string'
+                ? i.replace(/[\$,]/g, '') * 1
+                : typeof i === 'number'
+                ? i
+                : 0;
+        };
+
+        const formatNumber = num => num.toFixed(2);
+ 
+        // Total over all pages
+        total = api
+            .column(8)
+            .data()
+            .reduce((a, b) => intVal(a) + intVal(b), 0);
+ 
+        // Total over this page
+        pageTotal = api
+            .column(8, { page: 'current' })
+            .data()
+            .reduce((a, b) => intVal(a) + intVal(b), 0);
+ 
+        // Update footer
+        api.column(8).footer().innerHTML = formatNumber(pageTotal) ;
+        let footer8 = api.column(8).footer();
+        footer8.style.fontWeight = 'bold';
+        footer8.style.verticalAlign = 'top';
+        footer8.style.textAlign = 'right'; 
+
+
+       
+           
+       
+          }
+
     });
+
+    //1
+        
+
+    //1
+
+    
+});
+//================================================================================================
+function displaytextboxes()
+{
+ 
+  let priorityTextboxes = document.querySelectorAll('input.priority');
+            let woNoteTextboxes = document.querySelectorAll('input.wo_note');
+
+            priorityTextboxes.forEach(function(textbox) {
+                textbox.style.display = 'inline';
+            });
+
+            woNoteTextboxes.forEach(function(textbox) {
+                textbox.style.display = 'inline';
+            });
+
+            document.getElementById("showTextboxesBtn").disabled = true;    
+        
 }
 
-//===============================================================================================================================================================================================================================================================     
+//===============================================================================================================================
 
-function printSelectedRows() {
-    const checkboxes = document.querySelectorAll('.quantity-checkbox');
-    const printArea = document.getElementById('printArea');
-    let selectedData = '<table border="1" cellpadding="5" cellspacing="0"><thead><tr><th style="vertical-align:top;text-align:left">सेल्स आर्डर न.</th><th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th><th style="vertical-align:top;text-align:left">पार्टी नाम</th><th style="vertical-align:top">बुकिंग</th><th style="vertical-align:top">रेश्यो</th><th style="vertical-align:top">रेट</th><th style="vertical-align:top">फा. साइज</th><th style="vertical-align:top">सेमि फा.<br>साइज</th><th style="vertical-align:top">क्वांटिटी<br>(Kg)</th><th style="vertical-align:top">प्रायो<br>रिटी</th><th style="vertical-align:top">नोट</th></tr></thead><tbody>';
-    let finalTotal = 0;
+function handleInputChange2(e) {
+   
+    var columnIndex = Array.from(this.parentElement.parentElement.children).indexOf(this.parentElement);
 
-    let currentComposition = '';
-    let currentFinalSize = '';
-    let currentSemiFinal = '';
+  // Use the DataTable API to search and redraw the table
+  table2.column(columnIndex + ':visible').search(this.value).draw();
 
-    let compoSubtotal = 0;
-    let finalSizeSubtotal = 0;
-    let semiFinalSubtotal = 0;
+  // Remove and restore focus
+  this.blur();
+  this.focus();
 
-    let checkedCount = 0;
-
-      checkboxes.forEach((checkbox) => {
-          if (checkbox.checked) {
-              checkedCount++;
-          }
-      });
-
-    if(checkedCount <= 0 )
-      {
-        alert('Please check at least one checkbox');
-        return false;
-      }
-    else 
-      {
-        checkboxes.forEach((checkbox) => {
-        if (checkbox.checked) {
-            const row = checkbox.parentElement.parentElement;
-            const cells = row.cells;
-
-            const composition = cells[4].className.trim();
-            const finalSize = cells[6].className.trim();
-            const semiFinal = cells[7].className.trim();
-            const quantity = parseFloat(cells[8].innerText.trim()) || 0;
-            const priority = row.querySelector('input[name^="priority"]').value.trim();
-            const note = row.querySelector('input[name^="wo_note"]').value.trim();
-
-            if (currentComposition !== composition) {
-                if (currentComposition) {
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal}</td><td colspan='1'></td></tr>`;
-                }
-                currentComposition = composition;
-                currentFinalSize = finalSize;
-                currentSemiFinal = semiFinal;
-                compoSubtotal = finalSizeSubtotal = semiFinalSubtotal = 0;
-            } else if (currentFinalSize !== finalSize) {
-                if (currentFinalSize) {
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal}</td><td colspan='1'></td></tr>`;
-                }
-                currentFinalSize = finalSize;
-                currentSemiFinal = semiFinal;
-                finalSizeSubtotal = semiFinalSubtotal = 0;
-            } else if (currentSemiFinal !== semiFinal) {
-                if (currentSemiFinal) {
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal}</td><td colspan='1'></td></tr>`;
-                }
-                currentSemiFinal = semiFinal;
-                semiFinalSubtotal = 0;
-            }
-
-            selectedData += `<tr>
-                <td>${cells[0].innerText.trim()}</td>
-                <td>${cells[1].innerText.trim()}</td>
-                <td>${cells[2].innerText.trim()}</td>
-                <td>${cells[3].innerText.trim()}</td>
-                <td>${cells[4].innerText.trim()}</td>
-                <td>${cells[5].innerText.trim()}</td>
-                <td>${cells[6].innerText.trim()}</td>
-                <td>${cells[7].innerText.trim()}</td>
-                <td style="text-align:right">${quantity}</td>
-                <td style="text-align:right">${priority}</td>
-                <td style="text-align:left;width:15%">${note}</td>
-            </tr>`;
-
-            compoSubtotal += quantity;
-            finalSizeSubtotal += quantity;
-            semiFinalSubtotal += quantity;
-            finalTotal += quantity;
-        }
-    });
-
-    if (currentSemiFinal) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal}</td><td colspan='2'></td></tr>`;
-    }
-    if (currentFinalSize) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal}</td><td colspan='2'></td></tr>`;
-    }
-    if (currentComposition) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal}</td><td colspan='2'></td></tr>`;
-    }
-
-    selectedData += `<tr class="final-total-row"><td colspan="8" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal}</td><td colspan='2'></td></tr>`;
-    selectedData += '</tbody></table>';
-
-    printArea.innerHTML = selectedData;
-
-    //printArea.innerHTML = selectedData;
-
-      const newTab = window.open('', '_blank'); // Open a new tab
-      newTab.document.write('<html><head><title>Print Selected Rows</title>');
-      newTab.document.write('</head><body >');
-      newTab.document.write(printArea.innerHTML);
-      newTab.document.write('</body></html>');
-      newTab.document.close();
-      newTab.print();
-      }  
-
-    
-
-
-}//print function ends here
+     
+}
 
 
 
 
-     </script>
-
-  
 
 
-@section('js')
-    <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
-    <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
 
-@endsection
 
-<script>
+
+
+
+
   // Anjali Omkar :09-05-2022 : SMI-135 : disable relevant   delete checkbox  if dispatch checkbox is clicked in a row
 function change_inputstatus1(woid)
 {
@@ -385,5 +424,21 @@ function change_inputstatus2(woid)
   }
 }
 
-</script>
+
+
+  </script>
+
 @stop
+@section('js')
+    <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
+    <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
+    
+<script src='https://code.jquery.com/jquery-3.7.1.js'></script>
+<script src='https://cdn.datatables.net/2.1.3/js/dataTables.js'></script>
+<script src='https://cdn.datatables.net/buttons/3.1.1/js/dataTables.buttons.js'></script>
+<script src='https://cdn.datatables.net/buttons/3.1.1/js/buttons.dataTables.js'></script>
+<script src='https://cdn.datatables.net/buttons/3.1.1/js/buttons.print.min.js'></script>
+<script src='https://cdn.datatables.net/select/2.0.4/js/dataTables.select.js'></script>
+<script src='https://cdn.datatables.net/select/2.0.4/js/select.dataTables.js'></script>
+
+@endsection

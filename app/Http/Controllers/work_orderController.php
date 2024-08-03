@@ -72,8 +72,7 @@ class work_orderController extends Controller
         $distinct_final_size_data = DB::select(DB::raw("SELECT DISTINCT Size FROM work_orders WHERE WO_status = 'pending'"));
 
         $distinct_semi_final_size_data = DB::select(DB::raw("SELECT DISTINCT semi_final FROM work_orders WHERE WO_status = 'pending'"));
-
-      
+     
    
 
         $work_orders = DB::table('work_orders')
@@ -82,7 +81,7 @@ class work_orderController extends Controller
             ->select('work_orders.*', 'sales_orders.booking', 'sales_orders.rate','work_orders.note','mst_rcd_uts.min_uts','mst_rcd_uts.max_uts','mst_rcd_uts.min_elog','mst_rcd_uts.max_elog' , 'mst_rcd_uts.semifinal_min_uts' , 'mst_rcd_uts.semifinal_max_uts')
             ->where('work_orders.WO_status',['pending'])
              ->orderBy('work_orders.id','asc')
-             ->paginate(50);
+             ->get();
 
             // print_r($work_orders); exit;
        if($request->isMethod('get'))
@@ -95,6 +94,7 @@ class work_orderController extends Controller
        else
        {
         //dd($request);
+
         $posted_priority = $request->priority;
         $posted_note     = $request->wo_note;
         
@@ -102,9 +102,13 @@ class work_orderController extends Controller
         {
              foreach($posted_priority as $pkey => $pvalue)
                 {
+                   if($pkey !='' && $pvalue!='')
+                   {
                     DB::table('work_orders')
                     ->where('id', $pkey)
                     ->update(['priority' => $pvalue]);
+                   }
+                   
                 }
         }
 
@@ -115,6 +119,15 @@ class work_orderController extends Controller
                     DB::table('work_orders')->where('id', $nkey)->update(['note' => $nvalue]);
                 }
         }
+         if($request->submit == 'Back')
+          {             
+            echo "<script>window.location.replace('/work_order');</script>";
+          }
+        if($request->submit == 'Combined List')
+           {
+              return view('work_orders.combined_list',compact('distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','pending_mso'));
+
+           }
 
 
         $work_orders = DB::table('work_orders')
@@ -139,20 +152,9 @@ class work_orderController extends Controller
            $sarray=$sales_orders;
            $main=$request->submit;
            $size1 = array_unique($size);
-           $compo1 = array_unique($compo);
-
-           //print_r($main);
-           if($request->submit == 'Combined List')
-           {
-
-              return view('work_orders.list',compact('cwo_array','sarray','size1','compo1','access_pages','sub_type','pending_mso'));
-
-           }
-           if($main == 'Back')
-           {
-               //print_r($main);
-             echo "<script>window.location.replace('/work_order');</script>";
-           }//end Back End
+           $compo1 = array_unique($compo);         //print_r($main);
+           
+          
 
           //dispatch function start here
            error_reporting(0);

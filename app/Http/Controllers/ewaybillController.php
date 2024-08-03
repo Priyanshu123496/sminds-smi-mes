@@ -2465,7 +2465,7 @@ class ewaybillController extends Controller
                                                     $tc_date      = $inv_data[0]->date; ;//date("d-m-Y");
 
                             //$annealing_id_data = DB::table('annealing')
-                            $r_tc.="<div style='clear:both;width:100% ; page-break-after:always; '>";
+                            $r_tc.="<br><br><br><div style='clear:both;width:100% ; page-break-after:always; '>";
                             $r_tc.= "<table width='100%' style='margin-top:0px' cellpadding='0' cellspacing='0' >";
                             $r_tc.= "<br><tr><td colspan='3' align='center' ><b>TEST CERTIFICATE</b></td></tr></table>";
                             //$r_tc.= "<br>";
