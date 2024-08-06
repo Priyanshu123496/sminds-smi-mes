@@ -1345,13 +1345,24 @@ class meltingController extends Controller
                                       ->get();
 
 
+                $compositions = DB::table('compositions')
+                                      ->select('compo_name')
+                                      ->where(function ($query) {
+                                          $query->where('compo_name', 'LIKE', 'CuZn%')
+                                                ->orWhere('compo_name', 'LIKE', 'CuSn%');
+                                      })
+                                      ->whereRaw('LENGTH(compo_name) <= 6')
+                                      ->orderBy('compo_name', 'asc')
+                                      ->get();                       
+
+
 
          $inv_Zinc =  DB::select(DB::raw($qry_txt2));
 
         if($request->isMethod('get'))
         {
              //return view('melting.m_index',compact('melting','max_melting_wt_data' , 'purchase_orders_brass', 'purchase_orders_brass_meltingStarted','purchase_orders_Zinc', 'purchase_orders_Zinc_meltingStarted','purchase_orders_Copper', 'purchase_orders_Copper_meltingStarted' , 'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
-             return view('melting.m_index',compact('last_entry_data' ,'last_5entries_data' ,'inv_Copper' , 'inv_Zinc' , 'inv_Brass' , 'melting','max_melting_wt_data' ,  'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
+             return view('melting.m_index',compact('compositions','last_entry_data' ,'last_5entries_data' ,'inv_Copper' , 'inv_Zinc' , 'inv_Brass' , 'melting','max_melting_wt_data' ,  'copper_percentage' , 'Crucible_No','Batch_No','Grade','Total_Kg_Melted' , 'melting_status'));
         }
         else {
 
