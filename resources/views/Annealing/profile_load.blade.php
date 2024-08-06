@@ -72,7 +72,7 @@
             <td>{{ $annealing_profile_load_data[$akey]->id }}</td>
             <td>{{ $annealing_profile_load_data[$akey]->annealing_id }}</td>
             <td>{{ $annealing_profile_load_data[$akey]->annealing_type }}</td>
-            <td>{{ $annealing_profile_load_data[$akey]->p_value }}</td>
+            <td>{{ $annealing_profile_load_data[$akey]->profile_id }}</td>
         </tr>
         <?php }
         }
