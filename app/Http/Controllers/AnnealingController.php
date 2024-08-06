@@ -299,7 +299,12 @@ class AnnealingController extends Controller
               
       $annealing_profile_load_data = DB::table('annealing_profile_load')
                                       ->leftjoin('annealing_type_m', 'annealing_profile_load.annealing_profile_master_id', '=', 'annealing_type_m.id')
-                                      ->select('annealing_profile_load.*', 'annealing_type_m.annealing_type', 'annealing_type_m.p_value' )
+                                      ->leftjoin('annealing', 'annealing_profile_load.annealing_id' , '=', 'annealing.an_id' )
+                                      ->select(
+                                        'annealing_profile_load.*',
+                                        DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') AS annealing_type"),
+                                        'annealing.profile_id'
+                                      )
                                       ->orderby('annealing_profile_load.id' , 'desc')
                                       ->get();
 
@@ -439,11 +444,16 @@ class AnnealingController extends Controller
         $annealing_type = DB::table('annealing_type_m')                  
                 ->get();      
                 
-        $annealing_profile_load_data = DB::table('annealing_profile_load')
-                                        ->leftjoin('annealing_type_m', 'annealing_profile_load.annealing_profile_master_id', '=', 'annealing_type_m.id')
-                                        ->select('annealing_profile_load.*', 'annealing_type_m.annealing_type', 'annealing_type_m.p_value' )
-                                        ->orderby('annealing_profile_load.id' , 'desc')
-                                        ->get();
+                $annealing_profile_load_data = DB::table('annealing_profile_load')
+                ->leftjoin('annealing_type_m', 'annealing_profile_load.annealing_profile_master_id', '=', 'annealing_type_m.id')
+                ->leftjoin('annealing', 'annealing_profile_load.annealing_id' , '=', 'annealing.an_id' )
+                ->select(
+                  'annealing_profile_load.*',
+                  DB::raw("COALESCE(annealing_type_m.annealing_type, 'NA') AS annealing_type"),
+                  'annealing.profile_id'
+                )
+                ->orderby('annealing_profile_load.id' , 'desc')
+                ->get();
 
          return view('Annealing.profile_load' , compact('profiles' , 'annealing_type' , 'annealing_profile_load_data'));
 
@@ -2953,7 +2963,7 @@ public function EMappingdata(request $request)
 
               //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for start button from grid
               foreach($request->start AS $key => $value)
-              {//1
+              {//1 $request->start starts here 
 
                 $tapai_no = $value;
                 date_default_timezone_set('Asia/Kolkata');
@@ -3122,58 +3132,80 @@ public function EMappingdata(request $request)
                     }
                   }
 
-		  //return \App::make('redirect')->back(); 
-		  //new dydns connection code starts here	  
 
-			// Specify the URL of your local machine's script
-			$localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
+                  //06-08-2024:Anjali Omkar:SMI-230 : Add current annealing profile to annealing_profile_load table
+                  //code starts here
 
-			// Construct the command
+                      $fetched_annealing_data = DB::table('annealing')
+                      ->leftJoin('annealing_type_m', 'annealing.profile_id', '=', 'annealing_type_m.p_value')
+                      ->select('annealing.*', 'annealing_type_m.id AS MasterID')
+                      ->where('an_id',  $tapai_no)                  
+                      ->get();
+                    
+                      $fetched_annealing_profile_master_id = $fetched_annealing_data[0]->MasterID;
+                      if($fetched_annealing_profile_master_id =='' || $fetched_annealing_profile_master_id <= 0)
+                        {
+                          $fetched_annealing_profile_master_id = -1;
+                        }
 
-			$command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
-
-                
-			// Prepare POST data
-			$postData = ['command' => $command];
-
-			// Initialize cURL session
-			$curl = curl_init();
-
-			// Set cURL options
-			curl_setopt_array($curl, [
-   			 CURLOPT_URL => $localScriptUrl,
-    			 CURLOPT_RETURNTRANSFER => true, // Return the response as a string
-   			 CURLOPT_POST => true, // Use POST method
-    			 CURLOPT_POSTFIELDS => http_build_query($postData), // Set POST data
-   			 CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'], // Set content type
-			]);
-
-			// Execute cURL request
-			$response = curl_exec($curl);
-
-			// Check for cURL errors
-			if ($response === false)
-		       		{
-    				// cURL error occurred
-   				 $error = curl_error($curl);
-   				 echo "cURL Error: $error\n";
-				}
-		       	else {
-   				 // Request was successful, output the response
-   				 echo "Response from local machine:\n";
-   				 echo $response;
-			     }
-
-			// Close cURL session
-			curl_close($curl);
+                      DB::table('annealing_profile_load')->insert([
+                        'annealing_id' => $tapai_no,                      
+                        'annealing_profile_master_id' => $fetched_annealing_profile_master_id  // this is primary of master table annealing_type_m
+                      ]);
 
 
+                  //code ends here
 
-		  
 
-		  //new code dyndns ends here
+                    //return \App::make('redirect')->back(); 
+                    //new dydns connection code starts here	  
 
-              }//1
+                    // Specify the URL of your local machine's script
+                    $localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
+
+                    // Construct the command
+
+                    $command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
+
+                              
+                    // Prepare POST data
+                    $postData = ['command' => $command];
+
+                    // Initialize cURL session
+                    $curl = curl_init();
+
+                    // Set cURL options
+                    curl_setopt_array($curl, [
+                      CURLOPT_URL => $localScriptUrl,
+                        CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                      CURLOPT_POST => true, // Use POST method
+                        CURLOPT_POSTFIELDS => http_build_query($postData), // Set POST data
+                      CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'], // Set content type
+                    ]);
+
+                    // Execute cURL request
+                    $response = curl_exec($curl);
+
+                    // Check for cURL errors
+                    if ($response === false)
+                            {
+                          // cURL error occurred
+                        $error = curl_error($curl);
+                        echo "cURL Error: $error\n";
+                      }
+                          else {
+                        // Request was successful, output the response
+                        echo "Response from local machine:\n";
+                        echo $response;
+                        }
+
+                    // Close cURL session
+                    curl_close($curl);
+
+
+		              //new code dyndns ends here
+
+              }//1 $request->start starts here 
 
               //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for stop button from grid
               date_default_timezone_set('Asia/Kolkata');
