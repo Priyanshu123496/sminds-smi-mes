@@ -221,22 +221,22 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'],'/', 'meltingController@index');
           Route::match(['get', 'post'],'m_index', 'meltingController@m_index');
           Route::match(['get', 'post'], 'weight', 'meltingController@meltingwt');
-          Route::match(['get', 'post'], 'gasrecord', 'meltingController@gasrecord')->middleware('Permission');
+          Route::match(['get', 'post'], 'gasrecord', 'meltingController@gasrecord');
           // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
           Route::get('m_index/pytn_wht', 'uts_testController@pytnweight');
          // Date:14-10-2020 Shradhanjali sahu :: added below line to get weight atomatically
           Route::get('weight/pytn_wht', 'uts_testController@pytnweight');
-            Route::match(['get', 'post'], 'record', 'meltingController@record')->middleware('Permission');
+            Route::match(['get', 'post'], 'record', 'meltingController@record');
           //Anjali Omkar:09-09-2022:Added route for melting sv set  screen master
-          Route::match(['get', 'post'], 'melting_sv_set', 'meltingController@melting_sv_set')->middleware('Permission');
+          Route::match(['get', 'post'], 'melting_sv_set', 'meltingController@melting_sv_set');
           //Anjali Omkar : 12-09-2022 :Added route for melting sv set  screen transaction
           Route::match(['get', 'post'], 'melting_sv_set_t', 'meltingController@melting_sv_set_t');
-          Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist')->middleware('Permission');
-          Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list')->middleware('Permission');
-          Route::match(['get', 'post'], 'melting_m_data_analysis', 'meltingController@melting_m_data_analysis')->middleware('Analyst');
-          Route::match(['get', 'post'], 'batch_melting_data_analysis', 'meltingController@batch_melting_data_analysis')->middleware('Analyst');
-          Route::match(['get', 'post'], 'svpv_alarm_setack', 'meltingController@svpv_alarm_setack')->middleware('Analyst');
-          Route::get('getBatchNos','meltingController@getBatchNos')->middleware('Permission')->middleware('Permission');
+          Route::match(['get', 'post'], 'melting_sv_set_tlist', 'meltingController@melting_sv_set_tlist');
+          Route::match(['get', 'post'], 'melting_m_index_list', 'meltingController@melting_m_index_list');
+          Route::match(['get', 'post'], 'melting_m_data_analysis', 'meltingController@melting_m_data_analysis');
+          Route::match(['get', 'post'], 'batch_melting_data_analysis', 'meltingController@batch_melting_data_analysis');
+          Route::match(['get', 'post'], 'svpv_alarm_setack', 'meltingController@svpv_alarm_setack');
+          Route::get('getBatchNos','meltingController@getBatchNos')->middleware('Permission');
           Route::get('get_copper_per','meltingController@get_copper_per');
 
         });
