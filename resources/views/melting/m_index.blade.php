@@ -131,46 +131,25 @@
     <center>
   		<br><br>
 
-      <?php if($melting_status == 'started' || $melting_status == 'Started' ) {
-         
-         if($Grade == "CuZn40")
+      $com = 0; 
+
+      <?php if($melting_status == 'started' || $melting_status == 'Started' ) {   ?>    
+
+        <input type='hidden' name='GradeHidden' id='GradeHidden' value='<?php echo $Grade; ?>' />
+        
+        <?php
+         foreach($compositions as $composition) 
          {
-           $com = "60";
+            if($composition->compo_name == $Grade)
+            {
+              preg_match('/\d+/', $composition->compo_name, $matches);
+              $number = isset($matches[0]) ? (int)$matches[0] : 0;
+              
+              // Calculate the copper percentage
+              $com = 100 - $number;
+            }
          }
-         elseif($Grade == "CuZn37")
-         {
-           $com = "63";
-         }
-         elseif($Grade == "CuZn35")
-         {
-           $com = "65";
-         }
-         elseif($Grade == "CuZn30")
-         {
-           $com = "70";
-         }
-         elseif($Grade == "CuZn25")
-         {
-           $com = "75";
-         }
-         elseif($Grade == "CuZn20")
-         {
-           $com = "80";
-         }
-         elseif($Grade == "CuZn15")
-         {
-           $com = "85";
-         }
-         elseif($Grade == "CuZn10")
-         {
-           $com = "90";
-         }
-         elseif($Grade == "Cu")
-         {
-           $com = "100";
-         }
-           
-       
+
          ?>
         <div class="container" ><!--container starts here  -->
 
@@ -313,23 +292,9 @@
 
         </div>
 
-        <div class="flex-container">
-               <!--  <div><input class="form-control input-sm" type="number" name="crucible_no" value="<?php //echo $Crucible_No; ?>" id="crucible_no" autocomplete="off"  readOnly required></div> -->
-                <div><input class="form-control input-sm" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" readOnly  required></div>
-                <!-- <div><select class="form-control input-sm" name="compo" id="compo"  required onchange="admSelectCheck(this);" readonly>
-                      <option value="<?php //  echo $com;?>"><?php // echo $com;?></option>
-                      <option value="60">60</option>
-                      <option value="63">63</option>
-                      <option value="65">65</option>
-                      <option value="70">70</option>
-                      <option value="75">75</option>
-                      <option value="85">85</option>
-                      <option value="80">80</option>
-                      <option value="90">90</option>
-                      <option value="100">100</option>
-                      </select>
-                </div>   -->
-
+        <div class="flex-container">              
+                <div>
+                  <input class="form-control input-sm" name="galai_no" value="<?php echo $Batch_No;?>" id="galai_no" autocomplete="off" readOnly  required></div>
                 <div>
                   <input type="text" readOnly  class="form-control input-sm"  name="melting_compo" id="melting_compo" value="<?php echo $com;?>" /> 
                 </div> 
@@ -456,7 +421,7 @@
 
       }
       ?>
-        <input type="hidden" name="hidden_copper_percentage" id="hidden_copper_percentage" value="<?php echo $copper_percentage;?>"/>
+        <input type="hidden" name="hidden_copper_percentage" id="hidden_copper_percentage" value="<?php echo $com;?>"/>
   		</center>
       <?php }
          else {
@@ -476,83 +441,159 @@
 window.onload = function() { fillup_CuCombo();};
   
 //========================================================================
-//Added By Anjali Omkar fill up copper percentage in compo dropdown
 function fillup_CuCombo()
 {
+  var compo_val =  document.getElementById('GradeHidden').value; 
   var vhidden_copper_percentage = document.getElementById('hidden_copper_percentage').value; 
-
-  //alert(vhidden_copper_percentage);
-  
-  if(parseFloat(vhidden_copper_percentage) <= parseFloat(0))
-  {
-    vhidden_copper_percentage = document.getElementById('melting_compo').value;
-  }
-  //alert(vhidden_copper_percentage);
-
-  var init_counter = document.getElementById('melting_compo').value; 
-     
-  var counter      = document.getElementById('melting_compo').value; 
-
- // alert(vhidden_copper_percentage);
-
-  var limit   = parseFloat(counter) + 1;
-  limit       = limit.toFixed(1);
+ 
   var x = document.getElementById('compo');
+      // Remove old options
+      while (x.options.length > 0) {
+          x.remove(0);
+      }
 
-while(x.length != 0) // remove old
-{
- x.remove(x.length-1);
+  if(compo_val =="") 
+  {        
+  return;
+  }
+
+if (window.XMLHttpRequest) 
+  {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp=new XMLHttpRequest();
+  }
+else
+  { // code for IE6, IE5
+    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+  }
+xmlhttp.onreadystatechange=function()
+ {
+          if (this.readyState==4 && this.status==200) {            
+           
+
+                                  var counter =  parseFloat(this.responseText) ;
+                                  //alert(counter);
+                                      
+                                      // Define the limit as counter + 1, rounded to one decimal place
+                                      var lowerlimit  = (counter - 1.5).toFixed(1);
+                                      var lowerlimit_val = parseFloat(lowerlimit) ;
+                                      var limit = (counter + 1.5).toFixed(1);
+                                      var x = document.getElementById('compo');
+
+                                      // Remove old options
+                                      while (x.options.length > 0) {
+                                          x.remove(0);
+                                      }
+
+                                      // Add default 'Select' option
+                                      var defaultOption = document.createElement('option');
+                                      defaultOption.innerHTML = 'Select';
+                                      defaultOption.value = '';
+                                      x.appendChild(defaultOption);
+
+                                      // Populate the dropdown with options from counter + 0.1 to counter + 0.9
+                                      for (var i = 0; i <= 30; i++) {
+                                          var tempValue = (lowerlimit_val + i * 0.1).toFixed(1);
+                                           //alert(tempValue);                                         
+                                          {
+                                              var option = document.createElement('option');
+                                              option.innerHTML = tempValue;
+                                              option.value = tempValue;
+                                              x.appendChild(option);
+                                          }
+
+                                           if(parseFloat(vhidden_copper_percentage) == parseFloat(tempValue))
+                                               {
+                                                  document.getElementById('compo').value = parseFloat(tempValue);
+                                               }
+                                      }
+
+                                      
+
+            ///
+          }
+ }
+   xmlhttp.open("GET","/melting/get_copper_per?q="+compo_val,true);
+   xmlhttp.send();
 }
 
-var tempoption   = document.createElement('option');
-                 tempoption.innerHTML = 'Select';
-                 tempoption.value     = '';
-                 x.appendChild(tempoption);
-                 
-var temp = 0;
+//Added By Anjali Omkar fill up copper percentage in compo dropdown $Grade
+// function fillup_CuCombo()
+// {
+//   var vhidden_copper_percentage = document.getElementById('hidden_copper_percentage').value; 
 
-var option = document.createElement('option');
-                  option.innerHTML = parseFloat(init_counter) ;
-                  option.value =  parseFloat(init_counter) ;
-									x.appendChild(option);
+//   //alert(vhidden_copper_percentage);
+  
+//   if(parseFloat(vhidden_copper_percentage) <= parseFloat(0))
+//   {
+//     vhidden_copper_percentage = document.getElementById('melting_compo').value;
+//   }
+//   //alert(vhidden_copper_percentage);
+
+//   var init_counter = document.getElementById('melting_compo').value; 
+     
+//   var counter      = document.getElementById('melting_compo').value; 
+
+//  // alert(vhidden_copper_percentage);
+
+//   var limit   = parseFloat(counter) + 1;
+//   limit       = limit.toFixed(1);
+//   var x = document.getElementById('compo');
+
+// while(x.length != 0) // remove old
+// {
+//  x.remove(x.length-1);
+// }
+
+// var tempoption   = document.createElement('option');
+//                  tempoption.innerHTML = 'Select';
+//                  tempoption.value     = '';
+//                  x.appendChild(tempoption);
+                 
+// var temp = 0;
+
+// var option = document.createElement('option');
+//                   option.innerHTML = parseFloat(init_counter) ;
+//                   option.value =  parseFloat(init_counter) ;
+// 									x.appendChild(option);
                   
-                  if(parseFloat(vhidden_copper_percentage) == parseFloat(init_counter))
-                  {
-                    document.getElementById('compo').value = parseFloat(init_counter);
-                  }
+//                   if(parseFloat(vhidden_copper_percentage) == parseFloat(init_counter))
+//                   {
+//                     document.getElementById('compo').value = parseFloat(init_counter);
+//                   }
 
-for(var ancounter = 0 ; ancounter < 9 ; ancounter++)
-	{ 
-                  var temp  =  parseFloat(counter) + parseFloat(0.1);
-                  temp      = temp.toFixed(1);
-                  var option = document.createElement('option');
-                  option.innerHTML = parseFloat(temp) ;
-                  option.value = parseFloat(temp) ;
-									x.appendChild(option);
+// for(var ancounter = 0 ; ancounter < 9 ; ancounter++)
+// 	{ 
+//                   var temp  =  parseFloat(counter) + parseFloat(0.1);
+//                   temp      = temp.toFixed(1);
+//                   var option = document.createElement('option');
+//                   option.innerHTML = parseFloat(temp) ;
+//                   option.value = parseFloat(temp) ;
+// 									x.appendChild(option);
                  
 
-                  if(parseFloat(vhidden_copper_percentage) == parseFloat(temp))
-                  {
-                    document.getElementById('compo').value = parseFloat(temp);
-                  }
+//                   if(parseFloat(vhidden_copper_percentage) == parseFloat(temp))
+//                   {
+//                     document.getElementById('compo').value = parseFloat(temp);
+//                   }
 
-                  counter = parseFloat(temp);
-  }           
+//                   counter = parseFloat(temp);
+//   }           
 
-  var option = document.createElement('option');
-                  option.innerHTML = parseFloat(limit) ;
-                  option.value =  parseFloat(limit) ;
-									x.appendChild(option);
-                 // counter = parseFloat(temp);
+//   var option = document.createElement('option');
+//                   option.innerHTML = parseFloat(limit) ;
+//                   option.value =  parseFloat(limit) ;
+// 									x.appendChild(option);
+//                  // counter = parseFloat(temp);
 
-                  //alert(vhidden_copper_percentage );
-                  //alert(limit);
-                  if(parseFloat(vhidden_copper_percentage) == parseFloat(limit))
-                  {
-                    document.getElementById('compo').value = parseFloat(limit);
-                  }
+//                   //alert(vhidden_copper_percentage );
+//                   //alert(limit);
+//                   if(parseFloat(vhidden_copper_percentage) == parseFloat(limit))
+//                   {
+//                     document.getElementById('compo').value = parseFloat(limit);
+//                   }
 
-} 
+// } 
 
 
 //========================================================================
