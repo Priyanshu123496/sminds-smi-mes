@@ -502,10 +502,11 @@ xmlhttp.onreadystatechange=function()
                                               x.appendChild(option);
                                           }
 
-                                           if(parseFloat(vhidden_copper_percentage) == parseFloat(tempValue))
-                                               {
-                                                  document.getElementById('compo').value = parseFloat(tempValue);
-                                               }
+                                         
+                                          if (parseFloat(vhidden_copper_percentage) === parseFloat(tempValue)) 
+                                          {
+                                              option.selected = true;
+                                          }
                                       }
 
                                       
