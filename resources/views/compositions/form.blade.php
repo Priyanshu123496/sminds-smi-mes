@@ -11,6 +11,7 @@
     </button>
 
 </div>
+<?php error_reporting(0);?>
 <div class="modal-body">
 
 
@@ -22,6 +23,7 @@
         <div class="col-md-9">
             {!! Form::text("compo_name",null,["class"=>"form-control qty1".($errors->has('compo_name')?" is-invalid":""),'placeholder'=>'Composition Name','id'=>'compo','required']) !!}
             <span id="error-name" class="invalid-feedback"></span>
+            
         </div>
     </div>
 
@@ -29,15 +31,22 @@
     {!! Form::label("cu","Copper(Cu)",["class"=>"col-form-label col-md-3"]) !!}
         
         <div class="col-md-3">
-            {!! Form::text("cumin",null,["class"=>"form-control qty1".($errors->has('cu')?" is-invalid":""),'placeholder'=>'Min Value','id'=>'cu']) !!}
+            {!! Form::text("cumin",null,["class"=>"form-control qty1".($errors->has('cu')?" is-invalid":""),'placeholder'=>'Min Value','id'=>'cu' ]) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
         <div class="col-md-3">
             {!! Form::text("cumax",null,["class"=>"form-control qty1".($errors->has('cu')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'cumax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='cu_required' id='cu_required' <?php if($composition->cu_required >= 1) { ?> checked <?php } ?> />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='cu_per' id='cu_per' class='form-control input-sm' value='<?php echo $composition->cu;?>' min='0'/>
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("zn","Zinc(Zn)",["class"=>"col-form-label col-md-3"]) !!}
         
@@ -49,8 +58,15 @@
             {!! Form::text("znmax",null,["class"=>"form-control qty1".($errors->has('zn')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'znmax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='zn_required' id='zn_required' <?php if($composition->zn_required >= 1) { ?> checked <?php } ?>/>
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='zn_per' id='zn_per' class='form-control input-sm' value='<?php echo $composition->zn_per;?>'  min='0' />
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("sn","Tin(Sn)",["class"=>"col-form-label col-md-3"]) !!}
        
@@ -62,8 +78,15 @@
             {!! Form::text("snmax",null,["class"=>"form-control qty1".($errors->has('sn')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'snmax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='sn_required' id='sn_required' <?php if($composition->sn_required >= 1) { ?> checked <?php } ?> />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='sn_per' id='sn_per' class='form-control input-sm' value='<?php echo $composition->sn_per;?>'  min='0'/>
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("pb","Led(Pb)",["class"=>"col-form-label col-md-3"]) !!}
        
@@ -75,8 +98,16 @@
             {!! Form::text("pbmax",null,["class"=>"form-control qty1".($errors->has('pb')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'pbmax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='pb_required' id='pb_required' <?php if($composition->pb_required >= 1) { ?> checked <?php } ?>/>
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='pb_per' id='pb_per' class='form-control input-sm' value='<?php echo $composition->pb_per;?>'  min='0'/>
+        </div>
+
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("ni","Nickle(Ni)",["class"=>"col-form-label col-md-3"]) !!}
         
@@ -88,8 +119,15 @@
             {!! Form::text("nimax",null,["class"=>"form-control qty1".($errors->has('ni')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'nimax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='ni_required' id='ni_required' <?php if($composition->ni_required >= 1) { ?> checked <?php } ?> />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='ni_per' id='ni_per' class='form-control input-sm'  value='<?php echo $composition->ni_per;?>'  min='0'/>
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("fe","Iron(Fe)",["class"=>"col-form-label col-md-3"]) !!}
         
@@ -101,8 +139,15 @@
             {!! Form::text("femax",null,["class"=>"form-control qty1".($errors->has('fe')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'femax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='fe_required' id='fe_required' <?php if($composition->fe_required >= 1) { ?> checked <?php } ?>/>
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='fe_per' id='fe_per' class='form-control input-sm' value='<?php echo $composition->fe_per;?>'  min='0'/>
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("p","P Copper(p)",["class"=>"col-form-label col-md-3"]) !!}
        
@@ -114,8 +159,15 @@
             {!! Form::text("pmax",null,["class"=>"form-control qty1".($errors->has('p')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'pmax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='p_required' id='p_required' <?php if($composition->p_required >= 1) { ?> checked <?php } ?> />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='p_per' id='p_per' class='form-control input-sm' value='<?php echo $composition->p_per;?>'  min='0' />
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("al","Aluminum(al)",["class"=>"col-form-label col-md-3"]) !!}
        
@@ -127,8 +179,15 @@
             {!! Form::text("almax",null,["class"=>"form-control qty1".($errors->has('al')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'almax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='al_required' id='al_required' <?php if($composition->al_required >= 1) { ?> checked <?php } ?> />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='al_per' id='al_per' class='form-control input-sm' value='<?php echo $composition->al_per;?>'  min='0'/>
+        </div>
 
     </div>
+
     <div class="form-group row">
     {!! Form::label("mn","Manganese(Mn)",["class"=>"col-form-label col-md-3"]) !!}
        
@@ -139,6 +198,12 @@
         <div class="col-md-3">
             {!! Form::text("mnmax",null,["class"=>"form-control qty1".($errors->has('mn')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'mnmax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
+        </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='mn_required' id='mn_required' <?php if($composition->mn_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox("mn_per");'/>
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='mn_per' id='mn_per' class='form-control input-sm' value='<?php echo $composition->mn_per;?>'   min='0' />
         </div>
 
     </div>
@@ -153,6 +218,12 @@
             {!! Form::text("bimax",null,["class"=>"form-control qty1".($errors->has('bi')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'bimax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='bi_required' id='bi_required' <?php if($composition->bi_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox("bi_per");'/>
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='bi_per' id='bi_per' class='form-control input-sm' value='<?php echo $composition->bi_per;?>'  min='0' />
+        </div>
 
     </div>
     <div class="form-group row">
@@ -165,6 +236,12 @@
         <div class="col-md-3">
             {!! Form::text("simax",null,["class"=>"form-control qty1".($errors->has('si')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'simax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
+        </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='si_required' id='si_required' <?php if($composition->si_required >= 1) { ?> checked <?php } ?>  onclick='toggle_textbox("si_per");'/>
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='si_per' id='si_per' class='form-control input-sm' value='<?php echo $composition->si_per;?>'  min='0'/>
         </div>
 
     </div>
@@ -179,6 +256,12 @@
             {!! Form::text("Arsmax",null,["class"=>"form-control qty1".($errors->has('as')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'cumax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
         </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='as_required' id='as_required' <?php if($composition->Ars_required >= 1) { ?> checked <?php } ?> />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='as_per' id='as_per' class='form-control input-sm' value='<?php echo $composition->Ars_per;?>'  min='0'/>
+        </div>
 
     </div>
     <div class="form-group row">
@@ -191,6 +274,12 @@
         <div class="col-md-3">
             {!! Form::text("smax",null,["class"=>"form-control qty1".($errors->has('s')?" is-invalid":""),'placeholder'=>'Max Value','id'=>'smax']) !!}
             <span id="error-name" class="invalid-feedback"></span>
+        </div>
+        <div class="col-md-1" >
+            <input type='checkbox' name='s_required' id='s_required' <?php if($composition->s_required >= 1) { ?> checked <?php } ?>  />
+        </div>
+        <div class="col-md-2">
+            <input type='number' name='s_per' id='s_per' class='form-control input-sm'  value='<?php echo $composition->s_per;?>'  min='0'/>
         </div>
     </div>
     <div class="form-group row">
