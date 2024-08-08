@@ -77,15 +77,51 @@ class compositionController extends Controller {
               return view('compositions.form');
           else {
 
+            //dd($request);
+            $cu_required = $request->cu_required === "on" ? 1 : 0;
+            $zn_required = $request->zn_required === "on" ? 1 : 0;
+            $sn_required = $request->sn_required === "on" ? 1 : 0;
+            $pb_required = $request->pb_required === "on" ? 1 : 0;
+            $ni_required = $request->ni_required === "on" ? 1 : 0;
+            $fe_required = $request->fe_required === "on" ? 1 : 0;
+            $p_required = $request->p_required === "on" ? 1 : 0;
+            $al_required = $request->al_required === "on" ? 1 : 0;
+            $mn_required = $request->mn_required === "on" ? 1 : 0;
+            $bi_required = $request->bi_required === "on" ? 1 : 0;
+            $si_required = $request->si_required === "on" ? 1 : 0;
+            $as_required = $request->as_required === "on" ? 1 : 0;
+            $s_required = $request->s_required === "on" ? 1 : 0;
+
+         
+            $cu_per = !empty($request->cu_per) && $request->cu_per > 0 ? $request->cu_per : 0;
+            $zn_per = !empty($request->zn_per) && $request->zn_per > 0 ? $request->zn_per : 0;
+            $sn_per = !empty($request->sn_per) && $request->sn_per > 0 ? $request->sn_per : 0;
+            $pb_per = !empty($request->pb_per) && $request->pb_per > 0 ? $request->pb_per : 0;
+            $ni_per = !empty($request->ni_per) && $request->ni_per > 0 ? $request->ni_per : 0;
+            $fe_per = !empty($request->fe_per) && $request->fe_per > 0 ? $request->fe_per : 0;
+            $p_per  = !empty($request->p_per) && $request->p_per > 0 ? $request->p_per : 0;
+            $al_per = !empty($request->al_per) && $request->al_per > 0 ? $request->al_per : 0;
+            $bi_per = !empty($request->bi_per) && $request->bi_per > 0 ? $request->bi_per : 0;
+            $si_per = !empty($request->si_per) && $request->si_per > 0 ? $request->si_per : 0;
+            $as_per = !empty($request->as_per) && $request->as_per > 0 ? $request->as_per : 0;
+            $s_per  = !empty($request->s_per) && $request->s_per > 0 ? $request->s_per : 0;
+            $mn_per =  !empty($request->mn_per) && $request->mn_per > 0 ? $request->mn_per : 0;
+
             /*  on submit insert the record in composition table*/
             DB::insert('insert into compositions (compo_name,cumin,cumax,znmin,znmax,snmin,snmax,pbmin,pbmax,nimin,nimax,femin,femax,pmin,pmax,almin,almax,
-            mnmin,mnmax,bimin,bimax,simin,simax,Arsmin,Arsmax,smin,smax,density)
-                                          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            mnmin,mnmax,bimin,bimax,simin,simax,Arsmin,Arsmax,smin,smax,density,cu_required, cu, zn_required, zn_per, sn_required, sn_per, pb_required, pb_per, ni_required, ni_per, 
+            fe_required, fe_per, p_required, p_per, al_required, al_per, mn_required, mn_per, bi_required, bi_per, 
+            si_required, si_per, Ars_required, Ars_per, s_required, s_per)
+                                          values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                           [$request->compo_name,$request->cumin,$request->cumax,$request->znmin,$request->znmax,
                                           $request->snmin,$request->snmax,$request->pbmin,$request->pbmax,$request->nimin,$request->nimax,
                                           $request->femin,$request->femax,$request->pmin,$request->pmax,$request->almin,$request->almax,
                                           $request->mnmin,$request->mnmax,$request->bimin,$request->bimax,$request->simin,$request->simax,
-                                          $request->Arsmin,$request->Arsmax,$request->smin,$request->smax,$request->density]);
+                                          $request->Arsmin,$request->Arsmax,$request->smin,$request->smax,$request->density,
+                                          $cu_required, $cu_per, $zn_required, $zn_per, $sn_required, $sn_per, $pb_required, $pb_per, $ni_required, $ni_per,
+                                          $fe_required, $fe_per, $p_required, $p_per, $al_required, $al_per, $mn_required, $mn_per, $bi_required, $bi_per,
+                                          $si_required, $si_per, $as_required, $as_per, $s_required, $s_per]);
+            
             return response()->json([
                   'fail' => false,
                   'redirect_url' => url('composition')
@@ -106,9 +142,37 @@ class compositionController extends Controller {
         if ($request->isMethod('get'))
             return view('compositions.form', ['composition' => composition::find($id)]);
         else {
-          /*
-          Update records
-*/
+          
+           
+            $cu_required = $request->cu_required === "on" ? 1 : 0;
+            $zn_required = $request->zn_required === "on" ? 1 : 0;
+            $sn_required = $request->sn_required === "on" ? 1 : 0;
+            $pb_required = $request->pb_required === "on" ? 1 : 0;
+            $ni_required = $request->ni_required === "on" ? 1 : 0;
+            $fe_required = $request->fe_required === "on" ? 1 : 0;
+            $p_required = $request->p_required === "on" ? 1 : 0;
+            $al_required = $request->al_required === "on" ? 1 : 0;
+            $mn_required = $request->mn_required === "on" ? 1 : 0;
+            $bi_required = $request->bi_required === "on" ? 1 : 0;
+            $si_required = $request->si_required === "on" ? 1 : 0;
+            $as_required = $request->as_required === "on" ? 1 : 0;
+            $s_required = $request->s_required === "on" ? 1 : 0;
+
+         
+            $cu_per = !empty($request->cu_per) && $request->cu_per > 0 ? $request->cu_per : 0;
+            $zn_per = !empty($request->zn_per) && $request->zn_per > 0 ? $request->zn_per : 0;
+            $sn_per = !empty($request->sn_per) && $request->sn_per > 0 ? $request->sn_per : 0;
+            $pb_per = !empty($request->pb_per) && $request->pb_per > 0 ? $request->pb_per : 0;
+            $ni_per = !empty($request->ni_per) && $request->ni_per > 0 ? $request->ni_per : 0;
+            $fe_per = !empty($request->fe_per) && $request->fe_per > 0 ? $request->fe_per : 0;
+            $p_per  = !empty($request->p_per) && $request->p_per > 0 ? $request->p_per : 0;
+            $al_per = !empty($request->al_per) && $request->al_per > 0 ? $request->al_per : 0;
+            $bi_per = !empty($request->bi_per) && $request->bi_per > 0 ? $request->bi_per : 0;
+            $si_per = !empty($request->si_per) && $request->si_per > 0 ? $request->si_per : 0;
+            $as_per = !empty($request->as_per) && $request->as_per > 0 ? $request->as_per : 0;
+            $s_per  = !empty($request->s_per) && $request->s_per > 0 ? $request->s_per : 0;
+            $mn_per =  !empty($request->mn_per) && $request->mn_per > 0 ? $request->mn_per : 0;
+
             $compositions = composition::find($id);
             $compositions->compo_name =$request->compo_name;
             $compositions->cumin = $request->cumin;
@@ -138,7 +202,39 @@ class compositionController extends Controller {
             $compositions->smin = $request->smin;
             $compositions->smax = $request->smax;
             $compositions->density = $request->density;
+
+            $compositions->cu_required = $cu_required;
+            $compositions->cu = $cu_per;
+            $compositions->zn_required = $zn_required;
+            $compositions->zn_per = $zn_per;
+            $compositions->sn_required = $sn_required;
+            $compositions->sn_per = $sn_per;
+            $compositions->pb_required = $pb_required;
+            $compositions->pb_per = $p_per;
+            $compositions->ni_required = $ni_required;
+            $compositions->ni_per = $ni_per;
+            $compositions->fe_required = $fe_required;
+            $compositions->fe_per = $fe_per;
+            $compositions->p_required = $p_required;
+            $compositions->p_per = $p_per;
+            $compositions->al_required = $al_required;
+            $compositions->al_per = $al_per;
+            $compositions->mn_required = $mn_required;
+            $compositions->mn_per = $mn_per;
+            $compositions->bi_required = $bi_required;
+            $compositions->bi_per = $bi_per;
+            $compositions->si_required = $si_required;
+            $compositions->si_per = $si_per;
+            $compositions->Ars_required = $as_required;
+            $compositions->Ars_per = $as_per;
+            $compositions->s_per = $s_per;
+            $compositions->s_required = $s_required;
+
+
+
+           
             $compositions->save();
+            exit;
             return response()->json([
                 'fail' => false,
                 'redirect_url' => url('composition')
