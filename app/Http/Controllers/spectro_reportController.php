@@ -679,7 +679,7 @@ class spectro_reportController extends Controller
                   echo '<p style="font-weight:bold">Sample Data</p><div style="max-height:150px;overflow-y:scroll;overflow-x:scroll;padding:0px;margin:0px" class="table-responsive"><table cellpadding="3" class="table table-bordered table-condensed" style="border-bottom:1px solid #ccc;" >';
 
                   echo '<tr>';
-                  echo '<th  style="width:5%;border-left:1px solid #ccc;">Coil Marking</th>'; 
+                  echo '<th  style="width:5%;border-left:1px solid #ccc;">Batch No</th>'; 
                   echo '<th  style="width:5%;;">Sample No</th>'; 
                   echo '<th  style="width:5%">Zn</th>'; 
                   echo '<th  style="width:5%">Pb</th>';   
