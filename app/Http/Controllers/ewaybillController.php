@@ -2440,7 +2440,7 @@ class ewaybillController extends Controller
                             $fetched_casting_id = $casting_id_data[0]->id;  // casting id 
 
                             $current_melting_batch_spectro_data = DB::table('spectro_report') //fetch spectro details for current batch number
-                                                    ->where('batch_no',$fetched_casting_id)
+                                                    ->where('batch_no',$current_melting_batch_no)
                                                     ->orderby('Spectro_id', 'desc')
                                                     ->take(1)
                                                     ->get();

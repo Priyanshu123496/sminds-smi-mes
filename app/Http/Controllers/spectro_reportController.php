@@ -180,48 +180,7 @@ class spectro_reportController extends Controller
 
                  } // code ends here
 
-              /* $i=1;  // old code commented by anjali omkar:24/01/2021: jira task 46
-               while(1)
-               {
-                 $woid="post_w_id";
-                 $woid.= $i;
-                 //$nwo[] = $request->$woid;
-                 //print_r($request->$woid);
-                 $compoid="compo";
-                 $compoid.= $i;
-                // print_r($request->$compoid);
-                 //$ncompo[] = $request->$compoid;
-
-                 $batchid="sample_no";
-                 $batchid.= $i;
-                 //$nbatch[] = $request->$batchid;
-                 //print_r($request->$batchid);
-
-
-
-
-                   //printf('hello');
-                   $spectro = DB::table('spectro_report')
-                                 ->where('batch_no', $request->$batchid)
-                                 ->where('compo',$request->$compoid)
-                                 ->orderBy('Spectro_id', 'desc')
-                                 ->get();
-                   //print_r($spectro);
-                   if(count($spectro) > 0 )
-                   {
-                     $spectro_id = $spectro[0]->Spectro_id;
-                   }
-                   DB::table('work_orders')
-                     ->where('id',$request->$woid)
-                     ->update([
-                           'batch_no' => $spectro_id
-                          ]);
-                          if($nwo[$i] == "")
-                          {
-                            break;
-                          }
-                 $i++;
-               } */
+              
 
                echo "<script>window.location.replace('/wo_galai');
                </script>";
