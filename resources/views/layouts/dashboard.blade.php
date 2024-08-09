@@ -226,7 +226,7 @@
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set_tlist') }}">Melting SV Update List</a> </li>
           <li><a class="dropdown-item"  href="{{ url ('/Annealing/tgraph') }}"> Annealing temperature graph</a></li>
           <li><a class="dropdown-item"  href="{{ url ('/Annealing/cannealing') }}">Current annealing record graph</a></li>
-          <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Rate Calculation </a></li>
+                   
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Continuous Melting Weight List</a> </li>
 
@@ -277,6 +277,8 @@
             <li><a class="dropdown-item" href="{{ url ('/page') }}"> Page</a></li>
             <li><a class="dropdown-item" href="{{ url ('/party_package') }}">Party Package </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/die') }}">Die Entry</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Update Element Rate</a></li>
+            <li><a class="dropdown-item"   href="{{ url ('/rate_calculation/compo_rate_calculation') }}"> Rate Calculation </a></li>
           </ul>
         </li>
         @endif

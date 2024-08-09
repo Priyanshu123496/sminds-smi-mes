@@ -449,7 +449,7 @@ function compovalidation()
 {
   var compo = document.getElementById('compo1').value;
   //alert(compo);
-  var compoarray = <?php echo$compo_data;?>;
+  var compoarray = <?php echo $compo_data;?>;
   //console.log(compoarray);
   var compo_flag = 0;
   for(var i=0; i < compoarray.length; i++)

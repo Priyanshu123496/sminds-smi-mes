@@ -265,7 +265,18 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'menergy', 'EnergyValueController@melting_energygraph');
 
           //Anjali omkar 24-04-22:SMI-130 : Route for rate calculation Screen
-          Route::match(['get', 'post'], 'rate_calculation', 'RateCalculationController@index')->middleware('Permission');
+          Route::group(['prefix' =>'rate_calculation'], function () {
+
+          Route::match(['get', 'post'], '/', 'RateCalculationController@index')->middleware('Permission');
+          Route::match(['get', 'post'], 'compo_rate_calculation', 'RateCalculationController@compo_rate_calculation');
+          Route::match(['get'], 'get_compo_data', 'RateCalculationController@get_compo_data');
+
+          });
+
+          
+          
+
+          
 
           //Anjali omkar 2-05-22:SMI-130 : Route for weight calibration Screen
           Route::group(['prefix' =>'weight_calibration'], function () {
