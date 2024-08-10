@@ -93,60 +93,33 @@ class RateCalculationController extends Controller
                                  ->where('compo_name', $compo_name)
                                  ->get();
 
-            // $cu_per      = $compo_master_data[0]->cu;
-            // $cu_required = $compo_master_data[0]->cu_required;
-            // $zn_per      = $compo_master_data[0]->zn_per;
-            // $zn_required = $compo_master_data[0]->zn_required;
-            // $sn_per      = $compo_master_data[0]->sn_per;
-            // $sn_required = $compo_master_data[0]->sn_required;
-            // $pb_required = $compo_master_data[0]->sn_required;
-            // $pb_per      = $compo_master_data[0]->pb_per;
-            // $ni_required = $compo_master_data[0]->ni_required;
-            // $ni_per      = $compo_master_data[0]->ni_per;
-            // $fe_required = $compo_master_data[0]->fe_required;
-            // $fe_per      = $compo_master_data[0]->fe_per;  
-            // $p_required  = $compo_master_data[0]->p_required; 
-            // $p_per       = $compo_master_data[0]->p_per; 
-            // $al_required  = $compo_master_data[0]->al_required; 
-            // $al_per       = $compo_master_data[0]->al_per;
-            // $mn_required  = $compo_master_data[0]->mn_required; 
-            // $mn_per       = $compo_master_data[0]->mn_per;
-            // $bi_required  = $compo_master_data[0]->bi_required; 
-            // $bi_per       = $compo_master_data[0]->bi_per;
-            // $si_required  = $compo_master_data[0]->si_required; 
-            // $si_per       = $compo_master_data[0]->si_per;
-            // $Ars_required  = $compo_master_data[0]->Ars_required; 
-            // $Ars_per       = $compo_master_data[0]->Ars_per;
-            // $s_required  = $compo_master_data[0]->s_required; 
-            // $s_per       = $compo_master_data[0]->s_per;
-
             
             $cu_per      = $compo_master_data[0]->cu;
-$cu_required = $compo_master_data[0]->cu_required;
-$zn_per      = $compo_master_data[0]->zn_per;
-$zn_required = $compo_master_data[0]->zn_required;
-$sn_per      = $compo_master_data[0]->sn_per;
-$sn_required = $compo_master_data[0]->sn_required;
-$pb_per      = $compo_master_data[0]->pb_per;
-$pb_required = $compo_master_data[0]->pb_required;
-$ni_per      = $compo_master_data[0]->ni_per;
-$ni_required = $compo_master_data[0]->ni_required;
-$fe_per      = $compo_master_data[0]->fe_per;
-$fe_required = $compo_master_data[0]->fe_required;
-$p_per       = $compo_master_data[0]->p_per;
-$p_required  = $compo_master_data[0]->p_required;
-$al_per      = $compo_master_data[0]->al_per;
-$al_required = $compo_master_data[0]->al_required;
-$mn_per      = $compo_master_data[0]->mn_per;
-$mn_required = $compo_master_data[0]->mn_required;
-$bi_per      = $compo_master_data[0]->bi_per;
-$bi_required = $compo_master_data[0]->bi_required;
-$si_per      = $compo_master_data[0]->si_per;
-$si_required = $compo_master_data[0]->si_required;
-$Ars_per     = $compo_master_data[0]->Ars_per;
-$Ars_required = $compo_master_data[0]->Ars_required;
-$s_per       = $compo_master_data[0]->s_per;
-$s_required  = $compo_master_data[0]->s_required;
+            $cu_required = $compo_master_data[0]->cu_required;
+            $zn_per      = $compo_master_data[0]->zn_per;
+            $zn_required = $compo_master_data[0]->zn_required;
+            $sn_per      = $compo_master_data[0]->sn_per;
+            $sn_required = $compo_master_data[0]->sn_required;
+            $pb_per      = $compo_master_data[0]->pb_per;
+            $pb_required = $compo_master_data[0]->pb_required;
+            $ni_per      = $compo_master_data[0]->ni_per;
+            $ni_required = $compo_master_data[0]->ni_required;
+            $fe_per      = $compo_master_data[0]->fe_per;
+            $fe_required = $compo_master_data[0]->fe_required;
+            $p_per       = $compo_master_data[0]->p_per;
+            $p_required  = $compo_master_data[0]->p_required;
+            $al_per      = $compo_master_data[0]->al_per;
+            $al_required = $compo_master_data[0]->al_required;
+            $mn_per      = $compo_master_data[0]->mn_per;
+            $mn_required = $compo_master_data[0]->mn_required;
+            $bi_per      = $compo_master_data[0]->bi_per;
+            $bi_required = $compo_master_data[0]->bi_required;
+            $si_per      = $compo_master_data[0]->si_per;
+            $si_required = $compo_master_data[0]->si_required;
+            $Ars_per     = $compo_master_data[0]->Ars_per;
+            $Ars_required = $compo_master_data[0]->Ars_required;
+            $s_per       = $compo_master_data[0]->s_per;
+            $s_required  = $compo_master_data[0]->s_required;
 
 echo "<table class='table-bordered table-condensed' style='border:1px solid #ddd;'  cellpadding='3' cellspacing='0'><tr>";
 echo '<tr>';
@@ -208,6 +181,157 @@ echo '</table>';
         }
 
     //=====================================================================================================
+    public function rate_master(request $request)
+    {
+        $compositions = DB::table('compositions')
+        ->get();  
+
+        $fabrication_data = DB::table('company_conf')
+                            ->get();
+
+        if($request->isMethod('get'))
+        {
+            return view('RateCalculation.rate_master', compact('compositions','fabrication_data'));
+        }
+        else
+        {
+            //dd($request);
+            DB::insert('INSERT INTO rate_master (
+                compo, basic_amount, min_size, max_size, product_form, 
+                melting_casting_fabrication, melting_casting_fabrication_weightage, 
+                melting_casting_fabrication_amt, annealing_fabrication, annealing_weightage, 
+                annealing_fabrication_amt, draw_fabrication, draw_weightage, draw_fabrication_amt, 
+                rolling_fabrication, rolling_weightage, rolling_fabrication_amt, total_fabrication_amt, 
+                melting_loss_per, melting_loss_amt, indirect_expenses, subtotal, 
+                special_alloy_premium, quantity_based_premium, size_premium, hardness_based_premium, mics, 
+                final_total
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)', [
+               $request->input('compo', ''),
+               $request->input('basic_amount', 0), // Numeric field
+               $request->input('min_size', 0), // Numeric field
+               $request->input('max_size', 0), // Numeric field
+               $request->input('product_form', ''), // Text field
+               $request->input('melting_casting_fabrication', 0), // Numeric field
+               $request->input('melting_casting_fabrication_weightage', 0), // Numeric field
+               $request->input('melting_casting_fabrication_amt', 0), // Numeric field
+               $request->input('annealing_fabrication', 0), // Numeric field
+               $request->input('annealing_weightage', 0), // Numeric field
+               $request->input('annealing_fabrication_amt', 0), // Numeric field
+               $request->input('draw_fabrication', 0), // Numeric field
+               $request->input('draw_weightage', 0), // Numeric field
+               $request->input('draw_fabrication_amt', 0), // Numeric field
+               $request->input('rolling_fabrication', 0), // Numeric field
+               $request->input('rolling_weightage', 0), // Numeric field
+               $request->input('rolling_fabrication_amt', 0), // Numeric field
+               $request->input('total_fabrication_amt', 0), // Numeric field
+               $request->input('melting_loss_per', 0), // Numeric field
+               $request->input('melting_loss_amt', 0), // Numeric field
+               $request->input('indirect_expenses', 0), // Numeric field
+               $request->input('subtotal', 0), // Numeric field
+               $request->input('special_alloy_premium', 0), // Numeric field
+               $request->input('quantity_based_premium', 0), // Numeric field
+               $request->input('size_premium', 0), // Numeric field
+               $request->input('hardness_based_premium', 0), // Numeric field
+               $request->input('mics', 0), // Numeric field
+               $request->input('final_total', 0), // Numeric field
+            ]);
+
+            return \App::make('redirect')->back();
+        }   
+    }
+
+    //====================================================================================================
+    public function get_baic_rate(request $request)
+    {
+        $compo_name = $request->q;
+
+            $compo_rate_data = DB::table('raw_material_rate')
+                                 ->get();   
+
+            $compo_master_data = DB::table('compositions')
+                                 ->where('compo_name', $compo_name)
+                                 ->get();
+
+            
+            $cu_per      = $compo_master_data[0]->cu;
+            $cu_required = $compo_master_data[0]->cu_required;
+            $zn_per      = $compo_master_data[0]->zn_per;
+            $zn_required = $compo_master_data[0]->zn_required;
+            $sn_per      = $compo_master_data[0]->sn_per;
+            $sn_required = $compo_master_data[0]->sn_required;
+            $pb_per      = $compo_master_data[0]->pb_per;
+            $pb_required = $compo_master_data[0]->pb_required;
+            $ni_per      = $compo_master_data[0]->ni_per;
+            $ni_required = $compo_master_data[0]->ni_required;
+            $fe_per      = $compo_master_data[0]->fe_per;
+            $fe_required = $compo_master_data[0]->fe_required;
+            $p_per       = $compo_master_data[0]->p_per;
+            $p_required  = $compo_master_data[0]->p_required;
+            $al_per      = $compo_master_data[0]->al_per;
+            $al_required = $compo_master_data[0]->al_required;
+            $mn_per      = $compo_master_data[0]->mn_per;
+            $mn_required = $compo_master_data[0]->mn_required;
+            $bi_per      = $compo_master_data[0]->bi_per;
+            $bi_required = $compo_master_data[0]->bi_required;
+            $si_per      = $compo_master_data[0]->si_per;
+            $si_required = $compo_master_data[0]->si_required;
+            $Ars_per     = $compo_master_data[0]->Ars_per;
+            $Ars_required = $compo_master_data[0]->Ars_required;
+            $s_per       = $compo_master_data[0]->s_per;
+            $s_required  = $compo_master_data[0]->s_required;
+
+            $elements = [
+                'Copper' => ['per' => $cu_per, 'required' => $cu_required, 'rate' => $compo_rate_data[0]->cu_rate],
+                'Zinc' => ['per' => $zn_per, 'required' => $zn_required, 'rate' => $compo_rate_data[0]->zn_rate],
+                'Tin' => ['per' => $sn_per, 'required' => $sn_required, 'rate' => $compo_rate_data[0]->sn_rate],
+                'Lead' => ['per' => $pb_per, 'required' => $pb_required, 'rate' => $compo_rate_data[0]->pb_rate],
+                'Nickel' => ['per' => $ni_per, 'required' => $ni_required, 'rate' => $compo_rate_data[0]->ni_rate],
+                'Iron' => ['per' => $fe_per, 'required' => $fe_required, 'rate' => $compo_rate_data[0]->fe_rate],
+                'Phosphorus' => ['per' => $p_per, 'required' => $p_required, 'rate' => $compo_rate_data[0]->p_rate],
+                'Aluminum' => ['per' => $al_per, 'required' => $al_required, 'rate' => $compo_rate_data[0]->al_rate],
+                'Manganese' => ['per' => $mn_per, 'required' => $mn_required, 'rate' => $compo_rate_data[0]->mn_rate],
+                'Bismuth' => ['per' => $bi_per, 'required' => $bi_required, 'rate' => $compo_rate_data[0]->bi_rate],
+                'Silicon' => ['per' => $si_per, 'required' => $si_required, 'rate' => $compo_rate_data[0]->si_rate],
+                'Arsenic' => ['per' => $Ars_per, 'required' => $Ars_required, 'rate' => $compo_rate_data[0]->Ars_rate],
+                'Sulfur' => ['per' => $s_per, 'required' => $s_required, 'rate' => $compo_rate_data[0]->s_rate],
+            ];
+
+            $total_calculation = 0;
+            $counter = 0;
+            foreach ($elements as $element => $data) {
+                if ($data['required'] > 0)
+                {
+                    $counter++;
+                }
+            }
+            //==============================================================
+            $total_calculation = 0;
+            if($counter > 0)
+                {                    
+                    foreach ($elements as $element => $data) 
+                        {
+                            if($data['required'] > 0)
+                                {
+                                    $calculation = ((float)$data['per'] / 100) * (float)$data['rate']  ;
+                                    $total_calculation += $calculation;
+                                }
+                                
+                        }
+                   echo $total_calculation;     
+                } 
+            else{
+                  echo $total_calculation;
+                }                  
+
+
+
+            //===========================================================================================
+
+    }
+    
+
+
+    //====================================================================================================
 
 }
 

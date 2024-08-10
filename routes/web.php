@@ -209,6 +209,10 @@ Route::group(['middleware' => ['auth']], function ()
 
           });
 
+          Route::group(['prefix' =>'companyconf'], function () {
+            Route::match(['get', 'post'], '/', 'companyconfController@index');        
+          }); 
+
           Route::group(['prefix' =>'transporter'], function () {
           Route::match(['get', 'post','delete'],'/', 'TransportController@index')->middleware(['AdminAnalyst']);
           Route::match(['get', 'post'], 'create', 'TransportController@create')->middleware(['AdminAnalyst']);
@@ -269,7 +273,9 @@ Route::group(['middleware' => ['auth']], function ()
 
           Route::match(['get', 'post'], '/', 'RateCalculationController@index')->middleware('Permission');
           Route::match(['get', 'post'], 'compo_rate_calculation', 'RateCalculationController@compo_rate_calculation');
+          Route::match(['get', 'post'], 'rate_master', 'RateCalculationController@rate_master');
           Route::match(['get'], 'get_compo_data', 'RateCalculationController@get_compo_data');
+          Route::match(['get'], 'get_baic_rate', 'RateCalculationController@get_baic_rate');
 
           });
 
