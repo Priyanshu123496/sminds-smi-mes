@@ -83,6 +83,7 @@
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
             <li><a class="dropdown-item" href="{{ url ('/lead_module') }}">Lead Module</a></li>
             <li><a class="dropdown-item" href="{{ url ('/sundry_debtor') }}">Contact </a></li>
+            <li><a class="dropdown-item" href="{{ url ('/companyconf') }}">Company-Configuration</a></li>   
             <li><a class="dropdown-item" href="{{ url ('/transporter') }}">Transporter</a></li>
             <li><a class="dropdown-item" href="{{ url ('/MasterRecord') }}">UTS</a></li>
 
@@ -92,6 +93,7 @@
             <li><a class="dropdown-item" href="{{ url ('/employee') }}">Employee List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/annealing_master') }}">Annealing Type</a></li>
             <li><a class="dropdown-item" href="{{ url ('/annealing_profileset_master') }}">Annealing Profile Set</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/rate_calculation/rate_master') }}">Rate Master</a></li>
 
 
           </ul>
