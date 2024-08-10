@@ -87,6 +87,8 @@ class RateCalculationController extends Controller
             $compo_name = $request->q;
 
             $compo_rate_data = DB::table('raw_material_rate')
+                                 ->orderby('id','desc')
+                                 ->take(1)
                                  ->get();   
 
             $compo_master_data = DB::table('compositions')
@@ -246,6 +248,8 @@ echo '</table>';
         $compo_name = $request->q;
 
             $compo_rate_data = DB::table('raw_material_rate')
+                                ->orderby('id','desc')
+                                ->take(1)
                                  ->get();   
 
             $compo_master_data = DB::table('compositions')
