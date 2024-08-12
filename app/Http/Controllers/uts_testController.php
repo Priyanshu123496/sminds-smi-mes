@@ -1548,7 +1548,7 @@ public function grosswt(request $request)// display gross weight record after wo
       $melting_batch_no = $q;
 
       $fetch_casting_data = DB::table('melting')
-      ->where('Batch_No', $request->melting_id)
+      ->where('Batch_No', $melting_batch_no)
       ->get();
 
       $melting_id =   $fetch_casting_data[0]->id;  
