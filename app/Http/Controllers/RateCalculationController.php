@@ -12,6 +12,29 @@ use Mail;
 use Auth;
 class RateCalculationController extends Controller
 {
+    
+  //====================================================================================================================
+    public function master_index(request $request)
+    {
+       
+        if($request->isMethod('get'))
+        {
+            $rate_master_data = DB::table('rate_master')
+                                  ->orderby('id','DESC')
+                                  ->get();
+             
+          
+            return view('RateCalculation.ajax', compact('rate_master_data'));
+        }
+        else
+        {
+
+        }
+        
+    }    
+
+  //====================================================================================================================
+
   public function index(request $request)
     {
        
@@ -182,7 +205,74 @@ echo '</table>';
 
         }
 
-    //=====================================================================================================
+    //======================================================================================================================
+    public function rate_master_delete(Request $request,$id)
+        {
+            DB::table('rate_master')->where('id','=',$id)->delete();
+
+        }
+    //======================================================================================================================
+
+    public function rate_master_update(Request $request,$id)
+    {
+
+            //dd($request);
+
+            $compositions = DB::table('compositions')
+            ->get();  
+    
+            $fabrication_data = DB::table('company_conf')
+                                ->get();
+
+            $rate_master_data = DB::table('rate_master')
+                                ->where('id', $id)
+                                ->get();                    
+    
+            if($request->isMethod('get'))
+            {
+                return view('RateCalculation.update', compact('compositions','fabrication_data' , 'id' , 'rate_master_data'));
+            }
+            else
+            {
+                
+                DB::table('rate_master')
+                    ->where('id', $id)
+                    ->update([
+                        'compo' => $request->input('compo', ''),
+                        'basic_amount' => $request->input('basic_amount', 0),
+                        'min_size' => $request->input('min_size', 0),
+                        'max_size' => $request->input('max_size', 0),
+                        'product_form' => $request->input('product_form', ''),
+                        'melting_casting_fabrication' => $request->input('melting_casting_fabrication', 0),
+                        'melting_casting_fabrication_weightage' => $request->input('melting_casting_fabrication_weightage', 0),
+                        'melting_casting_fabrication_amt' => $request->input('melting_casting_fabrication_amt', 0),
+                        'annealing_fabrication' => $request->input('annealing_fabrication', 0),
+                        'annealing_weightage' => $request->input('annealing_weightage', 0),
+                        'annealing_fabrication_amt' => $request->input('annealing_fabrication_amt', 0),
+                        'draw_fabrication' => $request->input('draw_fabrication', 0),
+                        'draw_weightage' => $request->input('draw_weightage', 0),
+                        'draw_fabrication_amt' => $request->input('draw_fabrication_amt', 0),
+                        'rolling_fabrication' => $request->input('rolling_fabrication', 0),
+                        'rolling_weightage' => $request->input('rolling_weightage', 0),
+                        'rolling_fabrication_amt' => $request->input('rolling_fabrication_amt', 0),
+                        'total_fabrication_amt' => $request->input('total_fabrication_amt', 0),
+                        'melting_loss_per' => $request->input('melting_loss_per', 0),
+                        'melting_loss_amt' => $request->input('melting_loss_amt', 0),
+                        'indirect_expenses' => $request->input('indirect_expenses', 0),
+                        'subtotal' => $request->input('subtotal', 0),
+                        'special_alloy_premium' => $request->input('special_alloy_premium', 0),
+                        'quantity_based_premium' => $request->input('quantity_based_premium', 0),
+                        'size_premium' => $request->input('size_premium', 0),
+                        'hardness_based_premium' => $request->input('hardness_based_premium', 0),
+                        'mics' => $request->input('mics', 0),
+                        'final_total' => $request->input('final_total', 0),
+                    ]);
+                //end
+                return \App::make('redirect')->back();
+            }
+
+    }
+    //=======================================================================================================================
     public function rate_master(request $request)
     {
         $compositions = DB::table('compositions')
@@ -193,7 +283,7 @@ echo '</table>';
 
         if($request->isMethod('get'))
         {
-            return view('RateCalculation.rate_master', compact('compositions','fabrication_data'));
+            return view('RateCalculation.form', compact('compositions','fabrication_data'));
         }
         else
         {

@@ -271,11 +271,14 @@ Route::group(['middleware' => ['auth']], function ()
           //Anjali omkar 24-04-22:SMI-130 : Route for rate calculation Screen
           Route::group(['prefix' =>'rate_calculation'], function () {
 
-          Route::match(['get', 'post'], '/', 'RateCalculationController@index')->middleware('Permission');
+          Route::match(['get', 'post'], '/', 'RateCalculationController@index');
           Route::match(['get', 'post'], 'compo_rate_calculation', 'RateCalculationController@compo_rate_calculation');
+          Route::match(['get', 'post','delete'],'master_index', 'RateCalculationController@master_index');
           Route::match(['get', 'post'], 'rate_master', 'RateCalculationController@rate_master');
           Route::match(['get'], 'get_compo_data', 'RateCalculationController@get_compo_data');
           Route::match(['get'], 'get_baic_rate', 'RateCalculationController@get_baic_rate');
+          Route::match(['get', 'post'], 'rate_master_update/{id}', 'RateCalculationController@rate_master_update');
+          Route::delete('delete/{id}', 'RateCalculationController@rate_master_delete');
 
           });
 
