@@ -84,27 +84,45 @@ class RateCalculationController extends Controller
     {
         if($request->isMethod('get'))
         {
-            $ratecalculation_data = DB::table('raw_material_rate')
-                                  ->orderby('id','DESC')
-                                  ->take(1)
-                                  ->get();
+           
+            $ratecalculation_data = '';
 
             $compositions = DB::table('compositions')
-                            ->get();                      
-             
+                            ->get();  
+
+            $compo = $size =  $product_form = '';
           
-            return view('RateCalculation.compo_rate_calculation', compact('ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact('compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
 
         }    
         else
         {
-            dd($request);
+           
+            $compo = $request->compo;
+            $size  = $request->size;
+            $product_form = $request->product_form;
+
+            $compositions = DB::table('compositions')
+                            ->get();      
+
+           
+            $ratecalculation_data = DB::table('rate_master')
+                                  ->where('compo' , $compo)
+                                  ->where('product_form' , $product_form)
+                                  ->where(function ($query) use ($size) {
+                                    $query->where('min_size', '<=', $size)
+                                          ->where('max_size', '>=', $size);
+                                })
+                                ->get();
+
+            return view('RateCalculation.compo_rate_calculation', compact('compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+
         }
     }
 
-    //=====================================================================================================
+    //=======================================================================================================
 
-    public function get_compo_data(request $request)
+    public function get_compo_data_old(request $request)
         {
            
             $compo_name = $request->q;
