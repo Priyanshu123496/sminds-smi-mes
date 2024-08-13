@@ -93,7 +93,7 @@
             <li><a class="dropdown-item" href="{{ url ('/employee') }}">Employee List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/annealing_master') }}">Annealing Type</a></li>
             <li><a class="dropdown-item" href="{{ url ('/annealing_profileset_master') }}">Annealing Profile Set</a></li>
-            <li><a class="dropdown-item" href="{{ url ('/rate_calculation/rate_master') }}">Rate Master</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/rate_calculation/master_index') }}">Rate Master</a></li>
 
 
           </ul>

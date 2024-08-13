@@ -1410,7 +1410,14 @@ public function grosswt(request $request)// display gross weight record after wo
         }//end else
     }//end update master record
 
+//====================================================================================================================
+public function master_index(Request $request)
+{
 
+
+
+}
+//=====================================================================================================================
 
 
     //add new record in master records
