@@ -218,7 +218,7 @@
         </li>
         @endif
 
-        @if(Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES')
+        @if(Auth::user()->type == 'Analyst' || Auth::user()->type == 'analyst' || Auth::user()->type =='MES' || Auth::user()->type == 'Admin' || Auth::user()->type == 'admin')
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
            MES
@@ -231,7 +231,8 @@
                    
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Continuous Melting Weight List</a> </li>
-
+          <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Update Raw material Rate</a></li>
+          <li><a class="dropdown-item"   href="{{ url ('/rate_calculation/compo_rate_calculation') }}"> Rate Calculation </a></li>
         </ul>
         </li>
         @endif
@@ -279,8 +280,7 @@
             <li><a class="dropdown-item" href="{{ url ('/page') }}"> Page</a></li>
             <li><a class="dropdown-item" href="{{ url ('/party_package') }}">Party Package </a></li>
             <li><a class="dropdown-item"  href="{{ url ('/die') }}">Die Entry</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Update Element Rate</a></li>
-            <li><a class="dropdown-item"   href="{{ url ('/rate_calculation/compo_rate_calculation') }}"> Rate Calculation </a></li>
+           
           </ul>
         </li>
         @endif
