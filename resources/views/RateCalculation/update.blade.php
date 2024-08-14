@@ -14,7 +14,7 @@
   <div class="userflex-container">
         <div>
         <label class="control-label" >Composition<font color='red'>*</font></label>
-               <input list="compo" onfocus='this.select();' name="compo" id="compo1" required value='<?php echo $rate_master_data[0]->compo; ?>'  onchange='compovalidation();' class="form-control input-sm" style='width:100px'>
+               <input list="compo" onfocus='this.select();' name="compo" id="compo1" value='<?php echo $rate_master_data[0]->compo;?>' required onchange='compovalidation();' class="form-control input-sm" style='width:100px'>
                <datalist id="compo" name="compo">
                 <?php
                 foreach ($compositions as $key => $value) {
@@ -24,31 +24,28 @@
             </datalist>
         </div>
 
-        <div>
-        <label class="control-label" >Basic Amt.<font color='red'>*</font> </label>       
-        <input type="text" name="basic_amount" id="basic_amount" value='<?php echo $rate_master_data[0]->basic_amount; ?>' readOnly class="form-control input-sm" style='width:100px;' required >
-        </div>
+      
         
         <div>
         <label  class="control-label" for="min_size" style='text-align:right'>Min Size<font color='red'>*</font></label>       
-        <input type="text" name="min_size" id="min_size" step='any'  value='<?php echo $rate_master_data[0]->min_size; ?>'  required class="form-control input-sm" style='width:100px' >
+        <input type="text" name="min_size" id="min_size" step='any' value='<?php echo $rate_master_data[0]->min_size;?>' required class="form-control input-sm" style='width:100px' >
         </div>
         
         <div>
         <label  class="control-label" for="max_size" style='text-align:right'>Max Size<font color='red'>*</font></label>
-        <input type="text" name="max_size" id="max_size" step='any' value='<?php echo $rate_master_data[0]->max_size; ?>'  required class="form-control input-sm" style='width:100px' >
+        <input type="text" name="max_size" id="max_size" step='any' value='<?php echo $rate_master_data[0]->max_size;?>' required class="form-control input-sm" style='width:100px' >
         </div>
   
         <div>
         <label  class="control-label" for="product_form" style='text-align:right'>Product Form<font color='red'>*</font></label>
             <select name="product_form" id="product_form" required class="form-control input-sm" style='width:100px' >
-                <option value="wire" <?php if($rate_master_data[0]->product_form == 'wire') { ?>selected<?php } ?> >Wire</option>
-                <option value="strip" <?php if($rate_master_data[0]->product_form == 'strip') { ?>selected<?php } ?> >Strip</option> 
+                <option value="wire" <?php if($rate_master_data[0]->product_form == 'wire') { ?> <?php } ?> >Wire</option>
+                <option value="strip" <?php if($rate_master_data[0]->product_form == 'strip') { ?> <?php } ?>>Strip</option> 
             </select>
         </div>
 </div>
 <!--------------------------------------------------------------------------------------------------------------------------------------------------->
-<div style='width:48%;margin-top:3%;float:left' >
+<div style='margin-top:3%;' >
 <table  class="table-responsive" border='1' style='vertical-align:top'>
     <thead>
         <tr>
@@ -64,13 +61,13 @@
             <td style='width:30%;border-right:1px solid #000;border-bottom:1px solid #000;'>Melting & Casting</td>
             <td style='width:25%;border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
             <?php echo $fabrication_data[0]->melting_casting_fabrication ; ?>&nbsp;   
-            <input type="hidden"  id="melting_casting_fabrication"  readOnly  value="{{ $rate_master_data[0]->melting_casting_fabrication }}"  name="melting_casting_fabrication" class='form-control input-sm'  >
+            <input type="hidden"  id="melting_casting_fabrication"  readOnly  value="<?php echo $rate_master_data[0]->melting_casting_fabrication ;?>"  name="melting_casting_fabrication" class='form-control input-sm'  >
             </td>
             <td style='width:20%;border-right:1px solid #000;border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='1' id="melting_casting_fabrication_weightage" value='<?php echo $rate_master_data[0]->melting_casting_fabrication_weightage; ?>'  style='margin:2%;width:80%' name="melting_casting_fabrication_weightage" class='form-control input-sm'   oninput="calculate_fab_amount('melting_casting_fabrication' ,'melting_casting_fabrication_weightage', 'melting_casting_fabrication_amt');">
+            <input type="number" step='any' id="melting_casting_fabrication_weightage" value="<?php echo $rate_master_data[0]->melting_casting_fabrication_weightage;?>" style='margin:2%;width:80%' name="melting_casting_fabrication_weightage" class='form-control input-sm'   oninput="calculate_fab_amount('melting_casting_fabrication' ,'melting_casting_fabrication_weightage', 'melting_casting_fabrication_amt');">
             </td>
             <td style='width:25%;border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%'  id="melting_casting_fabrication_amt" value='<?php echo $rate_master_data[0]->melting_casting_fabrication_amt; ?>' readOnly name="melting_casting_fabrication_amt" class='form-control input-sm'  >
+            <input type="number" step='any' style='margin:2%;width:80%'   value="<?php echo $rate_master_data[0]->melting_casting_fabrication_amt;?>" id="melting_casting_fabrication_amt" readOnly name="melting_casting_fabrication_amt" class='form-control input-sm'  >
             </td>
         </tr> 
 
@@ -79,13 +76,13 @@
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;'>Annealing</td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
             <?php echo $fabrication_data[0]->annealing_fabrication ;?>&nbsp;   
-            <input type="hidden" step='any' id="annealing_fabrication" readOnly  value="{{ $rate_master_data[0]->annealing_fabrication }}"  name="annealing_fabrication" class='form-control input-sm'  >
+            <input type="hidden" step='any' id="annealing_fabrication" readOnly value="<?php echo $rate_master_data[0]->annealing_fabrication;?>"  name="annealing_fabrication" class='form-control input-sm'  >
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='1' style='margin:2%;width:80%'  id="annealing_weightage" value='<?php echo $rate_master_data[0]->annealing_weightage; ?>' name="annealing_weightage" class='form-control input-sm' oninput="calculate_fab_amount('annealing_fabrication' ,'annealing_weightage', 'annealing_fabrication_amt');" >
+            <input type="number" step='any' style='margin:2%;width:80%'  value="<?php echo $rate_master_data[0]->annealing_weightage;?>" id="annealing_weightage" name="annealing_weightage" class='form-control input-sm' oninput="calculate_fab_amount('annealing_fabrication' ,'annealing_weightage', 'annealing_fabrication_amt');" >
             </td>
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%' id="annealing_fabrication_amt" value='<?php echo $rate_master_data[0]->annealing_fabrication_amt; ?>' readOnly name="annealing_fabrication_amt" class='form-control input-sm'  >
+            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->annealing_fabrication_amt;?>" id="annealing_fabrication_amt" readOnly name="annealing_fabrication_amt" class='form-control input-sm'  >
             </td>
         </tr>
 
@@ -93,16 +90,16 @@
         <tr>    
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;'>Draw</td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="hidden" step='any' id="draw_fabrication" readOnly  value="{{ $rate_master_data[0]->draw_fabrication }}"  name="draw_fabrication" class='form-control input-sm'  >
+            <input type="hidden" step='any' id="draw_fabrication" readOnly value="<?php echo $rate_master_data[0]->draw_fabrication;?>" name="draw_fabrication" class='form-control input-sm'  >
                 <?php echo $fabrication_data[0]->draw_fabrication; ?>&nbsp;
               
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='1' style='margin:2%;width:80%' id="draw_weightage" name="draw_weightage" value="<?php echo $rate_master_data[0]->draw_fabrication;?>" class='form-control input-sm' oninput="calculate_fab_amount('draw_fabrication' ,'draw_weightage', 'draw_fabrication_amt');"  >
+            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->draw_weightage;?>"  id="draw_weightage" name="draw_weightage" class='form-control input-sm' oninput="calculate_fab_amount('draw_fabrication' ,'draw_weightage', 'draw_fabrication_amt');"  >
             </td>
 
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%'  id="draw_fabrication_amt" value="<?php echo $rate_master_data[0]->draw_fabrication;?>" readOnly name="draw_fabrication_amt" class='form-control input-sm'  >
+            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->draw_fabrication_amt;?>"   id="draw_fabrication_amt" readOnly name="draw_fabrication_amt" class='form-control input-sm'  >
             </td>
         </tr>   
         
@@ -111,13 +108,13 @@
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;'>Rolling</td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
                 <?php echo $fabrication_data[0]->rolling_fabrication; ?>&nbsp;
-            <input type="hidden" step='any' id="rolling_fabrication" readOnly  value="{{ $rate_master_data[0]->rolling_fabrication }}" ame="rolling_fabrication" class='form-control input-sm'  >
+            <input type="hidden" step='any' id="rolling_fabrication" readOnly value="<?php echo $rate_master_data[0]->rolling_fabrication;?>" name="rolling_fabrication" class='form-control input-sm'  >
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='1' oninput='return validateFloatInput(this);'style='margin:2%;width:80%' id="rolling_weightage" name="rolling_weightage" value='<?php echo $rate_master_data[0]->rolling_weightage ;?>' class='form-control input-sm' oninput="calculate_fab_amount('rolling_fabrication' ,'rolling_weightage', 'rolling_fabrication_amt');"  >
+            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->rolling_weightage;?>" id="rolling_weightage" name="rolling_weightage" class='form-control input-sm' oninput="calculate_fab_amount('rolling_fabrication' ,'rolling_weightage', 'rolling_fabrication_amt');"  >
             </td>
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%'  id="rolling_fabrication_amt" readOnly value='<?php echo $rate_master_data[0]->rolling_fabrication_amt ;?>' name="rolling_fabrication_amt" class='form-control input-sm'  >
+            <input type="number" step='any' style='margin:2%;width:80%'  value="<?php echo $rate_master_data[0]->rolling_fabrication_amt;?>" id="rolling_fabrication_amt" readOnly name="rolling_fabrication_amt" class='form-control input-sm'  >
             </td>
         </tr>
        
@@ -127,32 +124,30 @@
         <tr> 
             <td colspan='3' style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right;font-weight:bold'>Total&nbsp;</td>
             <td style='text-align:right'>
-            <input type="number" step='any' id="total_fabrication_amt" style='margin:2%;width:80%;font-weight:bold' readOnly value='<?php echo $rate_master_data[0]->total_fabrication_amt ;?>' name="total_fabrication_amt" class='form-control input-sm'  >
+            <input type="number" step='any' id="total_fabrication_amt"  value="<?php echo $rate_master_data[0]->total_fabrication_amt;?>"   style='margin:2%;width:80%;font-weight:bold' readOnly name="total_fabrication_amt" class='form-control input-sm'  >
             </td>
         </tr>
     </tfoot>
-</table><br><br>
+</table>
 </div>
 <!--------------------------------------------------------------------------------------------------------------------------------------------------->
-<div style='width:45%;margin-top:3%;float:right;vertical-align:top;' >
+<div style='margin-top:3%;vertical-align:top;' >
 <table  class="table-responsive" border='1' style='vertical-align:top'>
     <thead>
         <tr>
             <td style='width:26%;paddding:4%;vertical-align:top;border-right:1px solid #000;border-bottom:1px solid #000;font-weight:bold'>Melting Loss%</td>
-            <td style='width:37%;vertical-align:top;border-right:1px solid #000;border-bottom:1px solid #000;font-weight:bold;text-align:right'>Melting Loss Amt.</td>
+           
             <td style='width:37%;vertical-align:topborder-right:1px solid #000;border-bottom:1px solid #000;font-weight:bold;text-align:right'>MICS Indirect exp</td>
         </tr>
     </thead>
     <tbody>
         <tr>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-                <input type="number" oninput='return validateFloatInput(this);' step='any' id="melting_loss_per" style='margin:2%;width:80%;'  name="melting_loss_per" value='<?php echo $rate_master_data[0]->melting_loss_per ;?>' class='form-control input-sm' oninput='calculate_mloss();' >
+                <input type="number" step='any' id="melting_loss_per"   name="melting_loss_per" value="<?php echo $rate_master_data[0]->melting_loss_per;?>"   style='margin:2%;width:50px'   class='form-control input-sm' oninput='calculate_mloss();' >
             </td>
-            <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' id="melting_loss_amt" style='margin:2%;width:80%;' name="melting_loss_amt" value='<?php echo $rate_master_data[0]->melting_loss_amt ;?>' class='form-control input-sm' readOnly >
-            </td>
+           
             <td style='border-bottom:1px solid #000;text-align:right'>
-            <input type="number" oninput='return validateFloatInput(this);' step='any' id="indirect_expenses"  style='margin:2%;width:80%;'name="indirect_expenses" value='<?php echo $rate_master_data[0]->indirect_expenses ;?>' class='form-control input-sm'  oninput='calculate_subtotal();'>
+            <input type="number" step='any' id="indirect_expenses"  name="indirect_expenses"  value="<?php echo $rate_master_data[0]->indirect_expenses;?>"  style='margin:2%;width:50px' class='form-control input-sm'  oninput='calculate_subtotal();'>
             </td>
         </tr>
        
@@ -161,46 +156,46 @@
 </table>
 
 </div>
-
+<!-- 
 <div style='text-align:center;clear:both'>
-   <span style='font-weight:bold'> Subtotal: </span> <input type="number" step='any' id="subtotal"  name="subtotal" value='<?php echo $rate_master_data[0]->subtotal ;?>' class='form-control input-sm' readOnly required>
+   <span style='font-weight:bold'> Subtotal: </span> <input type="number" step='any' id="subtotal"  name="subtotal" class='form-control input-sm' readOnly required>
    <hr />
-</div>
+</div> -->
 <!--------------------------------------------------------------------------------------------------------------------------------------------------->
-<div class="userflex-container">
+<div class="userflex-container py-4" style='text-align:center;'>
         <div>
         <label class="control-label" >Special Alloy<br>Premium<font color='red'></font></label>
-        <input type="number" oninput='return validateFloatInput(this);' step='any' id="special_alloy_premium"  name="special_alloy_premium" class='form-control input-sm'  value='<?php echo $rate_master_data[0]->special_alloy_premium ;?>' style='width:100px'  oninput='calculate_finaltotal();'>      
+        <input type="number" step='any' id="special_alloy_premium"  name="special_alloy_premium" value="<?php echo $rate_master_data[0]->special_alloy_premium;?>"  class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>      
         </div>
 
         <div>
         <label class="control-label" >Quantity Based<br>Premium<font color='red'></font></label>
-        <input type="number" oninput='return validateFloatInput(this);' step='any' id="quantity_based_premium"  name="quantity_based_premium" class='form-control input-sm'  value='<?php echo $rate_master_data[0]->quantity_based_premium ;?>' style='width:100px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="quantity_based_premium"  name="quantity_based_premium" value="<?php echo $rate_master_data[0]->quantity_based_premium;?>" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
         </div>
 
         <div>
-        <label class="control-label" >Size Premium<font color='red'></font></label>
-        <input type="number" oninput='return validateFloatInput(this);' step='any' id="size_premium"  name="size_premium" value='<?php echo $rate_master_data[0]->size_premium ;?>'  class='form-control input-sm'  style='width:100px'  oninput='calculate_finaltotal();'>
+        <label class="control-label" >Size<br>Premium<font color='red'></font></label>
+        <input type="number" step='any' id="size_premium"  name="size_premium" class='form-control input-sm' value="<?php echo $rate_master_data[0]->size_premium;?>"  style='width:50px'  oninput='calculate_finaltotal();'>
         </div>
 
         <div>
         <label class="control-label" >Hardness Based<br>Premium<font color='red'></font></label>
-        <input type="number" oninput='return validateFloatInput(this);' step='any' id="hardness_based_premium"  value='<?php echo $rate_master_data[0]->hardness_based_premium ;?>' name="hardness_based_premium" class='form-control input-sm'  style='width:100px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="hardness_based_premium"  name="hardness_based_premium"  value="<?php echo $rate_master_data[0]->hardness_based_premium;?>" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
         </div>
 
         <div>
-        <label class="control-label" >MICs<font color='red'></font></label>
-        <input type="number" oninput='return validateFloatInput(this);' step='any' id="mics"  name="mics"  value='<?php echo $rate_master_data[0]->mics ;?>' class='form-control input-sm'  style='width:100px'  oninput='calculate_finaltotal();'>
+        <label class="control-label" >MICs<br><br><font color='red'></font></label>
+        <input type="number" step='any' id="mics"  name="mics" class='form-control input-sm' value="<?php echo $rate_master_data[0]->mics;?>" style='width:50px'  oninput='calculate_finaltotal();'>
         </div>
 
 
 
 </div>
-
+<!-- 
 <div style='text-align:center;clear:both' class='py-5'>
 <span style='font-weight:bold'> Final Total<font color='red'>*</font>: </span> </label>   
-    <input type="number" step='any' id="final_total"  name="final_total" value='<?php echo $rate_master_data[0]->final_total ;?>' class='form-control input-sm' readOnly required> 
-</div>
+    <input type="number" step='any' id="final_total"  name="final_total" class='form-control input-sm' readOnly required> 
+</div> -->
 
 <!--------------------------------------------------------------------------------------------------------------------------------------------------->
 

@@ -82,6 +82,8 @@ class RateCalculationController extends Controller
     //====================================================================================================
     public function compo_rate_calculation(request $request)
     {
+        
+
         if($request->isMethod('get'))
         {
            
@@ -90,9 +92,9 @@ class RateCalculationController extends Controller
             $compositions = DB::table('compositions')
                             ->get();  
 
-            $compo = $size =  $product_form = '';
+            $compo = $size =  $product_form = $compo_rate_data = $compo_master_data = '';
           
-            return view('RateCalculation.compo_rate_calculation', compact('compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_data' , 'compo_master_data' , 'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
 
         }    
         else
@@ -103,10 +105,22 @@ class RateCalculationController extends Controller
             $product_form = $request->product_form;
 
             $compositions = DB::table('compositions')
-                            ->get();      
+                            ->get();  
+                            
+
+                            $compo_rate_data = DB::table('raw_material_rate')
+                            ->orderby('id','desc')
+                            ->take(1)
+                            ->get();   
+                    
+                            $compo_master_data = DB::table('compositions')
+                                    ->where('compo_name', $compo)
+                                    ->get();
+                                    
+           
 
            
-            $ratecalculation_data = DB::table('rate_master')
+            $ratecalculation_data = DB::table('rate_master')                                 
                                   ->where('compo' , $compo)
                                   ->where('product_form' , $product_form)
                                   ->where(function ($query) use ($size) {
@@ -115,7 +129,7 @@ class RateCalculationController extends Controller
                                 })
                                 ->get();
 
-            return view('RateCalculation.compo_rate_calculation', compact('compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_data' , 'compo_master_data' ,'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
 
         }
     }
@@ -257,7 +271,7 @@ echo '</table>';
                     ->where('id', $id)
                     ->update([
                         'compo' => $request->input('compo', ''),
-                        'basic_amount' => $request->input('basic_amount', 0),
+                       
                         'min_size' => $request->input('min_size', 0),
                         'max_size' => $request->input('max_size', 0),
                         'product_form' => $request->input('product_form', ''),
@@ -274,16 +288,13 @@ echo '</table>';
                         'rolling_weightage' => $request->input('rolling_weightage', 0),
                         'rolling_fabrication_amt' => $request->input('rolling_fabrication_amt', 0),
                         'total_fabrication_amt' => $request->input('total_fabrication_amt', 0),
-                        'melting_loss_per' => $request->input('melting_loss_per', 0),
-                        'melting_loss_amt' => $request->input('melting_loss_amt', 0),
-                        'indirect_expenses' => $request->input('indirect_expenses', 0),
-                        'subtotal' => $request->input('subtotal', 0),
+                        'melting_loss_per' => $request->input('melting_loss_per', 0),                       
+                        'indirect_expenses' => $request->input('indirect_expenses', 0),                       
                         'special_alloy_premium' => $request->input('special_alloy_premium', 0),
                         'quantity_based_premium' => $request->input('quantity_based_premium', 0),
                         'size_premium' => $request->input('size_premium', 0),
                         'hardness_based_premium' => $request->input('hardness_based_premium', 0),
-                        'mics' => $request->input('mics', 0),
-                        'final_total' => $request->input('final_total', 0),
+                        'mics' => $request->input('mics', 0)
                     ]);
                 //end
                 return \App::make('redirect')->back();
@@ -307,17 +318,16 @@ echo '</table>';
         {
             //dd($request);
             DB::insert('INSERT INTO rate_master (
-                compo, basic_amount, min_size, max_size, product_form, 
+                compo,  min_size, max_size, product_form, 
                 melting_casting_fabrication, melting_casting_fabrication_weightage, 
                 melting_casting_fabrication_amt, annealing_fabrication, annealing_weightage, 
                 annealing_fabrication_amt, draw_fabrication, draw_weightage, draw_fabrication_amt, 
                 rolling_fabrication, rolling_weightage, rolling_fabrication_amt, total_fabrication_amt, 
-                melting_loss_per, melting_loss_amt, indirect_expenses, subtotal, 
-                special_alloy_premium, quantity_based_premium, size_premium, hardness_based_premium, mics, 
-                final_total
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)', [
+                melting_loss_per, indirect_expenses,  
+                special_alloy_premium, quantity_based_premium, size_premium, hardness_based_premium, mics                
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
                $request->input('compo', ''),
-               $request->input('basic_amount', 0), // Numeric field
+             
                $request->input('min_size', 0), // Numeric field
                $request->input('max_size', 0), // Numeric field
                $request->input('product_form', ''), // Text field
@@ -335,15 +345,15 @@ echo '</table>';
                $request->input('rolling_fabrication_amt', 0), // Numeric field
                $request->input('total_fabrication_amt', 0), // Numeric field
                $request->input('melting_loss_per', 0), // Numeric field
-               $request->input('melting_loss_amt', 0), // Numeric field
+          
                $request->input('indirect_expenses', 0), // Numeric field
-               $request->input('subtotal', 0), // Numeric field
+              
                $request->input('special_alloy_premium', 0), // Numeric field
                $request->input('quantity_based_premium', 0), // Numeric field
                $request->input('size_premium', 0), // Numeric field
                $request->input('hardness_based_premium', 0), // Numeric field
-               $request->input('mics', 0), // Numeric field
-               $request->input('final_total', 0), // Numeric field
+               $request->input('mics', 0)// Numeric field
+              
             ]);
 
             return \App::make('redirect')->back();
