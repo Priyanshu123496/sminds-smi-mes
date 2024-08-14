@@ -279,6 +279,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get'], 'get_baic_rate', 'RateCalculationController@get_baic_rate');
           Route::match(['get', 'post'], 'rate_master_update/{id}', 'RateCalculationController@rate_master_update');
           Route::delete('delete/{id}', 'RateCalculationController@rate_master_delete');
+          Route::match(['get', 'post'], 'rate_diff_master', 'RateCalculationController@rate_diff_master');
 
           });
 
