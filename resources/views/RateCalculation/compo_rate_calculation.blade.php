@@ -56,7 +56,7 @@
     <?php
         if($ratecalculation_data!='')
         {
-            //print_r($ratecalculation_data);
+            //print_r($compo_rate_diff_data);exit;
             $cu_per      = $compo_master_data[0]->cu;
             $cu_required = $compo_master_data[0]->cu_required;
             $zn_per      = $compo_master_data[0]->zn_per;
@@ -84,21 +84,63 @@
             $s_per       = $compo_master_data[0]->s_per;
             $s_required  = $compo_master_data[0]->s_required;
 
+            
+
+            $cu_rate = $compo_rate_data[0]->cu_rate ?? 0;
+            $cu_diff = $compo_rate_diff_data[0]->cu_rate_diff ?? 0;
+            
+            $zn_rate = $compo_rate_data[0]->zn_rate ?? 0;
+            $zn_diff = $compo_rate_diff_data[0]->zn_rate_diff ?? 0;
+            
+            $sn_rate = $compo_rate_data[0]->sn_rate ?? 0;
+            $sn_diff = $compo_rate_diff_data[0]->sn_rate_diff ?? 0;
+            
+            $pb_rate = $compo_rate_data[0]->pb_rate ?? 0;
+            $pb_diff = $compo_rate_diff_data[0]->pb_rate_diff ?? 0;
+            
+            $ni_rate = $compo_rate_data[0]->ni_rate ?? 0;
+            $ni_diff = $compo_rate_diff_data[0]->ni_rate_diff ?? 0;
+            
+            $fe_rate = $compo_rate_data[0]->fe_rate ?? 0;
+            $fe_diff = $compo_rate_diff_data[0]->fe_rate_diff ?? 0;
+            
+            $p_rate = $compo_rate_data[0]->p_rate ?? 0;
+            $p_diff = $compo_rate_diff_data[0]->p_rate_diff ?? 0;
+            
+            $al_rate = $compo_rate_data[0]->al_rate ?? 0;
+            $al_diff = $compo_rate_diff_data[0]->al_rate_diff ?? 0;
+            
+            $mn_rate = $compo_rate_data[0]->mn_rate ?? 0;
+            $mn_diff = $compo_rate_diff_data[0]->mn_rate_diff ?? 0;
+            
+            $bi_rate = $compo_rate_data[0]->bi_rate ?? 0;
+            $bi_diff = $compo_rate_diff_data[0]->bi_rate_diff ?? 0;
+            
+            $si_rate = $compo_rate_data[0]->si_rate ?? 0;
+            $si_diff = $compo_rate_diff_data[0]->si_rate_diff ?? 0;
+            
+            $Ars_rate = $compo_rate_data[0]->Ars_rate ?? 0;
+            $Ars_diff = $compo_rate_diff_data[0]->Ars_rate_diff ?? 0;
+            
+            $s_rate = $compo_rate_data[0]->s_rate ?? 0;
+            $s_diff = $compo_rate_diff_data[0]->s_rate_diff ?? 0;
+            
             $elements = [
-                'Copper' => ['per' => $cu_per, 'required' => $cu_required, 'rate' => $compo_rate_data[0]->cu_rate],
-                'Zinc' => ['per' => $zn_per, 'required' => $zn_required, 'rate' => $compo_rate_data[0]->zn_rate],
-                'Tin' => ['per' => $sn_per, 'required' => $sn_required, 'rate' => $compo_rate_data[0]->sn_rate],
-                'Lead' => ['per' => $pb_per, 'required' => $pb_required, 'rate' => $compo_rate_data[0]->pb_rate],
-                'Nickel' => ['per' => $ni_per, 'required' => $ni_required, 'rate' => $compo_rate_data[0]->ni_rate],
-                'Iron' => ['per' => $fe_per, 'required' => $fe_required, 'rate' => $compo_rate_data[0]->fe_rate],
-                'Phosphorus' => ['per' => $p_per, 'required' => $p_required, 'rate' => $compo_rate_data[0]->p_rate],
-                'Aluminum' => ['per' => $al_per, 'required' => $al_required, 'rate' => $compo_rate_data[0]->al_rate],
-                'Manganese' => ['per' => $mn_per, 'required' => $mn_required, 'rate' => $compo_rate_data[0]->mn_rate],
-                'Bismuth' => ['per' => $bi_per, 'required' => $bi_required, 'rate' => $compo_rate_data[0]->bi_rate],
-                'Silicon' => ['per' => $si_per, 'required' => $si_required, 'rate' => $compo_rate_data[0]->si_rate],
-                'Arsenic' => ['per' => $Ars_per, 'required' => $Ars_required, 'rate' => $compo_rate_data[0]->Ars_rate],
-                'Sulfur' => ['per' => $s_per, 'required' => $s_required, 'rate' => $compo_rate_data[0]->s_rate],
+                'Copper' => ['per' => $cu_per, 'required' => $cu_required, 'rate' => $cu_rate , 'diff' => $cu_diff],
+                'Zinc' => ['per' => $zn_per, 'required' => $zn_required, 'rate' => $zn_rate , 'diff' => $zn_diff],
+                'Tin' => ['per' => $sn_per, 'required' => $sn_required, 'rate' => $sn_rate , 'diff' => $sn_diff],
+                'Lead' => ['per' => $pb_per, 'required' => $pb_required, 'rate' => $pb_rate , 'diff' => $pb_diff],
+                'Nickel' => ['per' => $ni_per, 'required' => $ni_required, 'rate' => $ni_rate , 'diff' => $ni_diff],
+                'Iron' => ['per' => $fe_per, 'required' => $fe_required, 'rate' => $fe_rate , 'diff' => $fe_diff],
+                'Phosphorus' => ['per' => $p_per, 'required' => $p_required, 'rate' => $p_rate , 'diff' => $p_diff],
+                'Aluminum' => ['per' => $al_per, 'required' => $al_required, 'rate' => $al_rate , 'diff' => $al_diff],
+                'Manganese' => ['per' => $mn_per, 'required' => $mn_required, 'rate' => $mn_rate , 'diff' => $mn_diff],
+                'Bismuth' => ['per' => $bi_per, 'required' => $bi_required, 'rate' => $bi_rate , 'diff' => $bi_diff],
+                'Silicon' => ['per' => $si_per, 'required' => $si_required, 'rate' => $si_rate , 'diff' => $si_diff],
+                'Arsenic' => ['per' => $Ars_per, 'required' => $Ars_required, 'rate' => $Ars_rate , 'diff' => $Ars_diff],
+                'Sulfur' => ['per' => $s_per, 'required' => $s_required, 'rate' => $s_rate , 'diff' => $s_diff],
             ];
+            
             $BASIC_AMOUNT = 0;
             $counter = 0;
             foreach ($elements as $element => $data) {
@@ -112,13 +154,15 @@
                     foreach ($elements as $element => $data) {
                         if ($data['required'] > 0) {
                           
-                            $calculation = ((float)$data['per'] / 100) * (float)$data['rate']  ;
+                          //  echo $data['rate'] ; echo '<br>'; echo $data['diff'];echo '<br>';
+                             $total_rate = (float)$data['rate'] +  (float)$data['diff'];
+                             $calculation = ((float)$data['per'] / 100) * (float)$total_rate  ; 
                            
                             $BASIC_AMOUNT += $calculation;
                         
                         }
                     }
-                    echo '<tr><td colspan="3" style="text-align:right;font-weight:bold">Total</td><td style="text-align:left;font-weight:bold">'.$BASIC_AMOUNT.'</td></tr>';
+                      
                 }
             ?>
               <div class="container-fluid table-responsive" style="padding:0;border:0px;clear:both;line-height:14px" align="center">

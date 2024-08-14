@@ -9,6 +9,15 @@
         <a href="#modalForm" data-toggle="modal" data-href="{{url('composition/create')}}"
            class="btn btn-primary">Add New Composition</a>
     </div>
+
+    <div>
+      <input type='submit' name='submit' id='submit' class="btn btn-success" value='Display'>
+      </div>
+  
+  
+      <div>
+      <a href="{{url('composition')}}" class="btn btn-primary">Clear Selection</a>
+      </div>
   </div>  
 
 

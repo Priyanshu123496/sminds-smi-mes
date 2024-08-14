@@ -28,12 +28,12 @@
         
         <div>
         <label  class="control-label" for="min_size" style='text-align:right'>Min Size<font color='red'>*</font></label>       
-        <input type="text" name="min_size" id="min_size" step='any' value='<?php echo $rate_master_data[0]->min_size;?>' required class="form-control input-sm" style='width:100px' >
+        <input type="number" name="min_size" id="min_size" step='any' value='<?php echo $rate_master_data[0]->min_size;?>' required class="form-control input-sm" style='width:100px'  onkeypress='return validateFloatInput(this);'>
         </div>
         
         <div>
         <label  class="control-label" for="max_size" style='text-align:right'>Max Size<font color='red'>*</font></label>
-        <input type="text" name="max_size" id="max_size" step='any' value='<?php echo $rate_master_data[0]->max_size;?>' required class="form-control input-sm" style='width:100px' >
+        <input type="text" name="max_size" id="max_size" step='any' value='<?php echo $rate_master_data[0]->max_size;?>' required class="form-control input-sm" style='width:100px'  onkeypress='return validateFloatInput(this);'>
         </div>
   
         <div>
@@ -64,10 +64,10 @@
             <input type="hidden"  id="melting_casting_fabrication"  readOnly  value="<?php echo $rate_master_data[0]->melting_casting_fabrication ;?>"  name="melting_casting_fabrication" class='form-control input-sm'  >
             </td>
             <td style='width:20%;border-right:1px solid #000;border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' id="melting_casting_fabrication_weightage" value="<?php echo $rate_master_data[0]->melting_casting_fabrication_weightage;?>" style='margin:2%;width:80%' name="melting_casting_fabrication_weightage" class='form-control input-sm'   oninput="calculate_fab_amount('melting_casting_fabrication' ,'melting_casting_fabrication_weightage', 'melting_casting_fabrication_amt');">
+            <input type="number" step='any' id="melting_casting_fabrication_weightage" value="<?php echo $rate_master_data[0]->melting_casting_fabrication_weightage;?>" style='margin:2%;width:80%' name="melting_casting_fabrication_weightage" class='form-control input-sm'  onkeypress='return validateFloatInput(this);'  oninput="calculate_fab_amount('melting_casting_fabrication' ,'melting_casting_fabrication_weightage', 'melting_casting_fabrication_amt');">
             </td>
             <td style='width:25%;border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%'   value="<?php echo $rate_master_data[0]->melting_casting_fabrication_amt;?>" id="melting_casting_fabrication_amt" readOnly name="melting_casting_fabrication_amt" class='form-control input-sm'  >
+            <input type="number" step='any' style='margin:2%;width:80%'   value="<?php echo $rate_master_data[0]->melting_casting_fabrication_amt;?>" id="melting_casting_fabrication_amt" readOnly name="melting_casting_fabrication_amt" class='form-control input-sm'   >
             </td>
         </tr> 
 
@@ -79,7 +79,7 @@
             <input type="hidden" step='any' id="annealing_fabrication" readOnly value="<?php echo $rate_master_data[0]->annealing_fabrication;?>"  name="annealing_fabrication" class='form-control input-sm'  >
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%'  value="<?php echo $rate_master_data[0]->annealing_weightage;?>" id="annealing_weightage" name="annealing_weightage" class='form-control input-sm' oninput="calculate_fab_amount('annealing_fabrication' ,'annealing_weightage', 'annealing_fabrication_amt');" >
+            <input type="number" step='any' style='margin:2%;width:80%'  value="<?php echo $rate_master_data[0]->annealing_weightage;?>" id="annealing_weightage" name="annealing_weightage" class='form-control input-sm'   onkeypress='return validateFloatInput(this);'  oninput="calculate_fab_amount('annealing_fabrication' ,'annealing_weightage', 'annealing_fabrication_amt');" >
             </td>
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
             <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->annealing_fabrication_amt;?>" id="annealing_fabrication_amt" readOnly name="annealing_fabrication_amt" class='form-control input-sm'  >
@@ -95,7 +95,7 @@
               
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->draw_weightage;?>"  id="draw_weightage" name="draw_weightage" class='form-control input-sm' oninput="calculate_fab_amount('draw_fabrication' ,'draw_weightage', 'draw_fabrication_amt');"  >
+            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->draw_weightage;?>"  id="draw_weightage" name="draw_weightage" class='form-control input-sm'  onkeypress='return validateFloatInput(this);'  oninput="calculate_fab_amount('draw_fabrication' ,'draw_weightage', 'draw_fabrication_amt');"  >
             </td>
 
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
@@ -111,7 +111,7 @@
             <input type="hidden" step='any' id="rolling_fabrication" readOnly value="<?php echo $rate_master_data[0]->rolling_fabrication;?>" name="rolling_fabrication" class='form-control input-sm'  >
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->rolling_weightage;?>" id="rolling_weightage" name="rolling_weightage" class='form-control input-sm' oninput="calculate_fab_amount('rolling_fabrication' ,'rolling_weightage', 'rolling_fabrication_amt');"  >
+            <input type="number" step='any' style='margin:2%;width:80%' value="<?php echo $rate_master_data[0]->rolling_weightage;?>" id="rolling_weightage" name="rolling_weightage" class='form-control input-sm'  onkeypress='return validateFloatInput(this);'  oninput="calculate_fab_amount('rolling_fabrication' ,'rolling_weightage', 'rolling_fabrication_amt');"  >
             </td>
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
             <input type="number" step='any' style='margin:2%;width:80%'  value="<?php echo $rate_master_data[0]->rolling_fabrication_amt;?>" id="rolling_fabrication_amt" readOnly name="rolling_fabrication_amt" class='form-control input-sm'  >
@@ -143,11 +143,11 @@
     <tbody>
         <tr>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-                <input type="number" step='any' id="melting_loss_per"   name="melting_loss_per" value="<?php echo $rate_master_data[0]->melting_loss_per;?>"   style='margin:2%;width:50px'   class='form-control input-sm' oninput='calculate_mloss();' >
+                <input type="number" step='any' id="melting_loss_per"   name="melting_loss_per" value="<?php echo $rate_master_data[0]->melting_loss_per;?>"   style='margin:2%;width:50px'   class='form-control input-sm'  onkeypress='return validateFloatInput(this);' >
             </td>
            
             <td style='border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' id="indirect_expenses"  name="indirect_expenses"  value="<?php echo $rate_master_data[0]->indirect_expenses;?>"  style='margin:2%;width:50px' class='form-control input-sm'  oninput='calculate_subtotal();'>
+            <input type="number" step='any' id="indirect_expenses"  name="indirect_expenses"  value="<?php echo $rate_master_data[0]->indirect_expenses;?>"  style='margin:2%;width:50px' class='form-control input-sm'   onkeypress='return validateFloatInput(this);'>
             </td>
         </tr>
        
@@ -165,27 +165,27 @@
 <div class="userflex-container py-4" style='text-align:center;'>
         <div>
         <label class="control-label" >Special Alloy<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="special_alloy_premium"  name="special_alloy_premium" value="<?php echo $rate_master_data[0]->special_alloy_premium;?>"  class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>      
+        <input type="number" step='any' id="special_alloy_premium"  name="special_alloy_premium" value="<?php echo $rate_master_data[0]->special_alloy_premium;?>"  class='form-control input-sm'  style='width:50px'   onkeypress='return validateFloatInput(this);'>      
         </div>
 
         <div>
         <label class="control-label" >Quantity Based<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="quantity_based_premium"  name="quantity_based_premium" value="<?php echo $rate_master_data[0]->quantity_based_premium;?>" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="quantity_based_premium"  name="quantity_based_premium" value="<?php echo $rate_master_data[0]->quantity_based_premium;?>" class='form-control input-sm'  style='width:50px'   onkeypress='return validateFloatInput(this);'>
         </div>
 
         <div>
         <label class="control-label" >Size<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="size_premium"  name="size_premium" class='form-control input-sm' value="<?php echo $rate_master_data[0]->size_premium;?>"  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="size_premium"  name="size_premium" class='form-control input-sm' value="<?php echo $rate_master_data[0]->size_premium;?>"  style='width:50px'   onkeypress='return validateFloatInput(this);'>
         </div>
 
         <div>
         <label class="control-label" >Hardness Based<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="hardness_based_premium"  name="hardness_based_premium"  value="<?php echo $rate_master_data[0]->hardness_based_premium;?>" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="hardness_based_premium"  name="hardness_based_premium"  value="<?php echo $rate_master_data[0]->hardness_based_premium;?>" class='form-control input-sm'  style='width:50px'   onkeypress='return validateFloatInput(this);'>
         </div>
 
         <div>
         <label class="control-label" >MICs<br><br><font color='red'></font></label>
-        <input type="number" step='any' id="mics"  name="mics" class='form-control input-sm' value="<?php echo $rate_master_data[0]->mics;?>" style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="mics"  name="mics" class='form-control input-sm' value="<?php echo $rate_master_data[0]->mics;?>" style='width:50px'   onkeypress='return validateFloatInput(this);'>
         </div>
 
 
@@ -236,7 +236,7 @@ function validateFloatInput(inputElement) {
         var decimalPart = cleanedValue.substring(decimalIndex + 1);
   
         // Ensure no more than two digits after the decimal point
-        decimalPart = decimalPart.substring(0, 2);
+        decimalPart = decimalPart.substring(0, 1);
         cleanedValue = integerPart + (decimalPart.length > 0 ? '.' + decimalPart : '');
     }
   
@@ -335,8 +335,8 @@ vmelting_casting_fabrication_amt = vmelting_casting_fabrication_amt === '' ? 0 :
 var totalAmount = vrolling_fabrication_amt + vdraw_fabrication_amt + vannealing_fabrication_amt + vmelting_casting_fabrication_amt;
 
 document.getElementById('total_fabrication_amt').value = totalAmount.toFixed(2);
-calculate_subtotal();
-calculate_finaltotal();
+// calculate_subtotal();
+// calculate_finaltotal();
 
 }   
 //========================================================================================== 
@@ -370,38 +370,38 @@ function compovalidation()
     else
     {
         
-            if (window.XMLHttpRequest)
-            {
-                // code for IE7+, Firefox, Chrome, Opera, Safari
-                xmlhttp=new XMLHttpRequest();
-            } 
-            else 
-            { // code for IE6, IE5
-                xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-            }
-            xmlhttp.onreadystatechange=function() {
-                if (this.readyState==4 && this.status==200) {
-                    //alert(this.responseText);
-                    if(parseFloat(this.responseText) <=0)
-                    {
-                        alert('Required Elements not defined for this composition.');
-                        document.getElementById("compo1").value= '';  
-                        document.getElementById("basic_amount").value= '';  
-                    }
-                    else
-                    {
-                        document.getElementById("basic_amount").value= '';    
-                        document.getElementById("basic_amount").value= parseFloat(this.responseText);
-                        calculate_mloss();
-                        calculate_subtotal();
-                        calculate_finaltotal();
-                    }
+            // if (window.XMLHttpRequest)
+            // {
+            //     // code for IE7+, Firefox, Chrome, Opera, Safari
+            //     xmlhttp=new XMLHttpRequest();
+            // } 
+            // else 
+            // { // code for IE6, IE5
+            //     xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+            // }
+            // xmlhttp.onreadystatechange=function() {
+            //     if (this.readyState==4 && this.status==200) {
+            //         //alert(this.responseText);
+            //         if(parseFloat(this.responseText) <=0)
+            //         {
+            //             alert('Required Elements not defined for this composition.');
+            //             document.getElementById("compo1").value= '';  
+            //             document.getElementById("basic_amount").value= '';  
+            //         }
+            //         else
+            //         {
+            //             document.getElementById("basic_amount").value= '';    
+            //             document.getElementById("basic_amount").value= parseFloat(this.responseText);
+            //             calculate_mloss();
+            //             calculate_subtotal();
+            //             calculate_finaltotal();
+            //         }
                     
                     
-                }
-            }
-            xmlhttp.open("GET","/rate_calculation/get_baic_rate?q="+compo,true);
-            xmlhttp.send();
+            //     }
+            // }
+            // xmlhttp.open("GET","/rate_calculation/get_baic_rate?q="+compo,true);
+            // xmlhttp.send();
   
     }
 }

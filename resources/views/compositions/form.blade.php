@@ -42,7 +42,7 @@
             <input type='checkbox' name='cu_required' id='cu_required' <?php if($composition->cu_required >= 1) { ?> checked <?php }  ?> onclick='toggle_textbox(this.id , "cu_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='cu_per' id='cu_per' class='form-control input-sm' value='<?php echo $composition->cu;?>' min='0' <?php if((float)$composition->cu_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='cu_per' id='cu_per' class='form-control input-sm' value='<?php echo $composition->cu;?>' min='0' <?php if((float)$composition->cu_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -62,7 +62,7 @@
             <input type='checkbox' name='zn_required' id='zn_required' <?php if($composition->zn_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "zn_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='zn_per' id='zn_per' class='form-control input-sm' value='<?php echo $composition->zn_per;?>'  min='0' <?php if((float)$composition->zn_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='zn_per' id='zn_per' class='form-control input-sm' value='<?php echo $composition->zn_per;?>'  min='0' <?php if((float)$composition->zn_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -82,7 +82,7 @@
             <input type='checkbox' name='sn_required' id='sn_required' <?php if($composition->sn_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "sn_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='sn_per' id='sn_per' class='form-control input-sm' value='<?php echo $composition->sn_per;?>'  min='0' <?php if((float)$composition->sn_per <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?> />
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='sn_per' id='sn_per' class='form-control input-sm' value='<?php echo $composition->sn_per;?>'  min='0' <?php if((float)$composition->sn_per <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?> />
         </div>
 
     </div>
@@ -102,7 +102,7 @@
             <input type='checkbox' name='pb_required' id='pb_required' <?php if($composition->pb_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "pb_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='pb_per' id='pb_per' class='form-control input-sm' value='<?php echo $composition->pb_per;?>'  min='0' <?php if((float)$composition->pb_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='pb_per' id='pb_per' class='form-control input-sm' value='<?php echo $composition->pb_per;?>'  min='0' <?php if((float)$composition->pb_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
 
@@ -123,7 +123,7 @@
             <input type='checkbox' name='ni_required' id='ni_required' <?php if($composition->ni_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "ni_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='ni_per' id='ni_per' class='form-control input-sm'  value='<?php echo $composition->ni_per;?>'  min='0' <?php if((float)$composition->ni_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='ni_per' id='ni_per' class='form-control input-sm'  value='<?php echo $composition->ni_per;?>'  min='0' <?php if((float)$composition->ni_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -143,7 +143,7 @@
             <input type='checkbox' name='fe_required' id='fe_required' <?php if($composition->fe_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "fe_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='fe_per' id='fe_per' class='form-control input-sm' value='<?php echo $composition->fe_per;?>'  min='0'  <?php if((float)$composition->fe_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='fe_per' id='fe_per' class='form-control input-sm' value='<?php echo $composition->fe_per;?>'  min='0'  <?php if((float)$composition->fe_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -163,7 +163,7 @@
             <input type='checkbox' name='p_required' id='p_required' <?php if($composition->p_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "p_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='p_per' id='p_per' class='form-control input-sm' value='<?php echo $composition->p_per;?>'  min='0' <?php if((float)$composition->p_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?> />
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='p_per' id='p_per' class='form-control input-sm' value='<?php echo $composition->p_per;?>'  min='0' <?php if((float)$composition->p_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?> />
         </div>
 
     </div>
@@ -183,7 +183,7 @@
             <input type='checkbox' name='al_required' id='al_required' <?php if($composition->al_required >= 1) { ?> checked <?php } else { ?> readOnly <?php } ?> onclick='toggle_textbox(this.id , "al_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='al_per' id='al_per' class='form-control input-sm' value='<?php echo $composition->al_per;?>'  min='0' <?php if((float)$composition->al_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='al_per' id='al_per' class='form-control input-sm' value='<?php echo $composition->al_per;?>'  min='0' <?php if((float)$composition->al_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -203,7 +203,7 @@
             <input type='checkbox' name='mn_required' id='mn_required' <?php if($composition->mn_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "mn_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='mn_per' id='mn_per' class='form-control input-sm' value='<?php echo $composition->mn_per;?>'   min='0' <?php if((float)$composition->mn_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/> 
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='mn_per' id='mn_per' class='form-control input-sm' value='<?php echo $composition->mn_per;?>'   min='0' <?php if((float)$composition->mn_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/> 
         </div>
 
     </div>
@@ -222,7 +222,7 @@
             <input type='checkbox' name='bi_required' id='bi_required' <?php if($composition->bi_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "bi_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='bi_per' id='bi_per' class='form-control input-sm' value='<?php echo $composition->bi_per;?>'  min='0' <?php if((float)$composition->bi_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='bi_per' id='bi_per' class='form-control input-sm' value='<?php echo $composition->bi_per;?>'  min='0' <?php if((float)$composition->bi_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -241,7 +241,7 @@
             <input type='checkbox' name='si_required' id='si_required' <?php if($composition->si_required >= 1) { ?> checked <?php } ?>  onclick='toggle_textbox(this.id , "si_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='si_per' id='si_per' class='form-control input-sm' value='<?php echo $composition->si_per;?>'  min='0' <?php if((float)$composition->si_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='si_per' id='si_per' class='form-control input-sm' value='<?php echo $composition->si_per;?>'  min='0' <?php if((float)$composition->si_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -260,7 +260,7 @@
             <input type='checkbox' name='as_required' id='as_required' <?php if($composition->Ars_required >= 1) { ?> checked <?php } ?>  onclick='toggle_textbox(this.id , "as_per");'/>
         </div>
         <div class="col-md-2">
-            <input type='number' name='as_per' id='as_per' class='form-control input-sm' value='<?php echo $composition->Ars_per;?>'  min='0'  <?php if((float)$composition->Ars_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='as_per' id='as_per' class='form-control input-sm' value='<?php echo $composition->Ars_per;?>'  min='0'  <?php if((float)$composition->Ars_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
 
     </div>
@@ -279,7 +279,7 @@
             <input type='checkbox' name='s_required' id='s_required' <?php if($composition->s_required >= 1) { ?> checked <?php } ?> onclick='toggle_textbox(this.id , "s_per");' />
         </div>
         <div class="col-md-2">
-            <input type='number' name='s_per' id='s_per' class='form-control input-sm'  value='<?php echo $composition->s_per;?>'  min='0' <?php if((float)$composition->s_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
+            <input type='number'  step='any'    onkeypress='return validatefloatinput(this);'     name='s_per' id='s_per' class='form-control input-sm'  value='<?php echo $composition->s_per;?>'  min='0' <?php if((float)$composition->s_required <=0) {  ?> readOnly='true' <?php } else { ?> required <?php  } ?>/>
         </div>
     </div>
     <div class="form-group row">
@@ -300,8 +300,40 @@
 </div>
 {!! Form::close() !!}
 
+
 <script>
-    function toggle_textbox(checkboxid , percentage_textbox)
+ //==========================================================================================================   
+function validatefloatinput(inputElement)
+{
+    var inputValue = inputElement.value;
+  
+  // Remove leading zeros and non-numeric characters
+  var cleanedValue = inputValue ;
+
+  // Limit decimal places to two
+  var decimalIndex = cleanedValue.indexOf('.');
+ // alert(decimalIndex);
+  if (decimalIndex == -1)
+   {
+    return;        
+   } 
+   else
+   {  
+      var integerPart = cleanedValue.substring(0, decimalIndex);
+      var decimalPart = cleanedValue.substring(decimalIndex + 1);
+
+      // Ensure no more than two digits after the decimal point
+      decimalPart = decimalPart.substring(0, 1);
+      cleanedValue = integerPart + (decimalPart.length > 0 ? '.' + decimalPart : '');
+  }
+
+  // Update the input value
+  inputElement.value = cleanedValue;
+
+}
+//============================================================================================================
+
+function toggle_textbox(checkboxid , percentage_textbox)
         {
             
             if(document.getElementById(checkboxid).checked)// enable form controls if checkbox checked

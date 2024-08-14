@@ -28,12 +28,12 @@
         
         <div>
         <label  class="control-label" for="min_size" style='text-align:right'>Min Size<font color='red'>*</font></label>       
-        <input type="text" name="min_size" id="min_size" step='any' required class="form-control input-sm" style='width:100px' >
+        <input type="number" name="min_size" id="min_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:100px' >
         </div>
         
         <div>
         <label  class="control-label" for="max_size" style='text-align:right'>Max Size<font color='red'>*</font></label>
-        <input type="text" name="max_size" id="max_size" step='any' required class="form-control input-sm" style='width:100px' >
+        <input type="number" name="max_size" id="max_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:100px' >
         </div>
   
         <div>
@@ -64,7 +64,7 @@
             <input type="hidden"  id="melting_casting_fabrication"  readOnly <?php if($fabrication_data){ ?> value="{{ $fabrication_data[0]->melting_casting_fabrication }}" <?php } ?> name="melting_casting_fabrication" class='form-control input-sm'  >
             </td>
             <td style='width:20%;border-right:1px solid #000;border-bottom:1px solid #000;font-weight:bold;text-align:right'>
-            <input type="number" step='any' id="melting_casting_fabrication_weightage" style='margin:2%;width:80%' name="melting_casting_fabrication_weightage" class='form-control input-sm'   oninput="calculate_fab_amount('melting_casting_fabrication' ,'melting_casting_fabrication_weightage', 'melting_casting_fabrication_amt');">
+            <input type="number" step='any' id="melting_casting_fabrication_weightage" style='margin:2%;width:80%' name="melting_casting_fabrication_weightage" class='form-control input-sm' onkeypress='return validateFloatInput(this);'  oninput="calculate_fab_amount('melting_casting_fabrication' ,'melting_casting_fabrication_weightage', 'melting_casting_fabrication_amt');">
             </td>
             <td style='width:25%;border-bottom:1px solid #000;font-weight:bold;text-align:right'>
             <input type="number" step='any' style='margin:2%;width:80%'  id="melting_casting_fabrication_amt" readOnly name="melting_casting_fabrication_amt" class='form-control input-sm'  >
@@ -79,7 +79,7 @@
             <input type="hidden" step='any' id="annealing_fabrication" readOnly <?php if($fabrication_data){ ?> value="{{ $fabrication_data[0]->annealing_fabrication }}" <?php } ?> name="annealing_fabrication" class='form-control input-sm'  >
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%'  id="annealing_weightage" name="annealing_weightage" class='form-control input-sm' oninput="calculate_fab_amount('annealing_fabrication' ,'annealing_weightage', 'annealing_fabrication_amt');" >
+            <input type="number" step='any' style='margin:2%;width:80%'  id="annealing_weightage" name="annealing_weightage" class='form-control input-sm' onkeypress='return validateFloatInput(this);'  oninput="calculate_fab_amount('annealing_fabrication' ,'annealing_weightage', 'annealing_fabrication_amt');" >
             </td>
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
             <input type="number" step='any' style='margin:2%;width:80%' id="annealing_fabrication_amt" readOnly name="annealing_fabrication_amt" class='form-control input-sm'  >
@@ -95,7 +95,7 @@
               
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%' id="draw_weightage" name="draw_weightage" class='form-control input-sm' oninput="calculate_fab_amount('draw_fabrication' ,'draw_weightage', 'draw_fabrication_amt');"  >
+            <input type="number" step='any' style='margin:2%;width:80%' id="draw_weightage" name="draw_weightage" class='form-control input-sm'   onkeypress='return validateFloatInput(this);' oninput="calculate_fab_amount('draw_fabrication' ,'draw_weightage', 'draw_fabrication_amt');"  >
             </td>
 
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
@@ -111,7 +111,7 @@
             <input type="hidden" step='any' id="rolling_fabrication" readOnly <?php if($fabrication_data){ ?> value="{{ $fabrication_data[0]->rolling_fabrication }}" <?php } ?> name="rolling_fabrication" class='form-control input-sm'  >
             </td>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' style='margin:2%;width:80%' id="rolling_weightage" name="rolling_weightage" class='form-control input-sm' oninput="calculate_fab_amount('rolling_fabrication' ,'rolling_weightage', 'rolling_fabrication_amt');"  >
+            <input type="number" step='any' style='margin:2%;width:80%' id="rolling_weightage" name="rolling_weightage" class='form-control input-sm'  onkeypress='return validateFloatInput(this);' oninput="calculate_fab_amount('rolling_fabrication' ,'rolling_weightage', 'rolling_fabrication_amt');"  >
             </td>
             <td style='border-bottom:1px solid #000;font-weight:bold;text-align:right'>
             <input type="number" step='any' style='margin:2%;width:80%'  id="rolling_fabrication_amt" readOnly name="rolling_fabrication_amt" class='form-control input-sm'  >
@@ -143,11 +143,11 @@
     <tbody>
         <tr>
             <td style='border-right:1px solid #000;border-bottom:1px solid #000;text-align:right'>
-                <input type="number" step='any' id="melting_loss_per"   name="melting_loss_per"   style='margin:2%;width:50px'   class='form-control input-sm' oninput='calculate_mloss();' >
+                <input type="number" step='any' id="melting_loss_per"   name="melting_loss_per"   style='margin:2%;width:50px'   class='form-control input-sm' onkeypress='return validateFloatInput(this);' >
             </td>
            
             <td style='border-bottom:1px solid #000;text-align:right'>
-            <input type="number" step='any' id="indirect_expenses"  name="indirect_expenses"   style='margin:2%;width:50px' class='form-control input-sm'  oninput='calculate_subtotal();'>
+            <input type="number" step='any' id="indirect_expenses"  name="indirect_expenses"   style='margin:2%;width:50px' class='form-control input-sm' onkeypress='return validateFloatInput(this);'>
             </td>
         </tr>
        
@@ -165,27 +165,27 @@
 <div class="userflex-container py-4" style='text-align:center;'>
         <div>
         <label class="control-label" >Special Alloy<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="special_alloy_premium"  name="special_alloy_premium" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>      
+        <input type="number" step='any' id="special_alloy_premium"  name="special_alloy_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validateFloatInput(this);'>      
         </div>
 
         <div>
         <label class="control-label" >Quantity Based<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="quantity_based_premium"  name="quantity_based_premium" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="quantity_based_premium"  name="quantity_based_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
         <div>
         <label class="control-label" >Size<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="size_premium"  name="size_premium" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="size_premium"  name="size_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
         <div>
         <label class="control-label" >Hardness Based<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="hardness_based_premium"  name="hardness_based_premium" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="hardness_based_premium"  name="hardness_based_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
         <div>
         <label class="control-label" >MICs<br><br><font color='red'></font></label>
-        <input type="number" step='any' id="mics"  name="mics" class='form-control input-sm'  style='width:50px'  oninput='calculate_finaltotal();'>
+        <input type="number" step='any' id="mics"  name="mics" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
 
@@ -215,6 +215,35 @@
 
 </form>
 <script>
+function validateFloatInput(inputElement) { 
+    
+    var inputValue = inputElement.value;
+  
+    // Remove leading zeros and non-numeric characters
+    var cleanedValue = inputValue ;
+  
+    // Limit decimal places to two
+    var decimalIndex = cleanedValue.indexOf('.');
+   // alert(decimalIndex);
+    if (decimalIndex == -1)
+     {
+      return;        
+     } 
+     else
+     {  
+        var integerPart = cleanedValue.substring(0, decimalIndex);
+        var decimalPart = cleanedValue.substring(decimalIndex + 1);
+  
+        // Ensure no more than two digits after the decimal point
+        decimalPart = decimalPart.substring(0, 2);
+        cleanedValue = integerPart + (decimalPart.length > 0 ? '.' + decimalPart : '');
+    }
+  
+    // Update the input value
+    inputElement.value = cleanedValue;
+  
+  }    
+
 function calculate_finaltotal()
 {
 var vsubtotal              = document.getElementById('subtotal').value;
@@ -305,8 +334,8 @@ vmelting_casting_fabrication_amt = vmelting_casting_fabrication_amt === '' ? 0 :
 var totalAmount = vrolling_fabrication_amt + vdraw_fabrication_amt + vannealing_fabrication_amt + vmelting_casting_fabrication_amt;
 
 document.getElementById('total_fabrication_amt').value = totalAmount.toFixed(2);  
-calculate_subtotal();
-calculate_finaltotal();
+//calculate_subtotal();
+//calculate_finaltotal();
 
 }   
 //========================================================================================== 

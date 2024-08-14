@@ -232,6 +232,7 @@
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_sv_set') }}"> Melting SV Set</a></li>
           <li><a class="dropdown-item"   href="{{ url ('/melting/melting_m_index_list') }}">Continuous Melting Weight List</a> </li>
           <li><a class="dropdown-item"   href="{{ url ('/rate_calculation') }}"> Update Raw material Rate</a></li>
+          <li><a class="dropdown-item"   href="{{ url ('/rate_calculation/rate_diff_master') }}"> Update Raw material Rate diff.</a></li>
           <li><a class="dropdown-item"   href="{{ url ('/rate_calculation/compo_rate_calculation') }}"> Rate Calculation </a></li>
         </ul>
         </li>

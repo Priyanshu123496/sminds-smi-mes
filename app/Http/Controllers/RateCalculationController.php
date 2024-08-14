@@ -33,6 +33,49 @@ class RateCalculationController extends Controller
         
     }    
 
+
+  //===================================================================================================================
+  public function rate_diff_master(request $request)
+  {
+    if($request->isMethod('get'))
+    {
+        $rate_diff_data = DB::table('raw_material_rate_difference')
+                              ->orderby('id','DESC')
+                              ->take(1)
+                              ->get();
+         
+      
+        return view('RateCalculation.rate_diff_master', compact('rate_diff_data'));
+
+    }
+    else
+        {
+           
+            //dd($request);
+            DB::insert('INSERT INTO raw_material_rate_difference (
+                cu_rate_diff, zn_rate_diff, sn_rate_diff, pb_rate_diff, ni_rate_diff, fe_rate_diff, 
+                p_rate_diff, al_rate_diff, mn_rate_diff, bi_rate_diff, si_rate_diff, Ars_rate_diff, s_rate_diff
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+                $request->input('cu_rate_diff'),
+                $request->input('zn_rate_diff'),
+                $request->input('sn_rate_diff'),
+                $request->input('pb_rate_diff'),
+                $request->input('ni_rate_diff'),
+                $request->input('fe_rate_diff'),
+                $request->input('p_rate_diff'),
+                $request->input('al_rate_diff'),
+                $request->input('mn_rate_diff'),
+                $request->input('bi_rate_diff'),
+                $request->input('si_rate_diff'),
+                $request->input('Ars_rate_diff'),
+                $request->input('s_rate_diff')
+            ]);
+
+            return \App::make('redirect')->back();
+            
+        }
+  }
+
   //====================================================================================================================
 
   public function index(request $request)
@@ -92,9 +135,9 @@ class RateCalculationController extends Controller
             $compositions = DB::table('compositions')
                             ->get();  
 
-            $compo = $size =  $product_form = $compo_rate_data = $compo_master_data = '';
+            $compo = $size =  $product_form = $compo_rate_data = $compo_master_data = $compo_rate_diff_data ='';
           
-            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_data' , 'compo_master_data' , 'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
 
         }    
         else
@@ -116,6 +159,11 @@ class RateCalculationController extends Controller
                             $compo_master_data = DB::table('compositions')
                                     ->where('compo_name', $compo)
                                     ->get();
+
+                            $compo_rate_diff_data = DB::table('raw_material_rate_difference')
+                                    ->orderby('id','desc')
+                                    ->take(1)
+                                    ->get();                                  
                                     
            
 
@@ -129,7 +177,7 @@ class RateCalculationController extends Controller
                                 })
                                 ->get();
 
-            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_data' , 'compo_master_data' ,'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' ,'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
 
         }
     }
