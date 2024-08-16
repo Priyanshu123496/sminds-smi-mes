@@ -1,6 +1,10 @@
 @extends ('layouts.dashboard')
 @section('section')
   <!-- For display composition records -->
+   
+<form method="post" action="{{action('compositionController@index')}}"  class="form" enctype='multipart/form-data'> 
+ 
+ <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 
   <center><h1 style="font-size: 2.5rem">Composition List</h1></center><br>
 
@@ -77,12 +81,18 @@
         <tbody>
           <tr>
             <td>
+            <input class="form-control" list="searchcompo" name="searchcompo" onchange='compovalidation();' id="searchcompo1" value='{{$sizemm}}' />
+              <datalist id='searchcompo' name='searchcompo' >
+              @foreach($search_compositions as $composition)
+              <option value='{{$final_val->size_mm}}'>{{$composition->compo_name}}</option>           
+              @endforeach
+              </datalist>
 
-                      <input class="form-control" id="searchcompo"
+                      <!-- <input class="form-control" id="searchcompo"
                              value="{{ request()->session()->get('searchcompo') }}"
                              onkeydown="if (event.keyCode == 13) ajaxLoad('{{url('composition')}}?searchcompo='+this.value)"
                              placeholder="Search" name="searchcompo"
-                             type="text" id="searchcompo" onchange="ajaxLoad('{{url('composition')}}?searchcompo='+$('#searchcompo').val())"/>
+                             type="text" id="searchcompo" onchange="ajaxLoad('{{url('composition')}}?searchcompo='+$('#searchcompo').val())"/> -->
 
             </td>
             <td colspan="13" style='border-right:1px solid #ddd'>
@@ -134,9 +144,41 @@
             {{$compositions->links('vendor.pagination.bootstrap-4')}}
         </ul>
     </nav>
-    @stop
+</form>
     @section('js')
         <script src="{{asset('js/ajax-crud-modal-form.js')}}"></script>
         <script src="{{ asset('assets/scripts/frontend.js') }}" type="text/javascript"></script>
 
     @endsection
+<script>
+function compovalidation()
+{
+      var compo = document.getElementById('searchcompo1').value.trim();
+      
+      var compoarray = <?php echo json_encode($search_compositions);?>;
+      
+      var compo_flag = 0;
+
+      for(var i=0; i < compoarray.length; i++)
+      {
+            if(compoarray[i].compo_name == compo)
+            {
+            compo_flag = 1;
+            break;
+            }
+            else
+            {
+            compo_flag = 0;
+            }
+      }
+
+        if(compo_flag == 0 && compo != '')
+        {
+            alert('Please Select Valid Composition');
+            $('#compo1').val('');
+            $('#compo1').focus();
+        }
+}    
+
+</script>
+@stop

@@ -54,19 +54,40 @@ class compositionController extends Controller {
         }
 
         $sub_type=array_unique($sub_type);
-        $request->session()->put('searchcompo', $request->has('searchcompo') ? $request->get('searchcompo') : ($request->session()->has('searchcompo') ? $request->session()->get('searchcompo') : ''));
+      //   $request->session()->put('searchcompo', $request->has('searchcompo') ? $request->get('searchcompo') : ($request->session()->has('searchcompo') ? $request->session()->get('searchcompo') : ''));
 
-       $compositions = new composition();
+      //  $compositions = new composition();
 
-       $compositions = $compositions->where('compo_name', 'like', '%' . $request->session()->get('searchcompo') . '%')
+      //  $compositions = $compositions->where('compo_name', 'like', '%' . $request->session()->get('searchcompo') . '%')
 
 
-       ->paginate(8);
+      //  ->paginate(8);
+
+      $search_compositions = DB::table('compositions')
+                            ->get();
+
+      $compositions = DB::table('compositions')
+                      ->paginate(8);
+
       //Ending Searching code
-          if ($request->ajax())
-              return view('compositions.index', compact('compositions','access_pages','sub_type'));//display all records
+          if ($request->isMethod('get'))
+              {
+                return view('compositions.ajax', compact('search_compositions' ,'compositions','access_pages','sub_type'));//display all records
+              }             
           else
-              return view('compositions.ajax', compact('compositions','access_pages','sub_type'));//display searching records
+              {
+                //dd($request);
+                $compositions = DB::table('compositions');
+
+                if (!empty(request('searchcompo'))) {
+                    $compositions->where('compo_name', 'like', '%' . request('searchcompo') . '%');
+                }
+
+                $compositions = $compositions->paginate(8);
+
+                return view('compositions.index', compact('search_compositions' ,'compositions','access_pages','sub_type'));//display searching records
+              }
+              
       }
 
       public function create(Request $request) //function for creating composition
