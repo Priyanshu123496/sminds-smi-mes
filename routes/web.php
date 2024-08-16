@@ -62,7 +62,8 @@ Route::group(['middleware' => ['auth']], function ()
         });
 
           Route::group(['prefix' =>'composition'], function () {
-          Route::get('/', 'compositionController@index')->middleware(['AdminAnalyst']);
+         // Route::get('/', 'compositionController@index')->middleware(['AdminAnalyst']);
+          Route::match(['get', 'post','delete'],'/', 'compositionController@index');
           Route::match(['get', 'post'], 'create', 'compositionController@create')->middleware(['AdminAnalyst']);
           Route::match(['get', 'put'], 'update/{id}', 'compositionController@update')->middleware(['AdminAnalyst']);
           Route::delete('delete/{id}', 'compositionController@delete')->middleware(['AdminAnalyst']);
