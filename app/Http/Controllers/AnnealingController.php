@@ -117,7 +117,61 @@ class AnnealingController extends Controller
               $last_inserted_anpid =  DB::getPdo()->lastInsertId();
               DB::table('annealing_profile')->where('profile_id' , $last_inserted_anpid)->update(['p_value'=> $last_inserted_anpid]);
 
-  		        return \App::make('redirect')->back();
+  		        $data = [
+                'profile_id' => $last_inserted_anpid,
+                'Sv1' => $sv1,
+                'Ramp1' => $ramp1,
+                'Out1' => $out1,
+                'Sv2' => $sv2,
+                'Soak2' => $soak2,
+                'Out2' => $out2,
+                'Sv3' => $sv3,
+                'Ramp3' => $ramp3,
+                'Out3' => $out3,
+                'Sv4' => $sv4,
+                'Soak4' => $soak4,
+                'Out4' => $out4,
+                'Sv5' => $sv5,
+                'Ramp5' => $ramp5,
+                'Out5' => $out5,
+                'Sv6' => $sv6,
+                'Soak6' => $soak6,
+                'Out6' => $out6,
+                'Sv7' => $sv7,
+                'Ramp7' => $ramp7,
+                'Out7' => $out7,
+                'Sv8' => $sv8,
+                'Soak8' => $soak8,
+                'Out8' => $out8
+            ];           
+
+
+            $localScriptUrl = 'http://www.smirp.dyndns.org:81/new_annealing_profile.php';
+			  // Construct the command
+
+            // Initialize cURL session
+            $curl = curl_init();
+
+            // Set cURL options
+            curl_setopt_array($curl, [
+              CURLOPT_URL => $localScriptUrl,
+                CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+              CURLOPT_POST => true, // Use POST method
+                CURLOPT_POSTFIELDS => http_build_query($data), // Set POST data             
+            ]);
+
+            $response = curl_exec($curl); 
+
+              if ($response === false) {
+                echo 'Curl error: ' . curl_error($curl);
+              
+                exit;
+            } else {
+                echo 'Response from server: ' . $response; 
+            }
+            curl_close($curl);
+
+            return \App::make('redirect')->back();
               
         }
      
@@ -162,6 +216,8 @@ class AnnealingController extends Controller
           $ramp3 = $request->rt3;
           $ramp5 = $request->rt5;
           $ramp7 = $request->rt7;
+
+          
          
           DB::table('annealing_profile')
           ->where('profile_id', $id)
@@ -175,6 +231,61 @@ class AnnealingController extends Controller
                   'Sv7'=>$sv7,'Ramp7'=>$ramp7,'Out7'=>$out7,
                   'Sv8'=>$sv8,'Soak8'=>$soak8,'Out8'=>$out8
                   ]);
+
+                  $data = [
+                    'profile_id' => $id,            
+                    'Sv1' => $sv1,
+                    'Ramp1' => $ramp1,
+                    'Out1' => $out1,
+                    'Sv2' => $sv2,
+                    'Soak2' => $soak2,
+                    'Out2' => $out2,
+                    'Sv3' => $sv3,
+                    'Ramp3' => $ramp3,
+                    'Out3' => $out3,
+                    'Sv4' => $sv4,
+                    'Soak4' => $soak4,
+                    'Out4' => $out4,
+                    'Sv5' => $sv5,
+                    'Ramp5' => $ramp5,
+                    'Out5' => $out5,
+                    'Sv6' => $sv6,
+                    'Soak6' => $soak6,
+                    'Out6' => $out6,
+                    'Sv7' => $sv7,
+                    'Ramp7' => $ramp7,
+                    'Out7' => $out7,
+                    'Sv8' => $sv8,
+                    'Soak8' => $soak8,
+                    'Out8' => $out8
+                ];     
+                
+                $localScriptUrl = 'http://www.smirp.dyndns.org:81/edit_annealing_profile.php';
+                // Construct the command
+        
+                    // Initialize cURL session
+                    $curl = curl_init();
+        
+                    // Set cURL options
+                    curl_setopt_array($curl, [
+                      CURLOPT_URL => $localScriptUrl,
+                        CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                      CURLOPT_POST => true, // Use POST method
+                        CURLOPT_POSTFIELDS => http_build_query($data), // Set POST data             
+                    ]);
+        
+                    $response = curl_exec($curl); 
+                    print_r($response);exit;
+        
+                      if ($response === false) {
+                        echo 'Curl error: ' . curl_error($curl);
+                      
+                        exit;
+                    } else {
+                        echo 'Response from server: ' . $response; 
+                    }
+                    curl_close($curl);
+                  
 
           return \App::make('redirect')->back();
 
@@ -389,7 +500,13 @@ class AnnealingController extends Controller
 			  $command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
 
         // Prepare POST data
-        $postData = ['command' => $command];
+        //$postData = ['command' => $command];
+
+        $postData = [
+          'command' => $command,
+          'annealing_id' => $current_annealing_id,
+          'annealing_profile_master_id' => $annealing_profile_master_id
+       ];
 
             // Initialize cURL session
             $curl = curl_init();
@@ -532,8 +649,41 @@ class AnnealingController extends Controller
                       'p_value' =>$profile
                     ]);
 
-                    return \App::make('redirect')->back();
+                   
+
+                    //insert into local database 
                     
+                    
+                    $localScriptUrl = "http://www.smirp.dyndns.org:81/new_annealing_type_m.php?annealing_type=" . urlencode($annealing_type) . "&p_value=" . urlencode($profile);
+
+                      // Initialize cURL
+                      $curl = curl_init();
+
+                      // Set cURL options
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localScriptUrl,
+                          CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                          CURLOPT_FOLLOWLOCATION => true, // Follow any redirects
+                      ]);
+
+                      // Execute the cURL request
+                      $response = curl_exec($curl);
+
+                      // Check for cURL errors
+                      if ($response === false) {
+                          // cURL error occurred
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                      } else {
+                          // Request was successful, output the response
+                          echo "Response from local machine:\n";
+                          echo $response;
+                      }
+                    
+                    // Close cURL session
+                    curl_close($curl);
+                    
+                    return \App::make('redirect')->back();
               }
       } 
   //====================================================================================================================
@@ -571,6 +721,39 @@ class AnnealingController extends Controller
                       'annealing_type' => $annealing_type,                      
                       'p_value' =>$profile
                     ]);
+
+                     //insert into local database 
+
+                     $localScriptUrl = "http://www.smirp.dyndns.org:81/edit_annealing_type_m.php?annealing_type=" . urlencode($annealing_type) . "&p_value=" . urlencode($profile) . "&id=" . urlencode($id);
+                    
+                     // Initialize cURL
+                     $curl = curl_init();
+
+                     // Set cURL options
+                     curl_setopt_array($curl, [
+                         CURLOPT_URL => $localScriptUrl,
+                         CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                         CURLOPT_FOLLOWLOCATION => true, // Follow any redirects
+                     ]);
+
+                     // Execute the cURL request
+                     $response = curl_exec($curl);
+
+                     // Check for cURL errors
+                     if ($response === false) {
+                         // cURL error occurred
+                         $error = curl_error($curl);
+                         echo "cURL Error: $error\n";
+                     } else {
+                         // Request was successful, output the response
+                         echo "Response from local machine:\n";
+                         echo $response;
+                     }
+                   
+                   // Close cURL session
+                   curl_close($curl);
+
+
 
                     return \App::make('redirect')->back();
                     
@@ -1970,6 +2153,48 @@ public function EMappingdata(request $request)
                   'hardness' => $hardness ,
                   'profile_id' =>$profileid
                 ]);
+
+                //============================================================================================================
+
+                                // Data to send to remote PHP script
+                $data = [
+                  'composition' => $composition,
+                  'min_size' => $min_size,
+                  'max_size' => $max_size,
+                  'hardness' => $hardness,
+                  'profile_id' => $profileid
+                ];
+
+                // URL of the remote PHP script
+                $remoteScriptUrl = 'http://www.smirp.dyndns.org:81/new_annealing_profile_map.php';
+
+                // Initialize cURL session
+                $curl = curl_init();
+
+                // Set cURL options
+                curl_setopt_array($curl, [
+                  CURLOPT_URL => $remoteScriptUrl,
+                  CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                  CURLOPT_POST => true, // Use POST method
+                  CURLOPT_POSTFIELDS => http_build_query($data), // Set POST data
+                  CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'], // Set content type
+                ]);
+
+                // Execute the request
+                $response = curl_exec($curl);
+
+                // Check for errors
+                if ($response === false) {
+                  echo 'Curl error: ' . curl_error($curl);
+                } else {
+                  echo 'Response from server: ' . $response;
+                }
+                 
+                // Close cURL session
+                curl_close($curl);
+
+
+                //=============================================================================================================
                 return \App::make('redirect')->back();
               }
         }
