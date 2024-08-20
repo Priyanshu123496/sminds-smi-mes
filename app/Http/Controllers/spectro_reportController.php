@@ -1301,8 +1301,7 @@ class spectro_reportController extends Controller
           {
                // dd($request);
 
-                $batch_type    = $request->batch_type;
-                //$batch_no      = $request->batch_no;
+                $batch_type    = $request->batch_type;               
                 $new_sample_no = $request->manual_entry_sampleno;
                 $elements      = $request->elements;
                 //starts here
@@ -1353,7 +1352,95 @@ class spectro_reportController extends Controller
                                       ->where('melting_ba_wid' , $m_id)
                                       ->get();
     
-                    $batch_no = $batch_no_data[0]->batch_no;                    
+                    $batch_no = $batch_no_data[0]->batch_no;   
+                    
+                    ///========================= insert in casting table starts here =========================================                 
+                    
+                
+                      $machine_gas_stop = "0";
+
+                      $ServoID = "0";
+
+                      $water_line_no_1 = 'line1';
+                      $water_line_no_2 = 'line2';
+                      $water_line_no_3 = 'line3';
+                      $water_line_no_4 = 'line4';
+                      $water_line_no_5 = 'line5';
+                      $water_line_no_6 = 'line6';
+                      $water_line_no_7 = 'line7';
+                      $water_line_no_8 = 'line8';
+
+                      $crucible_no = '1';
+                      $galai_no = $batch_no;
+                      $start_time = 0;
+                      $gas_read_start = 0;
+                      $compo = $compo;
+                      $machine_start = 0;
+                      $machine_gas_start = 0;
+                      $machine_stop = 0;
+                      $machine_gas_stop = '0';
+
+                      $rod1 = 1;
+                      $dia1 = 1;
+                      $new1 = 1;
+                      $rod2 = 1;
+                      $dia2 = 1;
+                      $new2 = 1;
+                      $rod3 = 1;
+                      $dia3 = 1;
+                      $new3 = 1;
+                      $rod4 = 1;
+                      $dia4 = 1;
+                      $new4 = 1;
+                      $rod5 = 1;
+                      $dia5 = 1;
+                      $new5 = 1;
+                      $rod6 = 1;
+                      $dia6 = 1;
+                      $new6 = 1;
+                      $rod7 = 1;
+                      $dia7 = 1;
+                      $new7 = 1;
+                      $rod8 = 1;
+                      $dia8 = 1;
+                      $new8 = 1;
+
+                      $pulley = '0';
+                      $density = '0';
+                      $status_casting = 'completed';
+                      $ServoID = '-1';
+
+                      $coiler_no1 = 1;
+                      $coiler_no2 = 1;
+                      $coiler_no3 = 1;
+                      $coiler_no4 = 1;
+                      $coiler_no5 = 1;
+                      $coiler_no6 = 1;
+                      $coiler_no7 = 1;
+                      $coiler_no8 = 1;
+
+
+                        DB::insert('insert into melting (Crucible_No,Batch_No,
+                                                                               Melting_Start_time,Gas_reading_Melting_Start_time,
+                                                                               Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
+                                                                               M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,
+                                                                               die_Size_1,D_C_No_1,New_Die_added_1,die_Size_2,D_C_No_2,
+                                                                               New_Die_added_2,die_Size_3,D_C_No_3,New_Die_added_3,die_Size_4,
+                                                                               D_C_No_4,New_Die_added_4,die_Size_5,D_C_No_5,New_Die_added_5,
+                                                                               die_Size_6,D_C_No_6,New_Die_added_6,die_Size_7,D_C_No_7,New_Die_added_7,
+                                                                                 die_Size_8,D_C_No_8,New_Die_added_8,Pulley_dia,Density,status , servo_program , water_line_no_1 , water_line_no_2 , water_line_no_3 , water_line_no_4, water_line_no_5 , water_line_no_6, water_line_no_7 , water_line_no_8 , coiler_no1 ,coiler_no2 , coiler_no3 , coiler_no4 , coiler_no5 , coiler_no6 , coiler_no7 , coiler_no8, note)
+                                                 values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                           [$crucible_no,$galai_no,$start_time,$gas_read_start,
+                                                                           $compo,$machine_start,$machine_gas_start,$machine_stop,
+                                                                           $machine_gas_stop, $rod1,$dia1,$new1,
+                                                                           $rod2,$dia2,$new2,$rod3,$dia3,$new3,
+                                                                           $rod4,$dia4,$new4,$rod5,$dia5,$new5,
+                                                                           $rod6,$dia6,$new6,$rod7,$dia7,$new7,
+                                                                           $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8 , 'for spectro entery']);
+
+
+
+                    //==========================================insert in casting table ends here===============================
                 } 
                 else
                 {
