@@ -182,19 +182,7 @@ class servoprogramsController extends Controller
           [$sw1_param , $sw2_param , $composition_val , $rod_size , $min_temp , $max_temp ]);
 
 
-  // exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $composition_val $rod_size $min_temp $max_temp $sw1 $sw2",$out,$ret);	
-
-         
-                               //   if($ret == 2000 || $ret == 3000)
-                               //   {
-                               //     $msg = " मशीन  1 बंद है ";
-                               //     echo "<script type='text/javascript'>alert('$msg');</script>";
-                               //   }
-                               //   else{
-                               //     $msg = "सेट हो गया -1";
-                               //     echo "<script type='text/javascript'>alert('$msg');</script>";
-	  //   }
-	  //
+  
 	 $localMachineUrl  = "http://www.smirp.dyndns.org:81/cc_servo2_write.php";
 
 	  $data = DB::table('cc_servo2_programs')
@@ -213,7 +201,11 @@ class servoprogramsController extends Controller
 		$payload = [
    				 'data' =>  $data,
    				 'sw1' => $sw1,
-   				 'sw2' => $sw2
+   				 'sw2' => $sw2,
+           'compo' => $composition_val , 
+           'rod_size' => $rod_size , 
+           'min_temp' => $min_temp , 
+           'max_temp' => $max_temp
 		];
 
 	  // Convert the payload to JSON
@@ -237,7 +229,7 @@ class servoprogramsController extends Controller
 
 
 	  $response = curl_exec($curl); //print_r($response); exit;
-	 // echo $response;
+	 //echo $response; exit;
 	 // echo "<script type='text/javascript'>alert('$response');</script>";
 			
 		// echo "<script type='text/javascript'>alert('$response');</script>";
@@ -272,19 +264,12 @@ class servoprogramsController extends Controller
 
 		}	
 
+    $servo_latest_running = DB::table('servo_latest_running')
+                            ->orderBy('id' , 'DESC')
+                            ->take(1)
+                            ->get();                                   
 
-
-
-
-
-
-
-                                  $servo_latest_running = DB::table('servo_latest_running')
-                                    ->orderBy('id' , 'DESC')
-                                    ->take(1)
-                                    ->get();                                   
-
-          return view('servo_programs.servo_load',compact('pending_mso', 'servo_latest_running'));                        
+    return view('servo_programs.servo_load',compact('pending_mso', 'servo_latest_running'));                        
 
         
         }      
@@ -380,20 +365,20 @@ class servoprogramsController extends Controller
               //===============================================================================================
               if($main == 'Copy')
               {
-                //dd($request);
+                
                 $row_count    = $request->post_row_count;
                 $btn_name     = $main;
                 $tempcomboval = $request->tempcmbto;
                 $vswitch1     = $request->switch1combo ;
                 $vswitch2     = $request->switch2combo ;
 
-                  if($tempcomboval == 1)
+                  if($tempcomboval == '27-37')
                     {
                         $temp1        = 27;
                         $temp2        = 37;
                     }
                    
-                    if($tempcomboval == 2)
+                    if($tempcomboval == '37-47')
                     {
                         $temp1        = 37;
                         $temp2        = 47;
@@ -415,9 +400,12 @@ class servoprogramsController extends Controller
               //  print_r($new_rec_data); exit;
                //================================================================================
                //copy starts here
+              
 
                 if(count($new_rec_data) > 0)
                 {
+                 // echo 'in' ; exit;
+                  $dataArray = [];
                 for ($i = 1; $i < $row_count; $i++)
                 {
                    //starts
@@ -461,6 +449,35 @@ class servoprogramsController extends Controller
                    
                    $j = $i-1;
                    $vservopid            = $new_rec_data[$j]->id;
+                
+                   $dataArray[] = [
+                    'id'            => $new_rec_data[$j]->id,
+                    'cycle_time' => $request->cycle_time[$i],
+                    'req_length' => $request->req_length[$i],
+                    'fwd_stk' => $request->fwd_stk[$i],
+                    'fwd_stk_time' => $request->fwd_stk_time[$i],
+                    'fwd_dwel_time' => $request->fwd_dwel_time[$i],
+                    'rev_stk_time' => $request->rev_stk_time[$i],
+                    'rev_dwel_time' => $request->rev_dwel_time[$i],
+                    'rev_stk' => $request->rev_stk[$i],
+                    'rev2_stk_time' => $request->rev2_stk_time[$i],
+                    'rev2_dwel_time' => $request->rev2_dwel_time[$i],
+                    'rev2_stk' => $request->rev2_stk[$i],
+                    'rd_cycle_time' => $request->rd_cycle_time[$i],
+                    'rd_req_length' => $request->rd_req_length[$i],
+                    'rd_fwd_stk' => $request->rd_fwd_stk[$i],
+                    'rd_fwd_stk_time' => $request->rd_fwd_stk_time[$i],
+                    'rd_fwd_dwel_time' => $request->rd_fwd_dwel_time[$i],
+                    'rd_rev_stk_time' => $request->rd_rev_stk_time[$i],
+                    'rd_rev_dwel_time' => $request->rd_rev_dwel_time[$i],
+                    'rd_rev_stk' => $request->rd_rev_stk[$i],
+                    'rd_rev2_stk_time' => $request->rd_rev2_stk_time[$i],
+                    'rd_rev2_dwel_time' => $request->rd_rev2_dwel_time[$i],
+                    'rd_rev2_stk' => $request->rd_rev2_stk[$i],
+                    'ramp_up_laststep' => $request->ramp_up_laststep[$i],
+                    'ramp_down_laststep' => $request->ramp_down_laststep[$i]
+                ];
+                   
 
                    DB::table('cc_servo2_programs')
                          ->where('id',$vservopid) 
@@ -505,7 +522,28 @@ class servoprogramsController extends Controller
                          ]);
 
                    //ends
-               }  
+                  }  
+                  $dataJson = json_encode($dataArray);
+                  // Use cURL to send data
+                  $ch = curl_init('http://www.smirp.dyndns.org:81/update_cc_servo2_programs.php');
+                  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                  curl_setopt($ch, CURLOPT_POST, true);
+                  curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                      'data' => $dataJson
+                  ]);
+
+                 $response = curl_exec($ch); 
+
+                          if(curl_errno($ch)) 
+                          {
+                              echo 'cURL error: ' . curl_error($ch);
+                          } 
+                          else
+                          {
+                              echo 'Response from server: ' . $response;
+                          }
+
+
                }//if ends here
                else
                {
@@ -524,6 +562,7 @@ class servoprogramsController extends Controller
                 $vswitch1     = $request->switch1combo ;
                 $vswitch2     = $request->switch2combo ;
                 
+                $dataArray = [];
 
                 for ($i = 1; $i < $row_count; $i++)
                 {
@@ -564,6 +603,41 @@ class servoprogramsController extends Controller
                    $vramp_up_laststep    = $request->ramp_up_laststep[$i] ;
                    $vramp_down_laststep  = $request->ramp_down_laststep[$i] ;
          
+                   $dataArray[] = [
+                    'NewProNo'  => $NewProNo,
+                    'New_compo' => $New_compo,
+                    'New_rod_size' => $New_rod_size ,
+                    'New_min_temp' => $New_min_temp ,
+                    'New_max_temp' => $New_max_temp , 
+                    'New_cycle_no' => $New_cycle_no ,
+                    'switch1' => $vswitch1,
+                    'switch2' => $vswitch2,
+                    'cycle_time' => $request->cycle_time[$i],
+                    'req_length' => $request->req_length[$i],
+                    'fwd_stk' => $request->fwd_stk[$i],
+                    'fwd_stk_time' => $request->fwd_stk_time[$i],
+                    'fwd_dwel_time' => $request->fwd_dwel_time[$i],
+                    'rev_stk_time' => $request->rev_stk_time[$i],
+                    'rev_dwel_time' => $request->rev_dwel_time[$i],
+                    'rev_stk' => $request->rev_stk[$i],
+                    'rev2_stk_time' => $request->rev2_stk_time[$i],
+                    'rev2_dwel_time' => $request->rev2_dwel_time[$i],
+                    'rev2_stk' => $request->rev2_stk[$i],
+                    'rd_cycle_time' => $request->rd_cycle_time[$i],
+                    'rd_req_length' => $request->rd_req_length[$i],
+                    'rd_fwd_stk' => $request->rd_fwd_stk[$i],
+                    'rd_fwd_stk_time' => $request->rd_fwd_stk_time[$i],
+                    'rd_fwd_dwel_time' => $request->rd_fwd_dwel_time[$i],
+                    'rd_rev_stk_time' => $request->rd_rev_stk_time[$i],
+                    'rd_rev_dwel_time' => $request->rd_rev_dwel_time[$i],
+                    'rd_rev_stk' => $request->rd_rev_stk[$i],
+                    'rd_rev2_stk_time' => $request->rd_rev2_stk_time[$i],
+                    'rd_rev2_dwel_time' => $request->rd_rev2_dwel_time[$i],
+                    'rd_rev2_stk' => $request->rd_rev2_stk[$i],
+                    'ramp_up_laststep' => $request->ramp_up_laststep[$i],
+                    'ramp_down_laststep' => $request->ramp_down_laststep[$i]
+                ];
+                   
                   
 
                    DB::insert('insert into cc_servo2_programs(program_no , composition , rod_size , min_temperature ,	max_temperature , cycle_no , cycle_time, 	req_length , 	fwd_stk , fwd_stk_time , fwd_dwel_time , rev_stk_time , rev_dwel_time , rev_stk , rev2_stk_time , rev2_dwel_time , rev2_stk , rd_cycle_time , 	rd_req_length ,rd_fwd_stk , rd_fwd_stk_time	 , 	rd_fwd_dwel_time , 	rd_rev_stk_time , 	rd_rev_dwel_time , rd_rev_stk , rd_rev2_stk_time , rd_rev2_dwel_time , rd_rev2_stk , ramp_up_laststep , ramp_down_laststep , switch1 , switch2
@@ -576,6 +650,30 @@ class servoprogramsController extends Controller
                   $vrd_rev2_stk  , $vramp_up_laststep  , $vramp_down_laststep , $vswitch1 ,
                   $vswitch2 ]);  
                 }
+
+                //=============================================================================================
+                $dataJson = json_encode($dataArray);
+                // Use cURL to send data
+                $ch = curl_init('http://www.smirp.dyndns.org:81/new_cc_servo2_programs.php');
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                    'data' => $dataJson
+                ]);
+
+               echo $response = curl_exec($ch);
+
+                        if(curl_errno($ch)) 
+                        {
+                            echo 'cURL error: ' . curl_error($ch);
+                        } 
+                        else
+                        {
+                            echo 'Response from server: ' . $response;
+                        }
+
+
+                //==============================================================================================
       
                   
                } 
@@ -590,10 +688,12 @@ class servoprogramsController extends Controller
               if($main == 'Update')
               {
 
-                //dd($request);
+                
                 $row_count = $request->post_row_count;
-                $btn_name     = $main;
+                $btn_name  = $main;
               
+                $dataArray = [];
+
                 for ($i = 1; $i < $row_count; $i++)
                 {
                     //starts
@@ -636,6 +736,36 @@ class servoprogramsController extends Controller
                    // $vswitch2             = $request->switch2[$i] ;
 
                     $vservopid            = $request->servopid[$i];
+
+
+                    $dataArray[] = [
+                      'id'            => $vservopid,
+                      'cycle_time' => $request->cycle_time[$i],
+                      'req_length' => $request->req_length[$i],
+                      'fwd_stk' => $request->fwd_stk[$i],
+                      'fwd_stk_time' => $request->fwd_stk_time[$i],
+                      'fwd_dwel_time' => $request->fwd_dwel_time[$i],
+                      'rev_stk_time' => $request->rev_stk_time[$i],
+                      'rev_dwel_time' => $request->rev_dwel_time[$i],
+                      'rev_stk' => $request->rev_stk[$i],
+                      'rev2_stk_time' => $request->rev2_stk_time[$i],
+                      'rev2_dwel_time' => $request->rev2_dwel_time[$i],
+                      'rev2_stk' => $request->rev2_stk[$i],
+                      'rd_cycle_time' => $request->rd_cycle_time[$i],
+                      'rd_req_length' => $request->rd_req_length[$i],
+                      'rd_fwd_stk' => $request->rd_fwd_stk[$i],
+                      'rd_fwd_stk_time' => $request->rd_fwd_stk_time[$i],
+                      'rd_fwd_dwel_time' => $request->rd_fwd_dwel_time[$i],
+                      'rd_rev_stk_time' => $request->rd_rev_stk_time[$i],
+                      'rd_rev_dwel_time' => $request->rd_rev_dwel_time[$i],
+                      'rd_rev_stk' => $request->rd_rev_stk[$i],
+                      'rd_rev2_stk_time' => $request->rd_rev2_stk_time[$i],
+                      'rd_rev2_dwel_time' => $request->rd_rev2_dwel_time[$i],
+                      'rd_rev2_stk' => $request->rd_rev2_stk[$i],
+                      'ramp_up_laststep' => $request->ramp_up_laststep[$i],
+                      'ramp_down_laststep' => $request->ramp_down_laststep[$i]
+                  ];
+                     
 
                     DB::table('cc_servo2_programs')
                           ->where('id',$vservopid) 
@@ -680,7 +810,27 @@ class servoprogramsController extends Controller
                           ]);
 
                     //ends
-                }    
+                }   
+                
+                $dataJson = json_encode($dataArray);
+                // Use cURL to send data
+                $ch = curl_init('http://www.smirp.dyndns.org:81/update_cc_servo2_programs.php');
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                    'data' => $dataJson
+                ]);
+
+               $response = curl_exec($ch); 
+
+                        if(curl_errno($ch)) 
+                        {
+                            echo 'cURL error: ' . curl_error($ch);
+                        } 
+                        else
+                        {
+                            echo 'Response from server: ' . $response;
+                        }
 
                 return \App::make('redirect')->back();
               }
@@ -690,7 +840,7 @@ class servoprogramsController extends Controller
               if($main = 'Save')
               {
 
-                        //dd($request);
+                        
                         $btn_name     = $main;
                         $compo_name   = $request->compo;
                         $rod_size     = $request->newsizecmb;
@@ -698,17 +848,19 @@ class servoprogramsController extends Controller
                         $New_switch1  = $request->switch1displaycmb;
                         $New_switch2  = $request->switch2displaycmb;
 
-                        if($tempcomboval == 1)
+                        if($tempcomboval == '27-37')
                         {
                             $temp1        = 27;
                             $temp2        = 37;
                         }
                     
-                        if($tempcomboval == 2)
+                        if($tempcomboval == '37-47')
                         {
                             $temp1        = 37;
                             $temp2        = 47;
                         }
+
+                       
 
                         $programnoqry = DB::select(DB::raw("SELECT MAX(`program_no`) as 'MAXPRO' FROM `cc_servo2_programs` WHERE 1"));
                     
@@ -716,6 +868,7 @@ class servoprogramsController extends Controller
                   
 
                       //starts
+                      $dataArray = [];
                       $row_count = $request->post_row_count;
 
                       for ($i = 1; $i < $row_count; $i++)
@@ -761,6 +914,41 @@ class servoprogramsController extends Controller
       
                           $vservopid            = $request->servopid[$i];
 
+                          $dataArray[] = [
+                            'NewProNo'  => $newprono,
+                            'New_compo' => $compo_name,
+                            'New_rod_size' => $rod_size ,
+                            'New_min_temp' => $temp1 ,
+                            'New_max_temp' => $temp2 , 
+                            'New_cycle_no' => $vcycle_no ,
+                            'switch1' => $New_switch1,
+                            'switch2' => $New_switch2,
+                            'cycle_time' => $request->cycle_time[$i],
+                            'req_length' => $request->req_length[$i],
+                            'fwd_stk' => $request->fwd_stk[$i],
+                            'fwd_stk_time' => $request->fwd_stk_time[$i],
+                            'fwd_dwel_time' => $request->fwd_dwel_time[$i],
+                            'rev_stk_time' => $request->rev_stk_time[$i],
+                            'rev_dwel_time' => $request->rev_dwel_time[$i],
+                            'rev_stk' => $request->rev_stk[$i],
+                            'rev2_stk_time' => $request->rev2_stk_time[$i],
+                            'rev2_dwel_time' => $request->rev2_dwel_time[$i],
+                            'rev2_stk' => $request->rev2_stk[$i],
+                            'rd_cycle_time' => $request->rd_cycle_time[$i],
+                            'rd_req_length' => $request->rd_req_length[$i],
+                            'rd_fwd_stk' => $request->rd_fwd_stk[$i],
+                            'rd_fwd_stk_time' => $request->rd_fwd_stk_time[$i],
+                            'rd_fwd_dwel_time' => $request->rd_fwd_dwel_time[$i],
+                            'rd_rev_stk_time' => $request->rd_rev_stk_time[$i],
+                            'rd_rev_dwel_time' => $request->rd_rev_dwel_time[$i],
+                            'rd_rev_stk' => $request->rd_rev_stk[$i],
+                            'rd_rev2_stk_time' => $request->rd_rev2_stk_time[$i],
+                            'rd_rev2_dwel_time' => $request->rd_rev2_dwel_time[$i],
+                            'rd_rev2_stk' => $request->rd_rev2_stk[$i],
+                            'ramp_up_laststep' => $request->ramp_up_laststep[$i],
+                            'ramp_down_laststep' => $request->ramp_down_laststep[$i]
+                        ];
+
                           DB::insert('insert into cc_servo2_programs(program_no,composition,rod_size,
                         min_temperature,max_temperature,cycle_no,cycle_time, req_length , fwd_stk , fwd_stk_time ,
                         fwd_dwel_time , rev_stk_time , rev_dwel_time , rev_stk , rev2_stk_time , rev2_dwel_time , 
@@ -779,7 +967,30 @@ class servoprogramsController extends Controller
                         ]);
       
                           //ends
-                      }    
+                      }   
+                      
+                     //=============================================================================================
+                      $dataJson = json_encode($dataArray);
+                      // Use cURL to send data
+                      $ch = curl_init('http://www.smirp.dyndns.org:81/new_cc_servo2_programs.php');
+                      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                      curl_setopt($ch, CURLOPT_POST, true);
+                      curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                          'data' => $dataJson
+                      ]);
+
+                     echo $response = curl_exec($ch);exit;
+
+                              if(curl_errno($ch)) 
+                              {
+                                  echo 'cURL error: ' . curl_error($ch);
+                              } 
+                              else
+                              {
+                                  echo 'Response from server: ' . $response;
+                              }
+                    //==============================================================================================
+      
 
                       return \App::make('redirect')->back();
 

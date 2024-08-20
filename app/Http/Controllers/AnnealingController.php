@@ -296,6 +296,32 @@ class AnnealingController extends Controller
    public function annealing_profileset_master_delete($id)
    {
     DB::table('annealing_profile')->where('profile_id','=',$id)->delete();
+
+    $localScriptUrl = "http://www.smirp.dyndns.org:81/delete_annealing_profileset_master.php?id=" . urlencode($id);
+
+                      // Initialize cURL
+                      $curl = curl_init();
+
+                      // Set cURL options
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localScriptUrl,
+                          CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                          CURLOPT_FOLLOWLOCATION => true, // Follow any redirects
+                      ]);
+
+                      // Execute the cURL request
+                      $response = curl_exec($curl);
+
+                      // Check for cURL errors
+                      if ($response === false) {
+                          // cURL error occurred
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                      } else {
+                          // Request was successful, output the response
+                          echo "Response from local machine:\n";
+                          echo $response;
+                      }
    }
   //==========================================================================================================
   public function get_profile_data(request $request)
@@ -763,6 +789,32 @@ class AnnealingController extends Controller
   public function annealing_master_delete($id)
   {
     DB::table('annealing_type_m')->where('id','=',$id)->delete();
+
+    $localScriptUrl = "http://www.smirp.dyndns.org:81/delete_annealing_master.php?id=" . urlencode($id);
+
+                      // Initialize cURL
+                      $curl = curl_init();
+
+                      // Set cURL options
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localScriptUrl,
+                          CURLOPT_RETURNTRANSFER => true, // Return the response as a string
+                          CURLOPT_FOLLOWLOCATION => true, // Follow any redirects
+                      ]);
+
+                      // Execute the cURL request
+                      $response = curl_exec($curl);
+
+                      // Check for cURL errors
+                      if ($response === false) {
+                          // cURL error occurred
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                      } else {
+                          // Request was successful, output the response
+                          echo "Response from local machine:\n";
+                          echo $response;
+                      }
   }            
   //====================================================================================================================
  public function cannealing(request $request)
