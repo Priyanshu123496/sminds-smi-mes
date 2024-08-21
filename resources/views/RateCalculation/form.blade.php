@@ -14,7 +14,7 @@
   <div class="userflex-container">
         <div>
         <label class="control-label" >Composition<font color='red'>*</font></label>
-               <input list="compo" onfocus='this.select();' name="compo" id="compo1" required onchange='compovalidation();' class="form-control input-sm" style='width:100px'>
+               <input list="compo" onfocus='this.select();' name="compo" id="compo1" required onchange='compovalidation();' class="form-control input-sm" style='width:80px'>
                <datalist id="compo" name="compo">
                 <?php
                 foreach ($compositions as $key => $value) {
@@ -28,20 +28,42 @@
         
         <div>
         <label  class="control-label" for="min_size" style='text-align:right'>Min Size<font color='red'>*</font></label>       
-        <input type="number" name="min_size" id="min_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:100px' >
+        <input type="number" name="min_size" id="min_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
         </div>
         
         <div>
         <label  class="control-label" for="max_size" style='text-align:right'>Max Size<font color='red'>*</font></label>
-        <input type="number" name="max_size" id="max_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:100px' >
+        <input type="number" name="max_size" id="max_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
         </div>
   
         <div>
-        <label  class="control-label" for="product_form" style='text-align:right'>Product Form<font color='red'>*</font></label>
-            <select name="product_form" id="product_form" required class="form-control input-sm" style='width:100px' >
+        <label  class="control-label" for="product_form" style='text-align:right'>Product<font color='red'>*</font></label>
+            <select name="product_form" id="product_form" required class="form-control input-sm" style='width:55px' >
                 <option value="wire">Wire</option>
                 <option value="strip">Strip</option> 
             </select>
+        </div>
+
+        <div>
+        <label  class="control-label" for="min_qty" style='text-align:right'>Min Qty.<font color='red'>*</font></label>       
+        <input type="number" name="min_qty" id="min_qty" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
+        </div>
+        
+        <div>
+        <label  class="control-label" for="max_qty" style='text-align:right'>Max Qty.<font color='red'>*</font></label>
+        <input type="number" name="max_qty" id="max_qty" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
+        </div>
+
+        <div>
+        <label  class="control-label" for="hardness" style='text-align:right'>Hardness<font color='red'>*</font></label> 
+        <select name="hardness" id="hardness" required class="form-control input-sm" style='width:55px' >
+                <option value="SOFT">SOFT</option>
+                <option value="QH">QH</option> 
+                <option value="HH">HH</option> 
+                <option value="HARD">HARD</option> 
+                <option value="EXTRA_HARD">EXTRA_HARD</option> 
+                <option value="SPRING_HARD">SPRING_HARD</option> 
+        </select>
         </div>
 </div>
 <!--------------------------------------------------------------------------------------------------------------------------------------------------->
@@ -165,27 +187,27 @@
 <div class="userflex-container py-4" style='text-align:center;'>
         <div>
         <label class="control-label" >Special Alloy<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="special_alloy_premium"  name="special_alloy_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validateFloatInput(this);'>      
+        <input type="number" step='any' id="special_alloy_premium" min="-9999999" name="special_alloy_premium" class='form-control input-sm'  style='width:55px'  onkeypress='return validateFloatInput(this);'>      
         </div>
 
         <div>
         <label class="control-label" >Quantity Based<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="quantity_based_premium"  name="quantity_based_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
+        <input type="number" step='any' id="quantity_based_premium" min="-9999999"  name="quantity_based_premium" class='form-control input-sm'  style='width:55px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
         <div>
         <label class="control-label" >Size<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="size_premium"  name="size_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
+        <input type="number" step='any' id="size_premium" min="-9999999"  name="size_premium" class='form-control input-sm'  style='width:55px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
         <div>
         <label class="control-label" >Hardness Based<br>Premium<font color='red'></font></label>
-        <input type="number" step='any' id="hardness_based_premium"  name="hardness_based_premium" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
+        <input type="number" step='any' id="hardness_based_premium" min="-9999999" name="hardness_based_premium" class='form-control input-sm'  style='width:55px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
         <div>
         <label class="control-label" >MICs<br><br><font color='red'></font></label>
-        <input type="number" step='any' id="mics"  name="mics" class='form-control input-sm'  style='width:50px'  onkeypress='return validatefloatinput(this);'>
+        <input type="number" step='any' id="mics"  name="mics" min="-9999999" class='form-control input-sm'  style='width:55px'  onkeypress='return validatefloatinput(this);'>
         </div>
 
 
@@ -215,6 +237,7 @@
 
 </form>
 <script>
+//=========================================================================================================================    
 function validateFloatInput(inputElement) { 
     
     var inputValue = inputElement.value;
@@ -244,74 +267,6 @@ function validateFloatInput(inputElement) {
   
   }    
 
-function calculate_finaltotal()
-{
-var vsubtotal              = document.getElementById('subtotal').value;
-var vspecial_alloy_premium = document.getElementById('special_alloy_premium').value; 
-var vquantity_based_premium = document.getElementById('quantity_based_premium').value; 
-
-var vsize_premium = document.getElementById('size_premium').value; 
-var vhardness_based_premium = document.getElementById('hardness_based_premium').value; 
-var vmics = document.getElementById('mics').value; 
-
-// Convert values to numbers, treating blank values as 0
-vsubtotal = vsubtotal === '' ? 0 : parseFloat(vsubtotal);
-vspecial_alloy_premium = vspecial_alloy_premium === '' ? 0 : parseFloat(vspecial_alloy_premium);
-vquantity_based_premium = vquantity_based_premium === '' ? 0 : parseFloat(vquantity_based_premium);
-vsize_premium = vsize_premium === '' ? 0 : parseFloat(vsize_premium);
-vhardness_based_premium = vhardness_based_premium === '' ? 0 : parseFloat(vhardness_based_premium);
-vmics = vmics === '' ? 0 : parseFloat(vmics);
-
-// Calculate the final total
-var finalTotal = vsubtotal + vspecial_alloy_premium + vquantity_based_premium + vsize_premium + vhardness_based_premium + vmics;
-
-// Optionally set this value to an input field or display it somewhere
-document.getElementById('final_total').value = finalTotal.toFixed(2);  
-
-}   
-
-function calculate_subtotal()
-{
-    
-    var vbasic_amount = document.getElementById('basic_amount').value;
-var vtotal_fabrication_amt = document.getElementById('total_fabrication_amt').value;
-var vmelting_loss_amt = document.getElementById('melting_loss_amt').value;
-var vindirect_expenses = document.getElementById('indirect_expenses').value;
-
-// Convert values to numbers, setting blank values to 0
-vbasic_amount = vbasic_amount === '' ? 0 : parseFloat(vbasic_amount);
-vtotal_fabrication_amt = vtotal_fabrication_amt === '' ? 0 : parseFloat(vtotal_fabrication_amt);
-vmelting_loss_amt = vmelting_loss_amt === '' ? 0 : parseFloat(vmelting_loss_amt);
-vindirect_expenses = vindirect_expenses === '' ? 0 : parseFloat(vindirect_expenses);
-
-// Calculate the subtotal
-var subtotal = vbasic_amount + vtotal_fabrication_amt + vmelting_loss_amt + vindirect_expenses;
-
-// Set the value of the subtotal field
-document.getElementById('subtotal').value = subtotal.toFixed(2);  
-
-calculate_finaltotal();
-}    
-
-//============================================================================================================================    
-function calculate_mloss()
-{
-    // melting_loss_per
-    // melting_loss_amt
-    // basic_amount
-    var vbasic_amount      = document.getElementById('basic_amount').value ;
-    var vmelting_loss_per  = document.getElementById('melting_loss_per').value ;
-
-    if(vmelting_loss_per !='' && vmelting_loss_per > 0  && vbasic_amount !='' && vbasic_amount > 0)
-        {
-            var temp = (vmelting_loss_per/100) * vbasic_amount;
-            document.getElementById('melting_loss_amt').value  = temp.toFixed(2);  
-           
-        }
-   
-        calculate_subtotal();
-        calculate_finaltotal();
-}   
 //============================================================================================================================= 
 function calculate_fab_amount(id1,id2,id3)
 {
@@ -334,8 +289,6 @@ vmelting_casting_fabrication_amt = vmelting_casting_fabrication_amt === '' ? 0 :
 var totalAmount = vrolling_fabrication_amt + vdraw_fabrication_amt + vannealing_fabrication_amt + vmelting_casting_fabrication_amt;
 
 document.getElementById('total_fabrication_amt').value = totalAmount.toFixed(2);  
-//calculate_subtotal();
-//calculate_finaltotal();
 
 }   
 //========================================================================================== 
@@ -366,44 +319,7 @@ function compovalidation()
         $('#compo1').val('');
         $('#compo1').focus();
     }
-    // else
-    // {
-        
-    //         if (window.XMLHttpRequest)
-    //         {
-    //             // code for IE7+, Firefox, Chrome, Opera, Safari
-    //             xmlhttp=new XMLHttpRequest();
-    //         } 
-    //         else 
-    //         { // code for IE6, IE5
-    //             xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-    //         }
-    //         xmlhttp.onreadystatechange=function() {
-    //             if (this.readyState==4 && this.status==200) {
-    //                 //alert(this.responseText);
-    //                 if(parseFloat(this.responseText) <=0)
-    //                 {
-    //                     alert('Required Elements not defined for this composition.');
-    //                     document.getElementById("compo1").value= '';  
-    //                     document.getElementById("basic_amount").value= '';  
-    //                 }
-    //                 else
-    //                 {
-    //                     document.getElementById("basic_amount").value= '';    
-    //                     document.getElementById("basic_amount").value= parseFloat(this.responseText);
-                        
-    //                     calculate_mloss();
-    //                     calculate_subtotal();
-    //                     calculate_finaltotal();
-    //                 }
-                    
-                    
-    //             }
-    //         }
-    //         xmlhttp.open("GET","/rate_calculation/get_baic_rate?q="+compo,true);
-    //         xmlhttp.send();
-  
-    // }
+    
 }
 
 </script>

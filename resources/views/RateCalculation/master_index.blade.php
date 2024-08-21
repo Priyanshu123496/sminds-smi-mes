@@ -35,9 +35,11 @@
         <!-- Column Headers with Rowspan -->
         <th rowspan="2">Composition</th>
         <th rowspan="2">Product Form</th>
-        <th rowspan="2">Min Rate</th>
-        <th rowspan="2">Max Rate</th>
-       
+        <th rowspan="2">Min Size</th>
+        <th rowspan="2">Max Size</th>
+        <th rowspan="2">Min Qty.</th>
+        <th rowspan="2">Max Qty</th>
+        <th rowspan="2">Hardness</th>
         
         <!-- Fabrication Categories -->
         <th colspan="3">Melting Casting Fabrication</th>
@@ -88,6 +90,9 @@
           <td><?php echo $value->product_form; ?></td>
           <td><?php echo $value->min_size; ?></td>
           <td><?php echo $value->max_size; ?></td>
+          <td><?php echo $value->min_qty; ?></td>
+          <td><?php echo $value->max_qty; ?></td>
+          <td><?php echo $value->hardness; ?></td>
         
           <td><?php echo $value->melting_casting_fabrication; ?></td>
           <td><?php echo $value->melting_casting_fabrication_weightage; ?></td>

@@ -134,10 +134,12 @@ class RateCalculationController extends Controller
 
             $compositions = DB::table('compositions')
                             ->get();  
+            $sundry_debtors = DB::table('sundry_debtors')                            
+                            ->get();                    
 
-            $compo = $size =  $product_form = $compo_rate_data = $compo_master_data = $compo_rate_diff_data ='';
+            $party_name = $compo = $size =  $quantity = $hardness =  $product_form = $compo_rate_data = $compo_master_data = $compo_rate_diff_data = $rate_consideration = '';
           
-            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact( 'party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'ratecalculation_data' , 'sundry_debtors' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' ,  'product_form' , 'ratecalculation_data','compositions'));
 
         }    
         else
@@ -145,39 +147,52 @@ class RateCalculationController extends Controller
            
             $compo = $request->compo;
             $size  = $request->size;
+            $quantity  = $request->quantity;
+            $hardness  = $request->hardness;
             $product_form = $request->product_form;
+            $party_name =  $request->party_name;
 
             $compositions = DB::table('compositions')
-                            ->get();  
+                            ->get(); 
+            $sundry_debtors = DB::table('sundry_debtors')                            
+                            ->get();                    
+                
+                            
+            $rate_consideration = DB::table('sundry_debtors')
+                            ->where('party_name' , $party_name)
+                            ->get();                 
                             
 
-                            $compo_rate_data = DB::table('raw_material_rate')
+            $compo_rate_data = DB::table('raw_material_rate')
                             ->orderby('id','desc')
                             ->take(1)
                             ->get();   
                     
-                            $compo_master_data = DB::table('compositions')
+            $compo_master_data = DB::table('compositions')
                                     ->where('compo_name', $compo)
                                     ->get();
 
-                            $compo_rate_diff_data = DB::table('raw_material_rate_difference')
+            $compo_rate_diff_data = DB::table('raw_material_rate_difference')
                                     ->orderby('id','desc')
                                     ->take(1)
                                     ->get();                                  
-                                    
-           
+                                            
+          
+            $ratecalculation_data = DB::table('rate_master')
+            ->where('compo', $compo)
+            ->where('product_form', $product_form)
+            ->where(function ($query) use ($size) {
+                $query->where('min_size', '<=', $size)
+                    ->where('max_size', '>=', $size);
+            })
+            ->where(function ($query) use ($quantity) {
+                $query->where('min_qty', '<=', $quantity)
+                    ->where('max_qty', '>=', $quantity);
+            })
+            ->where('hardness', $hardness)
+            ->get();
 
-           
-            $ratecalculation_data = DB::table('rate_master')                                 
-                                  ->where('compo' , $compo)
-                                  ->where('product_form' , $product_form)
-                                  ->where(function ($query) use ($size) {
-                                    $query->where('min_size', '<=', $size)
-                                          ->where('max_size', '>=', $size);
-                                })
-                                ->get();
-
-            return view('RateCalculation.compo_rate_calculation', compact('compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' ,'compo' , 'size' , 'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact('party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'product_form' ,'ratecalculation_data' , 'sundry_debtors' , 'rate_consideration' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'ratecalculation_data','compositions'));
 
         }
     }
@@ -318,10 +333,12 @@ echo '</table>';
                 DB::table('rate_master')
                     ->where('id', $id)
                     ->update([
-                        'compo' => $request->input('compo', ''),
-                       
+                        'compo' => $request->input('compo', ''),                       
                         'min_size' => $request->input('min_size', 0),
                         'max_size' => $request->input('max_size', 0),
+                        'min_qty' => $request->input('min_qty', 0),
+                        'max_qty' => $request->input('max_qty', 0),
+                        'hardness' => $request->input('hardness', ''),
                         'product_form' => $request->input('product_form', ''),
                         'melting_casting_fabrication' => $request->input('melting_casting_fabrication', 0),
                         'melting_casting_fabrication_weightage' => $request->input('melting_casting_fabrication_weightage', 0),
@@ -366,19 +383,22 @@ echo '</table>';
         {
             //dd($request);
             DB::insert('INSERT INTO rate_master (
-                compo,  min_size, max_size, product_form, 
+                compo,  min_size, max_size, min_qty , max_qty , hardness , product_form, 
                 melting_casting_fabrication, melting_casting_fabrication_weightage, 
                 melting_casting_fabrication_amt, annealing_fabrication, annealing_weightage, 
                 annealing_fabrication_amt, draw_fabrication, draw_weightage, draw_fabrication_amt, 
                 rolling_fabrication, rolling_weightage, rolling_fabrication_amt, total_fabrication_amt, 
                 melting_loss_per, indirect_expenses,  
                 special_alloy_premium, quantity_based_premium, size_premium, hardness_based_premium, mics                
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? ,?,?)', [
                $request->input('compo', ''),
              
                $request->input('min_size', 0), // Numeric field
                $request->input('max_size', 0), // Numeric field
+               $request->input('min_qty', 0), // Numeric field
+               $request->input('max_qty', 0), // Numeric field
                $request->input('product_form', ''), // Text field
+               $request->input('hardness', ''), // Text field
                $request->input('melting_casting_fabrication', 0), // Numeric field
                $request->input('melting_casting_fabrication_weightage', 0), // Numeric field
                $request->input('melting_casting_fabrication_amt', 0), // Numeric field

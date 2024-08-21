@@ -14,6 +14,19 @@
 
 <div class="userflex-container">
         <div>
+                <label class="control-label" >Party Name<font color='red'>*</font></label>
+                <input onfocus="this.select();"  class="form-control" list="party_name" name="party_name" id="party_name1" value="<?php echo $party_name?>" style="width:190px;">
+                <datalist id="party_name" name="party_name">
+                   
+                    <?php
+                          foreach ($sundry_debtors as $key => $value)
+                            {
+                            echo "<option value='".$sundry_debtors[$key]->party_name."' >".$sundry_debtors[$key]->party_name."</option>";
+                            }
+                            ?>
+                            </datalist>
+                        </div>
+        <div>
         <label class="control-label" >Composition<font color='red'>*</font></label>
                <input list="compo" onfocus='this.select();' name="compo" id="compo1" value='<?php echo $compo;?>' required onchange='compovalidation();' class="form-control input-sm" style='width:100px'>
                <datalist id="compo" name="compo">
@@ -31,6 +44,11 @@
         <input type="text" name="size" id="size" step='any' value='<?php echo $size;?>' required class="form-control input-sm" style='width:100px' >
         </div>
         
+        <div>
+        <label  class="control-label" for="quantity" style='text-align:right'>Quantity<font color='red'>*</font></label>       
+        <input type="text" name="quantity" id="quantity" step='any' value='<?php echo $quantity;?>' required class="form-control input-sm" style='width:100px' >
+        </div>
+        
       
   
         <div>
@@ -39,6 +57,19 @@
                 <option value="wire" <?php if($product_form == 'wire') { ?> selected <?php } ?>>Wire</option>
                 <option value="strip" <?php if($product_form == 'strip') { ?> selected <?php } ?>>Strip</option> 
             </select>
+        </div>
+
+        <div>
+        <label  class="control-label" for="hardness" style='text-align:right'>Hardness<font color='red'>*</font></label> 
+        <select name="hardness" id="hardness" required class="form-control input-sm" style='width:55px' >
+                <option value="SOFT"  <?php if($hardness == 'SOFT') { ?>selected <?php } ?>  >SOFT</option>
+                <option value="QH" <?php if($hardness == 'QH') { ?>selected <?php } ?>>QH</option> 
+                <option value="HH" <?php if($hardness == 'HH') { ?>selected <?php } ?>>HH</option> 
+                <option value="HARD" <?php if($hardness == 'HARD') { ?>selected <?php } ?>>HARD</option> 
+                <option value="EXTRA_HARD" <?php if($hardness == 'EXTRA_HARD') { ?>selected <?php } ?>>EXTRA_HARD</option> 
+                <option value="SPRING_HARD" <?php if($hardness == 'SPRING_HARD') { ?>selected <?php } ?>>SPRING_HARD</option> 
+        </select>
+        
         </div>
 
 
@@ -203,9 +234,11 @@
                         $vhardness_based_premium =  $ratecalculation_data[$rkey]->special_alloy_premium;
                         $vmics                   =  $ratecalculation_data[$rkey]->mics;
 
-                        $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics;
+                        $rate_consideration_amt  = $rate_consideration[0]->rate_consideration;
 
-                        $finalTotal = round($finalTotal ,2)
+                        $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
+
+                        $finalTotal = round($finalTotal ,2);
                     ?>
                     <tr>
                     <td><?php echo $ratecalculation_data[$rkey]->compo;?></td>
