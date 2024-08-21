@@ -339,6 +339,14 @@
 
     </div>
 
+    <div class="form-group row">
+        {!! Form::label("rate_consideration","Rate Consideration",["class"=>"col-form-label col-md-3"]) !!}
+        <div class="col-md-9">
+            {!! Form::number("rate_consideration",null,["onfocus"=>"this.select();", "min" => "-9999999" , "step"=>"any" , "class"=>"form-control".($errors->has('distance')?" is-invalid":""),'placeholder'=>'rate consideration','id'=>'rate_consideration']) !!}
+            <span id="error-name" class="invalid-feedback"></span>
+        </div>
+    </div>
+
 </div>
 <div class="modal-footer">
 

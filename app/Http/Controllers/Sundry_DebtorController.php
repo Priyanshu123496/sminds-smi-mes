@@ -107,6 +107,7 @@ class Sundry_DebtorController extends Controller {
                         $sundry_debtors->distance = $request->distance;
                         $sundry_debtors->tencrclub = $request->tencrclub;
                         $sundry_debtors->NoOfPaymentDays = $request->NoOfPaymentDays;
+                        $sundry_debtors->rate_consideration = $request->rate_consideration;
 
                         $sundry_debtors->save();
                         DB::table('lead_modules')->whereIn('company_name', [$request->party_name])->update(['status' => 'converted lead']);
@@ -179,6 +180,7 @@ public function update(Request $request, $id)// update record
                   $sundry_debtors->distance = $request->distance;
                   $sundry_debtors->tencrclub = $request->tencrclub;
                   $sundry_debtors->NoOfPaymentDays = $request->NoOfPaymentDays;
+                  $sundry_debtors->rate_consideration = $request->rate_consideration;
                   $sundry_debtors->save();
                   return response()->json([
                       'fail' => false,
