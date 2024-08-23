@@ -12,7 +12,7 @@
 <hr>
 
 
-<div class="userflex-container">
+<div class="userflex-container" >
         <div>
                 <label class="control-label" >Party Name<font color='red'>*</font></label>
                 <input onfocus="this.select();"  class="form-control" list="party_name" name="party_name" id="party_name1" value="<?php echo $party_name?>" style="width:190px;">
@@ -25,246 +25,121 @@
                             }
                             ?>
                             </datalist>
-                        </div>
-        <div>
-        <label class="control-label" >Composition<font color='red'>*</font></label>
-               <input list="compo" onfocus='this.select();' name="compo" id="compo1" value='<?php echo $compo;?>' required onchange='compovalidation();' class="form-control input-sm" style='width:100px'>
-               <datalist id="compo" name="compo">
-                <?php
-                foreach ($compositions as $key => $value) {
-                    echo "<option value='".$compositions[$key]->compo_name."' >".$compositions[$key]->compo_name."</option>";
-                }
+        </div>
+        
+        <?php  //print_r($product_form);exit;
+        if($compo !='')
+            { 
                 ?>
-            </datalist>
-        </div>
+                <div>
+                <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Clear Selection</a>
+                </div>
 
-              
-        <div>
-        <label  class="control-label" for="size" style='text-align:right'>Size<font color='red'>*</font></label>       
-        <input type="text" name="size" id="size" step='any' value='<?php echo $size;?>' required class="form-control input-sm" style='width:100px' >
-        </div>
+                <?php
+            }
+                ?>
+       
         
-        <div>
-        <label  class="control-label" for="quantity" style='text-align:right'>Quantity<font color='red'>*</font></label>       
-        <input type="text" name="quantity" id="quantity" step='any' value='<?php echo $quantity;?>' required class="form-control input-sm" style='width:100px' >
-        </div>
-        
-      
-  
-        <div>
-        <label  class="control-label" for="product_form" style='text-align:right'>Product Form<font color='red'>*</font></label>
-            <select name="product_form" id="product_form" required class="form-control input-sm" style='width:100px' >
-                <option value="wire" <?php if($product_form == 'wire') { ?> selected <?php } ?>>Wire</option>
-                <option value="strip" <?php if($product_form == 'strip') { ?> selected <?php } ?>>Strip</option> 
-            </select>
-        </div>
-
-        <div>
-        <label  class="control-label" for="hardness" style='text-align:right'>Hardness<font color='red'>*</font></label> 
-        <select name="hardness" id="hardness" required class="form-control input-sm" style='width:55px' >
-                <option value="SOFT"  <?php if($hardness == 'SOFT') { ?>selected <?php } ?>  >SOFT</option>
-                <option value="QH" <?php if($hardness == 'QH') { ?>selected <?php } ?>>QH</option> 
-                <option value="HH" <?php if($hardness == 'HH') { ?>selected <?php } ?>>HH</option> 
-                <option value="HARD" <?php if($hardness == 'HARD') { ?>selected <?php } ?>>HARD</option> 
-                <option value="EXTRA_HARD" <?php if($hardness == 'EXTRA_HARD') { ?>selected <?php } ?>>EXTRA_HARD</option> 
-                <option value="SPRING_HARD" <?php if($hardness == 'SPRING_HARD') { ?>selected <?php } ?>>SPRING_HARD</option> 
-        </select>
-        
-        </div>
-
-
-        <div>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
-    </div>
-
-    <div>
-          <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Clear Selection</a>
-    </div>
   
 </div>
+<br><br>
 
-<div id='datadiv' class='py-4'>
-    <?php
-        if($ratecalculation_data!='')
+
+<table class='table-bordered table-condensed' id='myTable'>
+    <thead>
+        <tr>
+            <th>Composition</th>
+            <th>Size</th>
+            <th>Quantity</th>
+            <th>Product Form</th>
+            <th>Hardness</th>
+            <th> 
+                <?php if($compo =='') { ?>
+                <button class='btn btn-success' onclick='insertRow();'> + </button> 
+                <?php
+                } else {?>
+                Rate
+                <?php } ?>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+    <?php  //print_r($amount_arr);
+        if($compo !='')
         {
-            //print_r($compo_rate_diff_data);exit;
-            $cu_per      = $compo_master_data[0]->cu;
-            $cu_required = $compo_master_data[0]->cu_required;
-            $zn_per      = $compo_master_data[0]->zn_per;
-            $zn_required = $compo_master_data[0]->zn_required;
-            $sn_per      = $compo_master_data[0]->sn_per;
-            $sn_required = $compo_master_data[0]->sn_required;
-            $pb_per      = $compo_master_data[0]->pb_per;
-            $pb_required = $compo_master_data[0]->pb_required;
-            $ni_per      = $compo_master_data[0]->ni_per;
-            $ni_required = $compo_master_data[0]->ni_required;
-            $fe_per      = $compo_master_data[0]->fe_per;
-            $fe_required = $compo_master_data[0]->fe_required;
-            $p_per       = $compo_master_data[0]->p_per;
-            $p_required  = $compo_master_data[0]->p_required;
-            $al_per      = $compo_master_data[0]->al_per;
-            $al_required = $compo_master_data[0]->al_required;
-            $mn_per      = $compo_master_data[0]->mn_per;
-            $mn_required = $compo_master_data[0]->mn_required;
-            $bi_per      = $compo_master_data[0]->bi_per;
-            $bi_required = $compo_master_data[0]->bi_required;
-            $si_per      = $compo_master_data[0]->si_per;
-            $si_required = $compo_master_data[0]->si_required;
-            $Ars_per     = $compo_master_data[0]->Ars_per;
-            $Ars_required = $compo_master_data[0]->Ars_required;
-            $s_per       = $compo_master_data[0]->s_per;
-            $s_required  = $compo_master_data[0]->s_required;
-
-            
-
-            $cu_rate = $compo_rate_data[0]->cu_rate ?? 0;
-            $cu_diff = $compo_rate_diff_data[0]->cu_rate_diff ?? 0;
-            
-            $zn_rate = $compo_rate_data[0]->zn_rate ?? 0;
-            $zn_diff = $compo_rate_diff_data[0]->zn_rate_diff ?? 0;
-            
-            $sn_rate = $compo_rate_data[0]->sn_rate ?? 0;
-            $sn_diff = $compo_rate_diff_data[0]->sn_rate_diff ?? 0;
-            
-            $pb_rate = $compo_rate_data[0]->pb_rate ?? 0;
-            $pb_diff = $compo_rate_diff_data[0]->pb_rate_diff ?? 0;
-            
-            $ni_rate = $compo_rate_data[0]->ni_rate ?? 0;
-            $ni_diff = $compo_rate_diff_data[0]->ni_rate_diff ?? 0;
-            
-            $fe_rate = $compo_rate_data[0]->fe_rate ?? 0;
-            $fe_diff = $compo_rate_diff_data[0]->fe_rate_diff ?? 0;
-            
-            $p_rate = $compo_rate_data[0]->p_rate ?? 0;
-            $p_diff = $compo_rate_diff_data[0]->p_rate_diff ?? 0;
-            
-            $al_rate = $compo_rate_data[0]->al_rate ?? 0;
-            $al_diff = $compo_rate_diff_data[0]->al_rate_diff ?? 0;
-            
-            $mn_rate = $compo_rate_data[0]->mn_rate ?? 0;
-            $mn_diff = $compo_rate_diff_data[0]->mn_rate_diff ?? 0;
-            
-            $bi_rate = $compo_rate_data[0]->bi_rate ?? 0;
-            $bi_diff = $compo_rate_diff_data[0]->bi_rate_diff ?? 0;
-            
-            $si_rate = $compo_rate_data[0]->si_rate ?? 0;
-            $si_diff = $compo_rate_diff_data[0]->si_rate_diff ?? 0;
-            
-            $Ars_rate = $compo_rate_data[0]->Ars_rate ?? 0;
-            $Ars_diff = $compo_rate_diff_data[0]->Ars_rate_diff ?? 0;
-            
-            $s_rate = $compo_rate_data[0]->s_rate ?? 0;
-            $s_diff = $compo_rate_diff_data[0]->s_rate_diff ?? 0;
-            
-            $elements = [
-                'Copper' => ['per' => $cu_per, 'required' => $cu_required, 'rate' => $cu_rate , 'diff' => $cu_diff],
-                'Zinc' => ['per' => $zn_per, 'required' => $zn_required, 'rate' => $zn_rate , 'diff' => $zn_diff],
-                'Tin' => ['per' => $sn_per, 'required' => $sn_required, 'rate' => $sn_rate , 'diff' => $sn_diff],
-                'Lead' => ['per' => $pb_per, 'required' => $pb_required, 'rate' => $pb_rate , 'diff' => $pb_diff],
-                'Nickel' => ['per' => $ni_per, 'required' => $ni_required, 'rate' => $ni_rate , 'diff' => $ni_diff],
-                'Iron' => ['per' => $fe_per, 'required' => $fe_required, 'rate' => $fe_rate , 'diff' => $fe_diff],
-                'Phosphorus' => ['per' => $p_per, 'required' => $p_required, 'rate' => $p_rate , 'diff' => $p_diff],
-                'Aluminum' => ['per' => $al_per, 'required' => $al_required, 'rate' => $al_rate , 'diff' => $al_diff],
-                'Manganese' => ['per' => $mn_per, 'required' => $mn_required, 'rate' => $mn_rate , 'diff' => $mn_diff],
-                'Bismuth' => ['per' => $bi_per, 'required' => $bi_required, 'rate' => $bi_rate , 'diff' => $bi_diff],
-                'Silicon' => ['per' => $si_per, 'required' => $si_required, 'rate' => $si_rate , 'diff' => $si_diff],
-                'Arsenic' => ['per' => $Ars_per, 'required' => $Ars_required, 'rate' => $Ars_rate , 'diff' => $Ars_diff],
-                'Sulfur' => ['per' => $s_per, 'required' => $s_required, 'rate' => $s_rate , 'diff' => $s_diff],
-            ];
-            
-            $BASIC_AMOUNT = 0;
-            $counter = 0;
-            foreach ($elements as $element => $data) {
-                if ($data['required'] > 0)
-                 {
-                    $counter++;
-                 }
-            }
-            if($counter > 0)
+            $index = 1;
+            foreach($compo as $ckey => $cvalue)
                 {
-                    foreach ($elements as $element => $data) {
-                        if ($data['required'] > 0) {
-                          
-                          //  echo $data['rate'] ; echo '<br>'; echo $data['diff'];echo '<br>';
-                             $total_rate = (float)$data['rate'] +  (float)$data['diff'];
-                             $calculation = ((float)$data['per'] / 100) * (float)$total_rate  ; 
-                           
-                            $BASIC_AMOUNT += $calculation;
-                        
-                        }
-                    }
-                      
+                   
+                    ?>
+                    <tr>
+                        <td><input type='text'  readOnly class='form-control input-sm' name='compo_cmb[<?php echo $index;?>]' value='<?php echo $compo[$ckey] ; ?>' /></td>
+                        <td><input type='number' readOnly class='form-control input-sm' name='size[<?php echo $index;?>]' value='<?php echo $size[$ckey] ;  ?>' /></td>
+                        <td><input type='number' readOnly class='form-control input-sm' name='quantity[<?php echo $index;?>]' value='<?php echo $quantity[$ckey] ; ?>' /></td>
+                        <td><input type='text' readOnly class='form-control input-sm' name='product_form[<?php echo $index;?>]' value='<?php echo $product_form[$ckey] ; ?>' /></td>
+                        <td><input text='number' readOnly class='form-control input-sm' name='hardness[<?php echo $index;?>]' value='<?php echo $hardness[$ckey] ; ?>' /></td>
+                        <td>
+                            
+                            <input type='number' readOnly class='form-control input-sm' name='amount_arr[<?php echo $index;?>]' value='<?php echo $amount_arr[$ckey-1] ; ?>' />
+                        </td>
+                    </tr>
+                    <?php
+                    $index++;
                 }
-            ?>
-              <div class="container-fluid table-responsive" style="padding:0;border:0px;clear:both;line-height:14px" align="center">
+        }
+        ?>
+    </tbody>
+</table>
+<br><br>
 
-               <table class="table-condensed table-bordered table-responsive" style="border:1px solid #ddd;word-wrap:break-word;">
-                <tr>
-                    <th>Composition</th>
-                    <th>Size</th>                    
-                    <th>Product</th>
-                    <th>Final Total</th>
-                </tr>
-            <?php
-            if(count($ratecalculation_data) > 0)
-            {
-                    foreach($ratecalculation_data as $rkey => $rvalue)
-                    {              
 
-                        $melting_loss_per = $ratecalculation_data[$rkey]->melting_loss_per;
+<div  class="userflex-container" style='justify-content:center;align-items:center' >
+    <?php if($compo =='') { ?>
+    <div>
+    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
+    </div>
+   
 
-                        if($melting_loss_per > 0)
-                        {
-                            $melting_loss_amt = round((($melting_loss_per/100) * $BASIC_AMOUNT) , 2 );
-                        }
-                        else
-                        {
-                            $melting_loss_amt = 0;
-                        }
+    <div>
+    <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Clear Selection</a>
+    </div>
+    <?php   } ?>
+</div>
 
-                        $vtotal_fabrication_amt = $ratecalculation_data[$rkey]->total_fabrication_amt;
-                        $vindirect_expenses     = $ratecalculation_data[$rkey]->indirect_expenses;
 
-                        $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
-                    
+            <br><br>
+            <?php if($compo !='') {
+                 ?>
+                 <input type='hidden' name='rate_master_id' id='rate_master_id' value='<?php echo $ratecalculation_data[0]->id;?>' />
+                 <input type='hidden' name='diff_master_id' id='diff_master_id' value='<?php echo $compo_rate_diff_data[0]->id;?>' />
+            
+                 <div class="userflex-container">
+                <div>
+                      <label class="control-label" >Freight<font color='red'>*</font></label>
+                      <select name="freight" id="freight" class='form-control input-sm'>                     
+                        <option value="To_Pay">To_Pay</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Paid_Inclusive">Paid_Inclusive</option>
+                      </select>
+                </div>
 
-                        $vspecial_alloy_premium  =  $ratecalculation_data[$rkey]->special_alloy_premium;
-                        $vquantity_based_premium =  $ratecalculation_data[$rkey]->quantity_based_premium;
-                        $vsize_premium           =  $ratecalculation_data[$rkey]->special_alloy_premium;
-                        $vhardness_based_premium =  $ratecalculation_data[$rkey]->special_alloy_premium;
-                        $vmics                   =  $ratecalculation_data[$rkey]->mics;
+                <div>
+                <label class="control-label" >Payment Days<font color='red'>*</font></label>
+                <input type='number' step="1" name='payment_days' id='payment_days' min='1'   class='form-control input-sm' />
+                </div>
 
-                        $rate_consideration_amt  = $rate_consideration[0]->rate_consideration;
+                <div>
+                <label class="control-label" >Note<font color='red'>*</font></label>
+                <input type='text'  name='note' id='note'  class='form-control input-sm'/>
+                </div>
 
-                        $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
-
-                        $finalTotal = round($finalTotal ,2);
-                    ?>
-                    <tr>
-                    <td><?php echo $ratecalculation_data[$rkey]->compo;?></td>
-                    <td><?php echo $size;?></td>
-                    
-                    <td><?php echo $ratecalculation_data[$rkey]->product_form ;?></td>
-                    
-                    <td><?php echo $finalTotal;?></td>
-                    </tr>
-
-                    <?php
-                    }
-            }
-            else
-            {
-                    ?>
-                    <tr>
-                        <td colspan='4' style='color:red;text-align:center'>No records found!</td>
-                    </tr>
-                    <?php
-            }
-              ?>
-        </table>
+                <div>
+                <input type='submit' name='submit' id='submit' value='Save' class='btn btn-primary' />
+                </div>
             </div>
               <?php
-        }
+            }
+        
     ?>
 
 
@@ -339,5 +214,69 @@ function show_data()
     
 }
 //==============================================================================================
+function insertRow()
+    {
+        var flag = 1;
+        var index = document.getElementById("myTable").rows.length;
+
+        var nooftableRows = document.getElementById("myTable").rows.length;
+
+        var x = document.getElementById("myTable").rows[index - 1].cells;
+        var row = $(x).closest('tr');
+
+        var party_name = document.getElementById('party_name1').value;
+
+        var compositions = <?php echo json_encode($compositions); ?>;
+     
+        
+        if(party_name == '')
+            {
+                alert('Please Select party Name');
+                $('#party_name1').focus();
+                flag = 0;
+                return false;
+            }
+        else{
+
+                var markup = "<tr class='success'>";
+                markup += "<td><select name='compo_cmb["+index+"]' id ='compo_cmb"+index+"'  class='form_control input-sm compo_name'><option value=''>Select</option>";
+                                               for(i = 0; i < compositions.length; i++)
+                                                {
+                                                    var vcompo_name = compositions[i].compo_name ; 
+                                                    markup += "<option value= '"+vcompo_name +"'>"+ vcompo_name +"</option>";
+                                                }
+                markup += "</select></td>";
+                
+                markup += "<td>";
+                markup += '<input type="number" name="size['+index+']"   id="size'+index+'"   step="any" value="<?php ?>" required class="form-control input-sm" style="width:100px" >';
+                markup += "</td>";
+
+                markup += "<td>";
+                markup += '<input type="number" name="quantity['+index+']"   id="quantity'+index+'"   step="any"   value="<?php ?>" required class="form-control input-sm" style="width:100px" >';
+                markup += "</td>";
+
+                markup += "<td>";
+                markup += '<select name="product_form['+index+']" id="product_form'+index+'" required class="form-control input-sm" style="width:100px">';
+                markup += "<option value='wire'>wire</option>";
+                markup += "<option value='strip'>strip</option>"; 
+                markup +='</select>';
+                markup += "</td>";
+
+                markup += "<td>";
+                markup += '<select name="hardness['+index+']" id="hardness'+index+'" required class="form-control input-sm" style="width:100px">';
+                markup += "<option value='SOFT'>SOFT</option>";
+                markup += "<option value='QH'>QH</option>";
+                markup += "<option value='HH'>HH</option>";
+                markup += "<option value='HARD'>HARD</option>";
+                markup += "<option value='EXTRA_HARD'>EXTRA_HARD</option>";
+                markup += "<option value='SPRING_HARD'>SPRING_HARD</option>"; 
+                markup +='</select>';
+                markup += "</td>";
+                $("#myTable tbody").append(markup);
+                index++;
+
+                
+            }    
+    }
 </script>
 @stop
