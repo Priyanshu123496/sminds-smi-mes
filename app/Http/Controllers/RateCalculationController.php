@@ -144,56 +144,317 @@ class RateCalculationController extends Controller
         }    
         else
         {
-           
-            $compo = $request->compo;
+            //dd($request); 
+
+            $compo = $request->compo_cmb;
+
+            //print_r($compo); exit;
             $size  = $request->size;
             $quantity  = $request->quantity;
             $hardness  = $request->hardness;
             $product_form = $request->product_form;
-            $party_name =  $request->party_name;
+            $party_name =  $request->party_name;//
 
-            $compositions = DB::table('compositions')
-                            ->get(); 
-            $sundry_debtors = DB::table('sundry_debtors')                            
-                            ->get();                    
-                
-                            
-            $rate_consideration = DB::table('sundry_debtors')
-                            ->where('party_name' , $party_name)
-                            ->get();                 
-                            
+            if($request->submit == 'Display')
+                {
+                    $compositions = DB::table('compositions')
+                    ->get(); 
 
-            $compo_rate_data = DB::table('raw_material_rate')
-                            ->orderby('id','desc')
-                            ->take(1)
-                            ->get();   
+                    $sundry_debtors = DB::table('sundry_debtors')                            
+                                    ->get();                    
+        
                     
-            $compo_master_data = DB::table('compositions')
-                                    ->where('compo_name', $compo)
-                                    ->get();
-
-            $compo_rate_diff_data = DB::table('raw_material_rate_difference')
+                    $rate_consideration = DB::table('sundry_debtors')
+                                    ->where('party_name' , $party_name)
+                                    ->get();   
+                                    
+                    
+                    $compo_rate_data = DB::table('raw_material_rate')
                                     ->orderby('id','desc')
                                     ->take(1)
-                                    ->get();                                  
+                                    ->get();   
+                            
+                   
+                    $compo_rate_diff_data = DB::table('raw_material_rate_difference')
+                                            ->orderby('id','desc')
+                                            ->take(1)
+                                            ->get();     
+                    
+                    $amount_arr = array();
+                      
+                    foreach($compo as $ckey => $cvalue)
+                        {  
+                            //main foreach starts here
+
+                            $temp_compo        = $compo[$ckey]; //echo '<br>';
+                            $temp_product_form = $product_form[$ckey];  //echo '<br>';
+                            $temp_size         = $size[$ckey]; //echo '<br>';
+                            $temp_quantity     = $quantity[$ckey]; //echo '<br>';
+                            $temp_hardness     = $hardness[$ckey]; // echo '<br>';
+
+
+                            $compo_master_data = DB::table('compositions')
+                                            ->where('compo_name', $temp_compo)
+                                            ->get();
+
+
+
+                            $ratecalculation_data = DB::table('rate_master')
+                                            ->where('compo', $temp_compo)
+                                            ->where('product_form', $temp_product_form)
+                                            ->where(function ($query) use ($temp_size) {
+                                                $query->where('min_size', '<=', $temp_size)
+                                                    ->where('max_size', '>=', $temp_size);
+                                            })
+                                            ->where(function ($query) use ($temp_quantity) {
+                                                $query->where('min_qty', '<=', $temp_quantity)
+                                                    ->where('max_qty', '>=', $temp_quantity);
+                                            })
+                                            ->where('hardness', $temp_hardness)
+                                            ->get();
+
+                                           // print_r($ratecalculation_data); exit;
                                             
-          
-            $ratecalculation_data = DB::table('rate_master')
-            ->where('compo', $compo)
-            ->where('product_form', $product_form)
-            ->where(function ($query) use ($size) {
-                $query->where('min_size', '<=', $size)
-                    ->where('max_size', '>=', $size);
-            })
-            ->where(function ($query) use ($quantity) {
-                $query->where('min_qty', '<=', $quantity)
-                    ->where('max_qty', '>=', $quantity);
-            })
-            ->where('hardness', $hardness)
-            ->get();
+                                            $cu_per      = $compo_master_data[0]->cu;
+                                            $cu_required = $compo_master_data[0]->cu_required;
+                                            $zn_per      = $compo_master_data[0]->zn_per;
+                                            $zn_required = $compo_master_data[0]->zn_required;
+                                            $sn_per      = $compo_master_data[0]->sn_per;
+                                            $sn_required = $compo_master_data[0]->sn_required;
+                                            $pb_per      = $compo_master_data[0]->pb_per;
+                                            $pb_required = $compo_master_data[0]->pb_required;
+                                            $ni_per      = $compo_master_data[0]->ni_per;
+                                            $ni_required = $compo_master_data[0]->ni_required;
+                                            $fe_per      = $compo_master_data[0]->fe_per;
+                                            $fe_required = $compo_master_data[0]->fe_required;
+                                            $p_per       = $compo_master_data[0]->p_per;
+                                            $p_required  = $compo_master_data[0]->p_required;
+                                            $al_per      = $compo_master_data[0]->al_per;
+                                            $al_required = $compo_master_data[0]->al_required;
+                                            $mn_per      = $compo_master_data[0]->mn_per;
+                                            $mn_required = $compo_master_data[0]->mn_required;
+                                            $bi_per      = $compo_master_data[0]->bi_per;
+                                            $bi_required = $compo_master_data[0]->bi_required;
+                                            $si_per      = $compo_master_data[0]->si_per;
+                                            $si_required = $compo_master_data[0]->si_required;
+                                            $Ars_per     = $compo_master_data[0]->Ars_per;
+                                            $Ars_required = $compo_master_data[0]->Ars_required;
+                                            $s_per       = $compo_master_data[0]->s_per;
+                                            $s_required  = $compo_master_data[0]->s_required;
+                                
+                                            
+                                
+                                            $cu_rate = $compo_rate_data[0]->cu_rate ?? 0;
+                                            $cu_diff = $compo_rate_diff_data[0]->cu_rate_diff ?? 0;
+                                            
+                                            $zn_rate = $compo_rate_data[0]->zn_rate ?? 0;
+                                            $zn_diff = $compo_rate_diff_data[0]->zn_rate_diff ?? 0;
+                                            
+                                            $sn_rate = $compo_rate_data[0]->sn_rate ?? 0;
+                                            $sn_diff = $compo_rate_diff_data[0]->sn_rate_diff ?? 0;
+                                            
+                                            $pb_rate = $compo_rate_data[0]->pb_rate ?? 0;
+                                            $pb_diff = $compo_rate_diff_data[0]->pb_rate_diff ?? 0;
+                                            
+                                            $ni_rate = $compo_rate_data[0]->ni_rate ?? 0;
+                                            $ni_diff = $compo_rate_diff_data[0]->ni_rate_diff ?? 0;
+                                            
+                                            $fe_rate = $compo_rate_data[0]->fe_rate ?? 0;
+                                            $fe_diff = $compo_rate_diff_data[0]->fe_rate_diff ?? 0;
+                                            
+                                            $p_rate = $compo_rate_data[0]->p_rate ?? 0;
+                                            $p_diff = $compo_rate_diff_data[0]->p_rate_diff ?? 0;
+                                            
+                                            $al_rate = $compo_rate_data[0]->al_rate ?? 0;
+                                            $al_diff = $compo_rate_diff_data[0]->al_rate_diff ?? 0;
+                                            
+                                            $mn_rate = $compo_rate_data[0]->mn_rate ?? 0;
+                                            $mn_diff = $compo_rate_diff_data[0]->mn_rate_diff ?? 0;
+                                            
+                                            $bi_rate = $compo_rate_data[0]->bi_rate ?? 0;
+                                            $bi_diff = $compo_rate_diff_data[0]->bi_rate_diff ?? 0;
+                                            
+                                            $si_rate = $compo_rate_data[0]->si_rate ?? 0;
+                                            $si_diff = $compo_rate_diff_data[0]->si_rate_diff ?? 0;
+                                            
+                                            $Ars_rate = $compo_rate_data[0]->Ars_rate ?? 0;
+                                            $Ars_diff = $compo_rate_diff_data[0]->Ars_rate_diff ?? 0;
+                                            
+                                            $s_rate = $compo_rate_data[0]->s_rate ?? 0;
+                                            $s_diff = $compo_rate_diff_data[0]->s_rate_diff ?? 0;
+                                            
+                                            $elements = [
+                                                'Copper' => ['per' => $cu_per, 'required' => $cu_required, 'rate' => $cu_rate , 'diff' => $cu_diff],
+                                                'Zinc' => ['per' => $zn_per, 'required' => $zn_required, 'rate' => $zn_rate , 'diff' => $zn_diff],
+                                                'Tin' => ['per' => $sn_per, 'required' => $sn_required, 'rate' => $sn_rate , 'diff' => $sn_diff],
+                                                'Lead' => ['per' => $pb_per, 'required' => $pb_required, 'rate' => $pb_rate , 'diff' => $pb_diff],
+                                                'Nickel' => ['per' => $ni_per, 'required' => $ni_required, 'rate' => $ni_rate , 'diff' => $ni_diff],
+                                                'Iron' => ['per' => $fe_per, 'required' => $fe_required, 'rate' => $fe_rate , 'diff' => $fe_diff],
+                                                'Phosphorus' => ['per' => $p_per, 'required' => $p_required, 'rate' => $p_rate , 'diff' => $p_diff],
+                                                'Aluminum' => ['per' => $al_per, 'required' => $al_required, 'rate' => $al_rate , 'diff' => $al_diff],
+                                                'Manganese' => ['per' => $mn_per, 'required' => $mn_required, 'rate' => $mn_rate , 'diff' => $mn_diff],
+                                                'Bismuth' => ['per' => $bi_per, 'required' => $bi_required, 'rate' => $bi_rate , 'diff' => $bi_diff],
+                                                'Silicon' => ['per' => $si_per, 'required' => $si_required, 'rate' => $si_rate , 'diff' => $si_diff],
+                                                'Arsenic' => ['per' => $Ars_per, 'required' => $Ars_required, 'rate' => $Ars_rate , 'diff' => $Ars_diff],
+                                                'Sulfur' => ['per' => $s_per, 'required' => $s_required, 'rate' => $s_rate , 'diff' => $s_diff],
+                                            ];
 
-            return view('RateCalculation.compo_rate_calculation', compact('party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'product_form' ,'ratecalculation_data' , 'sundry_debtors' , 'rate_consideration' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'ratecalculation_data','compositions'));
+                                            $BASIC_AMOUNT = 0;
 
+                                            $counter = 0;
+                                            foreach ($elements as $element => $data) {
+                                                if ($data['required'] > 0)
+                                                {
+                                                    $counter++;
+                                                }
+                                            }
+                                            if($counter > 0)
+                                                {
+                                                    foreach ($elements as $element => $data) {
+                                                        if ($data['required'] > 0) {
+                                                        
+                                                        //  echo $data['rate'] ; echo '<br>'; echo $data['diff'];echo '<br>';
+                                                            $total_rate = (float)$data['rate'] +  (float)$data['diff'];
+                                                            $calculation = ((float)$data['per'] / 100) * (float)$total_rate  ; 
+                                                        
+                                                            $BASIC_AMOUNT += $calculation;
+                                                        
+                                                        }
+                                                    }
+                                                    
+                                                }
+                                            else{
+                                                    $BASIC_AMOUNT = 0;
+                                                }  
+
+                                                //echo  'BASIC_AMOUNT_'.$BASIC_AMOUNT;exit;
+                                            if(count($ratecalculation_data) > 0)
+                                                {//1
+                                                         //echo 'in';exit;
+                                                         $melting_loss_per = $ratecalculation_data[0]->melting_loss_per;
+
+                                                        if($melting_loss_per > 0)
+                                                        {
+                                                            $melting_loss_amt = round((($melting_loss_per/100) * $BASIC_AMOUNT) , 2 );
+                                                        }
+                                                        else
+                                                        {
+                                                            $melting_loss_amt = 0;
+                                                        }
+
+                                                        $vtotal_fabrication_amt = $ratecalculation_data[0]->total_fabrication_amt;
+                                                        $vindirect_expenses     = $ratecalculation_data[0]->indirect_expenses;
+                                
+                                                        $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
+                                                    
+                                
+                                                        $vspecial_alloy_premium  =  $ratecalculation_data[0]->special_alloy_premium;
+                                                        $vquantity_based_premium =  $ratecalculation_data[0]->quantity_based_premium;
+                                                        $vsize_premium           =  $ratecalculation_data[0]->special_alloy_premium;
+                                                        $vhardness_based_premium =  $ratecalculation_data[0]->special_alloy_premium;
+                                                        $vmics                   =  $ratecalculation_data[0]->mics;
+                                
+                                                        $rate_consideration_amt  = $rate_consideration[0]->rate_consideration;
+                                
+                                                        $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
+                                
+                                                        $finalTotal = round($finalTotal ,2);
+
+                                                        array_push($amount_arr , $finalTotal);
+                                                    
+                                                }//1
+                                           else{
+                                                        $finalTotal = 0 ;
+
+                                                        array_push($amount_arr , $finalTotal);
+                                               }     
+
+                                                             
+
+                        }  //main foreach ends here                      
+                    
+                                        
+                        //print_r($amount_arr);exit;
+                   
+
+                    return view('RateCalculation.compo_rate_calculation', compact('amount_arr' , 'party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'product_form' ,'ratecalculation_data' , 'sundry_debtors' , 'rate_consideration' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'ratecalculation_data','compositions'));
+
+                }
+            //==========================================================================================================================================================================================================================================================================================    
+            if($request->submit == 'Save')
+                { 
+                    
+                    dd($request);
+                    // "party_name" => "ABHI METALS"
+                    // "compo_cmb" => array:2 [▼
+                    //   1 => "CuZn40"
+                    //   2 => "CuZn40"
+                    // ]
+                    // "size" => array:2 [▼
+                    //   1 => "11"
+                    //   2 => "7.5"
+                    // ]
+                    // "quantity" => array:2 [▼
+                    //   1 => "42"
+                    //   2 => "32"
+                    // ]
+                    // "product_form" => array:2 [▼
+                    //   1 => "wire"
+                    //   2 => "wire"
+                    // ]
+                    // "hardness" => array:2 [▼
+                    //   1 => "HARD"
+                    //   2 => "HH"
+                    // ]
+                    // "hardamount_arrness" => array:2 [▼
+                    //   1 => "702.58"
+                    //   2 => "215.09"
+                    // ]
+                    // "rate_master_id" => "3"
+                    // "diff_master_id" => "5"
+                    // "freight" => "To_Pay"
+                    // "payment_days" => "15"
+                    // "note" => "first entry"
+                    // "submit" => "Save"   
+                    
+                    $compo_data = $size_data = $quantity_data = $product_form_data = $rate_data = $hardness_data = '';
+
+                    for($i = 1; $i<= count($request->compo_cmb) ; $i++)
+                    {
+                        $compo_data.= $request->compo_cmb[$i].'|';
+                        $size_data.= $request->size[$i].'|';
+                        $quantity_data.= $request->quantity[$i].'|';
+                        $product_form_data.= $request->product_form[$i].'|';
+                        $rate_data.= $request->rate[$i].'|';
+                        $hardness_data.= $request->hardness[$i].'|';
+                    }
+            
+                                            
+                    $data = [
+                                                'name' => 'priyanshu',
+                                                'compo' => $request->input('compo'),
+                                                'size' => $request->input('size'),
+                                                'quantity' => $request->input('quantity'),
+                                                'product_form' =>  $request->product_form,
+
+                                                'rate' => $request->input('rate'),
+                                                'hardness' => $request->hardness,
+                                                'partyname' => $request->input('party_name'),
+                                                'diff_master_id' => $compo_rate_diff_data[0]->id,
+                                                'rate_master_id' => $compo_rate_data[0]->id,
+
+                                                'freight' => $request->input('freight'),
+                                                'payment_days' => $request->input('payment_days'),
+                                                'note' => $request->input('note')
+
+                                            ];
+                    
+                    $response = Http::post(url('/smi_inquiry/smi_app_new_sales_inquiry.php'), $data);
+
+                    print_r($response); exit;
+
+                }    
+            
         }
     }
 
