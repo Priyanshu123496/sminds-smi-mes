@@ -10,6 +10,7 @@ use DateTime;
 use DateTimezone;
 use Mail;
 use Auth;
+
 class RateCalculationController extends Controller
 {
     
@@ -145,10 +146,11 @@ class RateCalculationController extends Controller
         else
         {
             //dd($request); 
+            
 
             $compo = $request->compo_cmb;
 
-            //print_r($compo); exit;
+           
             $size  = $request->size;
             $quantity  = $request->quantity;
             $hardness  = $request->hardness;
@@ -167,20 +169,28 @@ class RateCalculationController extends Controller
                     $rate_consideration = DB::table('sundry_debtors')
                                     ->where('party_name' , $party_name)
                                     ->get();   
+
+                                   
                                     
                     
                     $compo_rate_data = DB::table('raw_material_rate')
                                     ->orderby('id','desc')
                                     ->take(1)
                                     ->get();   
-                            
+                                   
                    
                     $compo_rate_diff_data = DB::table('raw_material_rate_difference')
                                             ->orderby('id','desc')
                                             ->take(1)
-                                            ->get();     
+                                            ->get();   
+                                            
+                                           
                     
                     $amount_arr = array();
+
+                    $rate_master_id_arr = array();     
+                    $raw_material_rate_id_arr = array();
+                    $diff_rate_id_arr = array();    
                       
                     foreach($compo as $ckey => $cvalue)
                         {  
@@ -197,8 +207,7 @@ class RateCalculationController extends Controller
                                             ->where('compo_name', $temp_compo)
                                             ->get();
 
-
-
+                                         
                             $ratecalculation_data = DB::table('rate_master')
                                             ->where('compo', $temp_compo)
                                             ->where('product_form', $temp_product_form)
@@ -213,8 +222,19 @@ class RateCalculationController extends Controller
                                             ->where('hardness', $temp_hardness)
                                             ->get();
 
-                                           // print_r($ratecalculation_data); exit;
-                                            
+                                            //print_r(count($ratecalculation_data)); exit;
+                                            //error_reporting(0);
+
+                                  
+
+                                if(count($ratecalculation_data) > 0)
+                                    {
+                                             //echo 'in1'; exit;
+                                           
+                                            array_push($rate_master_id_arr , $ratecalculation_data[0]->id ); 
+                                            array_push($raw_material_rate_id_arr , $compo_rate_data[0]->id ); 
+                                            array_push($diff_rate_id_arr , $compo_rate_diff_data[0]->id ); 
+
                                             $cu_per      = $compo_master_data[0]->cu;
                                             $cu_required = $compo_master_data[0]->cu_required;
                                             $zn_per      = $compo_master_data[0]->zn_per;
@@ -367,91 +387,218 @@ class RateCalculationController extends Controller
                                                         $finalTotal = 0 ;
 
                                                         array_push($amount_arr , $finalTotal);
-                                               }     
+                                               }
+                                        }    
+                                    else{
+
+                                           //echo 'in2'; exit;
+                                            $finalTotal = 0 ;
+
+                                            array_push($amount_arr , $finalTotal);
+                                            array_push($rate_master_id_arr , '-1' );
+                                           
+                                            array_push($raw_material_rate_id_arr , '-1'); 
+                                            array_push($diff_rate_id_arr , '-1' ); 
+
+                                        }        
 
                                                              
 
                         }  //main foreach ends here                      
                     
                                         
-                        //print_r($amount_arr);exit;
+                       //print_r($amount_arr);exit;
                    
 
-                    return view('RateCalculation.compo_rate_calculation', compact('amount_arr' , 'party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'product_form' ,'ratecalculation_data' , 'sundry_debtors' , 'rate_consideration' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'ratecalculation_data','compositions'));
+                    return view('RateCalculation.compo_rate_calculation', compact('rate_master_id_arr' , 'raw_material_rate_id_arr' , 'diff_rate_id_arr' , 'amount_arr' , 'party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'product_form' ,'ratecalculation_data' , 'sundry_debtors' , 'rate_consideration' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' , 'ratecalculation_data','compositions'));
 
                 }
             //==========================================================================================================================================================================================================================================================================================    
             if($request->submit == 'Save')
                 { 
                     
-                    dd($request);
-                    // "party_name" => "ABHI METALS"
-                    // "compo_cmb" => array:2 [▼
-                    //   1 => "CuZn40"
-                    //   2 => "CuZn40"
-                    // ]
-                    // "size" => array:2 [▼
-                    //   1 => "11"
-                    //   2 => "7.5"
-                    // ]
-                    // "quantity" => array:2 [▼
-                    //   1 => "42"
-                    //   2 => "32"
-                    // ]
-                    // "product_form" => array:2 [▼
-                    //   1 => "wire"
-                    //   2 => "wire"
-                    // ]
-                    // "hardness" => array:2 [▼
-                    //   1 => "HARD"
-                    //   2 => "HH"
-                    // ]
-                    // "hardamount_arrness" => array:2 [▼
-                    //   1 => "702.58"
-                    //   2 => "215.09"
-                    // ]
-                    // "rate_master_id" => "3"
-                    // "diff_master_id" => "5"
-                    // "freight" => "To_Pay"
-                    // "payment_days" => "15"
-                    // "note" => "first entry"
-                    // "submit" => "Save"   
+                    //dd($request);
                     
-                    $compo_data = $size_data = $quantity_data = $product_form_data = $rate_data = $hardness_data = '';
+                    
+                    $rate_master_id_data = $diff_master_id_data = $raw_material_rate_id_data = '';
+
+                    $melting_casting_fabrication_data  = $melting_casting_fabrication_weightage_data = ''; 
+                    $annealing_fabrication_data = $annealing_weightage_data = '';
+                    $draw_fabrication_data = $draw_weightage_data = '';
+                    $rolling_fabrication_data = $rolling_weightage_data = '';
+
+                    $melting_loss_per_data = $indirect_expenses_data = '';
+                    $special_alloy_premium_data = $quantity_based_premium_data ='';
+                    $size_premium_data = $hardness_based_premium_data = $mics_data ='';
+                    
+                    $compo_data = $size_data = $quantity_data = $product_form_data = $rate_data = $hardness_data = $amount_data = '';
 
                     for($i = 1; $i<= count($request->compo_cmb) ; $i++)
                     {
-                        $compo_data.= $request->compo_cmb[$i].'|';
-                        $size_data.= $request->size[$i].'|';
-                        $quantity_data.= $request->quantity[$i].'|';
-                        $product_form_data.= $request->product_form[$i].'|';
-                        $rate_data.= $request->rate[$i].'|';
-                        $hardness_data.= $request->hardness[$i].'|';
+                        $compo_data.=  $request->compo_cmb[$i].'|';
+                        $size_data.=   $request->size[$i].'|';
+                        $quantity_data.=  $request->quantity[$i].'|';
+                        $product_form_data.=  $request->product_form[$i].'|';
+                        $rate_data.=  $request->amount_arr[$i].'|';
+                        $hardness_data.=  $request->hardness[$i].'|';
+                        $diff_master_id_data.=  $request->diff_rate_id[$i].'|';
+                        $raw_material_rate_id_data.=  $request->raw_material_rate_id[$i].'|';
+                     
+                        $rate_master_id_data.= $request->rate_master_id[$i].'|';     
+                        
+                        if((int)$request->rate_master_id[$i] > 0)
+                        {
+                           
+                            $current_rate_master_data = DB::table('rate_master')
+                                                    ->where('id' , $request->rate_master_id)
+                                                    ->get();
+
+                            $melting_casting_fabrication_data.= $current_rate_master_data[0]->melting_casting_fabrication.'|'; 
+                            $melting_casting_fabrication_weightage_data.= $current_rate_master_data[0]->melting_casting_fabrication.'|'; 
+                            $annealing_fabrication_data.= $current_rate_master_data[0]->annealing_fabrication.'|'; 
+                            $annealing_weightage_data.= $current_rate_master_data[0]->annealing_weightage.'|'; 
+                            $draw_fabrication_data.= $current_rate_master_data[0]->draw_fabrication.'|'; 
+                            $draw_weightage_data.= $current_rate_master_data[0]->draw_weightage.'|';   
+                            $rolling_fabrication_data.= $current_rate_master_data[0]->rolling_fabrication.'|'; 
+                            $rolling_weightage_data.= $current_rate_master_data[0]->rolling_weightage.'|'; 
+
+                            $melting_loss_per_data.= $current_rate_master_data[0]->rolling_weightage.'|'; 
+                            $indirect_expenses_data.= $current_rate_master_data[0]->indirect_expenses.'|'; 
+                            $special_alloy_premium_data.= $current_rate_master_data[0]->special_alloy_premium.'|'; 
+                            $quantity_based_premium_data.=$current_rate_master_data[0]->quantity_based_premium.'|'; 
+                            $size_premium_data.= $current_rate_master_data[0]->size_premium.'|'; 
+                            $hardness_based_premium_data.= $current_rate_master_data[0]->hardness_based_premium.'|'; 
+                            $mics_data.=$current_rate_master_data[0]->mics.'|';            
+                        }
+                        else
+                        {
+                            $melting_casting_fabrication_data.= '0'.'|';
+                            $melting_casting_fabrication_weightage_data.= '0'.'|';
+
+                            $annealing_fabrication_data.= '0'.'|';
+                            $annealing_weightage_data.= '0'.'|';
+
+                            $draw_fabrication_data.= '0'.'|';
+                            $draw_weightage_data.= '0'.'|';  
+
+                            $rolling_fabrication_data.= '0'.'|';
+                            $rolling_weightage_data.= '0'.'|';
+
+
+                            $melting_loss_per_data.= '0'.'|';
+                            $indirect_expenses_data.= '0'.'|';
+
+                            $special_alloy_premium_data.= '0'.'|';
+                            $quantity_based_premium_data.='0'.'|';
+
+                            $size_premium_data.= '0'.'|';
+                            $hardness_based_premium_data.= '0'.'|';
+
+                            $mics_data.= '0'.'|';
+                        }                              
+                                                    
+
                     }
+
+                    // Remove trailing | from each string
+                    $compo_data = rtrim($compo_data, '|');
+                    $size_data = rtrim($size_data, '|');
+                    $quantity_data = rtrim($quantity_data, '|');
+                    $product_form_data = rtrim($product_form_data, '|');
+                    $rate_data = rtrim($rate_data, '|');
+                    $hardness_data = rtrim($hardness_data, '|');
+                    $diff_master_id_data = rtrim($diff_master_id_data, '|');
+                    $raw_material_rate_id_data = rtrim($raw_material_rate_id_data, '|');
+                    $rate_master_id_data = rtrim($rate_master_id_data, '|');
+
+                    $melting_casting_fabrication_data = rtrim($melting_casting_fabrication_data, '|');
+                    $melting_casting_fabrication_weightage_data = rtrim($melting_casting_fabrication_weightage_data, '|');
+
+                    $annealing_fabrication_data = rtrim($annealing_fabrication_data, '|');
+                    $annealing_weightage_data = rtrim($annealing_weightage_data, '|');
+
+                    $draw_fabrication_data =  rtrim($draw_fabrication_data, '|');
+                    $draw_weightage_data =  rtrim($draw_weightage_data, '|');
+
+                    $rolling_fabrication_data = rtrim($rolling_fabrication_data, '|');
+                    $rolling_weightage_data = rtrim($rolling_weightage_data, '|');
+
+                    $melting_loss_per_data  = rtrim($melting_loss_per_data, '|');
+                    $indirect_expenses_data = rtrim($indirect_expenses_data, '|');
+
+                    $special_alloy_premium_data = rtrim($special_alloy_premium_data, '|');
+                    $quantity_based_premium_data = rtrim($quantity_based_premium_data, '|');
+
+                    $size_premium_data = rtrim($size_premium_data, '|');
+                    $hardness_based_premium_data = rtrim($hardness_based_premium_data, '|');
+                    $mics_data = rtrim($mics_data, '|');
             
                                             
                     $data = [
-                                                'name' => 'priyanshu',
-                                                'compo' => $request->input('compo'),
-                                                'size' => $request->input('size'),
-                                                'quantity' => $request->input('quantity'),
-                                                'product_form' =>  $request->product_form,
+                                'name' => 'priyanshu',
+                                'partyname' => $request->input('party_name'),
+                                'compo' =>  $compo_data,
+                                'size' => $size_data,
+                                'quantity' =>  $quantity_data,
+                                'product_form' =>  $product_form_data ,
 
-                                                'rate' => $request->input('rate'),
-                                                'hardness' => $request->hardness,
-                                                'partyname' => $request->input('party_name'),
-                                                'diff_master_id' => $compo_rate_diff_data[0]->id,
-                                                'rate_master_id' => $compo_rate_data[0]->id,
+                                'rate' => $rate_data,
+                                'hardness' =>  $hardness_data,
+                               
+                                'diff_master_id' => $diff_master_id_data,
+                                'rate_master_id' => $rate_master_id_data,
+                                'raw_material_rate_id' => $raw_material_rate_id_data,
 
-                                                'freight' => $request->input('freight'),
-                                                'payment_days' => $request->input('payment_days'),
-                                                'note' => $request->input('note')
+                                'freight' => $request->input('freight'),
+                                'payment_days' => $request->input('payment_days'),
+                                'note' => $request->input('note'),
 
-                                            ];
+                                'melting_casting_fabrication' => $melting_casting_fabrication_data,
+                                'melting_casting_fabrication_weightage' => $melting_casting_fabrication_weightage_data,
+
+                                'draw_fabrication_data' => $draw_fabrication_data,
+                                'draw_weightage_data' => $draw_weightage_data,
+                                 
+                                'annealing_fabrication' => $annealing_fabrication_data,
+                                'annealing_weightage' => $annealing_weightage_data,
+
+                                'rolling_fabrication' => $rolling_fabrication_data,
+                                'rolling_weightage' => $rolling_weightage_data ,
+
+                                'special_alloy_premium' => $special_alloy_premium_data ,
+                                'quantity_based_premium' => $quantity_based_premium_data ,
+
+                                'size_premium' => $size_premium_data ,
+                                'hardness_based_premium' => $hardness_based_premium_data ,
+
+                                'mics' => $mics_data 
+
+                            ];
                     
-                    $response = Http::post(url('/smi_inquiry/smi_app_new_sales_inquiry.php'), $data);
+                                    // Initialize cURL
+                                    $ch = curl_init();
 
-                    print_r($response); exit;
+                                    // Set cURL options
+                                    curl_setopt($ch, CURLOPT_URL, url('/smi_inquiry/smi_app_new_sales_inquiry.php'));
+                                    curl_setopt($ch, CURLOPT_POST, 1);
+                                    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
+                                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+                                    // Execute cURL request and get the response
+                                    $response = curl_exec($ch);
+
+                                    // Check for cURL errors
+                                    if (curl_errno($ch)) {
+                                        echo 'cURL error: ' . curl_error($ch);
+                                    } else {
+                                        // Print the response body for debugging
+                                        print_r($response);
+                                    }
+
+                                    // Close cURL session
+                                    curl_close($ch);
+
+                                    exit;
 
                 }    
             

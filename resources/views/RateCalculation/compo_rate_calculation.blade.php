@@ -27,17 +27,49 @@
                             </datalist>
         </div>
         
-        <?php  //print_r($product_form);exit;
+        <?php  
+        error_reporting(0);
         if($compo !='')
             { 
                 ?>
+                
                 <div>
-                <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Clear Selection</a>
+                      <label class="control-label" >Freight<font color='red'>*</font></label>
+                      <select name="freight" id="freight" class='form-control input-sm' >                     
+                        <option value="To_Pay">To_Pay</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Paid_Inclusive">Paid_Inclusive</option>
+                      </select>
                 </div>
+
+                <div>
+                <label class="control-label" >Payment Days<font color='red'>*</font></label>
+                <input type='number' step="1" name='payment_days' id='payment_days' min='1'  required  class='form-control input-sm' />
+                </div>
+
+                <div>
+                <label class="control-label" >Note</label>
+                <input type='text'  name='note' id='note'  class='form-control input-sm'/>
+                </div>
+
+              
+               
 
                 <?php
             }
+            else
+            {
                 ?>
+                <div>
+                <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display' onclick='return validate_form();' >
+                </div>
+
+                <div>
+                <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Clear Selection</a>
+                </div>  
+                <?php         
+            }
+            ?>     
        
         
   
@@ -48,23 +80,27 @@
 <table class='table-bordered table-condensed' id='myTable'>
     <thead>
         <tr>
-            <th>Composition</th>
-            <th>Size</th>
-            <th>Quantity</th>
-            <th>Product Form</th>
-            <th>Hardness</th>
+            <th>Composition <font color='red'>*</font></th>
+            <th>Size <font color='red'>*</font></th>
+            <th>Quantity <font color='red'>*</font></th>
+            <th>Product Form <font color='red'>*</font></th>
+            <th>Hardness <font color='red'>*</font></th>
             <th> 
                 <?php if($compo =='') { ?>
                 <button class='btn btn-success' onclick='insertRow();'> + </button> 
                 <?php
                 } else {?>
-                Rate
+                Rate <font color='red'>*</font>
                 <?php } ?>
             </th>
         </tr>
     </thead>
     <tbody>
-    <?php  //print_r($amount_arr);
+    <?php  
+    
+        error_reporting(0);
+
+        print_r($rate_master_id_arr);
         if($compo !='')
         {
             $index = 1;
@@ -80,12 +116,21 @@
                         <td><input text='number' readOnly class='form-control input-sm' name='hardness[<?php echo $index;?>]' value='<?php echo $hardness[$ckey] ; ?>' /></td>
                         <td>
                             
-                            <input type='number' readOnly class='form-control input-sm' name='amount_arr[<?php echo $index;?>]' value='<?php echo $amount_arr[$ckey-1] ; ?>' />
+                            <input type='number'  class='form-control input-sm' name='amount_arr[<?php echo $index;?>]' value='<?php echo $amount_arr[$ckey-1] ; ?>' />
+                            <?php if($amount_arr[$ckey-1] <=0) { ?> <font color='red'>Rate Not found</font> <?php } ?><br>
+                            <input type='text' name='rate_master_id[<?php echo $index;?>]'  value='<?php echo $rate_master_id_arr[$ckey-1] ; ?>' /><br>
+                            <input type='text' name='raw_material_rate_id[<?php echo $index;?>]'  value='<?php echo $raw_material_rate_id_arr[$ckey-1] ; ?>' /><br>
+                            <input type='text' name='diff_rate_id[<?php echo $index;?>]'  value='<?php echo $diff_rate_id_arr[$ckey-1] ; ?>' /><br>
                         </td>
                     </tr>
                     <?php
                     $index++;
                 }
+
+                ?>
+                
+
+                <?php
         }
         ?>
     </tbody>
@@ -94,53 +139,31 @@
 
 
 <div  class="userflex-container" style='justify-content:center;align-items:center' >
-    <?php if($compo =='') { ?>
-    <div>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary display" style="color: white" value='Display'>
-    </div>
-   
+    <?php 
+          if($compo !='' )
+            {   
+            ?>
+                <div  class="userflex-container" style='justify-content:center;align-items:center' >
+                        <div>
+                        <input type='submit' name='submit' id='submit' value='Save' class='btn btn-primary' />
+                        </div>
+                        
+                        <div>
+                        <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Cancel</a>
+                        </div>
 
-    <div>
-    <a href="{{url('rate_calculation/compo_rate_calculation')}}" class="btn btn-primary">Clear Selection</a>
-    </div>
-    <?php   } ?>
+
+                </div>
+
+         <?php 
+            }
+           ?>
 </div>
 
 
-            <br><br>
-            <?php if($compo !='') {
-                 ?>
-                 <input type='hidden' name='rate_master_id' id='rate_master_id' value='<?php echo $ratecalculation_data[0]->id;?>' />
-                 <input type='hidden' name='diff_master_id' id='diff_master_id' value='<?php echo $compo_rate_diff_data[0]->id;?>' />
-            
-                 <div class="userflex-container">
-                <div>
-                      <label class="control-label" >Freight<font color='red'>*</font></label>
-                      <select name="freight" id="freight" class='form-control input-sm'>                     
-                        <option value="To_Pay">To_Pay</option>
-                        <option value="Paid">Paid</option>
-                        <option value="Paid_Inclusive">Paid_Inclusive</option>
-                      </select>
-                </div>
-
-                <div>
-                <label class="control-label" >Payment Days<font color='red'>*</font></label>
-                <input type='number' step="1" name='payment_days' id='payment_days' min='1'   class='form-control input-sm' />
-                </div>
-
-                <div>
-                <label class="control-label" >Note<font color='red'>*</font></label>
-                <input type='text'  name='note' id='note'  class='form-control input-sm'/>
-                </div>
-
-                <div>
-                <input type='submit' name='submit' id='submit' value='Save' class='btn btn-primary' />
-                </div>
-            </div>
-              <?php
-            }
+          
         
-    ?>
+    
 
 
 </div>
@@ -149,6 +172,29 @@
 </div>
 <script>
 
+//==========================================================================================
+function validate_form()
+{
+    var party = document.getElementById('party_name1').value.trim();
+
+    var index = document.getElementById("myTable").rows.length;
+
+    if(party == '')
+        {
+            alert('Please select party');
+            return false;
+        }
+    else if(index <=1)
+        {
+            alert('Please enter at least one row in table');
+            return false;
+        }    
+    else
+        {
+            return true;
+        }    
+
+}
 //==========================================================================================
 
 function compovalidation()
@@ -181,38 +227,6 @@ function compovalidation()
    
 }
 
-//==========================================================================================
-
-function show_data()
-{
-    var compo = document.getElementById('compo1').value.trim();
-    var compo = document.getElementById('min_size').value.trim();
-    var compo = document.getElementById('max_size').value.trim();
-    var compo = document.getElementById('product_form').value.trim();
-    
-   
-        
-            if (window.XMLHttpRequest)
-            {
-                // code for IE7+, Firefox, Chrome, Opera, Safari
-                xmlhttp=new XMLHttpRequest();
-            } 
-            else 
-            { // code for IE6, IE5
-                xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-            }
-            xmlhttp.onreadystatechange=function() {
-                if (this.readyState==4 && this.status==200) {
-                    document.getElementById("datadiv").innerHTML= '';    
-                document.getElementById("datadiv").innerHTML=this.responseText;
-                //alert(this.responseText);
-                }
-            }
-            xmlhttp.open("GET","/rate_calculation/get_compo_data?q="+compo,true);
-            xmlhttp.send();
-  
-    
-}
 //==============================================================================================
 function insertRow()
     {
@@ -239,6 +253,7 @@ function insertRow()
         else{
 
                 var markup = "<tr class='success'>";
+               
                 markup += "<td><select name='compo_cmb["+index+"]' id ='compo_cmb"+index+"'  class='form_control input-sm compo_name'><option value=''>Select</option>";
                                                for(i = 0; i < compositions.length; i++)
                                                 {
@@ -248,22 +263,22 @@ function insertRow()
                 markup += "</select></td>";
                 
                 markup += "<td>";
-                markup += '<input type="number" name="size['+index+']"   id="size'+index+'"   step="any" value="<?php ?>" required class="form-control input-sm" style="width:100px" >';
+                markup += '<input type="number" name="size['+index+']"   id="size'+index+'"   step="any" value="<?php ?>" required class="size form-control input-sm" style="width:100px" >';
                 markup += "</td>";
 
                 markup += "<td>";
-                markup += '<input type="number" name="quantity['+index+']"   id="quantity'+index+'"   step="any"   value="<?php ?>" required class="form-control input-sm" style="width:100px" >';
+                markup += '<input type="number" name="quantity['+index+']"   id="quantity'+index+'"   step="any"   value="<?php ?>" required class="quantity form-control input-sm" style="width:100px" >';
                 markup += "</td>";
 
                 markup += "<td>";
-                markup += '<select name="product_form['+index+']" id="product_form'+index+'" required class="form-control input-sm" style="width:100px">';
+                markup += '<select name="product_form['+index+']" id="product_form'+index+'" required class="product_form form-control input-sm" style="width:100px">';
                 markup += "<option value='wire'>wire</option>";
                 markup += "<option value='strip'>strip</option>"; 
                 markup +='</select>';
                 markup += "</td>";
 
                 markup += "<td>";
-                markup += '<select name="hardness['+index+']" id="hardness'+index+'" required class="form-control input-sm" style="width:100px">';
+                markup += '<select name="hardness['+index+']" id="hardness'+index+'" required class="hardness form-control input-sm" style="width:100px">';
                 markup += "<option value='SOFT'>SOFT</option>";
                 markup += "<option value='QH'>QH</option>";
                 markup += "<option value='HH'>HH</option>";
@@ -272,11 +287,87 @@ function insertRow()
                 markup += "<option value='SPRING_HARD'>SPRING_HARD</option>"; 
                 markup +='</select>';
                 markup += "</td>";
+
+                markup += "<td>";
+                markup += "<button type='button' class='btn btn-info' id='btndel' title='Delete' onClick='deleteRow(this)' style='padding:2px;font-size:22px;color:#fff' ><i class='fa fa-trash-o'></i></button>&nbsp;&nbsp;";
+                markup += "<button type='button' class='btn btn-warning' onclick='copyRow(this)' style='padding:2px; font-size:22px; color:#fff'><i class='fa fa-copy'></i></button>";
+                markup += "</td>";
+               
+                markup += "</tr>";
+
                 $("#myTable tbody").append(markup);
                 index++;
 
                 
             }    
     }
+ //===============================================================================================================
+ 
+ function deleteRow(x)
+{
+   let text = "Are you sure ? "
+
+   if (confirm(text) == true)
+       {
+        var index          = document.getElementById("myTable").rows.length;
+        var current_row_no = x.parentNode.parentNode.rowIndex;
+        var row            = $(x).closest('tr');
+        //var j=0,i;
+        for(var i = current_row_no;i < index; i++)
+        {
+          //alert(i);
+          var j=i+1;
+          var row_no = document.getElementById("myTable").rows[i].cells;
+          var current_tr = $(row_no).closest('tr');
+            if(j < index)
+            {
+                //transfering the next row data into current row
+                var nxt_row_no = document.getElementById("myTable").rows[j].cells;
+                var nxt_tr     = $(nxt_row_no).closest('tr');
+
+                current_tr.find('.compo_name').val(nxt_tr.find('.compo_name').val());
+                current_tr.find('.size').val(nxt_tr.find('.size').val());
+                current_tr.find('.rate').val(nxt_tr.find('.rate').val());
+                current_tr.find('.quantity').val(nxt_tr.find('.quantity').val());              
+                current_tr.find('.product_form').val(nxt_tr.find('.product_form').val());
+                current_tr.find('.hardness').val(nxt_tr.find('.hardness').val());   
+
+            }
+        }
+        //deleting last row
+
+        var last_row_no = document.getElementById("myTable").rows[index - 1].cells;
+        var last_tr = $(last_row_no).closest('tr');
+        last_tr.remove();
+
+       
+    }
+    else
+    {
+      return false;
+    }
+}
+//=======================================================================================
+function copyRow(button) {
+    // Find the row to be copied
+    var row = button.closest("tr");
+
+    // Clone the row
+    var clone = row.cloneNode(true);
+
+    // Append the cloned row to the end of the table
+    document.querySelector("#myTable tbody").appendChild(clone);
+
+    // Ensure the select dropdown retains the selected value
+    var selectElements = clone.querySelectorAll('select');
+    selectElements.forEach(function(select, index) {
+        // Get the corresponding select element in the original row
+        var originalSelect = row.querySelectorAll('select')[index];
+        // Set the selected value in the cloned select element
+        select.value = originalSelect.value;
+    });
+}
+//=======================================================================================
 </script>
+
 @stop
