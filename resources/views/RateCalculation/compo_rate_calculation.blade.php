@@ -349,40 +349,46 @@ function insertRow()
 }
 //=======================================================================================
 function copyRow(button) {
-    // Find the row to be copied
+    // Get the row to be copied
     var row = button.closest("tr");
 
     // Clone the row
     var clone = row.cloneNode(true);
 
-    // Get the table and count the number of rows
+    // Get the current number of rows
     var table = document.getElementById("myTable");
-    var rowCount = table.rows.length;
+    var rowIndex = table.rows.length;
 
-    // Adjust the index for the cloned row to avoid duplicate name attributes
-    var newIndex = rowCount;
-
-    // Update the name and id attributes for the cloned row's input and select fields
+    // Update the name attributes for the cloned row
     var inputs = clone.querySelectorAll('input, select');
     inputs.forEach(function(input) {
-        // Adjust the name attribute (e.g., size[1] -> size[2])
-        var name = input.getAttribute('name');
-        if (name && name.includes('[')) {
-            var updatedName = name.replace(/\[\d+\]/, '[' + newIndex + ']');
-            input.setAttribute('name', updatedName);
-        }
-
-        // Adjust the id attribute (e.g., size1 -> size2)
-        var id = input.getAttribute('id');
-        if (id) {
-            var updatedId = id.replace(/\d+$/, newIndex);
-            input.setAttribute('id', updatedId);
+        // Get the original name attribute
+        var nameAttr = input.getAttribute('name');
+        if (nameAttr) {
+            // Increment the index in the name attribute
+            var newNameAttr = nameAttr.replace(/\[\d+\]/, '[' + (rowIndex) + ']');
+            input.setAttribute('name', newNameAttr);
+            // Increment the id similarly if it exists
+            if (input.id) {
+                var newId = input.id.replace(/\d+$/, rowIndex);
+                input.setAttribute('id', newId);
+            }
         }
     });
 
+    // Retain the select element values from the original row
+    var selectElements = clone.querySelectorAll('select');
+    selectElements.forEach(function(select, index) {
+        // Get the corresponding select element in the original row
+        var originalSelect = row.querySelectorAll('select')[index];
+        // Set the selected value in the cloned select element
+        select.value = originalSelect.value;
+    });
+
     // Append the cloned row to the table
-    document.querySelector("#myTable tbody").appendChild(clone);
+    table.querySelector("tbody").appendChild(clone);
 }
+
 
 //=======================================================================================
 </script>
