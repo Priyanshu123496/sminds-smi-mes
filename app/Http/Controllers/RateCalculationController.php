@@ -598,7 +598,8 @@ class RateCalculationController extends Controller
                                     // Close cURL session
                                     curl_close($ch);
 
-                                    exit;
+                                    //exit;
+                                    return \App::make('redirect')->back();
 
                 }    
             
