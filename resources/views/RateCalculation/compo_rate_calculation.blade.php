@@ -100,7 +100,7 @@
     
         error_reporting(0);
 
-        print_r($rate_master_id_arr);
+        //print_r($rate_master_id_arr);
         if($compo !='')
         {
             $index = 1;
@@ -117,10 +117,10 @@
                         <td>
                             
                             <input type='number'  class='form-control input-sm' name='amount_arr[<?php echo $index;?>]' value='<?php echo $amount_arr[$ckey-1] ; ?>' />
-                            <?php if($amount_arr[$ckey-1] <=0) { ?> <font color='red'>Rate Not found</font> <?php } ?><br>
-                            <input type='text' name='rate_master_id[<?php echo $index;?>]'  value='<?php echo $rate_master_id_arr[$ckey-1] ; ?>' /><br>
-                            <input type='text' name='raw_material_rate_id[<?php echo $index;?>]'  value='<?php echo $raw_material_rate_id_arr[$ckey-1] ; ?>' /><br>
-                            <input type='text' name='diff_rate_id[<?php echo $index;?>]'  value='<?php echo $diff_rate_id_arr[$ckey-1] ; ?>' /><br>
+                            <?php if($amount_arr[$ckey-1] <=0) { ?><font color='red'>Rate Not found</font> <?php } ?><br>
+                            <input type='hidden' name='rate_master_id[<?php echo $index;?>]'  value='<?php echo $rate_master_id_arr[$ckey-1] ; ?>' />
+                            <input type='hidden' name='raw_material_rate_id[<?php echo $index;?>]'  value='<?php echo $raw_material_rate_id_arr[$ckey-1] ; ?>' />
+                            <input type='hidden' name='diff_rate_id[<?php echo $index;?>]'  value='<?php echo $diff_rate_id_arr[$ckey-1] ; ?>' />
                         </td>
                     </tr>
                     <?php
@@ -254,7 +254,7 @@ function insertRow()
 
                 var markup = "<tr class='success'>";
                
-                markup += "<td><select name='compo_cmb["+index+"]' id ='compo_cmb"+index+"'  class='form_control input-sm compo_name'><option value=''>Select</option>";
+                markup += "<td><select name='compo_cmb["+index+"]' id ='compo_cmb"+index+"'  required class='form_control input-sm compo_name'><option value=''>Select</option>";
                                                for(i = 0; i < compositions.length; i++)
                                                 {
                                                     var vcompo_name = compositions[i].compo_name ; 
@@ -263,7 +263,7 @@ function insertRow()
                 markup += "</select></td>";
                 
                 markup += "<td>";
-                markup += '<input type="number" name="size['+index+']"   id="size'+index+'"   step="any" value="<?php ?>" required class="size form-control input-sm" style="width:100px" >';
+                markup += '<input type="number" name="size['+index+']"   id="size'+index+'" required  step="any" value="<?php ?>" required class="size form-control input-sm" style="width:100px" >';
                 markup += "</td>";
 
                 markup += "<td>";
