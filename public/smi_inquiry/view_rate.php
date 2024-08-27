@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
     $product_form = isset($_GET['product_form']) ? explode('|', $_GET['product_form']) : [];
     $hardness = isset($_GET['hardness']) ? explode('|', $_GET['hardness']) : [];
     $party_name = isset($_GET['partyname']) ? $_GET['partyname'] : '';
+    $name = isset($_GET['name']) ? $_GET['name'] : '';
 
     // Fetch data from database
     $sql_compositions = "SELECT * FROM compositions";
@@ -194,15 +195,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 //    echo 'yesset';echo '<br>';
                                                 $rate_data = $ratecalculation_data;
 
+                                                $finalTotal = 0;
+                                                $BASIC_AMOUNT = round($BASIC_AMOUNT , 2);
+
                                                 // Melting loss calculation
                                                 $melting_loss_per = isset($rate_data['melting_loss_per']) ? $rate_data['melting_loss_per'] : 0;
                                                 $melting_loss_amt = $melting_loss_per > 0 ? round(($melting_loss_per / 100) * $BASIC_AMOUNT, 2) : 0;
+                                                $melting_loss_amt = round($melting_loss_amt , 2);
 
                                                 // Other amounts from ratecalculation_data
                                                 $vtotal_fabrication_amt = isset($rate_data['total_fabrication_amt']) ? $rate_data['total_fabrication_amt'] : 0;
                                                 $vindirect_expenses = isset($rate_data['indirect_expenses']) ? $rate_data['indirect_expenses'] : 0;
 
-                                                // Calculate subtotal
+                                                // Calculate subtotal                                               
+
                                                 $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
 
                                                 // Premiums and other considerations
@@ -217,22 +223,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
 
                                                 // Calculate final total
                                                 $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
-                                                $finalTotal = round($finalTotal, 2);
+                                                $finalTotal_rounded = round($finalTotal, 2);
 
                                                 // Add finalTotal to amount_arr
                                                 //array_push($amount_arr, $finalTotal);
 
                                                 $final_array[$temp_index] = [
                                                                        // Dynamic index as the first key
+                                                    'name' => $name,  
+                                                    'partyname'  => $party_name,              
                                                     'composition' =>  $temp_compo, // Replace with your actual column names
                                                     'product_form' => $temp_product_form,           // Replace with your actual column names
                                                     'size' => $temp_size,            // Replace with your actual column names
                                                     'quantity' => $temp_quantity,
                                                     'hardness' => $temp_hardness,
-                                                    'rate' => $finalTotal,
+                                                    'rate' => $finalTotal_rounded,
                                                     'rate_master_id' => $rate_data['id'] ,
                                                     'diff_master_id' => $compo_rate_diff_data[0]['id'] ,
-                                                    'raw_material_rate_id' => $compo_rate_data[0]['id']
+                                                    'raw_material_rate_id' => $compo_rate_data[0]['id'],
+                                                   
+
 
                                                 ];
 
@@ -247,6 +257,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $finalTotal = 0;
                                                 $final_array[$temp_index] = [
                                                     // Dynamic index as the first key
+                                                        'name' => $name,  
+                                                        'partyname'  => $party_name, 
                                                         'composition' =>  $temp_compo, // Replace with your actual column names
                                                         'product_form' => $temp_product_form,           // Replace with your actual column names
                                                         'size' => $temp_size,            // Replace with your actual column names
@@ -273,6 +285,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
             $finalTotal = 0;
             $final_array[$temp_index] = [
                 // Dynamic index as the first key
+                    'name' => $name,  
+                    'partyname'  => $party_name, 
                     'composition' =>  $temp_compo, // Replace with your actual column names
                     'product_form' => $temp_product_form,           // Replace with your actual column names
                     'size' => $temp_size,            // Replace with your actual column names
