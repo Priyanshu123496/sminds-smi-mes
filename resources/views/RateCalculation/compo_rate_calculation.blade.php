@@ -44,7 +44,7 @@
 
                 <div>
                 <label class="control-label" >Payment Days<font color='red'>*</font></label>
-                <input type='number' step="1" name='payment_days' id='payment_days' min='1'  required  class='form-control input-sm' />
+                <input type='number' step="1" name='payment_days' id='payment_days' min='0' value='0' required  class='form-control input-sm' />
                 </div>
 
                 <div>
@@ -241,6 +241,7 @@ function insertRow()
         var party_name = document.getElementById('party_name1').value;
 
         var compositions = <?php echo json_encode($compositions); ?>;
+        var sizes = <?php echo json_encode($size_list);?>;
      
         
         if(party_name == '')
@@ -254,17 +255,43 @@ function insertRow()
 
                 var markup = "<tr class='success'>";
                
-                markup += "<td><select name='compo_cmb["+index+"]' id ='compo_cmb"+index+"'  required class='form_control input-sm compo_name'><option value=''>Select</option>";
-                                               for(i = 0; i < compositions.length; i++)
-                                                {
-                                                    var vcompo_name = compositions[i].compo_name ; 
-                                                    markup += "<option value= '"+vcompo_name +"'>"+ vcompo_name +"</option>";
-                                                }
-                markup += "</select></td>";
+                // markup += "<td><select name='compo_cmb["+index+"]' id ='compo_cmb"+index+"'  required class='form_control input-sm compo_name'><option value=''>Select</option>";
+                //                                for(i = 0; i < compositions.length; i++)
+                //                                 {
+                //                                     var vcompo_name = compositions[i].compo_name ; 
+                //                                     markup += "<option value= '"+vcompo_name +"'>"+ vcompo_name +"</option>";
+                //                                 }
+                // markup += "</select></td>";
+
+                // markup += "<td><select name='size["+index+"]' id ='size"+index+"'  required class='form_control input-sm size'><option value=''>Select</option>";
+                //                                for(i = 0; i < sizes.length; i++)
+                //                                 {
+                //                                     var vsize = sizes[i].size_mm ; 
+                //                                     markup += "<option value= '"+vsize +"'>"+ vsize +"</option>";
+                //                                 }
+                // markup += "</select></td>";
+
+                markup += "<td><input type='text' name='compo_cmb["+index+"]' id='compo_cmb"+index+"' onchange='validateSelection(this)'  required class='form_control input-sm compo_name' list='compoList"+index+"'>";
+                            markup += "<datalist id='compoList"+index+"'>";
+                            for (i = 0; i < compositions.length; i++) {
+                                var vcompo_name = compositions[i].compo_name; 
+                                markup += "<option value='"+vcompo_name+"'>"+vcompo_name+"</option>";
+                            }
+                            markup += "</datalist></td>";
+
+
+                markup += "<td><input type='text' name='size["+index+"]' id='size"+index+"' required  onchange='validateSelection2(this)' class='form_control input-sm size' list='sizeList"+index+"'>";
+                markup += "<datalist id='sizeList"+index+"'>";
+                for (i = 0; i < sizes.length; i++) {
+                    var vsize = sizes[i].size_mm; 
+                    markup += "<option value='"+vsize+"'>"+vsize+"</option>";
+                }
+                markup += "</datalist></td>";
+
                 
-                markup += "<td>";
-                markup += '<input type="number" name="size['+index+']"   id="size'+index+'" required  step="any" value="<?php ?>" required class="size form-control input-sm" style="width:100px" >';
-                markup += "</td>";
+                // markup += "<td>";
+                // markup += '<input type="number" name="size['+index+']"   id="size'+index+'" required  step="any" value="<?php ?>" required class="size form-control input-sm" style="width:100px" >';
+                // markup += "</td>";
 
                 markup += "<td>";
                 markup += '<input type="number" name="quantity['+index+']"   id="quantity'+index+'"   step="any"   value="<?php ?>" required class="quantity form-control input-sm" style="width:100px" >';
@@ -391,6 +418,38 @@ function copyRow(button) {
 
 
 //=======================================================================================
+function validateSelection(input) {
+    var compositions = <?php echo json_encode($compositions); ?>;
+            var selectedValue = input.value;
+            var isValid = compositions.some(function(record) {
+                return record.compo_name === selectedValue;
+            });
+            
+
+            if (!isValid) {
+                alert('Invalid selection. Please choose an existing record.');
+                return false;
+            } else {
+                return true;
+            }
+        }
+
+//=======================================================================================
+function validateSelection2(input) {
+    var sizes = <?php echo json_encode($size_list); ?>;
+            var selectedValue = input.value;
+            var isValid = sizes.some(function(record) {
+                return record.size_mm === selectedValue;
+            });
+            
+
+            if (!isValid) {
+                alert('Invalid selection. Please choose an existing record.');
+                input.value = ''; // Optionally clear the input field
+            } else {
+                return true;
+            }
+        }
 </script>
 
 @stop

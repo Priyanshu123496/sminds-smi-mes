@@ -28,12 +28,12 @@
         
         <div>
         <label  class="control-label" for="min_size" style='text-align:right'>Min Size<font color='red'>*</font></label>       
-        <input type="number" name="min_size" id="min_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
+        <input type="number" name="min_size" id="min_size" step='any' max='<?php echo $mm_limit;?>' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
         </div>
         
         <div>
         <label  class="control-label" for="max_size" style='text-align:right'>Max Size<font color='red'>*</font></label>
-        <input type="number" name="max_size" id="max_size" step='any' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
+        <input type="number" name="max_size" id="max_size" step='any' max='<?php echo $mm_limit;?>' required class="form-control input-sm"  onkeypress='return validateFloatInput(this);' style='width:55px' >
         </div>
   
         <div>

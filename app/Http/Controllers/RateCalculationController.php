@@ -135,12 +135,15 @@ class RateCalculationController extends Controller
 
             $compositions = DB::table('compositions')
                             ->get();  
+
+            $size_list =  DB::table('size_lists')
+                        ->get();           
             $sundry_debtors = DB::table('sundry_debtors')                            
                             ->get();                    
 
             $party_name = $compo = $size =  $quantity = $hardness =  $product_form = $compo_rate_data = $compo_master_data = $compo_rate_diff_data = $rate_consideration = '';
           
-            return view('RateCalculation.compo_rate_calculation', compact( 'party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'ratecalculation_data' , 'sundry_debtors' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' ,  'product_form' , 'ratecalculation_data','compositions'));
+            return view('RateCalculation.compo_rate_calculation', compact( 'size_list' , 'party_name' , 'compo' , 'size' , 'hardness' , 'quantity', 'ratecalculation_data' , 'sundry_debtors' , 'compo_rate_diff_data' , 'compo_rate_data' , 'compo_master_data' ,  'product_form' , 'ratecalculation_data','compositions'));
 
         }    
         else
@@ -148,14 +151,19 @@ class RateCalculationController extends Controller
             //dd($request); 
             
 
-            $compo = $request->compo_cmb;
-
-           
+            $compo = $request->compo_cmb;           
             $size  = $request->size;
             $quantity  = $request->quantity;
             $hardness  = $request->hardness;
             $product_form = $request->product_form;
             $party_name =  $request->party_name;//
+
+            $th_to_mm_limit_data = DB::table('company_conf')
+                                        ->get();
+
+            $mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;
+
+            
 
             if($request->submit == 'Display')
                 {
@@ -201,6 +209,11 @@ class RateCalculationController extends Controller
                             $temp_size         = $size[$ckey]; //echo '<br>';
                             $temp_quantity     = $quantity[$ckey]; //echo '<br>';
                             $temp_hardness     = $hardness[$ckey]; // echo '<br>';
+
+                            if((int)$temp_size > (int)$mm_limit)
+                            {
+                                $temp_size =  $temp_size / 39.37;
+                            }
 
 
                             $compo_master_data = DB::table('compositions')
@@ -730,11 +743,15 @@ echo '</table>';
 
             $rate_master_data = DB::table('rate_master')
                                 ->where('id', $id)
-                                ->get();                    
+                                ->get();  
+            $th_to_mm_limit_data = DB::table('company_conf')
+                                ->get();
+
+            $mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;                                      
     
             if($request->isMethod('get'))
             {
-                return view('RateCalculation.update', compact('compositions','fabrication_data' , 'id' , 'rate_master_data'));
+                return view('RateCalculation.update', compact('compositions','fabrication_data' , 'id' , 'rate_master_data', 'mm_limit'));
             }
             else
             {
@@ -784,9 +801,14 @@ echo '</table>';
         $fabrication_data = DB::table('company_conf')
                             ->get();
 
+        $th_to_mm_limit_data = DB::table('company_conf')
+                            ->get();
+
+        $mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;               
+
         if($request->isMethod('get'))
         {
-            return view('RateCalculation.form', compact('compositions','fabrication_data'));
+            return view('RateCalculation.form', compact('compositions','fabrication_data' , 'mm_limit'));
         }
         else
         {

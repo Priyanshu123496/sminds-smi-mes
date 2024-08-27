@@ -28,12 +28,12 @@
         
         <div>
         <label  class="control-label" for="min_size" style='text-align:right'>Min Size<font color='red'>*</font></label>       
-        <input type="number" name="min_size" id="min_size" step='any' value='<?php echo $rate_master_data[0]->min_size;?>' required class="form-control input-sm"style='width:55px'  onkeypress='return validateFloatInput(this);'>
+        <input type="number" name="min_size" id="min_size" step='any' max='<?php echo $mm_limit;?>' value='<?php echo $rate_master_data[0]->min_size;?>' required class="form-control input-sm"style='width:55px'  onkeypress='return validateFloatInput(this);'>
         </div>
         
         <div>
         <label  class="control-label" for="max_size" style='text-align:right'>Max Size<font color='red'>*</font></label>
-        <input type="text" name="max_size" id="max_size" step='any' value='<?php echo $rate_master_data[0]->max_size;?>' required class="form-control input-sm"style='width:55px'  onkeypress='return validateFloatInput(this);'>
+        <input type="text" name="max_size" id="max_size" step='any' max='<?php echo $mm_limit;?>' value='<?php echo $rate_master_data[0]->max_size;?>' required class="form-control input-sm"style='width:55px'  onkeypress='return validateFloatInput(this);'>
         </div>
   
         <div>
