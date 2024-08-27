@@ -1,6 +1,7 @@
 <?php
  $servername = "localhost";
  $username = "root";
+ //$password = "";
  $password = "larsminds@786";
  $dbname = "lara_database";
 
@@ -8,7 +9,7 @@
   $conn_php = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
   $conn_php->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch(PDOException $e) {
-  die("OOPs something went wrong");
+  die("Didnt get connected with db !");
 }
 
 
@@ -18,7 +19,7 @@ $diff_rate_id_arr = [];
 $amount_arr = [];
 $ratecalculation_data ='';
 // Hardcoded test values
-// $_POST = [
+// $_GET = [
 //     'name' => 'TestName',
 //     'partyname' => 'ALLWIN INDUSTRIES',
 //     'compo' => 'CuZn40|CuZn40',
@@ -28,16 +29,15 @@ $ratecalculation_data ='';
 //     'hardness' => 'HARD|HH'
 // ];
 // Receive posted data
-if ($_SERVER['REQUEST_METHOD'] === 'POST') 
+if ($_SERVER['REQUEST_METHOD'] === 'GET') 
 {
     // Capture and explode posted data
-    $compo = isset($_POST['compo']) ? explode('|', $_POST['compo']) : [];
-    $size = isset($_POST['size']) ? explode('|', $_POST['size']) : [];
-    $quantity = isset($_POST['quantity']) ? explode('|', $_POST['quantity']) : [];
-    $product_form = isset($_POST['product_form']) ? explode('|', $_POST['product_form']) : [];
-    $hardness = isset($_POST['hardness']) ? explode('|', $_POST['hardness']) : [];
-
-    $party_name = isset($_POST['partyname']) ? $_POST['partyname'] : '';
+    $compo = isset($_GET['compo']) ? explode('|', $_GET['compo']) : [];
+    $size = isset($_GET['size']) ? explode('|', $_GET['size']) : [];
+    $quantity = isset($_GET['quantity']) ? explode('|', $_GET['quantity']) : [];
+    $product_form = isset($_GET['product_form']) ? explode('|', $_GET['product_form']) : [];
+    $hardness = isset($_GET['hardness']) ? explode('|', $_GET['hardness']) : [];
+    $party_name = isset($_GET['partyname']) ? $_GET['partyname'] : '';
 
     // Fetch data from database
     $sql_compositions = "SELECT * FROM compositions";
@@ -62,10 +62,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     $sth_compo_rate_diff_data->execute();
     $compo_rate_diff_data = $sth_compo_rate_diff_data->fetchAll(PDO::FETCH_ASSOC);
 
+    $final_array = [];
+
+    $temp_index = 0;
+
     foreach ($compo as $ckey => $cvalue) {
-        echo 'ckey '.$ckey ; echo '<br><br>';
-        echo 'cvalue '.$cvalue;  echo '<br><br>';
-         $temp_compo = $compo[$ckey]; 
+     
+        $temp_compo = $compo[$ckey]; 
         $temp_product_form = isset($product_form[$ckey]) ? $product_form[$ckey] : '';
         $temp_size = isset($size[$ckey]) ? $size[$ckey] : '';
         $temp_quantity = isset($quantity[$ckey]) ? $quantity[$ckey] : '';
@@ -100,7 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
 
         //'count($ratecalculation_data)'.count($ratecalculation_data);echo '<br><br>';
 
-        if (count($ratecalculation_data) > 0) {
+        if (count($ratecalculation_data) > 0) 
+        {
             // Extract data
             $ratecalculation_data = $ratecalculation_data[0];
             $compo_master_data = $compo_master_data[0] ?? [];
@@ -186,14 +190,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
 
                                         // Ensure ratecalculation_data is available
                                         if (($ratecalculation_data)) 
-                                                {
+                                            {
                                                 //    echo 'yesset';echo '<br>';
                                                 $rate_data = $ratecalculation_data;
-
-                                               
-                                                array_push($rate_master_id_arr , $rate_data['id'] ); 
-                                                array_push($raw_material_rate_id_arr , $compo_rate_data[0]['id']  ); 
-                                                array_push($diff_rate_id_arr , $compo_rate_diff_data[0]['id']  ); 
 
                                                 // Melting loss calculation
                                                 $melting_loss_per = isset($rate_data['melting_loss_per']) ? $rate_data['melting_loss_per'] : 0;
@@ -221,48 +220,99 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
                                                 $finalTotal = round($finalTotal, 2);
 
                                                 // Add finalTotal to amount_arr
-                                                array_push($amount_arr, $finalTotal);
+                                                //array_push($amount_arr, $finalTotal);
 
+                                                $final_array[$temp_index] = [
+                                                                       // Dynamic index as the first key
+                                                    'composition' =>  $temp_compo, // Replace with your actual column names
+                                                    'product_form' => $temp_product_form,           // Replace with your actual column names
+                                                    'size' => $temp_size,            // Replace with your actual column names
+                                                    'quantity' => $temp_quantity,
+                                                    'hardness' => $temp_hardness,
+                                                    'rate' => $finalTotal,
+                                                    'rate_master_id' => $rate_data['id'] ,
+                                                    'diff_master_id' => $compo_rate_diff_data[0]['id'] ,
+                                                    'raw_material_rate_id' => $compo_rate_data[0]['id']
+
+                                                ];
+
+                                                $temp_index++;
+                                               
                                                 
 
+                                            }
+                                            else 
+                                            {
+                                                // If ratecalculation_data is not available, set finalTotal to 0
+                                                $finalTotal = 0;
+                                                $final_array[$temp_index] = [
+                                                    // Dynamic index as the first key
+                                                        'composition' =>  $temp_compo, // Replace with your actual column names
+                                                        'product_form' => $temp_product_form,           // Replace with your actual column names
+                                                        'size' => $temp_size,            // Replace with your actual column names
+                                                        'quantity' => $temp_quantity,
+                                                        'hardness' => $temp_hardness,
+                                                        'rate' => '0',
+                                                        'rate_master_id' => '-1' ,
+                                                        'diff_master_id' => '-1' ,
+                                                        'raw_material_rate_id' => '-1'
+
+                                                        ];
+
+                                                $temp_index++;
+
+                                            
+                                            }
+
+
+            //ends here
         }
         else 
         {
             // If ratecalculation_data is not available, set finalTotal to 0
             $finalTotal = 0;
-            array_push($amount_arr , $finalTotal);
-                                            array_push($rate_master_id_arr , '-1' );
-                                           
-                                            array_push($raw_material_rate_id_arr , '-1'); 
-                                            array_push($diff_rate_id_arr , '-1' ); 
+            $final_array[$temp_index] = [
+                // Dynamic index as the first key
+                    'composition' =>  $temp_compo, // Replace with your actual column names
+                    'product_form' => $temp_product_form,           // Replace with your actual column names
+                    'size' => $temp_size,            // Replace with your actual column names
+                    'quantity' => $temp_quantity,
+                    'hardness' => $temp_hardness,
+                    'rate' => '0',
+                    'rate_master_id' => '-1' ,
+                    'diff_master_id' => '-1' ,
+                    'raw_material_rate_id' => '-1'
+
+                    ];
+
+            $temp_index++;
+
+           
         }
 
-
-            //ends here
-        }
     }
 
     
    
-    // Send data in JSON format
-    $response = [
-        'rate_master_id_arr' => $rate_master_id_arr,
-        'raw_material_rate_id_arr' => $raw_material_rate_id_arr,
-        'diff_rate_id_arr' => $diff_rate_id_arr,
-        'amount_arr' => $amount_arr,
-        'party_name' => $party_name,
-        'compo' => $compo,
-        'size' => $size,
-        'hardness' => $hardness,
-        'quantity' => $quantity,
-        'product_form' => $product_form, 
-        'rate_consideration' => $rate_consideration,
-        'compo_rate_diff_data' => $compo_rate_diff_data,
-        'compo_rate_data' => $compo_rate_data      
-    ];
+    // // Send data in JSON format
+    // $response = [
+    //     'rate_master_id_arr' => $rate_master_id_arr,
+    //     'raw_material_rate_id_arr' => $raw_material_rate_id_arr,
+    //     'diff_rate_id_arr' => $diff_rate_id_arr,
+    //     'amount_arr' => $amount_arr,
+    //     'party_name' => $party_name,
+    //     'compo' => $compo,
+    //     'size' => $size,
+    //     'hardness' => $hardness,
+    //     'quantity' => $quantity,
+    //     'product_form' => $product_form, 
+    //     'rate_consideration' => $rate_consideration,
+    //     'compo_rate_diff_data' => $compo_rate_diff_data,
+    //     'compo_rate_data' => $compo_rate_data      
+    // ];
 
    
-    echo json_encode($response);
+    echo json_encode($final_array);
 }
 
 
