@@ -67,6 +67,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
 
     $temp_index = 0;
 
+    $name_data = '';
+    $party_name_data ='';              
+    $temp_compo_data = ''; // Replace with your actual column names
+    $temp_product_form_data = '';           // Replace with your actual column names
+    $temp_size_data = '';            // Replace with your actual column names
+    $temp_quantity_data = '';
+    $temp_hardness_data ='';
+ 
+    $temp_rate_data ='';
+    $temp_compo_rate_diff_id_data ='';
+    $temp_compo_rate_id_data ='';
+    $temp_raw_material_rate_id_data ='';
+   
+
     foreach ($compo as $ckey => $cvalue) {
      
         $temp_compo = $compo[$ckey]; 
@@ -228,25 +242,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 // Add finalTotal to amount_arr
                                                 //array_push($amount_arr, $finalTotal);
 
-                                                $final_array[$temp_index] = [
-                                                                       // Dynamic index as the first key
-                                                    'name' => $name,  
-                                                    'partyname'  => $party_name,              
-                                                    'composition' =>  $temp_compo, // Replace with your actual column names
-                                                    'product_form' => $temp_product_form,           // Replace with your actual column names
-                                                    'size' => $temp_size,            // Replace with your actual column names
-                                                    'quantity' => $temp_quantity,
-                                                    'hardness' => $temp_hardness,
-                                                    'rate' => $finalTotal_rounded,
-                                                    'rate_master_id' => $rate_data['id'] ,
-                                                    'diff_master_id' => $compo_rate_diff_data[0]['id'] ,
-                                                    'raw_material_rate_id' => $compo_rate_data[0]['id'],
-                                                   
+                                                $name_data.=$name.'|';
+                                                $party_name_data.=$party_name.'|';
+                                                $temp_compo_data.=$temp_compo.'|';
+                                                $temp_product_form_data.=$temp_product_form.'|';
+                                                $temp_size_data.= $temp_size.'|';
+                                                $temp_quantity_data.=$temp_quantity.'|';
+                                                $temp_hardness_data.=$temp_hardness.'|';
+                                                $temp_rate_data.=$finalTotal_rounded.'|';
+                                                $temp_compo_rate_diff_id_data.= $compo_rate_diff_data[0]['id'].'|';
+                                                $temp_compo_rate_id_data.= $compo_rate_data[0]['id'].'|';
+                                                $temp_raw_material_rate_id_data.= $compo_rate_data[0]['id'].'|';                                              
 
 
-                                                ];
-
-                                                $temp_index++;
+                                                
                                                
                                                 
 
@@ -255,23 +264,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                             {
                                                 // If ratecalculation_data is not available, set finalTotal to 0
                                                 $finalTotal = 0;
-                                                $final_array[$temp_index] = [
-                                                    // Dynamic index as the first key
-                                                        'name' => $name,  
-                                                        'partyname'  => $party_name, 
-                                                        'composition' =>  $temp_compo, // Replace with your actual column names
-                                                        'product_form' => $temp_product_form,           // Replace with your actual column names
-                                                        'size' => $temp_size,            // Replace with your actual column names
-                                                        'quantity' => $temp_quantity,
-                                                        'hardness' => $temp_hardness,
-                                                        'rate' => '0',
-                                                        'rate_master_id' => '-1' ,
-                                                        'diff_master_id' => '-1' ,
-                                                        'raw_material_rate_id' => '-1'
 
-                                                        ];
+                                                $name_data.=$name.'|';
+                                                $party_name_data.=$party_name.'|';
+                                                $temp_compo_data.=$temp_compo.'|';
+                                                $temp_product_form_data.=$temp_product_form.'|';
+                                                $temp_size_data.= $temp_size.'|';
+                                                $temp_quantity_data.=$temp_quantity.'|';
+                                                $temp_hardness_data.=$temp_hardness.'|';
+                                                $temp_rate_data.='0|';
+                                                $temp_compo_rate_diff_id_data = '-1|';
+                                                $temp_compo_rate_id_data =  '-1|';
+                                                $temp_raw_material_rate_id_data = '-1|';
 
-                                                $temp_index++;
+                                              
 
                                             
                                             }
@@ -283,50 +289,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
         {
             // If ratecalculation_data is not available, set finalTotal to 0
             $finalTotal = 0;
-            $final_array[$temp_index] = [
-                // Dynamic index as the first key
-                    'name' => $name,  
-                    'partyname'  => $party_name, 
-                    'composition' =>  $temp_compo, // Replace with your actual column names
-                    'product_form' => $temp_product_form,           // Replace with your actual column names
-                    'size' => $temp_size,            // Replace with your actual column names
-                    'quantity' => $temp_quantity,
-                    'hardness' => $temp_hardness,
-                    'rate' => '0',
-                    'rate_master_id' => '-1' ,
-                    'diff_master_id' => '-1' ,
-                    'raw_material_rate_id' => '-1'
-
-                    ];
-
-            $temp_index++;
+           
+            $name_data.=$name.'|';
+            $party_name_data.=$party_name.'|';
+            $temp_compo_data.=$temp_compo.'|';
+            $temp_product_form_data.=$temp_product_form.'|';
+            $temp_size_data.= $temp_size.'|';
+            $temp_quantity_data.=$temp_quantity.'|';
+            $temp_hardness_data.=$temp_hardness.'|';
+            $temp_rate_data.='0|';
+            $temp_compo_rate_diff_id_data = '-1|';
+            $temp_compo_rate_id_data =  '-1|';
+            $temp_raw_material_rate_id_data = '-1|';
 
            
         }
 
     }
 
+    $name_data = rtrim($name_data, '|');
+    $party_name_data =rtrim($party_name_data, '|');             
+    $temp_compo_data = rtrim($temp_compo_data, '|'); // Replace with your actual column names
+    $temp_product_form_data = rtrim($temp_product_form_data, '|');        // Replace with your actual column names
+    $temp_size_data = rtrim($temp_size_data, '|');            // Replace with your actual column names
+    $temp_quantity_data = rtrim($temp_quantity_data, '|');
+    $temp_hardness_data = rtrim($temp_hardness_data, '|');   
+    $temp_rate_data = rtrim($temp_rate_data, '|');
+  
+    $temp_compo_rate_id_data = rtrim($temp_compo_rate_id_data, '|');
+    $temp_compo_rate_diff_id_data = rtrim($temp_compo_rate_diff_id_data, '|');
+    $temp_raw_material_rate_id_data =rtrim($temp_raw_material_rate_id_data, '|');
+
     
    
     // // Send data in JSON format
-    // $response = [
-    //     'rate_master_id_arr' => $rate_master_id_arr,
-    //     'raw_material_rate_id_arr' => $raw_material_rate_id_arr,
-    //     'diff_rate_id_arr' => $diff_rate_id_arr,
-    //     'amount_arr' => $amount_arr,
-    //     'party_name' => $party_name,
-    //     'compo' => $compo,
-    //     'size' => $size,
-    //     'hardness' => $hardness,
-    //     'quantity' => $quantity,
-    //     'product_form' => $product_form, 
-    //     'rate_consideration' => $rate_consideration,
-    //     'compo_rate_diff_data' => $compo_rate_diff_data,
-    //     'compo_rate_data' => $compo_rate_data      
-    // ];
+    $response = [      
+       
+        'name' => $name,
+        'party_name' => $party_name,
+        'compo' => $temp_compo_data,
+        'size' => $temp_size_data,
+        'hardness' => $temp_hardness_data,
+        'quantity' => $temp_quantity_data,
+        'product_form' => $temp_product_form_data, 
+        'rate' => $temp_rate_data,
+        'rate_master_id' =>  $temp_compo_rate_id_data,
+        'diff_master_id' => $temp_compo_rate_diff_id_data,
+        'raw_material_rate_id' => $temp_raw_material_rate_id_data
+        
+    ];
 
    
-    echo json_encode($final_array);
+    echo json_encode($response);
 }
 
 
