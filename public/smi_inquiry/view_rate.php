@@ -79,6 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
     $temp_compo_rate_diff_id_data ='';
     $temp_compo_rate_id_data ='';
     $temp_raw_material_rate_id_data ='';
+
+    $rate_master_id_data = '';
    
 
     foreach ($compo as $ckey => $cvalue) {
@@ -250,9 +252,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $temp_quantity_data.=$temp_quantity.'|';
                                                 $temp_hardness_data.=$temp_hardness.'|';
                                                 $temp_rate_data.=$finalTotal_rounded.'|';
-                                                $temp_compo_rate_diff_id_data.= $compo_rate_diff_data[0]['id'].'|';
-                                                $temp_compo_rate_id_data.= $compo_rate_data[0]['id'].'|';
-                                                $temp_raw_material_rate_id_data.= $compo_rate_data[0]['id'].'|';                                              
+                                                $temp_compo_rate_diff_id_data.= $compo_rate_diff_data[0]['id'].'|';                                                
+                                                $temp_raw_material_rate_id_data.= $compo_rate_data[0]['id'].'|';  
+                                                $rate_master_id_data.= $rate_data['id'].'|';                                            
 
 
                                                 
@@ -273,11 +275,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $temp_quantity_data.=$temp_quantity.'|';
                                                 $temp_hardness_data.=$temp_hardness.'|';
                                                 $temp_rate_data.='0|';
-                                                $temp_compo_rate_diff_id_data = '-1|';
-                                                $temp_compo_rate_id_data =  '-1|';
+                                                $temp_compo_rate_diff_id_data = '-1|';                                               
                                                 $temp_raw_material_rate_id_data = '-1|';
+                                                $rate_master_id_data = '-1|';
 
-                                              
+                                                                                            
 
                                             
                                             }
@@ -298,9 +300,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
             $temp_quantity_data.=$temp_quantity.'|';
             $temp_hardness_data.=$temp_hardness.'|';
             $temp_rate_data.='0|';
-            $temp_compo_rate_diff_id_data = '-1|';
-            $temp_compo_rate_id_data =  '-1|';
+            $temp_compo_rate_diff_id_data = '-1|';                                               
             $temp_raw_material_rate_id_data = '-1|';
+            $rate_master_id_data = '-1|';
 
            
         }
@@ -316,10 +318,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
     $temp_hardness_data = rtrim($temp_hardness_data, '|');   
     $temp_rate_data = rtrim($temp_rate_data, '|');
   
-    $temp_compo_rate_id_data = rtrim($temp_compo_rate_id_data, '|');
+   
     $temp_compo_rate_diff_id_data = rtrim($temp_compo_rate_diff_id_data, '|');
     $temp_raw_material_rate_id_data =rtrim($temp_raw_material_rate_id_data, '|');
-
+    $rate_master_id_data = rtrim($rate_master_id_data, '|');
     
    
     // // Send data in JSON format
@@ -333,7 +335,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
         'quantity' => $temp_quantity_data,
         'product_form' => $temp_product_form_data, 
         'rate' => $temp_rate_data,
-        'rate_master_id' =>  $temp_compo_rate_id_data,
+        'rate_master_id' =>  $rate_master_id_data,
         'diff_master_id' => $temp_compo_rate_diff_id_data,
         'raw_material_rate_id' => $temp_raw_material_rate_id_data
         
