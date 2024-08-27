@@ -275,9 +275,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $temp_quantity_data.=$temp_quantity.'|';
                                                 $temp_hardness_data.=$temp_hardness.'|';
                                                 $temp_rate_data.='0|';
-                                                $temp_compo_rate_diff_id_data = '-1|';                                               
-                                                $temp_raw_material_rate_id_data = '-1|';
-                                                $rate_master_id_data = '-1|';
+                                                $temp_compo_rate_diff_id_data.= '-1|';                                               
+                                                $temp_raw_material_rate_id_data.= '-1|';
+                                                $rate_master_id_data.= '-1|';
 
                                                                                             
 
@@ -300,9 +300,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
             $temp_quantity_data.=$temp_quantity.'|';
             $temp_hardness_data.=$temp_hardness.'|';
             $temp_rate_data.='0|';
-            $temp_compo_rate_diff_id_data = '-1|';                                               
-            $temp_raw_material_rate_id_data = '-1|';
-            $rate_master_id_data = '-1|';
+            $temp_compo_rate_diff_id_data.= '-1|';                                               
+            $temp_raw_material_rate_id_data.= '-1|';
+            $rate_master_id_data.= '-1|';
+
 
            
         }
