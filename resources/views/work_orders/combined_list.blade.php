@@ -468,7 +468,7 @@ function printSelectedRows() {
     //printArea.innerHTML = selectedData;
 
       const newTab = window.open('', '_blank'); // Open a new tab
-      newTab.document.write('<html><head><title>Print Selected Rows</title>');
+      newTab.document.write('<html><head><title> वर्क ऑर्डर </title>');
       newTab.document.write('</head><body >');
       newTab.document.write(printArea.innerHTML);
       newTab.document.write('</body></html>');
@@ -613,7 +613,7 @@ function printSelectedRows_andar_apel()
     //printArea.innerHTML = selectedData;
 
       const newTab = window.open('', '_blank'); // Open a new tab
-      newTab.document.write('<html><head><title>Print Selected Rows</title>');
+      newTab.document.write('<html><head><title>अंदर आपेल वर्क ऑर्डर</title>');
       newTab.document.write('</head><body >');
       newTab.document.write(printArea.innerHTML);
       newTab.document.write('</body></html>');
