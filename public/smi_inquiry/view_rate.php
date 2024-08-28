@@ -1,8 +1,8 @@
 <?php
  $servername = "localhost";
  $username = "root";
- //$password = "";
- $password = "larsminds@786";
+ $password = "";
+ //$password = "larsminds@786";
  $dbname = "lara_database";
 
  try {
@@ -19,15 +19,15 @@ $diff_rate_id_arr = [];
 $amount_arr = [];
 $ratecalculation_data ='';
 // Hardcoded test values
-// $_GET = [
-//     'name' => 'TestName',
-//     'partyname' => 'ALLWIN INDUSTRIES',
-//     'compo' => 'CuZn40|CuZn40',
-//     'size' => '12|7',
-//     'quantity' => '41|35',
-//     'product_form' => 'wire|wire',
-//     'hardness' => 'HARD|HH'
-// ];
+$_GET = [
+    'name' => 'TestName',
+    'partyname' => 'ABHI METALS',
+    'compo' => 'CuZn40|CuZn40',
+    'size' => '12|7',
+    'quantity' => '41|35',
+    'product_form' => 'wire|wire',
+    'hardness' => 'HARD|HH'
+];
 // Receive posted data
 if ($_SERVER['REQUEST_METHOD'] === 'GET') 
 {
@@ -82,9 +82,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
 
     $rate_master_id_data = '';
    
-
+   $dd =0;
     foreach ($compo as $ckey => $cvalue) {
-     
+      // echo $dd; echo '<br>';
+       $dd++;
         $temp_compo = $compo[$ckey]; 
         $temp_product_form = isset($product_form[$ckey]) ? $product_form[$ckey] : '';
         $temp_size = isset($size[$ckey]) ? $size[$ckey] : '';
@@ -203,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                             $BASIC_AMOUNT = 0;
                         }
 
-                        //echo '$BASIC_AMOUNT'.$BASIC_AMOUNT; echo '<br>';
+                        //echo 'BASIC_AMOUNT'.$BASIC_AMOUNT; echo '<br>';
 
                                         // Ensure ratecalculation_data is available
                                         if (($ratecalculation_data)) 
@@ -220,13 +221,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $melting_loss_amt = round($melting_loss_amt , 2);
 
                                                 // Other amounts from ratecalculation_data
-                                                $vtotal_fabrication_amt = isset($rate_data['total_fabrication_amt']) ? $rate_data['total_fabrication_amt'] : 0;
-                                                $vindirect_expenses = isset($rate_data['indirect_expenses']) ? $rate_data['indirect_expenses'] : 0;
+                                                 $vtotal_fabrication_amt = isset($rate_data['total_fabrication_amt']) ? $rate_data['total_fabrication_amt'] : 0;
+                                                 $vindirect_expenses = isset($rate_data['indirect_expenses']) ? $rate_data['indirect_expenses'] : 0;
 
                                                 // Calculate subtotal                                               
 
-                                                $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
-
+                                                 $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
+                                               
                                                 // Premiums and other considerations
                                                 $vspecial_alloy_premium = isset($rate_data['special_alloy_premium']) ? $rate_data['special_alloy_premium'] : 0;
                                                 $vquantity_based_premium = isset($rate_data['quantity_based_premium']) ? $rate_data['quantity_based_premium'] : 0;
@@ -238,8 +239,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $rate_consideration_amt = isset($rate_consideration[0]['rate_consideration']) ? $rate_consideration[0]['rate_consideration'] : 0;
 
                                                 // Calculate final total
-                                                $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
-                                                $finalTotal_rounded = round($finalTotal, 2);
+                                                
+                                                $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics;
+                                               
+                                                 $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
+                                                 $finalTotal_rounded = round($finalTotal, 2);
 
                                                 // Add finalTotal to amount_arr
                                                 //array_push($amount_arr, $finalTotal);
@@ -343,7 +347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
     ];
 
    
-    echo json_encode($response);
+   echo json_encode($response);
 }
 
 
