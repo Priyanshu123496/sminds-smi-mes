@@ -360,7 +360,7 @@ class RateCalculationController extends Controller
                                                     $BASIC_AMOUNT = 0;
                                                 }  
 
-                                                //echo  'BASIC_AMOUNT_'.$BASIC_AMOUNT;exit;
+                                               // echo  'BASIC_AMOUNT_'.$BASIC_AMOUNT;  echo '<br>';
                                             if(count($ratecalculation_data) > 0)
                                                 {//1
                                                          //echo 'in';exit;
@@ -375,20 +375,25 @@ class RateCalculationController extends Controller
                                                             $melting_loss_amt = 0;
                                                         }
 
+                                                        //echo $melting_loss_amt;
+
                                                         $vtotal_fabrication_amt = $ratecalculation_data[0]->total_fabrication_amt;
                                                         $vindirect_expenses     = $ratecalculation_data[0]->indirect_expenses;
                                 
-                                                        $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
-                                                    
+                                                         $subtotal = $BASIC_AMOUNT + $vtotal_fabrication_amt + $melting_loss_amt + $vindirect_expenses;
+                                                       
                                 
                                                         $vspecial_alloy_premium  =  $ratecalculation_data[0]->special_alloy_premium;
                                                         $vquantity_based_premium =  $ratecalculation_data[0]->quantity_based_premium;
                                                         $vsize_premium           =  $ratecalculation_data[0]->special_alloy_premium;
-                                                        $vhardness_based_premium =  $ratecalculation_data[0]->special_alloy_premium;
+                                                        $vhardness_based_premium =  $ratecalculation_data[0]->hardness_based_premium;
                                                         $vmics                   =  $ratecalculation_data[0]->mics;
                                 
                                                         $rate_consideration_amt  = $rate_consideration[0]->rate_consideration;
-                                
+   
+                                                        //$subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics;
+                                                        //echo '<br>';
+
                                                         $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
                                 
                                                         $finalTotal = round($finalTotal ,2);
