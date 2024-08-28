@@ -474,6 +474,7 @@ function printSelectedRows() {
       newTab.document.write('</body></html>');
       newTab.document.close();
       newTab.print();
+      newTab.close();
       }  
 
     
@@ -618,6 +619,7 @@ function printSelectedRows_andar_apel()
       newTab.document.write('</body></html>');
       newTab.document.close();
       newTab.print();
+      newTab.close();
       }  
 
     
