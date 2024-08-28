@@ -46,12 +46,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
     $sth_compositions->execute();
     $compositions = $sth_compositions->fetchAll(PDO::FETCH_ASSOC);
 
-    $sql_sundry = "SELECT * FROM sundry_debtors WHERE party_name = :party_name";
-    $sth_sundry = $conn_php->prepare($sql_sundry);
-    $sth_sundry->bindParam(':party_name', $party_name);
+    $sql_sundry = "SELECT * FROM sundry_debtors WHERE party_name = '$party_name'";
+    $sth_sundry = $conn_php->prepare($sql_sundry);    
     $sth_sundry->execute();
-    $sundry_debtors = $sth_sundry->fetchAll(PDO::FETCH_ASSOC);
+    
     $rate_consideration = $sth_sundry->fetchAll(PDO::FETCH_ASSOC);
+
+    //print_r($rate_consideration);
 
     $sql_compo_rate_data = "SELECT * FROM raw_material_rate ORDER BY id DESC LIMIT 1";
     $sth_compo_rate_data = $conn_php->prepare($sql_compo_rate_data);
@@ -352,5 +353,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
 
 
 ?>
-
-    
