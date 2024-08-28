@@ -1,8 +1,8 @@
 <?php
  $servername = "localhost";
  $username = "root";
- $password = "";
- //$password = "larsminds@786";
+ //$password = "";
+ $password = "larsminds@786";
  $dbname = "lara_database";
 
  try {
@@ -19,15 +19,15 @@ $diff_rate_id_arr = [];
 $amount_arr = [];
 $ratecalculation_data ='';
 // Hardcoded test values
-$_GET = [
-    'name' => 'TestName',
-    'partyname' => 'ABHI METALS',
-    'compo' => 'CuZn40|CuZn40',
-    'size' => '12|7',
-    'quantity' => '41|35',
-    'product_form' => 'wire|wire',
-    'hardness' => 'HARD|HH'
-];
+// $_GET = [
+//     'name' => 'TestName',
+//     'partyname' => 'ABHI METALS',
+//     'compo' => 'CuZn40|CuZn40',
+//     'size' => '12|7',
+//     'quantity' => '41|35',
+//     'product_form' => 'wire|wire',
+//     'hardness' => 'HARD|HH'
+// ];
 // Receive posted data
 if ($_SERVER['REQUEST_METHOD'] === 'GET') 
 {
