@@ -334,7 +334,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
        
         'name' => $name,
         'party_name' => $party_name,
-        'compoistion' => $temp_compo_data,
+        'composition' => $temp_compo_data,
         'size' => $temp_size_data,
         'hardness' => $temp_hardness_data,
         'quantity' => $temp_quantity_data,
