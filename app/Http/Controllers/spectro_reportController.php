@@ -342,79 +342,128 @@ class spectro_reportController extends Controller
           {
             echo "<script>window.location.replace('/Spectro/list')</script>";
           }
-          if($main =='Display')
+          // if($main =='Display')
+          // {
+          //   $to = $request->to;
+          //   $from = $request->from;
+          //   if($to != "")
+          //   {
+          //     $to1 = str_replace('/', '.', $to);
+          //     $f_to =  date('Y-m-d', strtotime($to1));
+          //   }
+          //   else
+          //   {
+          //     $f_to = "";
+          //   }
+          //   if($from != "")
+          //   {
+          //     $from1 = str_replace('/', '.', $from);
+          //     $f_from =  date('Y-m-d', strtotime($from1));
+          //   }
+          //   else
+          //   {
+          //     $f_from = "";
+          //   }
+
+          //   $spectro_datas = DB::table('spectro_report');
+          //   $melt_array =DB::table('melting');
+          //   if ($f_from != null || $f_to != null)
+          //   {
+          //     if($f_from == "")
+          //     {
+
+          //       $spectro_datas->where('test_ts', 'like', $f_to.'%');
+          //       $next_date =  date('Y-m-d', strtotime($to.'+1 day'));
+          //       $prev_date =  date('Y-m-d', strtotime($to.'-1 day'));
+          //       //echo $prev_date;
+          //       $melt_array->whereBetween('TIME_M',array($prev_date.' 00:00:00',$next_date.' 23:59:59'));
+
+          //     }
+          //     elseif($f_to == "")
+          //     {
+          //       $spectro_datas->where('test_ts', 'like', $f_from.'%');
+          //       $next_date =  date('Y-m-d', strtotime($from.'+1 day'));
+          //       $prev_date =  date('Y-m-d', strtotime($from.'-1 day'));
+          //       //echo $prev_date;
+          //       $melt_array->whereBetween('TIME_M',array($prev_date.' 00:00:00',$next_date.' 23:59:59'));
+          //     }
+          //     elseif($f_from != "" && $f_to != "")
+          //     {
+
+          //       if($f_from < $f_to)
+          //       {
+          //         $next_date =  date('Y-m-d', strtotime($to.'+1 day'));
+          //         $prev_date =  date('Y-m-d', strtotime($from.'-1 day'));
+          //         //echo $prev_date;
+          //         $melt_array->whereBetween('TIME_M',array($prev_date.' 00:00:00',$next_date.' 23:59:59'));
+          //         $spectro_datas->whereBetween('test_ts',array($f_from.' 00.00',$f_to.' 23.59'));
+
+          //       }
+          //       else
+          //       {
+          //         echo "<script>alert(' From Date To Date કરતાં ઓછી હોવી જોઈએ');
+          //               window.location.replace('/Spectro/list');
+          //         </script>";
+
+          //       }
+          //     }
+          //   }
+
+          //     $spectro_datas = $spectro_datas->get();
+          //     $melt_array=$melt_array->get();
+          // //  print_r($melt_array);
+          //       return view('spectro.list',compact('sub_type','spectro_datas','from','to','melt_array','access_pages'));
+
+          // }
+
+          if ($main == 'Display') 
           {
             $to = $request->to;
             $from = $request->from;
-            if($to != "")
-            {
-              $to1 = str_replace('/', '.', $to);
-              $f_to =  date('Y-m-d', strtotime($to1));
-            }
-            else
-            {
-              $f_to = "";
-            }
-            if($from != "")
-            {
-              $from1 = str_replace('/', '.', $from);
-              $f_from =  date('Y-m-d', strtotime($from1));
-            }
-            else
-            {
-              $f_from = "";
-            }
-
+        
+            // Convert dates to 'Y-m-d' format
+            $f_to = $to != "" ? date('Y-m-d', strtotime(str_replace('/', '-', $to))) : "";
+            $f_from = $from != "" ? date('Y-m-d', strtotime(str_replace('/', '-', $from))) : "";
+        
             $spectro_datas = DB::table('spectro_report');
-            $melt_array =DB::table('melting');
-            if ($f_from != null || $f_to != null)
+            $melt_array = DB::table('melting');
+        
+            if ($f_from || $f_to) 
             {
-              if($f_from == "")
-              {
-
-                $spectro_datas->where('test_ts', 'like', $f_to.'%');
-                $next_date =  date('Y-m-d', strtotime($to.'+1 day'));
-                $prev_date =  date('Y-m-d', strtotime($to.'-1 day'));
-                //echo $prev_date;
-                $melt_array->whereBetween('TIME_M',array($prev_date.' 00:00:00',$next_date.' 23:59:59'));
-
-              }
-              elseif($f_to == "")
-              {
-                $spectro_datas->where('test_ts', 'like', $f_from.'%');
-                $next_date =  date('Y-m-d', strtotime($from.'+1 day'));
-                $prev_date =  date('Y-m-d', strtotime($from.'-1 day'));
-                //echo $prev_date;
-                $melt_array->whereBetween('TIME_M',array($prev_date.' 00:00:00',$next_date.' 23:59:59'));
-              }
-              elseif($f_from != "" && $f_to != "")
-              {
-
-                if($f_from < $f_to)
+                if ($f_from == "") 
                 {
-                  $next_date =  date('Y-m-d', strtotime($to.'+1 day'));
-                  $prev_date =  date('Y-m-d', strtotime($from.'-1 day'));
-                  //echo $prev_date;
-                  $melt_array->whereBetween('TIME_M',array($prev_date.' 00:00:00',$next_date.' 23:59:59'));
-                  $spectro_datas->whereBetween('test_ts',array($f_from.' 00.00',$f_to.' 23.59'));
-
-                }
-                else
+                    // Only 'To' date is provided
+                    $spectro_datas->whereDate('created_at', '=', $f_to);
+                    $melt_array->whereDate('TIME_M', '=', $f_to);
+                } 
+                elseif ($f_to == "")
                 {
-                  echo "<script>alert(' From Date To Date કરતાં ઓછી હોવી જોઈએ');
-                        window.location.replace('/Spectro/list');
-                  </script>";
-
+                    // Only 'From' date is provided
+                    $spectro_datas->whereDate('created_at', '=', $f_from);
+                    $melt_array->whereDate('TIME_M', '=', $f_from);
+                } 
+                elseif ($f_from != "" && $f_to != "") 
+                {
+                    // Both 'From' and 'To' dates are provided
+                    if ($f_from <= $f_to) 
+                    {
+                        $spectro_datas->whereBetween('created_at', [$f_from, $f_to]);
+                        $melt_array->whereBetween('TIME_M', [$f_from, $f_to]);
+                    } 
+                    else
+                    {
+                        echo "<script>alert('From Date should be earlier than To Date'); window.location.replace('/Spectro/list');</script>";
+                        return;
+                    }
                 }
-              }
             }
-
-              $spectro_datas = $spectro_datas->get();
-              $melt_array=$melt_array->get();
-          //  print_r($melt_array);
-                return view('spectro.list',compact('sub_type','spectro_datas','from','to','melt_array','access_pages'));
-
+        
+            $spectro_datas = $spectro_datas->get();
+            $melt_array = $melt_array->get();
+        
+            return view('spectro.list', compact('sub_type', 'spectro_datas', 'from', 'to', 'melt_array', 'access_pages'));
           }
+        
 
         }//end else
 
