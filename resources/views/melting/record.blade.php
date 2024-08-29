@@ -215,6 +215,9 @@ $year=date('Y');
                 <th style='vertical-align:top'><div style='width:90px;'>M/C Stop time</div></th>
                 <!-- <th style='vertical-align:top'><div style='width:90px;'>Gas Reading On M/C STOP time</div></th> -->
                 <th style='vertical-align:top'><div style='width:90px;text-align:right'>Total Kg Casted</div></th>
+                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Start Reading</div></th>
+                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Stop Reading</div></th>
+
                 <th style='vertical-align:top'><div style='width:70px;'>D/C die Size 1</div></th>
                 <th style='vertical-align:top'><div style='width:40px;'>D/C No 1</div></th>
                 <th style='vertical-align:top'><div style='width:60px;'>New Die added 1</div></th>
@@ -266,6 +269,7 @@ $year=date('Y');
 											$k=0;
 											$l=0;
                       $count=count($record);
+                      $new_counter = 0;
               foreach($record as $key=>$value)
               {
                   
@@ -280,6 +284,22 @@ $year=date('Y');
                   echo "<td style='vertical-align:top'><font color='RED'><b>".$record[$key]->M_C_Stop_time."</b></font></td>";
                  /*  echo "<td style='vertical-align:top'><font color='RED'><b>".$record[$key]->Gas_Reading_On_M_C_STOP_time."</b></font></td>"; */
                   echo "<td style='vertical-align:top;;text-align:right;padding-right:4px'><font color='RED'><b>".$record[$key]->Total_Kg_Casted_Manual."</b></font></td>";
+                  ?>
+                
+                <td style='vertical-align:top'>
+                  <input type='number' step='1' name='start_reading[<?php echo $record[$key]->id;?>]' id='start_reading<?php echo $new_counter;?>' value=<?php echo $record[$key]->start_reading; ?> class='form-control input-sm' style='width:80px' />
+                   
+                  </td>
+                  <td style='vertical-align:top'>
+                  <input type='number' step='1' name='stop_reading[<?php echo $record[$key]->id;?>]' id='stop_reading<?php echo $new_counter;?>' value=<?php echo $record[$key]->stop_reading; ?> class='form-control input-sm' style='width:80px'/>
+                  </td>
+
+                 
+
+                  <?php
+                   echo "<td>";
+                   if((float)$record[$key]->stop_reading <=0 || (float)$record[$key]->stop_reading =='') { echo 0 ;  } else { echo (float)$record[$key]->stop_reading - (float)$record[$key]->start_reading; }
+                   echo "</td>";
                   echo "<td style='vertical-align:top'><font color='RED'><b>".$record[$key]->die_Size_1."</b></font></td>";
                   echo "<td style='vertical-align:top'><font color='RED'><b>".$record[$key]->D_C_No_1."</b></font></td>";
                   echo "<td style='vertical-align:top'><font color='RED'><b>".$record[$key]->New_Die_added_1."</b></font></td>";
@@ -356,6 +376,10 @@ $year=date('Y');
           </tbody>
         </table>
         </div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;
+        <input type='submit' name='submit' id='submit' value='Save Reading' class='btn btn-primary'  />
+        </div>
+        
     
 </form>
 <script>
