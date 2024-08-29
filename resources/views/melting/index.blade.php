@@ -47,6 +47,15 @@
 
 <!--<button type="submit" id="login-button" class="btn btn-primary" style="color: white">OK</button>-->
 <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Update' style="font-size:15px">
+<?php if((float)$casting_start_reading <=0) { ?>
+	<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Start Reading' style="font-size:15px">
+<?php } 
+else {	
+	?>
+<input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop Reading' style="font-size:15px">
+<?php 
+     } 
+?>
 <input type="hidden" name="servo_program" id="servo_program" value="<?php echo $servo_program; ?>" />
 &nbsp;
 <?php if ($servo_program >  0)

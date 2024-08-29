@@ -29,20 +29,20 @@ class meltingController extends Controller
     //======================================================================================
     public function get_copper_per(request $request)
     {
-      $compo_name = $request->q;
+        $compo_name = $request->q;
 
-      $compo_data = DB::table('compositions')
-                    ->where('compo_name' , $compo_name)
-                    ->get();
+        $compo_data = DB::table('compositions')
+                      ->where('compo_name' , $compo_name)
+                      ->get();
 
-       $per =  $compo_data[0]->cu;       
-       
-       if($per == '' || $per <= 0)
-        {
-          $per = 0;
-        }
+        $per =  $compo_data[0]->cu;       
+        
+        if($per == '' || $per <= 0)
+          {
+            $per = 0;
+          }
 
-        echo $per;
+          echo $per;
 
     } 
 
@@ -59,22 +59,22 @@ class meltingController extends Controller
 
 
      if($vfromtime == '-1' ||  $vfromtime ==-1)
-     {
-      $vfromtime = '00:00:00';
-     }
+        {
+          $vfromtime = '00:00:00';
+        }
      else
-     {
-      $vfromtime = $vfromtime.':00';
-     }
+        {
+          $vfromtime = $vfromtime.':00';
+        }
 
      if($vtotime == '-1' ||  $vtotime ==-1)
-     {
-      $vtotime   = '23:59:59';
-     }
+        {
+          $vtotime   = '23:59:59';
+        }
      else
-     {
-      $vtotime   = $vtotime.':59';
-     }
+        {
+          $vtotime   = $vtotime.':59';
+        }
 
      $qry_txt = DB::table('melting_temperature_data');
      $qry_txt->select(DB::raw('MELTING_ID as MELTING_ID'));
@@ -110,30 +110,30 @@ class meltingController extends Controller
     {
       $pending_mso  = 0;
         if($request->isMethod('get'))
-        {
-          $svpvdata   =  DB::table('svpv_alarm_set')
-          ->orderBy('id' , 'DESC')
-          ->take(1)
-          ->get();
+          {
+            $svpvdata   =  DB::table('svpv_alarm_set')
+            ->orderBy('id' , 'DESC')
+            ->take(1)
+            ->get();
 
-            return view('melting.svpv_alarm_setack', compact('pending_mso' , 'svpvdata'));
-        }
+              return view('melting.svpv_alarm_setack', compact('pending_mso' , 'svpvdata'));
+          }
         else
-        {
-            $qry_text    = "SELECT MAX(id) AS Maxid FROM svpv_alarm_set";
-            $maxrec_data =  DB::select(DB::raw($qry_text));
+          {
+              $qry_text    = "SELECT MAX(id) AS Maxid FROM svpv_alarm_set";
+              $maxrec_data =  DB::select(DB::raw($qry_text));
 
-            date_default_timezone_set('Asia/Kolkata');
-            $ack_time = date("Y-m-d H:i:s");
+              date_default_timezone_set('Asia/Kolkata');
+              $ack_time = date("Y-m-d H:i:s");
 
-            DB::table('svpv_alarm_set')
-            ->where('id', $maxrec_data[0]->Maxid)
-            ->update(['alarm_ackd_timestamp' => $ack_time , 'status' => 'alarm_acknowledged' ]);
+              DB::table('svpv_alarm_set')
+              ->where('id', $maxrec_data[0]->Maxid)
+              ->update(['alarm_ackd_timestamp' => $ack_time , 'status' => 'alarm_acknowledged' ]);
 
-            return \App::make('redirect')->back();
-        }
+              return \App::make('redirect')->back();
+          }
     }
-
+  //===========================================================================================================================
 
     //Anjali  Omkar : 23:12:2022 casting id wise melting data analysis
     public function batch_melting_data_analysis(request $request)
@@ -784,6 +784,7 @@ class meltingController extends Controller
             $melting_row = DB::table('melting_batch_wt')
                         ->where('status',$melting_status)
                         ->get();
+
             if(count($melting_row) == 0)
               {
                    //fetching data
@@ -929,6 +930,54 @@ class meltingController extends Controller
                       $flag=0;
                       error_reporting(0);
                       date_default_timezone_set('Asia/Calcutta');   
+
+                      //=====================================================================================
+                      // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
+                      $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
+                      
+                      $curl = curl_init();
+                      
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localMachineUrl,
+                          CURLOPT_RETURNTRANSFER => true,
+                          CURLOPT_POST => true // Set request method to POST
+                          
+                      ]);
+                      
+                      $response = curl_exec($curl);
+                      
+                      if ($response === false)
+                       {
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                       } 
+                       else 
+                       {
+                          $out = $response;
+
+                          $reading = 0;
+                          if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+                          {
+                              $reading = $matches[1];
+                          } else
+                          {
+                              $reading = 0;
+                          }
+
+                          $meltingBatchId = $melting_batch->melting_ba_wid;
+
+                          DB::table('melting_batch_wt')
+                          ->where('melting_ba_wid' , $meltingBatchId)
+                          ->update([
+                            'start_reading' => $reading
+                           
+                          ]);
+                         
+                         // echo $reading; exit;
+
+                       }   
+
+                      //======================================================================================
                       
                       $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; 
                       
@@ -1106,31 +1155,29 @@ class meltingController extends Controller
 
                      if($posted_copper_poid > 0)
                      {
-                      $existing_melted_wt =  DB::table('inw_inv')
-                      ->where('id',$posted_copper_poid)
-                      ->get();
-
-                      $fetched_total_net_wt = $existing_melted_wt[0]->total_actual_net_wt;
-
-                      $final_copper_wt = $copper_tobe_melted  + $existing_melted_wt[0]->melted_weight;
-
-
-                      DB::table('inw_inv')
+                        $existing_melted_wt =  DB::table('inw_inv')
                         ->where('id',$posted_copper_poid)
-                        ->update([
-                                  'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
-                                  ]);
+                        ->get();
 
-                      if((float)$final_copper_wt >= (float)$fetched_total_net_wt)
-                          {
-                            DB::table('inw_inv')
-                            ->where('id',$posted_copper_poid)
-                            ->update([
-                                      'inventory_status' => 'over'
-                                      ]);
-                          }
+                        $fetched_total_net_wt = $existing_melted_wt[0]->total_actual_net_wt;
 
-                       
+                        $final_copper_wt = $copper_tobe_melted  + $existing_melted_wt[0]->melted_weight;
+
+
+                        DB::table('inw_inv')
+                          ->where('id',$posted_copper_poid)
+                          ->update([
+                                    'melted_weight' =>  $final_copper_wt ,  'inventory_status' => 'melting_started'
+                                    ]);
+
+                        if((float)$final_copper_wt >= (float)$fetched_total_net_wt)
+                            {
+                              DB::table('inw_inv')
+                              ->where('id',$posted_copper_poid)
+                              ->update([
+                                        'inventory_status' => 'over'
+                                        ]);
+                            }                       
 
                      }
 
@@ -1170,8 +1217,9 @@ class meltingController extends Controller
                    return \App::make('redirect')->back();
 
 
-           }
-              else{
+           }              
+           else
+           {
                   $crucible_no = 1;
                    echo"<script>
                    alert ('पिछला बैच को Stop कर दो' );
@@ -1180,7 +1228,7 @@ class meltingController extends Controller
 
                  //return \App::make('redirect')->back();
 
-                 }
+            }
 
           }  //end else of melting weight function
           //return \App::make('redirect')->back();
@@ -1617,6 +1665,51 @@ class meltingController extends Controller
                           'status' => 'completed'
                         ]);
 
+                        //=====================================================================================
+                      // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
+                      $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
+                      
+                      $curl = curl_init();
+                      
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localMachineUrl,
+                          CURLOPT_RETURNTRANSFER => true,
+                          CURLOPT_POST => true // Set request method to POST
+                          
+                      ]);
+                      
+                      $response = curl_exec($curl);
+                      
+                      if ($response === false)
+                       {
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                       } 
+                       else 
+                       {
+                          $out = $response;
+
+                          $reading = 0;
+                          if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+                          {
+                              $reading = $matches[1];
+                          } else
+                          {
+                              $reading = 0;
+                          }
+
+                          $meltingBatchId = $melting_batch->melting_ba_wid;
+
+                          DB::table('melting_batch_wt')
+                          ->where('melting_ba_wid' , $melting_row[0]->melting_ba_wid )
+                          ->update([
+                            'stop_reading' => $reading
+                          ]);
+                         
+                       }   
+
+                      //======================================================================================
+
 
                         //10/02/2024 Anjali Omkar Stop casting batch where status is started
 
@@ -1749,7 +1842,8 @@ class meltingController extends Controller
                   if($melting->status == "started" || $melting->status == "created")
               		{//1
                           
-                         
+                          $casting_start_reading    = $melting->start_reading;
+                          $casting_stop_reading     = $melting->stop_reading;
 
                           $flag=1;
                           //$casting_no = $melting->id; //commented  by  Anjali Omkar
@@ -1902,6 +1996,7 @@ class meltingController extends Controller
 
               		}//1
               		
+                 // echo 'csr_'.$casting_start_reading;
 
             $melting_wt = DB::table('melting_batch_wt')
                         //->where('crucible_no',$Crucible_No)
@@ -1914,7 +2009,7 @@ class meltingController extends Controller
              if ($request->isMethod('get'))
              {//3
                  $servo_program = $melting->servo_program; 
-                 return view('melting.index',compact('casting_process_status','servo_program','Total_Kg_Casted_Sensor', 'Total_Kg_Casted_Manual' ,'casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
+                 return view('melting.index',compact('casting_start_reading' , 'casting_stop_reading' ,  'casting_process_status','servo_program','Total_Kg_Casted_Sensor', 'Total_Kg_Casted_Manual' ,'casting_no','Crucible_No','Batch_No','Melting_Start_time','Gas_reading_Melting_Start_time','Grade','M_C_Start_time','Gas_Reading_On_M_C_Start_time','M_C_Stop_time','Gas_Reading_On_M_C_STOP_time','Total_Kg_Melted','total_mela',
                 'D_C_die_Size_1','D_C_die_Size_2','D_C_die_Size_3','D_C_die_Size_4','D_C_No_1','D_C_No_2','D_C_No_3','D_C_No_4',
                 'New_Die_added_1','New_Die_added_2','New_Die_added_3','New_Die_added_4','D_C_die_Size_5','D_C_die_Size_6','D_C_die_Size_7',
                 'D_C_die_Size_8','D_C_No_5','D_C_No_6','D_C_No_7','D_C_No_8','New_Die_added_5','New_Die_added_6','New_Die_added_7','New_Die_added_8','total_mela','compo','access_pages','sub_type', 'DisplayStartbutton','newcompo', 'newsize' ,  'New_switch1' ,'New_switch2' , 'water_line_no_1' , 'water_line_no_2', 'water_line_no_3' , 'water_line_no_4', 'water_line_no_5' , 'water_line_no_6', 'water_line_no_7' , 'water_line_no_8' , 'coiler_no1' , 'coiler_no2', 'coiler_no3' , 'coiler_no4', 'coiler_no5', 'coiler_no6', 'coiler_no7', 'coiler_no8')); //Anjali Omkar :20-04-22 : SMI-125 :added new controls code onclick of start
@@ -1925,6 +2020,111 @@ class meltingController extends Controller
                 $main=$request->submit;
                 //dd($request);
 
+                if($main == 'Start Reading')
+                  {
+                   //=====================================================================================
+                      // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
+                      $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
+                      
+                      $curl = curl_init();
+                      
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localMachineUrl,
+                          CURLOPT_RETURNTRANSFER => true,
+                          CURLOPT_POST => true // Set request method to POST
+                          
+                      ]);
+                      
+                      $response = curl_exec($curl);
+                      
+                      if ($response === false)
+                       {
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                       } 
+                       else 
+                       {
+                          $out = $response;
+
+                          $reading = 0;
+                          if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+                          {
+                              $reading = $matches[1];
+                          } else
+                          {
+                              $reading = 0;
+                          }
+
+                          $temp_casting_id = DB::table('melting')
+                                            ->where('status', 'started')
+                                            ->get();
+
+                          DB::table('melting')
+                          ->where('id' , $temp_casting_id[0]->id )
+                          ->update([
+                            'start_reading' => $reading
+                           
+                          ]);
+                         
+                        // echo $reading; exit;
+
+                       }   
+
+                       return \App::make('redirect')->back(); // $M_C_Start_time
+                  }
+                //===========================================================================================================  
+                if($main == 'Stop Reading')
+                  {
+                     //=====================================================================================
+                      // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
+                      $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
+                      
+                      $curl = curl_init();
+                      
+                      curl_setopt_array($curl, [
+                          CURLOPT_URL => $localMachineUrl,
+                          CURLOPT_RETURNTRANSFER => true,
+                          CURLOPT_POST => true // Set request method to POST
+                          
+                      ]);
+                      
+                      $response = curl_exec($curl);
+                      
+                      if ($response === false)
+                       {
+                          $error = curl_error($curl);
+                          echo "cURL Error: $error\n";
+                       } 
+                       else 
+                       {
+                          $out = $response;
+
+                          $reading = 0;
+                          if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+                          {
+                              $reading = $matches[1];
+                          } else
+                          {
+                              $reading = 0;
+                          }
+
+                          $temp_casting_id = DB::table('melting')
+                                            ->where('status', 'started')
+                                            ->get();
+
+                          DB::table('melting')
+                          ->where('id' , $temp_casting_id[0]->id )
+                          ->update([
+                            'stop_reading' => $reading
+                           
+                          ]);
+                         
+                         // echo $reading; exit;
+
+                       }  
+                       
+                       return \App::make('redirect')->back(); // $M_C_Start_time
+                  }  
                 if($main == 'Start')
                 { // start button clicked code starts
                      // dd($request);
@@ -2608,6 +2808,24 @@ public function record(request $request)
     else
     {
         //on submit
+        if($request->submit == 'Save Reading')
+        {
+            foreach($request->start_reading as $skey=>$svalue)
+              {
+                DB::table('melting')
+                ->where('id' , $skey)
+                ->update(['start_reading'=>$svalue]);                      
+              }
+
+              foreach($request->stop_reading as $pkey=>$pvalue)
+              {
+                DB::table('melting')
+                ->where('id' , $pkey)
+                ->update(['stop_reading'=>$pvalue]);                      
+              }
+              return \App::make('redirect')->back();
+        }
+
         if($request->submit == 'Clear Selection')
         {
           echo "<script>window.location.replace('/melting/record')</script>";
