@@ -97,7 +97,57 @@ class work_orderController extends Controller
 
         $posted_priority = $request->priority;
         $posted_note     = $request->wo_note;
-        
+
+        //=============================================================================================================      
+        $posted = $request->input('semi_final_ready', []);
+
+        // Get all IDs from the checkboxes that are checked
+        $checkedIds = array_keys($posted);
+
+        // Update checked items
+        DB::table('work_orders')
+            ->whereIn('id', $checkedIds)
+            ->update(['semi_final_ready' => 1]);
+
+        // Update unchecked items
+        // First, get all IDs that were in the database but are not checked now
+        $allIds = DB::table('work_orders')
+                  ->where('WO_status', 'pending')
+                  ->pluck('id')
+                  ->toArray();
+
+        $uncheckedIds = array_diff($allIds, $checkedIds);
+
+        DB::table('work_orders')
+            ->whereIn('id', $uncheckedIds)
+            ->update(['semi_final_ready' => 0]);
+            
+       //============================================================================================================     
+       $posted_final_ready = $request->input('final_ready', []);
+
+       // Get all IDs from the checkboxes that are checked
+       $checkedIds_final = array_keys($posted_final_ready);
+
+       // Update checked items
+       DB::table('work_orders')
+           ->whereIn('id', $checkedIds_final)
+           ->update(['final_ready' => 1]);
+
+       // Update unchecked items
+       // First, get all IDs that were in the database but are not checked now
+       $allIds_final = DB::table('work_orders')
+                 ->where('WO_status', 'pending')
+                 ->pluck('id')
+                 ->toArray();
+
+       $uncheckedIds_final = array_diff($allIds_final, $checkedIds_final);
+
+       DB::table('work_orders')
+           ->whereIn('id', $uncheckedIds_final)
+           ->update(['final_ready' => 0]);
+
+       
+       //============================================================================================================= 
         if(!empty($posted_priority))
         {
              foreach($posted_priority as $pkey => $pvalue)
