@@ -87,7 +87,9 @@
           
           <th>डिलीट</th>
 
-         
+          <th>सेमि फाइनल रेडी </th>
+
+          <th>फाइनल रेडी </th>
        
       </tr>
       </thead>
@@ -128,8 +130,18 @@
                                   $work_order->id }} "  >
                                 </td>
                                 <td>
-                                <input type='checkbox' name='chklistdel[]' id='chklistdel<?php echo $work_order->id;?>' onclick="change_inputstatus2(<?php echo $work_order->id;?>);" value="{{$work_order->id }} " >
+                                <input type='checkbox' name='chklistdel[]' id='chklistdel<?php echo $work_order->id;?>' onclick="change_inputstatus2(<?php echo $work_order->id;?>);"  value="{{$work_order->id }} " >
                                 </td>
+
+                                <td>
+                                <input type='checkbox' name='semi_final_ready[<?php echo $work_order->id;?>]' id='semi_final_ready<?php echo $work_order->id;?>' <?php if($work_order->semi_final_ready == 1) { ?> checked<?php } ?>  value="{{$work_order->semi_final_ready }} " >
+                                </td>
+
+                                <td>
+                                <input type='checkbox' name='final_ready[<?php echo $work_order->id;?>]' id='final_ready<?php echo $work_order->id;?>' <?php if($work_order->final_ready == 1) { ?> checked<?php } ?> value="{{$work_order->final_ready }} " >
+                                </td>
+
+
                                
                                
                               </tr>
@@ -235,6 +247,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
         }
       },
+
       {
         extend: 'excel',
         exportOptions: {
@@ -389,6 +402,8 @@ function handleInputChange2(e) {
 
 
   // Anjali Omkar :09-05-2022 : SMI-135 : disable relevant   delete checkbox  if dispatch checkbox is clicked in a row
+  
+
 function change_inputstatus1(woid)
 {
   var vchklistitem = 'chklistitem' + woid ; 
