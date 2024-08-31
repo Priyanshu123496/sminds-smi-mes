@@ -2606,13 +2606,15 @@ public function EMappingdata(request $request)
             //form Data
            //dd($request);
             error_reporting(0);
+
             if($request->submit == 'Save Reading')
               {
                   foreach($request->start_reading as $skey=>$svalue)
                     {
                       DB::table('annealing')
                       ->where('an_id' , $skey)
-                      ->update(['start_reading'=>$svalue]);                      
+                      ->update(['start_reading'=>$svalue]);           
+                                 
                     }
 
                     foreach($request->stop_reading as $pkey=>$pvalue)
@@ -2621,8 +2623,46 @@ public function EMappingdata(request $request)
                       ->where('an_id' , $pkey)
                       ->update(['stop_reading'=>$pvalue]);                      
                     }
+                    
+                    $data = [
+                      'start_reading' => $request->start_reading,
+                      'stop_reading' => $request->stop_reading
+                    ];
+
+                    //$dataJson = json_encode($data);
+
+                    
+                    $dataJson = json_encode([
+                      'received_data' => $data,
+                      'status' => 'success',
+                      'message' => 'Data sent successfully'
+                   ]);
+
+                    // Use cURL to send data
+                    $ch = curl_init('http://www.smirp.dyndns.org:81/update_annealing_reading.php');
+
+                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($ch, CURLOPT_POST, true);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                        'data' => $dataJson
+                    ]);
+
+                    echo $response = curl_exec($ch); 
+
+                    if(curl_errno($ch)) {
+                        echo 'cURL error: ' . curl_error($ch);
+                    } else {
+                        echo 'Response from server: ' . $response;
+                    }
+
+                    curl_close($ch);
+
                     return \App::make('redirect')->back();
+
+                    
               }
+
+            //================================================================================================================  
 
             if($request->submit == 'submit')
               {
@@ -2721,14 +2761,7 @@ public function EMappingdata(request $request)
                        if($wo_semifinal >13){
                          $wo_semifinal = round($wo_semifinal/39.37,2);
                        }
-                       //print_r("size selection");
-                       //print_r($wo_id[$i]);
-                       //print_r("size");
-                       //print_r($size_c[$i]);
-                       //print_r("wo_size");
-                       //print_r($wo_size);
-                       //print_r("semifinal");
-                       //print_r($wo_semifinal);
+                       
 
                        if($size_c[$i] > $wo_semifinal)
                        {
@@ -2867,10 +2900,66 @@ public function EMappingdata(request $request)
                                                     [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
                                                       $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
                                                       $wt[4],$wo[5],$size[5],$wt[5],$total,'created',$final_profile_value]);
-                   
-                  //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
+                   //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
                   //100--CuZn37
-                  $last_inserted_anid =  DB::getPdo()->lastInsertId();
+                  $last_inserted_anid =  DB::getPdo()->lastInsertId();                                   
+                   
+                  //========Anjali Omkar:29-08-2024:smi-245:Insert in local db using dyndns============
+                  $dataArray[] = [
+                    'id' => $last_inserted_anid,
+                    'An_no'  => $tapai_no,
+                    'date' => $date,
+                    'M_O_No_1' => $wo[1],
+                    'Size_1' => $size[1],
+                    'W_T_1' => $wt[1],
+                    'M_O_No_2' => $wo[2],
+                    'Size_2' => $size[2],
+                    'W_T_2' => $wt[2],
+                    'M_O_No_3' =>  $wo[3],
+                    'Size_3' => $wt[3],
+                    'W_T_3'=> $wt[3],
+                    'M_O_No_4' =>  $wo[4],
+                    'Size_4' => $wt[4],
+                    'W_T_4'=> $wt[4],
+                    'M_O_No_5' =>  $wo[5],
+                    'Size_5' => $wt[5],
+                    'W_T_5'=> $wt[5],
+                    'Total' => $total , 
+                    'status' => 'created' , 
+                    'profile_id' => $final_profile_value                  
+                  ];
+
+                  //$dataJson = json_encode($dataArray);
+
+                  $dataJson = json_encode([
+                    'received_data' => $dataArray,
+                    'status' => 'success',
+                    'message' => 'Data sent successfully'
+                 ]);
+
+                  // Use cURL to send data
+                  $ch = curl_init('http://www.smirp.dyndns.org:81/new_annealing.php');
+                  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                  curl_setopt($ch, CURLOPT_POST, true);
+                  curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                      'data' => $dataJson
+                  ]);
+
+                 echo $response = curl_exec($ch);exit;
+
+                          if(curl_errno($ch)) 
+                          {
+                              echo 'cURL error: ' . curl_error($ch);
+                          } 
+                          else
+                          {
+                              echo 'Response from server: ' . $response;
+                          }
+
+
+                  //====================================================================================
+
+                 
 
                   $WorkOrderNo1_arr = explode('--', $wo[1]);
                   $WorkOrderNo1     =  $WorkOrderNo1_arr[0]; 
@@ -2948,16 +3037,65 @@ public function EMappingdata(request $request)
                                                       [$tapai_no,$date,$wo[1],$size[1],$wt[1],$wo[2],
                                                         $size[2],$wt[2],$wo[3],$size[3],$wt[3],$wo[4],$size[4],
                                                         $wt[4],$wo[5],$size[5],$wt[5],$total,$db_status,$final_profile_value]);
-                   
+                    //================================================================
+                    
+                  $last_inserted_anid =  DB::getPdo()->lastInsertId();
+
+                  $dataArray[] = [An_no,date,
+                    'id' => $last_inserted_anid,
+                    'An_no'  => $tapai_no,
+                    'date' => $date,
+                    'M_O_No_1' => $wo[1],
+                    'Size_1' => $size[1],
+                    'W_T_1' => $wt[1],
+                    'M_O_No_2' => $wo[2],
+                    'Size_2' => $size[2],
+                    'W_T_2' => $wt[2],
+                    'M_O_No_3' =>  $wo[3],
+                    'Size_3' => $wt[3],
+                    'W_T_3'=> $wt[3],
+                    'M_O_No_4' =>  $wo[4],
+                    'Size_4' => $wt[4],
+                    'W_T_4'=> $wt[4],
+                    'M_O_No_5' =>  $wo[5],
+                    'Size_5' => $wt[5],
+                    'W_T_5'=> $wt[5],
+                    'Total' => $total , 
+                    'status' => $db_status , 
+                    'profile_id' => $final_profile_value                  
+                  ];
+
+                  $dataJson = json_encode([
+                    'received_data' => $dataArray,
+                    'status' => 'success',
+                    'message' => 'Data sent successfully'
+                ]);
+
+
+                  // Use cURL to send data
+                  $ch = curl_init('http://www.smirp.dyndns.org:81/new_annealing.php');
+                  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                  curl_setopt($ch, CURLOPT_POST, true);
+                  curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                      'data' => $dataJson
+                  ]);
+
+                 $response = curl_exec($ch);
+
+                          if(curl_errno($ch)) 
+                          {
+                              echo 'cURL error: ' . curl_error($ch);
+                          } 
+                          else
+                          {
+                              echo 'Response from server: ' . $response;
+                          }
+                  //========================================================================================
                    
                   //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
                   //new code starts here 
+                  
 
-                   ?>
-                        <script>alert('Entry was deleted because of mis-match.Please add new record');</script>
-                   <?php
-
-                  $last_inserted_anid =  DB::getPdo()->lastInsertId();
 
                   $WorkOrderNo1_arr = explode('--', $wo[1]);
                   $WorkOrderNo1     =  $WorkOrderNo1_arr[0]; 
@@ -2974,6 +3112,7 @@ public function EMappingdata(request $request)
                   $WorkOrderNo5_arr = explode('--', $wo[5]);
                   $WorkOrderNo5     =  $WorkOrderNo5_arr[0]; 
 
+                 
                  
                   if($WorkOrderNo1 !='' && $WorkOrderNo1 > 0 )    
                     {
@@ -3049,6 +3188,65 @@ public function EMappingdata(request $request)
                                 'Size_5' => $size[5], 'W_T_5' =>$wt[5],'Total'=> $total,
                                 'status'=> "created",'profile_id'=> $final_profile_value
                      ]);
+
+                  
+
+                  $dataArray[] = [
+                    'id' => $a_id,
+                    'An_no'  => $tapai_no,
+                    'date' => $date,
+                    'M_O_No_1' => $wo[1],
+                    'Size_1' => $size[1],
+                    'W_T_1' => $wt[1],
+                    'M_O_No_2' => $wo[2],
+                    'Size_2' => $size[2],
+                    'W_T_2' => $wt[2],
+                    'M_O_No_3' =>  $wo[3],
+                    'Size_3' => $wt[3],
+                    'W_T_3'=> $wt[3],
+                    'M_O_No_4' =>  $wo[4],
+                    'Size_4' => $wt[4],
+                    'W_T_4'=> $wt[4],
+                    'M_O_No_5' =>  $wo[5],
+                    'Size_5' => $wt[5],
+                    'W_T_5'=> $wt[5],
+                    'Total' => $total , 
+                    'status' => 'created' , 
+                    'profile_id' => $final_profile_value                  
+                  ];
+
+                  $dataJson = json_encode([
+                      'received_data' => $dataArray,
+                      'status' => 'success',
+                      'message' => 'Data sent successfully'
+                  ]);
+
+
+                  // Use cURL to send data
+                  $ch = curl_init('http://www.smirp.dyndns.org:81/update_annealing.php');
+                  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                  curl_setopt($ch, CURLOPT_POST, true);
+                  curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                      'data' => $dataJson
+                  ]);
+
+                 echo $response = curl_exec($ch);exit;
+
+                          if(curl_errno($ch)) 
+                          {
+                              echo 'cURL error: ' . curl_error($ch);
+                          } 
+                          else
+                          {
+                              echo 'Response from server: ' . $response;
+                          }
+
+
+
+
+
+
+                  //=====================================================================================================
 
                       //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
                   //new code starts here 
@@ -3139,7 +3337,52 @@ public function EMappingdata(request $request)
                                 'status'=> $db_status,'profile_id'=> $final_profile_value
                      ]); 
 
-                           //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
+                     $dataArray[] = [
+                      'id' => $a_id,
+                      'An_no'  => $tapai_no,
+                      'date' => $date,
+                      'M_O_No_1' => $wo[1],
+                      'Size_1' => $size[1],
+                      'W_T_1' => $wt[1],
+                      'M_O_No_2' => $wo[2],
+                      'Size_2' => $size[2],
+                      'W_T_2' => $wt[2],
+                      'M_O_No_3' =>  $wo[3],
+                      'Size_3' => $wt[3],
+                      'W_T_3'=> $wt[3],
+                      'M_O_No_4' =>  $wo[4],
+                      'Size_4' => $wt[4],
+                      'W_T_4'=> $wt[4],
+                      'M_O_No_5' =>  $wo[5],
+                      'Size_5' => $wt[5],
+                      'W_T_5'=> $wt[5],
+                      'Total' => $total , 
+                      'status' => 'created' , 
+                      'profile_id' => $final_profile_value                  
+                    ];
+  
+                    $dataJson = json_encode($dataArray);
+                    // Use cURL to send data
+                    $ch = curl_init('http://www.smirp.dyndns.org:81/update_annealing.php');
+                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($ch, CURLOPT_POST, true);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                        'data' => $dataJson
+                    ]);
+  
+                   echo $response = curl_exec($ch);exit;
+  
+                            if(curl_errno($ch)) 
+                            {
+                                echo 'cURL error: ' . curl_error($ch);
+                            } 
+                            else
+                            {
+                                echo 'Response from server: ' . $response;
+                            }
+  
+
+                  //Added by Anjali Omkar :13-05-2023 : SMI-182: Update work order annealing id cloumn
                   //new code starts here 
 
                   
@@ -3206,8 +3449,7 @@ public function EMappingdata(request $request)
                                           ]);              
                     }               
                   
-                  //new code ends here
-                   
+                  //new code ends here                  
 
 
 
@@ -3222,26 +3464,37 @@ public function EMappingdata(request $request)
             {//2
 	            //dd($request);
               //Anjali Omkar :24-7-2024 :SMI-219 : edit , delete buttons submit code
+              //============================================================================================
+
               foreach($request->edit AS $ekey => $evalue)
-              {//2
+              {
+                //2
                 $tapai_no = $evalue;
                 DB::table('annealing')->where('an_id','=',$tapai_no)->delete();
-                return \App::make('redirect')->back();
-
+                //return \App::make('redirect')->back();
               }//2  
+
+              
+
+              //==============================================================================================
+
               foreach($request->delete AS $dkey => $dvalue)
-              {//2
+              {
+                //2
                 $tapai_no = $dvalue;
                 DB::table('annealing')->where('an_id','=',$tapai_no)->delete();
-                return \App::make('redirect')->back();
+                //return \App::make('redirect')->back();
 
 
               }//2 
+
+              //=================================================================================================
 
               //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for start button from grid
               foreach($request->start AS $key => $value)
               {//1 $request->start starts here 
 
+                
                 $tapai_no = $value;
                 date_default_timezone_set('Asia/Kolkata');
                 $date = date("Y-m-d");
@@ -3437,6 +3690,24 @@ public function EMappingdata(request $request)
                     //return \App::make('redirect')->back(); 
                     //new dydns connection code starts here	  
 
+                    
+                    $annealing_started_data = DB::table('annealing')
+                                  ->where('status', 'started')
+                                  ->orderby('an_id','DESC')
+                                  ->take(1)
+                                  ->get();
+
+                    if(count($annealing_started_data) > 0)
+                        {
+                           $current_annealing_id = $annealing_started_data[0]->an_id;
+                           $annealing_profile_master_id = $annealing_started_data[0]->profile_id;
+                        }
+                    else
+                        {
+                           $current_annealing_id = 0;
+                           $annealing_profile_master_id = 0;
+                        }         
+
                     // Specify the URL of your local machine's script
                     $localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
 
@@ -3446,7 +3717,12 @@ public function EMappingdata(request $request)
 
                               
                     // Prepare POST data
-                    $postData = ['command' => $command];
+                    //$postData = ['command' => $command];
+                    $postData = [
+                      'command' => $command,
+                      'annealing_id' => $current_annealing_id,
+                      'annealing_profile_master_id' => $annealing_profile_master_id
+                   ];
 
                     // Initialize cURL session
                     $curl = curl_init();
@@ -3484,6 +3760,10 @@ public function EMappingdata(request $request)
 
               }//1 $request->start starts here 
 
+             
+
+              //==================================================================================================
+
               //Anjali Omkar : 02-06-2022 : SMI-140 : submit code for stop button from grid
               date_default_timezone_set('Asia/Kolkata');
               $stop_time =  date("H:i:s");
@@ -3510,41 +3790,117 @@ public function EMappingdata(request $request)
                 $time_span     = $timediff_data[0]->TSPAN ;
 
                 //20-03-2023 : Added by Anjali Omkar: Send mail if annealing is finished in less than 90 minutes 
-                if((float)$time_span < 90)
-                   {
-                         $subject = "Annealing time ";
-                         //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
-                         $headers = "From: info@supermetalind.com" . "\r\n";
-                         $comment = "Annealing finished in less than 90 minutes";
-                         $email = "sfapps.smi@gmail.com";
-                         $data=array(
-                           'to_email'=>$email,
-                           'messages'=>$comment,
-                           'subject'=>$subject,
-                           'a_file'=>$file_name
-                         );
-                          try
-                         {
-                             Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
-                             {
+                // if((float)$time_span < 90)
+                //    {
+                //          $subject = "Annealing time ";
+                //          //$headers = "From: crmteam.smi@gmail.com" . "\r\n";
+                //          $headers = "From: info@supermetalind.com" . "\r\n";
+                //          $comment = "Annealing finished in less than 90 minutes";
+                //          $email = "sfapps.smi@gmail.com";
+                //          $data=array(
+                //            'to_email'=>$email,
+                //            'messages'=>$comment,
+                //            'subject'=>$subject,
+                //            'a_file'=>$file_name
+                //          );
+                //           try
+                //          {
+                //              Mail::send('DispatchMail.invoice_body',$data,function($message) use ($data)
+                //              {
 
-                               $message->to($data['to_email']);
-                               $message->subject($data['subject']);
-                              // $message->from('crmteam.smi@gmail.com');
+                //                $message->to($data['to_email']);
+                //                $message->subject($data['subject']);
+                //               // $message->from('crmteam.smi@gmail.com');
 
-                              $message->from('info@supermetalind.com');
+                //               $message->from('info@supermetalind.com');
 
-                             });
-                         }
-                         catch(Exception $e){
-                           // do nothing
-                         } 
+                //              });
+                //          }
+                //          catch(Exception $e){
+                //            // do nothing
+                //          } 
 
-                   }
+                //    }
 
 
 
               }//2
+              //======================================================================================================
+              //echo 'tt'.$request->start[0]; exit;
+              if($request->start[0] == '' || $request->start[0] <= 0)
+                 {
+                  $start = 0;
+                }
+              else
+                {
+                  $start = $request->start[0] ;
+                }  
+
+              if($request->stop[0] == '' || $request->stop[0] <= 0)
+                {
+                  $stop = 0;
+               }
+              else
+               {
+                $stop =$request->stop[0] ;
+               }    
+
+              if($request->delete[0] == '' || $request->delete[0] <= 0)
+                {
+                  $delete = 0;
+               }
+              else
+               {
+                $delete = $request->delete[0] ;
+               }   
+
+               //echo 'del_'.$delete; exit;
+
+
+
+               $dataArray[]  = [
+                'start' => $start,
+                'delete' => $delete,
+                'stop' => $stop
+            ];
+
+            $dataJson = json_encode([
+              'received_data' => $dataArray,
+              'status' => 'success',
+              'message' => 'Data sent successfully'
+           ]);
+            
+            // Encode the data array to JSON
+           
+            
+
+               // print_r($dataJson); exit;
+
+                // Use cURL to send data
+                $ch = curl_init('http://www.smirp.dyndns.org:81/start_stop_delete_annealing.php');
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                    'data' => $dataJson
+                ]);
+
+               echo $response = curl_exec($ch);exit;
+
+                        if(curl_errno($ch)) 
+                        {
+                            echo 'cURL error: ' . curl_error($ch);
+                        } 
+                        else
+                        {
+                            echo 'Response from server: ' . $response;
+                        }
+
+
+
+
+
+
+              //=======================================================================================================
 
 
 
@@ -3784,6 +4140,23 @@ public function EMappingdata(request $request)
             
                  //new dydns connection code starts here 
                   // Specify the URL of your local machine's script
+                  $annealing_started_data = DB::table('annealing')
+                  ->where('status', 'started')
+                  ->orderby('an_id','DESC')
+                  ->take(1)
+                  ->get();
+
+                if(count($annealing_started_data) > 0)
+                    {
+                      $current_annealing_id = $annealing_started_data[0]->an_id;
+                      $annealing_profile_master_id = $annealing_started_data[0]->profile_id;
+                    }
+                else
+                    {
+                      $current_annealing_id = 0;
+                      $annealing_profile_master_id = 0;
+                    }         
+
                   $localScriptUrl = 'http://www.smirp.dyndns.org:81/annealing_profile_write.php';
 
                   // Construct the command
@@ -3791,7 +4164,12 @@ public function EMappingdata(request $request)
                   $command = "C:\Python312\python C:\Users\admin\PycharmProjects\pymodbus_annealing_profile_write\annealing_profile_write.py $s_profile $sv1 $ramp1 $out1 $sv2 $soak2 $out2 $sv3 $ramp3 $out3 $sv4 $soak4 $out4 $sv5 $ramp5 $out5 $sv6 $soak6 $out6 $sv7 $ramp7 $out7 $sv8 $soak8 $out8";
 
                   // Prepare POST data
-                  $postData = ['command' => $command];
+                  //$postData = ['command' => $command];
+                  $postData = [
+                    'command' => $command,
+                    'annealing_id' => $current_annealing_id,
+                    'annealing_profile_master_id' => $annealing_profile_master_id
+                  ];
 
                   // Initialize cURL session
                   $curl = curl_init();
@@ -4487,6 +4865,41 @@ public function record(request $request)
                           ->where('an_id' , $pkey)
                           ->update(['stop_reading'=>$pvalue]);                      
                         }
+
+                        $data = [
+                          'start_reading' => $request->start_reading,
+                          'stop_reading' => $request->stop_reading
+                        ];
+    
+                        //$dataJson = json_encode($data);
+
+                        $dataJson = json_encode([
+                          'received_data' => $data,
+                          'status' => 'success',
+                          'message' => 'Data sent successfully'
+                       ]);
+    
+                        // Use cURL to send data
+                        $ch = curl_init('http://www.smirp.dyndns.org:81/update_annealing_reading.php');
+    
+                        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                        curl_setopt($ch, CURLOPT_POST, true);
+                        curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                            'data' => $dataJson
+                        ]);
+    
+                        echo $response = curl_exec($ch); exit;
+    
+                        if(curl_errno($ch)) 
+                        {
+                            echo 'cURL error: ' . curl_error($ch);
+                        } 
+                        else 
+                        {
+                            echo 'Response from server: ' . $response;
+                        }
+    
+                        curl_close($ch);
                         return \App::make('redirect')->back();
                           
                       }      
@@ -4600,6 +5013,8 @@ public function profile_auto(request $request)
 
 
 }//end annealing profile function
+
+//========================================================================
 
 
 //annealing profile function start
