@@ -1643,6 +1643,7 @@ public function master_index(Request $request)
                       $coiler_no = $request->coiler_no;
 
 
+
                      // $casted_wt_latest = '';
                       if($melting_id == 'no')
                       {
@@ -1729,6 +1730,40 @@ public function master_index(Request $request)
                                                         ]);
 
                                     }
+
+                                    
+                                        $dataArray[] = 
+                                        ['casting_id' => $melting_id ,
+                                          'coil_id' => $coil_id ,
+                                          'weight' => $wt,
+                                          'deviceid' => $deviceid ,
+                                          'coiler_no' => $coiler_no
+                                      ];
+
+                                      $dataJson = json_encode([
+                                        'received_data' => $dataArray,
+                                        'status' => 'success',
+                                        'message' => 'Data sent successfully'
+                                     ]);
+
+                                      // Use cURL to send data
+                                      $ch = curl_init('http://www.smirp.dyndns.org:81/insert_casted_weight.php');
+                                      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                                      curl_setopt($ch, CURLOPT_POST, true);
+                                      curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                                          'data' => $dataJson
+                                      ]);
+                    
+                                   // echo $response = curl_exec($ch);exit;
+                    
+                                              if(curl_errno($ch)) 
+                                              {
+                                                  echo 'cURL error: ' . curl_error($ch);
+                                              } 
+                                              else
+                                              {
+                                                  echo 'Response from server: ' . $response;
+                                              }
 
                                     //return view('casted_weight.form', compact('casted_wt_latest' , 'sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no'));
 

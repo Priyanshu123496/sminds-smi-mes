@@ -912,6 +912,62 @@ class meltingController extends Controller
                                                             $z1,$z2,$z3,$z4,
                                                             $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
 
+                                                            $last_inserted_data = DB::table('melting_batch_wt')                                                                                
+                                                                                  ->orderby('melting_ba_wid', 'desc')
+                                                                                  ->take(1)
+                                                                                  ->get();
+
+                                                            $dataArray[] = [
+                                                              'id' => $last_inserted_data[0]->melting_ba_wid ,
+                                                              'crucible_no' => $crucible_no,
+                                                              'batch_no' => $batch,
+                                                              'compo' => $compo,
+                                                              'total_kg' => $totalmela,
+                                                              'Cu_we1' => $c1,
+                                                              'Cu_we2' => $c2,
+                                                              'Cu_we3' => $c3,
+                                                              'Cu_we4' => $c4,
+                                                              'Zn_we1' => $z1,
+                                                              'Zn_we2' => $z2,
+                                                              'Zn_we3' => $z3,
+                                                              'Zn_we4' => $z4,
+                                                              'status' => $melting_status,
+                                                              'Initial_melting_batch_wt' => $totalmela,
+                                                              'copper_percentage' => $new_copper_percentage,
+                                                              'copper_purchase_inv_id' => $posted_copper_poid,
+                                                              'zinc_purchase_inv_id' => $posted_zinc_poid,
+                                                          ];
+
+                                                          $dataJson = json_encode([
+                                                            'received_data' => $dataArray,
+                                                            'status' => 'success',
+                                                            'message' => 'Data sent successfully'
+                                                         ]);
+
+                                                          // Use cURL to send data
+                                                          $ch = curl_init('http://www.smirp.dyndns.org:81/insert_melting.php');
+                                                          curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                                                          curl_setopt($ch, CURLOPT_POST, true);
+                                                          curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                                                              'data' => $dataJson
+                                                          ]);
+                                        
+                                                         $response = curl_exec($ch);
+                                        
+                                                                  // if(curl_errno($ch)) 
+                                                                  // {
+                                                                  //     echo 'cURL error: ' . curl_error($ch);
+                                                                  // } 
+                                                                  // else
+                                                                  // {
+                                                                  //     echo 'Response from server: ' . $response;
+                                                                  // }
+                      
+                                                          
+                      
+                      //===========================================================================================
+
+
                       //Anjali : 09-02-2024 : Insert new record in casting table : smi-206-2
                       //code starts here
                       $melting = DB::table('melting')
@@ -1136,8 +1192,92 @@ class meltingController extends Controller
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
 
+                                                                           $last_inserted_casting_id = DB::getPdo()->lastInsertId();
+                                                                             
 
+                                                                           $dataArray2[] = [
+                                                                            'id' => $last_inserted_casting_id,
+                                                                            'Crucible_No' => $crucible_no,
+                                                                            'Batch_No' => $galai_no,
+                                                                            'Melting_Start_time' => $start_time,
+                                                                            'Gas_reading_Melting_Start_time' => $gas_read_start,
+                                                                            'Grade' => $compo,
+                                                                            'M_C_Start_time' => $machine_start,
+                                                                            'Gas_Reading_On_M_C_Start_time' => $machine_gas_start,
+                                                                            'M_C_Stop_time' => $machine_stop,
+                                                                            'Gas_Reading_On_M_C_STOP_time' => $machine_gas_stop,
+                                                                            'die_Size_1' => $rod1,
+                                                                            'D_C_No_1' => $dia1,
+                                                                            'New_Die_added_1' => $new1,
+                                                                            'die_Size_2' => $rod2,
+                                                                            'D_C_No_2' => $dia2,
+                                                                            'New_Die_added_2' => $new2,
+                                                                            'die_Size_3' => $rod3,
+                                                                            'D_C_No_3' => $dia3,
+                                                                            'New_Die_added_3' => $new3,
+                                                                            'die_Size_4' => $rod4,
+                                                                            'D_C_No_4' => $dia4,
+                                                                            'New_Die_added_4' => $new4,
+                                                                            'die_Size_5' => $rod5,
+                                                                            'D_C_No_5' => $dia5,
+                                                                            'New_Die_added_5' => $new5,
+                                                                            'die_Size_6' => $rod6,
+                                                                            'D_C_No_6' => $dia6,
+                                                                            'New_Die_added_6' => $new6,
+                                                                            'die_Size_7' => $rod7,
+                                                                            'D_C_No_7' => $dia7,
+                                                                            'New_Die_added_7' => $new7,
+                                                                            'die_Size_8' => $rod8,
+                                                                            'D_C_No_8' => $dia8,
+                                                                            'New_Die_added_8' => $new8,
+                                                                            'Pulley_dia' => $pulley,
+                                                                            'Density' => $density,
+                                                                            'status' => $status_casting,
+                                                                            'servo_program' => $ServoID,
+                                                                            'water_line_no_1' => $water_line_no_1,
+                                                                            'water_line_no_2' => $water_line_no_2,
+                                                                            'water_line_no_3' => $water_line_no_3,
+                                                                            'water_line_no_4' => $water_line_no_4,
+                                                                            'water_line_no_5' => $water_line_no_5,
+                                                                            'water_line_no_6' => $water_line_no_6,
+                                                                            'water_line_no_7' => $water_line_no_7,
+                                                                            'water_line_no_8' => $water_line_no_8,
+                                                                            'coiler_no1' => $coiler_no1,
+                                                                            'coiler_no2' => $coiler_no2,
+                                                                            'coiler_no3' => $coiler_no3,
+                                                                            'coiler_no4' => $coiler_no4,
+                                                                            'coiler_no5' => $coiler_no5,
+                                                                            'coiler_no6' => $coiler_no6,
+                                                                            'coiler_no7' => $coiler_no7,
+                                                                            'coiler_no8' => $coiler_no8
+                                                                        ];
 
+                                                                       // print_r($dataArray2);exit;
+                                                                        
+                                                                        $dataJson2 = json_encode([
+                                                                          'received_data' => $dataArray2,
+                                                                          'status' => 'success',
+                                                                          'message' => 'Data sent successfully'
+                                                                       ]);
+
+                                                                        // Use cURL to send data
+                                                                        $ch = curl_init('http://www.smirp.dyndns.org:81/insert_casting.php');
+                                                                        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                                                                        curl_setopt($ch, CURLOPT_POST, true);
+                                                                        curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                                                                            'data' => $dataJson2
+                                                                        ]);
+                                                      
+                                                                      $response = curl_exec($ch); 
+                                                      
+                                                                                // if(curl_errno($ch)) 
+                                                                                // {
+                                                                                //     echo 'cURL error: ' . curl_error($ch);
+                                                                                // } 
+                                                                                // else
+                                                                                // {
+                                                                                //     echo 'Response from server: ' . $response;
+                                                                                // }
 
                       //-------------------------------------------- code ends here -----------------------------------------                   
 
@@ -1523,6 +1663,54 @@ class meltingController extends Controller
                                                 [$crucible_no,$melting_batch_no,$composition,
                                                 $brass_qty,$added_composition,$zinc_wt,$copper_wt,$new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , $posted_brass_poid  ]);
 
+            $last_inserted_mwd_pid =  DB::getPdo()->lastInsertId();
+            //==========================================================================================================
+            //31-08-2024 : insert in local db
+            $dataArray[] = [
+              'id' => $last_inserted_mwd_pid,
+              'crucible_no' => $crucible_no,
+              'melting_batch_no' => $melting_batch_no,
+              'melting_compo' => $composition,
+              'brass_wt' => $brass_qty,
+              'brass_compo' => $added_composition,
+              'zinc_wt' => $zinc_wt,
+              'copper_wt' => $copper_wt,
+              'copper_percentage' => $new_copper_percentage,
+              'copper_purchase_inv_id' => $posted_copper_poid,
+              'zinc_purchase_inv_id' => $posted_zinc_poid,
+              'brass_purchase_inv_id' => $posted_brass_poid,
+          ];
+
+          
+
+          $dataJson = json_encode([
+            'received_data' => $dataArray,
+            'status' => 'success',
+            'message' => 'Data sent successfully'
+         ]);
+
+          // Use cURL to send data
+          $ch = curl_init('http://www.smirp.dyndns.org:81/insert_melting_wt_data.php');
+          curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+          curl_setopt($ch, CURLOPT_POST, true);
+          curl_setopt($ch, CURLOPT_POSTFIELDS, [
+              'data' => $dataJson
+          ]);
+
+          $response = curl_exec($ch);
+                  
+                  //exit;
+                  // if(curl_errno($ch)) 
+                  // {
+                  //     echo 'cURL error: ' . curl_error($ch);
+                  // } 
+                  // else
+                  // {
+                  //     echo 'Response from server: ' . $response;
+                  // }
+
+            //==========================================================================================================
+
             //-4-05-2023 : Anjali Omkar : Link melting with inward
             //new code starts here
             if($posted_copper_poid > 0)
@@ -1705,6 +1893,32 @@ class meltingController extends Controller
                           ->update([
                             'stop_reading' => $reading
                           ]);
+
+                          //=================================================================================
+                          // stop local db melting casting  
+                          $localMachineUrl = "http://www.smirp.dyndns.org:81/stop_melting_casting.php";
+                          
+                              $curl = curl_init();
+                      
+                              curl_setopt_array($curl, [
+                                  CURLOPT_URL => $localMachineUrl,
+                                  CURLOPT_RETURNTRANSFER => true,
+                                  CURLOPT_POST => true // Set request method to POST
+                                  
+                              ]);
+                              
+                               $response = curl_exec($curl); 
+                              
+                              // if ($response === false)
+                              // {
+                              //     $error = curl_error($curl);
+                              //     echo "cURL Error: $error\n";
+                              // } 
+                              // else 
+                              // {
+                              //     $out = $response;
+
+                              // }
                          
                        }   
 
@@ -1764,13 +1978,13 @@ class meltingController extends Controller
                           }
                            // 22-03-2020 Nagashree : coiler counters reset python
 
-                        exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
-                        //var_dump($output);
-                        if ($ret != 0) {
-                          exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+                        // exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
+                        // //var_dump($output);
+                        // if ($ret != 0) {
+                        //   exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output,$ret);
 
 
-                           }
+                        //    }
 
                         //code ends here
 
@@ -2127,7 +2341,7 @@ class meltingController extends Controller
                   }  
                 if($main == 'Start')
                 { // start button clicked code starts
-                     // dd($request);
+                      dd($request);
                       $gas_read_start = $machine_gas_start=0;
                       $machine_start = $start_time = $machine_stop ="00:00:00";
                       $machine_gas_stop = $total_qty = $rod1 = $rod2 =$rod3 = $rod4 = 0;
@@ -2315,20 +2529,100 @@ class meltingController extends Controller
                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
 
 
+                               $dataArray[] = [
+                                'Crucible_No' => $crucible_no,
+                                'Batch_No' => $galai_no,
+                                'Melting_Start_time' => $start_time,
+                                'Gas_reading_Melting_Start_time' => $gas_read_start,
+                                'Grade' => $compo,
+                                'M_C_Start_time' => $machine_start,
+                                'Gas_Reading_On_M_C_Start_time' => $machine_gas_start,
+                                'M_C_Stop_time' => $machine_stop,
+                                'Gas_Reading_On_M_C_STOP_time' => $machine_gas_stop,
+                                'die_Size_1' => $rod1,
+                                'D_C_No_1' => $dia1,
+                                'New_Die_added_1' => $new1,
+                                'die_Size_2' => $rod2,
+                                'D_C_No_2' => $dia2,
+                                'New_Die_added_2' => $new2,
+                                'die_Size_3' => $rod3,
+                                'D_C_No_3' => $dia3,
+                                'New_Die_added_3' => $new3,
+                                'die_Size_4' => $rod4,
+                                'D_C_No_4' => $dia4,
+                                'New_Die_added_4' => $new4,
+                                'die_Size_5' => $rod5,
+                                'D_C_No_5' => $dia5,
+                                'New_Die_added_5' => $new5,
+                                'die_Size_6' => $rod6,
+                                'D_C_No_6' => $dia6,
+                                'New_Die_added_6' => $new6,
+                                'die_Size_7' => $rod7,
+                                'D_C_No_7' => $dia7,
+                                'New_Die_added_7' => $new7,
+                                'die_Size_8' => $rod8,
+                                'D_C_No_8' => $dia8,
+                                'New_Die_added_8' => $new8,
+                                'Pulley_dia' => $pulley,
+                                'Density' => $density,
+                                'status' => $status_casting,
+                                'servo_program' => $ServoID,
+                                'water_line_no_1' => $water_line_no_1,
+                                'water_line_no_2' => $water_line_no_2,
+                                'water_line_no_3' => $water_line_no_3,
+                                'water_line_no_4' => $water_line_no_4,
+                                'water_line_no_5' => $water_line_no_5,
+                                'water_line_no_6' => $water_line_no_6,
+                                'water_line_no_7' => $water_line_no_7,
+                                'water_line_no_8' => $water_line_no_8,
+                                'coiler_no1' => $coiler_no1,
+                                'coiler_no2' => $coiler_no2,
+                                'coiler_no3' => $coiler_no3,
+                                'coiler_no4' => $coiler_no4,
+                                'coiler_no5' => $coiler_no5,
+                                'coiler_no6' => $coiler_no6,
+                                'coiler_no7' => $coiler_no7,
+                                'coiler_no8' => $coiler_no8
+                            ];
+                            
+                            $dataJson = json_encode($dataArray);
+                            // Use cURL to send data
+                            $ch = curl_init('http://www.smirp.dyndns.org:81/insert_casting.php');
+                            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                            curl_setopt($ch, CURLOPT_POST, true);
+                            curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                                'data' => $dataJson
+                            ]);
+          
+                           $response = curl_exec($ch); //exit;
+          
+                                    // if(curl_errno($ch)) 
+                                    // {
+                                    //     echo 'cURL error: ' . curl_error($ch);
+                                    // } 
+                                    // else
+                                    // {
+                                    //     echo 'Response from server: ' . $response;
+                                    // }
+          
+  
 
-                 exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
-					                 //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
-								 exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
 
-                                  if($ret == 2000 || $ret == 3000)
-                                  {
-                                    $msg = " मशीन  1 बंद है ";
-                                    echo "<script type='text/javascript'>alert('$msg');</script>";
-                                  }
-                                  else{
-                                    $msg = "सेट हो गया -1";
-                                    echo "<script type='text/javascript'>alert('$msg');</script>";
-                                  }
+                               //===================================================================================================================
+
+                                  //  exec('C:\Python312\python C:\Users\admin\PycharmProjects\reset_coiler_counters\reset_coiler_counters.py',$output);
+                                  //            //Anjali Omkar :20-04-22 : * Code was present in same place in old controler file.No new entry
+                                  //  exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $newcompo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+
+                                  //                   if($ret == 2000 || $ret == 3000)
+                                  //                   {
+                                  //                     $msg = " मशीन  1 बंद है ";
+                                  //                     echo "<script type='text/javascript'>alert('$msg');</script>";
+                                  //                   }
+                                  //                   else{
+                                  //                     $msg = "सेट हो गया -1";
+                                  //                     echo "<script type='text/javascript'>alert('$msg');</script>";
+                                  //                   }
                                    return \App::make('redirect')->back(); // $M_C_Start_time
                        } //end  if($crucible_no != "")
 
