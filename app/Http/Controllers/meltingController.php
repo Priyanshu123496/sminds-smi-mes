@@ -2685,9 +2685,10 @@ class meltingController extends Controller
                                    ->where('id',$casting_id)
                                    ->get(); 
 
+                                 
                                    
                                    
-                                    $servo_program = $temp[0]->servo_program;  
+                                  $servo_program = $temp[0]->servo_program;  
 
 
 
@@ -2849,7 +2850,87 @@ class meltingController extends Controller
                                     'coiler_no6' => $coiler_no6  , 'coiler_no7' => $coiler_no7 , 'coiler_no8' => $coiler_no8
                                   ]);
 
-                       exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
+
+                               
+
+                                   $dataArray_update[] = [
+                                     'casting_id' => $casting_id,
+                                     'switch1' => $sw1_param,
+                                     'switch2' => $sw2_param, 
+                                     'casting_id' => $casting_id,
+                                     'composition' => $newcompo ,
+                                     'size' => $newsize,
+                                    'Crucible_No' => $crucible_no,
+                                    'Batch_No' => $galai_no,
+                                    'Melting_Start_time' => $start_time,
+                                    'Gas_reading_Melting_Start_time' => $gas_read_start,
+                                    'Gas_Reading_On_M_C_Start_time' => $machine_gas_start,
+                                    'Gas_Reading_On_M_C_STOP_time' => $machine_gas_stop,
+                                    'die_Size_1' => $rod1,
+                                    'D_C_No_1' => $dia1,
+                                    'New_Die_added_1' => $new1,
+                                    'die_Size_2' => $rod2,
+                                    'D_C_No_2' => $dia2,
+                                    'New_Die_added_2' => $new2,
+                                    'die_Size_3' => $rod3,
+                                    'D_C_No_3' => $dia3,
+                                    'New_Die_added_3' => $new3,
+                                    'die_Size_4' => $rod4,
+                                    'D_C_No_4' => $dia4,
+                                    'New_Die_added_4' => $new4,
+                                    'die_Size_5' => $rod5,
+                                    'D_C_No_5' => $dia5,
+                                    'New_Die_added_5' => $new5,
+                                    'die_Size_6' => $rod6,
+                                    'D_C_No_6' => $dia6,
+                                    'New_Die_added_6' => $new6,
+                                    'die_Size_7' => $rod7,
+                                    'D_C_No_7' => $dia7,
+                                    'New_Die_added_7' => $new7,
+                                    'die_Size_8' => $rod8,
+                                    'D_C_No_8' => $dia8,
+                                    'New_Die_added_8' => $new8,
+                                    'Pulley_dia' => $pulley,
+                                    'Density' => $density,
+                                    'water_line_no_1' => $water_line_no_1,
+                                    'water_line_no_2' => $water_line_no_2,
+                                    'water_line_no_3' => $water_line_no_3,
+                                    'water_line_no_4' => $water_line_no_4,
+                                    'water_line_no_5' => $water_line_no_5,
+                                    'water_line_no_6' => $water_line_no_6,
+                                    'water_line_no_7' => $water_line_no_7,
+                                    'water_line_no_8' => $water_line_no_8,
+                                    'coiler_no1' => $coiler_no1,
+                                    'coiler_no2' => $coiler_no2,
+                                    'coiler_no3' => $coiler_no3,
+                                    'coiler_no4' => $coiler_no4,
+                                    'coiler_no5' => $coiler_no5,
+                                    'coiler_no6' => $coiler_no6,
+                                    'coiler_no7' => $coiler_no7,
+                                    'coiler_no8' => $coiler_no8
+                                ];
+                                
+
+                                   
+                                    $dataJson_update = json_encode([
+                                      'received_data' => $dataArray_update,
+                                      'status' => 'success',
+                                      'message' => 'Data sent successfully'
+                                  ]);
+
+                                
+                                    // Use cURL to send data
+                                    $ch = curl_init('http://www.smirp.dyndns.org:81/update_servo_casting.php');
+                                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                                    curl_setopt($ch, CURLOPT_POST, true);
+                                    curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                                        'data' => $dataJson_update
+                                    ]);
+                  
+                                  $response = curl_exec($ch); exit;
+          
+
+                       //exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
 
 
 

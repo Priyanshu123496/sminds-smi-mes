@@ -104,21 +104,21 @@ class spectro_reportController extends Controller
       //               ->select('batch_no','compo')
       //               ->get();
 
-      // $batch_array =  DB::table('melting')
-      //                 ->orderBy('id','DESC')
-      //                 ->select('id','Grade','Batch_no')
-      //                 ->get();
+      $batch_array =  DB::table('melting')
+                      ->orderBy('id','DESC')
+                      ->select('id','Grade','Batch_no')
+                      ->get();
 
 
-        $batch_array = DB::table('melting')
-        ->whereExists(function ($query) {
-            $query->select(DB::raw(1))
-                  ->from('spectro_report')
-                  ->whereColumn('melting.Batch_no', 'spectro_report.batch_no');
-        })
-        ->orderBy('melting.id', 'DESC')
-        ->select('melting.id', 'melting.Grade', 'melting.Batch_no')
-        ->get();
+        // $batch_array = DB::table('melting')
+        // ->whereExists(function ($query) {
+        //     $query->select(DB::raw(1))
+        //           ->from('spectro_report')
+        //           ->whereColumn('melting.Batch_no', 'spectro_report.batch_no');
+        // })
+        // ->orderBy('melting.id', 'DESC')
+        // ->select('melting.id', 'melting.Grade', 'melting.Batch_no')
+        // ->get();
 
       //Anjali Omkar : 17-05-2023 :
       $qry_txt = "SELECT melting_batch_wt.batch_no AS MeltingBatchNo , coalesce(spectro_report.batch_no,0) AS SPBATCHNO
