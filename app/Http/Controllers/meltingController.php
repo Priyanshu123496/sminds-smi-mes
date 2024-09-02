@@ -2927,7 +2927,7 @@ class meltingController extends Controller
                                         'data' => $dataJson_update
                                     ]);
                   
-                                  $response = curl_exec($ch); exit;
+                                  echo $response = curl_exec($ch); exit;
           
 
                        //exec("C:\Python312\python C:\Users\admin\PycharmProjects\cc_servo2_write\cc_servo2_write.py $compo $newsize $min_temp $max_temp $sw1 $sw2",$out,$ret);
