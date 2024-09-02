@@ -1663,6 +1663,7 @@ public function master_index(Request $request)
 
                                    if(count($casted_wt_latest) > 0  )
                                     {
+                                        $current_casted_wt_id = $casted_wt_latest[0]->casted_wt_id;
 
                                         $old_coil_wt  = $casted_wt_latest[0]->coil_wt;
 
@@ -1694,6 +1695,7 @@ public function master_index(Request $request)
 
                                     if($flag == 0) // if record exists flag
                                     {
+                                      $current_casted_wt_id = $casted_wt_latest[0]->casted_wt_id;
                                       DB::table('casted_weight')
                                       ->where('melting_no', $melting_id)
                                       ->where('coil_no',$casted_wt_latest[0]->coil_no)
@@ -1706,7 +1708,15 @@ public function master_index(Request $request)
                                       DB::insert('insert into casted_weight (melting_no,coiler_number,coil_no, deviceid , coil_wt)
                                                                values(?,?,?,?,?)',[$melting_id,$coiler_no,$coil_id, $deviceid , $wt]);
 
-                                       //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for new coil weight for relevant melting(casting) record
+                                     
+                                      $last_inserted_data = DB::table('casted_weight')                                                                                
+                                                               ->orderby('casted_wt_id', 'desc')
+                                                               ->take(1)
+                                                               ->get();
+
+
+                                      $current_casted_wt_id = $last_inserted_data[0]->casted_wt_id;                          
+                                                               //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for new coil weight for relevant melting(casting) record
                                       $sql_melting  = DB::table('melting')
                                                       ->where('id', $melting_id)
                                                       ->get();
@@ -1731,13 +1741,15 @@ public function master_index(Request $request)
 
                                     }
 
+
                                     
                                         $dataArray[] = 
                                         ['casting_id' => $melting_id ,
                                           'coil_id' => $coil_id ,
                                           'weight' => $wt,
                                           'deviceid' => $deviceid ,
-                                          'coiler_no' => $coiler_no
+                                          'coiler_no' => $coiler_no,
+                                          'casted_wt_id' => $current_casted_wt_id
                                       ];
 
                                       $dataJson = json_encode([
@@ -1754,21 +1766,20 @@ public function master_index(Request $request)
                                           'data' => $dataJson
                                       ]);
                     
-                                   // echo $response = curl_exec($ch);exit;
+                                     $response = curl_exec($ch);
                     
-                                              if(curl_errno($ch)) 
-                                              {
-                                                  echo 'cURL error: ' . curl_error($ch);
-                                              } 
-                                              else
-                                              {
-                                                  echo 'Response from server: ' . $response;
-                                              }
+                                              // if(curl_errno($ch)) 
+                                              // {
+                                              //     echo 'cURL error: ' . curl_error($ch);
+                                              // } 
+                                              // else
+                                              // {
+                                              //     echo 'Response from server: ' . $response;
+                                              // }
 
                                     //return view('casted_weight.form', compact('casted_wt_latest' , 'sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no'));
 
-                                    \Artisan::call('cache:clear');
-                                     return redirect()->back()->with('status','Cache Cleared!');
+                                    return \App::make('redirect')->back();
 
 
                        }//end if
