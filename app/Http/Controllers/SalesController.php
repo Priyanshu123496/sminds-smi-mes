@@ -1105,6 +1105,11 @@ nagashree*/
       $final_qty[] = '';
       $final_basamt[] = '';
 
+      $th_to_mm_limit_data = DB::table('company_conf')
+                              ->get();
+                              
+      $th_to_mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;                        
+
       for($i=1; $i <= $request->post_row_count;$i++)
       {
             $compo = 'compo';
@@ -1113,7 +1118,15 @@ nagashree*/
             //print_r($request->$compo);
             $size = 'size';
             $size .= $i;
-            $final_size[] = $request->$size;
+            if((float)$request->$size > (float)$th_to_mm_limit)
+            {
+                $final_size[] = round(((float)$request->$size * 0.0254) , 2);
+            }
+            else
+            {
+                $final_size[] = $request->$size;
+            }
+           
             //print_r($request->$size);
             $rate = 'rate';
             $rate .= $i;
@@ -1131,7 +1144,15 @@ nagashree*/
 
             $semifinalsize = 'semifinalsize';
             $semifinalsize .= $i;
-            $final_hardness[] = $request->$semifinalsize;
+            if((float)$request->$semifinalsize > (float)$th_to_mm_limit)
+            {
+              $final_hardness[] = round(((float)$request->$semifinalsize * 0.0254) , 2); 
+            }
+            else
+            {
+              $final_hardness[] = $request->$semifinalsize;
+            }
+           
       }
            
       $flag = count($final_compo) - 1;
