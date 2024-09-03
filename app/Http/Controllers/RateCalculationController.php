@@ -396,7 +396,16 @@ class RateCalculationController extends Controller
 
                                                         $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
                                 
-                                                        $finalTotal = round($finalTotal ,2);
+                                                        //$finalTotal = round($finalTotal ,2);
+
+                                                            if($finalTotal - floor($finalTotal) >= 0.5)
+                                                            {
+                                                                $finalTotal = ceil($finalTotal);
+                                                            } 
+                                                            else 
+                                                            {
+                                                                $finalTotal = floor($finalTotal);
+                                                            }
 
                                                         array_push($amount_arr , $finalTotal);
                                                     
