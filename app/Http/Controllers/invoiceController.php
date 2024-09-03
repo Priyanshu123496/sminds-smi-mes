@@ -78,14 +78,14 @@ class invoiceController extends Controller
     //                   ->get();
 
     $batch_array = DB::table('melting')
-                      ->orderBy('id', 'DESC')
-                      ->select('id', 'Grade', 'Batch_No')
-                      ->whereIn('Batch_No', function ($query) {
-                          $query->select('batch_no')
-                                ->from('spectro_report');
-                      })
-                      ->get();
-                        
+      ->orderBy('id', 'DESC')
+      ->select('id', 'Grade', 'Batch_No')
+      ->whereIn('Batch_No', function ($query) {
+          $query->select('batch_no')
+                ->from('spectro_report');
+      })
+      ->get();
+
 
 
     if ($request->isMethod('get'))
