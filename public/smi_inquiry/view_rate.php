@@ -1,8 +1,8 @@
 <?php
  $servername = "localhost";
  $username = "root";
- //$password = "";
- $password = "larsminds@786";
+ $password = "";
+ //$password = "larsminds@786";
  $dbname = "lara_database";
 
  try {
@@ -19,15 +19,15 @@ $diff_rate_id_arr = [];
 $amount_arr = [];
 $ratecalculation_data ='';
 // Hardcoded test values
-// $_GET = [
-//     'name' => 'TestName',
-//     'partyname' => 'ABHI METALS',
-//     'compo' => 'CuZn40|CuZn40',
-//     'size' => '12|7',
-//     'quantity' => '41|35',
-//     'product_form' => 'wire|wire',
-//     'hardness' => 'HARD|HH'
-// ];
+$_GET = [
+    'name' => 'TestName',
+    'partyname' => 'ABHI METALS',
+    'compo' => 'CuZn40|CuZn40',
+    'size' => '12|7',
+    'quantity' => '41|35',
+    'product_form' => 'wire|wire',
+    'hardness' => 'HARD|HH'
+];
 // Receive posted data
 if ($_SERVER['REQUEST_METHOD'] === 'GET') 
 {
@@ -216,6 +216,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $finalTotal = 0;
                                                 $BASIC_AMOUNT = round($BASIC_AMOUNT , 2);
 
+                                                if ($BASIC_AMOUNT - floor($BASIC_AMOUNT) >= 0.5)
+                                                {
+                                                    $BASIC_AMOUNT = ceil($BASIC_AMOUNT);
+                                                } 
+                                                else 
+                                                {
+                                                    $BASIC_AMOUNT = floor($BASIC_AMOUNT);
+                                                }
+                                                
+
                                                 // Melting loss calculation
                                                 $melting_loss_per = isset($rate_data['melting_loss_per']) ? $rate_data['melting_loss_per'] : 0;
                                                 $melting_loss_amt = $melting_loss_per > 0 ? round(($melting_loss_per / 100) * $BASIC_AMOUNT, 2) : 0;
@@ -244,7 +254,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
                                                 $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics;
                                                
                                                  $finalTotal = $subtotal + $vspecial_alloy_premium + $vquantity_based_premium + $vsize_premium + $vhardness_based_premium + $vmics + $rate_consideration_amt;
-                                                 $finalTotal_rounded = round($finalTotal, 2);
+                                                 //$finalTotal_rounded = round($finalTotal, 2);
+
+                                                if($finalTotal - floor($finalTotal) >= 0.5)
+                                                {
+                                                    $finalTotal_rounded = ceil($finalTotal);
+                                                } 
+                                                else 
+                                                {
+                                                    $finalTotal_rounded = floor($finalTotal);
+                                                }
 
                                                 // Add finalTotal to amount_arr
                                                 //array_push($amount_arr, $finalTotal);
