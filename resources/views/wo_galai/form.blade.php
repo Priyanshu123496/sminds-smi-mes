@@ -428,75 +428,148 @@ function validwo(woobject)
 </script>
 <script>
 var validation_batch_array = [];
+// function getautobatch(compoobject)
+// {
+// 	//alert(validation_batch_array.length);
+//  	var current_row_no = compoobject.parentNode.parentNode.rowIndex;
+//     //alert(current_row_no);
+// 	var composition_name = document.getElementById("composition"+current_row_no+"").value;
+// 		//alert(composition_name);
+// 	if(validation_batch_array.length > 0)
+// 	{
+// 		validation_batch_array = [];
+// 	}
+
+//   var row = $(compoobject).closest('tr');
+// 	var lastbatcharray = <?php echo $batch_array;?>;
+// 	var findbatch = 0;
+// 	var duplibatch = 0;//flag for duplicate batch number not allow
+// 	var markup = '';
+// 	document.getElementById("sample_no"+current_row_no+"").innerHTML = '';
+//    // alert(lastbatcharray.length);
+// 	for(var i = 0; i < lastbatcharray.length; i++)
+// 	{
+// 			//batchlength is a total number of value in batch datalist
+// 			var batchlength = document.getElementById("sample_no"+current_row_no+"").options.length;
+// 			//if(composition_name == lastbatcharray[i].compo)//matching current composition to all melting record's composition
+//         if(composition_name == lastbatcharray[i].Grade)
+// 				{
+// 				//for loop for not allow duplicate batch number in option value
+// 				for(var dupli = 0; dupli < batchlength; dupli++)
+// 				{
+// 					if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].Batch_no)
+// 					{
+// 						duplibatch = 1;//flag became 1 if batch number already present in previously
+// 						break;
+// 					}
+// 					else
+// 					{
+// 						duplibatch = 0;//otherwise flag is 0
+// 					}
+// 				}
+// 				if(duplibatch == 0)
+// 				{
+// 					//if(batchlength < 10)//condition for only last 10 record allow in datalist
+// 					{
+//             //alert(lastbatcharray[i].Batch_No);
+//             //alert(lastbatcharray[i].Grade);
+// 						validation_batch_array.push(lastbatcharray[i].Batch_no); // change batch no to casting id.
+// 						markup +=  '<option value="'+lastbatcharray[i].Batch_no+'" />'; //combined option values
+// 						var my_list=document.getElementById("sample_no"+current_row_no+"");//finding id of batch
+// 						 my_list.innerHTML = markup;//APPENDING DATA INTO DATALIST OGF BATCH
+// 					}
+
+// 				}
+
+// 				findbatch = 1;
+
+// 				//break;
+// 			}
+// 			else
+// 			{
+// 				findbatch = 0;
+// 			}
+
+// 	}
+// 	if(document.getElementById("sample_no"+current_row_no+"").innerHTML == '')
+// 	{
+// 		alert('No any one batch is present for this composition either choose other composition or add spectro report for this composition');
+// 		row.find('.batchno').val('');
+// 		row.find('.compo').focus();
+// 	}
+
+// }
 function getautobatch(compoobject)
 {
-	//alert(validation_batch_array.length);
- 	var current_row_no = compoobject.parentNode.parentNode.rowIndex;
+  
+        //alert(validation_batch_array.length);
+        var current_row_no = compoobject.parentNode.parentNode.rowIndex;
     //alert(current_row_no);
-	var composition_name = document.getElementById("composition"+current_row_no+"").value;
-		//alert(composition_name);
-	if(validation_batch_array.length > 0)
-	{
-		validation_batch_array = [];
-	}
+        var composition_name = document.getElementById("composition"+current_row_no+"").value;
+                //alert(composition_name);
+        if(validation_batch_array.length > 0)
+        {
+                validation_batch_array = [];
+        }
 
   var row = $(compoobject).closest('tr');
-	var lastbatcharray = <?php echo $batch_array;?>;
-	var findbatch = 0;
-	var duplibatch = 0;//flag for duplicate batch number not allow
-	var markup = '';
-	document.getElementById("sample_no"+current_row_no+"").innerHTML = '';
+        var lastbatcharray = <?php echo json_encode($batch_array);?>;
+         console.log(lastbatcharray)
+        var findbatch = 0;
+        var duplibatch = 0;//flag for duplicate batch number not allow
+        var markup = '';
+        document.getElementById("sample_no"+current_row_no+"").innerHTML = '';
    // alert(lastbatcharray.length);
-	for(var i = 0; i < lastbatcharray.length; i++)
-	{
-			//batchlength is a total number of value in batch datalist
-			var batchlength = document.getElementById("sample_no"+current_row_no+"").options.length;
-			//if(composition_name == lastbatcharray[i].compo)//matching current composition to all melting record's composition
+        for(var i = 0; i < lastbatcharray.length; i++)
+        {
+                        //batchlength is a total number of value in batch datalist
+                        var batchlength = document.getElementById("sample_no"+current_row_no+"").options.length;
+                        //if(composition_name == lastbatcharray[i].compo)//matching current composition to all melting record's composition
         if(composition_name == lastbatcharray[i].Grade)
-				{
-				//for loop for not allow duplicate batch number in option value
-				for(var dupli = 0; dupli < batchlength; dupli++)
-				{
-					if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].Batch_no)
-					{
-						duplibatch = 1;//flag became 1 if batch number already present in previously
-						break;
-					}
-					else
-					{
-						duplibatch = 0;//otherwise flag is 0
-					}
-				}
-				if(duplibatch == 0)
-				{
-					//if(batchlength < 10)//condition for only last 10 record allow in datalist
-					{
+                                {
+                                //for loop for not allow duplicate batch number in option value
+                                for(var dupli = 0; dupli < batchlength; dupli++)
+                                {
+                                        if(document.getElementById("sample_no"+current_row_no+"").options[dupli].value == lastbatcharray[i].Batch_o)
+                                        {
+                                                duplibatch = 1;//flag became 1 if batch number already present in previously
+                                                break;
+                                        }
+                                        else
+                                        {
+                                                duplibatch = 0;//otherwise flag is 0
+                                        }
+                                }
+                                if(duplibatch == 0)
+                                {
+                                        if(batchlength < 21)//condition for only last 10 record allow in datalist
+                                        {
             //alert(lastbatcharray[i].Batch_No);
             //alert(lastbatcharray[i].Grade);
-						validation_batch_array.push(lastbatcharray[i].Batch_no); // change batch no to casting id.
-						markup +=  '<option value="'+lastbatcharray[i].Batch_no+'" />'; //combined option values
-						var my_list=document.getElementById("sample_no"+current_row_no+"");//finding id of batch
-						 my_list.innerHTML = markup;//APPENDING DATA INTO DATALIST OGF BATCH
-					}
+                                                validation_batch_array.push(lastbatcharray[i].Batch_No); // change batch no to casting id.
+                                                markup +=  '<option value="'+lastbatcharray[i].Batch_No+'" />'; //combined option values
+                                                var my_list=document.getElementById("sample_no"+current_row_no+"");//finding id of batch
+                                                 my_list.innerHTML = markup;//APPENDING DATA INTO DATALIST OGF BATCH
+                                        }
 
-				}
+                                }
 
-				findbatch = 1;
+                                findbatch = 1;
 
-				//break;
-			}
-			else
-			{
-				findbatch = 0;
-			}
+                                //break;
+                        }
+                        else
+                        {
+                                findbatch = 0;
+                        }
 
-	}
-	if(document.getElementById("sample_no"+current_row_no+"").innerHTML == '')
-	{
-		alert('No any one batch is present for this composition either choose other composition or add spectro report for this composition');
-		row.find('.batchno').val('');
-		row.find('.compo').focus();
-	}
+        }
+        if(document.getElementById("sample_no"+current_row_no+"").innerHTML == '')
+        {
+                alert('No any one batch is present for this composition either choose other composition or add spectro report for this composition');
+                row.find('.batchno').val('');
+                row.find('.compo').focus();
+        }
 
 }
 </script>
