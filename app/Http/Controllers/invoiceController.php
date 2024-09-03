@@ -72,20 +72,20 @@ class invoiceController extends Controller
     }
 
 
-    $batch_array =  DB::table('melting')
-                      ->orderBy('id','DESC')
-                      ->select('id','Grade','Batch_no')
-                      ->get();
+    // $batch_array =  DB::table('melting')
+    //                   ->orderBy('id','DESC')
+    //                   ->select('id','Grade','Batch_no')
+    //                   ->get();
 
-    // $batch_array = DB::table('melting')
-    // ->whereExists(function ($query) {
-    //     $query->select(DB::raw(1))
-    //           ->from('spectro_report')
-    //           ->whereColumn('melting.Batch_no', 'spectro_report.batch_no');
-    // })
-    // ->orderBy('melting.id', 'DESC')
-    // ->select('melting.id', 'melting.Grade', 'melting.Batch_no')
-    // ->get();
+    $batch_array = DB::table('melting')
+                      ->orderBy('id', 'DESC')
+                      ->select('id', 'Grade', 'Batch_No')
+                      ->whereIn('Batch_No', function ($query) {
+                          $query->select('batch_no')
+                                ->from('spectro_report');
+                      })
+                      ->get();
+                        
 
 
     if ($request->isMethod('get'))

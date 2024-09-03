@@ -84,41 +84,29 @@ class spectro_reportController extends Controller
 
       $work_orders = DB::select(DB::raw($work_orders_qry_txt));
 
-     /*  $work_orders = DB::table('work_orders')
-                    ->where('WO_status', '!=', 'delete')
-                    ->Where('invoice_status', '!=', 'yes')
-                    ->where('batch_no',0)
-                    ->get(); */
-
-
-
-                  //  print_r($work_orders);
-    $work_order_composition = DB::table('work_orders')
+                     //  print_r($work_orders);
+      $work_order_composition = DB::table('work_orders')
                   ->where('WO_status', '!=', 'delete')
                   ->Where('invoice_status', '!=', 'yes')
                   ->where('batch_no',0)
                   ->groupBy('Composition')
                   ->get();
-      // $batch_array  = DB::table('spectro_report')
-      //               ->orderBy('Spectro_id', 'desc')
-      //               ->select('batch_no','compo')
-      //               ->get();
+     
+      // $batch_array =  DB::table('melting')
+      //                 ->orderBy('id','DESC')
+      //                 ->select('id','Grade','Batch_no')
+      //                 ->get();
 
-      $batch_array =  DB::table('melting')
-                      ->orderBy('id','DESC')
-                      ->select('id','Grade','Batch_no')
-                      ->get();
+      $batch_array = DB::table('melting')
+      ->orderBy('id', 'DESC')
+      ->select('id', 'Grade', 'Batch_No')
+      ->whereIn('Batch_No', function ($query) {
+          $query->select('batch_no')
+                ->from('spectro_report');
+      })
+      ->get();
 
-
-        // $batch_array = DB::table('melting')
-        // ->whereExists(function ($query) {
-        //     $query->select(DB::raw(1))
-        //           ->from('spectro_report')
-        //           ->whereColumn('melting.Batch_no', 'spectro_report.batch_no');
-        // })
-        // ->orderBy('melting.id', 'DESC')
-        // ->select('melting.id', 'melting.Grade', 'melting.Batch_no')
-        // ->get();
+   
 
       //Anjali Omkar : 17-05-2023 :
       $qry_txt = "SELECT melting_batch_wt.batch_no AS MeltingBatchNo , coalesce(spectro_report.batch_no,0) AS SPBATCHNO
