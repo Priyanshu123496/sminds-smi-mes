@@ -215,8 +215,10 @@ $year=date('Y');
                 <th style='vertical-align:top'><div style='width:90px;'>M/C Stop time</div></th>
                 <!-- <th style='vertical-align:top'><div style='width:90px;'>Gas Reading On M/C STOP time</div></th> -->
                 <th style='vertical-align:top'><div style='width:90px;text-align:right'>Total Kg Casted</div></th>
-                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Start Reading</div></th>
-                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Stop Reading</div></th>
+                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Casting Start Reading</div></th>
+                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Casting Stop Reading</div></th>
+                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Melting Start Reading</div></th>
+                <th style='vertical-align:top'><div style='width:90px;text-align:right'>Melting Stop Reading</div></th>
 
                 <th style='vertical-align:top'><div style='width:70px;'>D/C die Size 1</div></th>
                 <th style='vertical-align:top'><div style='width:40px;'>D/C No 1</div></th>
@@ -292,6 +294,14 @@ $year=date('Y');
                   </td>
                   <td style='vertical-align:top'>
                   <input type='number' step='1' name='stop_reading[<?php echo $record[$key]->id;?>]' id='stop_reading<?php echo $new_counter;?>' value=<?php echo $record[$key]->stop_reading; ?> class='form-control input-sm' style='width:80px'/>
+                  </td>
+
+                  <td style='vertical-align:top'>
+                  <input type='number' step='1' name='melting_start_reading[<?php echo $record[$key]->Batch_No;?>]' id='melting_start_reading<?php echo $new_counter;?>' value=<?php echo $record[$key]->melting_start_reading; ?> class='form-control input-sm' style='width:80px' />
+                   
+                  </td>
+                  <td style='vertical-align:top'>
+                  <input type='number' step='1' name='melting_stop_reading[<?php echo $record[$key]->Batch_No?>]' id='melting_stop_reading<?php echo $new_counter;?>' value=<?php echo $record[$key]->melting_stop_reading; ?> class='form-control input-sm' style='width:80px'/>
                   </td>
 
                  

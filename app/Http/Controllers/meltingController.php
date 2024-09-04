@@ -3183,8 +3183,10 @@ public function record(request $request)
     else
     {
         //on submit
+     
         if($request->submit == 'Save Reading')
         {
+            //dd($request);
             foreach($request->start_reading as $skey=>$svalue)
               {
                 DB::table('melting')
@@ -3198,6 +3200,21 @@ public function record(request $request)
                 ->where('id' , $pkey)
                 ->update(['stop_reading'=>$pvalue]);                      
               }
+
+              foreach($request->melting_start_reading as $skey=>$svalue)
+              {
+                DB::table('melting_batch_wt')
+                ->where('batch_no' , $skey)
+                ->update(['start_reading'=>$svalue]);                      
+              }
+
+              foreach($request->melting_stop_reading as $pkey=>$pvalue)
+              {
+                DB::table('melting_batch_wt')
+                ->where('batch_no' , $pkey)
+                ->update(['stop_reading'=>$pvalue]);                      
+              }
+
               return \App::make('redirect')->back();
         }
 
@@ -3213,32 +3230,61 @@ public function record(request $request)
                  // $cruci =$request->crucible;
                   $batch =$request->batch;
 
-                  $record = DB::table('melting');
+                  // $record = DB::table('melting');
 
-                   if($request->from == "" && $request->to !='')
-                     {
-                      $record->whereBetween('TIME_M', array("$request->to 00:00:00","$request->to 23:59:59"));
-                     }
-                   if($request->from != "" && $request->to =='')
-                     {
-                      $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->from 23:59:59"));
-                     }
-                  if($request->from != "" && $request->to !='')
-                     {
-                      $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->to 23:59:59"));
-                     }
-                  if($batch !='')
-                     {
-                      $record->where('id', $batch) ;
-                     }
-                  /* if($cruci !='')
-                     {
-                      $record->where('Crucible_No',$cruci);
-                     }  */
+                  //  if($request->from == "" && $request->to !='')
+                  //    {
+                  //     $record->whereBetween('TIME_M', array("$request->to 00:00:00","$request->to 23:59:59"));
+                  //    }
+                  //  if($request->from != "" && $request->to =='')
+                  //    {
+                  //     $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->from 23:59:59"));
+                  //    }
+                  // if($request->from != "" && $request->to !='')
+                  //    {
+                  //     $record->whereBetween('TIME_M', array("$request->from 00:00:00","$request->to 23:59:59"));
+                  //    }
+                  // if($batch !='')
+                  //    {
+                  //     $record->where('id', $batch) ;
+                  //    }
+                 
 
-                  $record->orderBy('Batch_No','desc');
+                  // $record->orderBy('Batch_No','desc');
 
-                  $record = $record->get();
+                  // $record = $record->get();
+
+                  $record = DB::table('melting')
+                  ->leftJoin('melting_batch_wt', 'melting_batch_wt.batch_no', '=', 'melting.Batch_No')
+                  ->select(
+                      'melting.*',
+                      'melting_batch_wt.start_reading as melting_start_reading',
+                      'melting_batch_wt.stop_reading as melting_stop_reading'
+                  )
+                  ->when($request->from && !$request->to, function ($query) use ($request) {
+                      $query->whereBetween('melting.TIME_M', [
+                          "$request->from 00:00:00",
+                          "$request->from 23:59:59"
+                      ]);
+                  })
+                  ->when($request->to && !$request->from, function ($query) use ($request) {
+                      $query->whereBetween('melting.TIME_M', [
+                          "$request->to 00:00:00",
+                          "$request->to 23:59:59"
+                      ]);
+                  })
+                  ->when($request->from && $request->to, function ($query) use ($request) {
+                      $query->whereBetween('melting.TIME_M', [
+                          "$request->from 00:00:00",
+                          "$request->to 23:59:59"
+                      ]);
+                  })
+                  ->when($batch, function ($query) use ($batch) {
+                      $query->where('melting.Batch_No', $batch);
+                  })
+                  ->orderBy('melting.Batch_No', 'desc')
+                  ->get();
+
 
                   $n=0;
 
