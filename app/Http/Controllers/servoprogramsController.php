@@ -199,7 +199,9 @@ class servoprogramsController extends Controller
 
 // Prepare the payload to send to the Python script
 		$payload = [
-   				 'data' =>  $data
+   				 'data' =>  $data,
+            'sw1' => $sw1,
+   				 'sw2' => $sw2
    				
 		];
 
@@ -231,7 +233,7 @@ class servoprogramsController extends Controller
 		if ($response == false)
 	       	{
    		   // cURL error occurred
-   			 $error = curl_error($curl);
+   			 $error = curl_errno($curl);
     			echo "cURL Error: $error\n";
 		}
 	        else
