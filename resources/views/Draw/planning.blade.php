@@ -400,7 +400,7 @@ function consolidate(){
                       invalidata = 1;
                       return false;
                   }
-                  else if(((row.find('.newWO').val() == 0)  &&  (row.find('.newCompocmb').val() != '')) && (row.find('.sizelabel').val() == '' || row.find('.sizelabel').val() <=0))
+                  else if(((row.find('.newWO').val() > 0)) && (row.find('.sizelabel').val() == '' || row.find('.sizelabel').val() <=0))
                   {
                         //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
                         var newLine = "\r\n";
@@ -417,19 +417,6 @@ function consolidate(){
 
                   }
 
-                  else if(row.find('.newWOSizetype').val() == '' || row.find('.newWOSizetype').val() <=0)
-                       {
-                         var newLine = "\r\n";
-                         var message = "Please enter work order size type";
-                         message += newLine;
-                         message += " कृपया वर्क आर्डर साइज टाइप एंटर करे";
-                         alert(message);
-
-                         row.find('.newWOSizetype').focus();
-                         row.find('.newWOSizetype').val('');
-                         invalidata++;
-                         return false;
-                       }
 
 
 
@@ -589,15 +576,18 @@ function showcompo(wonum, index)
   var compoid    =  "composition" + index;
   var sizeid     = "size" + index ;
 
-  if(wonum.value == 0)
+  //alert(wonum.value);
+
+  if(wonum.value <= 0)
   {
       //show combo here
-      //alert(compocmbid);
+      //alert('in1');
 
       document.getElementById(compocmbid).style.display ='block';
       document.getElementById(compoid).value = "";
       document.getElementById(compoid).style.display = "none";
-      document.getElementById(sizeid).readOnly = false;
+      document.getElementById(sizeid).readOnly = true;
+      document.getElementById(sizeid).style.background = '#969A9D';
       document.getElementById(sizeid).value = "";
       document.getElementById(sizeid).style.borderTopStyle = "solid";
       document.getElementById(sizeid).style.borderLeftStyle = "solid";
@@ -607,6 +597,7 @@ function showcompo(wonum, index)
   }
   else
   {
+      //alert('in2');
 
       document.getElementById(compocmbid).style.display ='none';
       document.getElementById(sizeid).style.borderTopStyle = "hidden";
@@ -616,7 +607,8 @@ function showcompo(wonum, index)
 
       document.getElementById(compocmbid).value = "";
       document.getElementById(compoid).style.display = "block";
-      document.getElementById(sizeid).readOnly = true;
+      document.getElementById(sizeid).readOnly = false;
+      document.getElementById(sizeid).style.background = '#ffffff';
 
 
 
@@ -866,7 +858,7 @@ function showsize(wonum, index)
                         markup += "<td style='width:70px'>";
 
                         markup += "<select style='width:70px;display:none' class='newCompocmb form-control input-sm' name='Compocmb["+index+"]' id='Compocmb"+index+"' >";
-                        markup += "<option value=''>Select</option>";
+                        markup += "<option value=''>Select </option>";
 
                         for(i = 0; i < compoarray.length; i++)
                                   {
@@ -879,13 +871,9 @@ function showsize(wonum, index)
                         markup += "<input type='text' readonly='true' style='width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm'  id='composition"+index+"' name='composition["+index+"]' />";
                         markup += "</td>";
 
-                        markup += "<td style='width:70px;'><input type='text' readonly='true' style='display:inline;width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  />";
+                        markup += "<td style='width:70px;'><input type='text' readonly='true' style='display:inline;width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px'   class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  />";
 
-                        markup += "&nbsp;&nbsp;&nbsp;&nbsp;<select style='width:70px;display:inline;' class='newWOSizetype form-control input-sm' name='newWOSizetype["+index+"]' id='newWOSizetype"+index+"'  >";
-                        markup += "<option value=''>Select</option>";
-                        markup += "<option value='TH'>TH</option>";
-                        markup += "<option value='MM'>MM</option>";
-                        markup += "</select>";
+                       
 
                         markup +="</td>";
 
@@ -895,11 +883,7 @@ function showsize(wonum, index)
 
                         markup += "<td style='width:70px'>";
 
-                        markup += "<select style='width:70px;display:inline;' class='diesizetype form-control input-sm' name='diesizetype["+index+"]' id='diesizetype"+index+"'  >";
-                        markup += "<option value=''>Select</option>";
-                        markup += "<option value='TH'>TH</option>";
-                        markup += "<option value='MM'>MM</option>";
-                        markup += "</select>";
+                      
 
 
                         markup +="&nbsp;&nbsp;<input type='number' style='width:70px;display:inline;' step='any' class='diesize form-control input-sm '  name='diesize["+index+"]'  id='diesize"+index+"' onchange='compare_wofinalsize(this, "+index+");'/></td>";

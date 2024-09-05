@@ -410,7 +410,7 @@ $WOsForMachine7 = DB::table('draw')
                                   
                                   $th_to_mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit; 
 
-
+                                //dd($request);
                                 for ($i = $originalrows; $i <= $row_count; $i++)
                                 {
                                   $NewWo                = $request->newWO[$i];
@@ -419,18 +419,10 @@ $WOsForMachine7 = DB::table('draw')
                                           $NewWo                = $request->newWO[$i]; //composition size
                                           $NewCompo             = $request->composition[$i];
                                           $NewSize              = $request->size[$i];
-
-                                         // $concat_inletwiresize = $request->inletwiresize[$i];
-
-                                         // $concat_diesize       = $request->diesize[$i];
                                           $concat_WT            = $request->WT[$i];
                                           $concat_emp_name      = $request->emp_name[$i];
 
-                                          //echo $request->inletwiresize[$i];  echo '<br>';
-
-                                          //echo $request->diesize[$i];  echo '<br>';
-
-                                          if((strtoupper($request->newWOSizetype[$i]) == 'TH') && ((float)$request->inletwiresize[$i] > (float)$th_to_mm_limit ))
+                                          if( ((float)$request->inletwiresize[$i] > (float)$th_to_mm_limit ))
                                             {
                                                $concat_inletwiresize =  round(((float)$request->inletwiresize[$i] * 0.0254) , 2);
                                             }
@@ -439,19 +431,16 @@ $WOsForMachine7 = DB::table('draw')
                                             $concat_inletwiresize = $request->inletwiresize[$i];
                                           }  
 
-                                            //echo '<br>';
-
-                                            if((strtoupper($request->diesizetype[$i]) == 'TH') && ((float)$request->diesize[$i] > (float)$th_to_mm_limit ))
+                                          if(((float)$request->diesize[$i] > (float)$th_to_mm_limit ))
                                             {
                                                $concat_diesize =  round(((float)$request->diesize[$i] * 0.0254) , 2);
                                             }
-                                            else
+                                          else
                                             {
                                               $concat_diesize       = $request->diesize[$i];
                                             }
 
-                                            //exit;
-
+                                           
                                           DB::table('draw')->insert([
                                             'Machine_no' => $MachineNo,
                                             'Melting_Batch_No' =>$NewCompo,
@@ -476,14 +465,12 @@ $WOsForMachine7 = DB::table('draw')
                                     else
                                       {
                                         $NewWo                = $request->newWO[$i];  //Compocmb
-                                        $NewCompo             = $request->composition[$i];
+                                        $NewCompo             = $request->Compocmb[$i];
                                         $NewSize              = $request->size[$i];
-                                      //  $concat_inletwiresize = $request->inletwiresize[$i];
-                                      //  $concat_diesize       = $request->diesize[$i];
                                         $concat_WT            = $request->WT[$i];
                                         $concat_emp_name      = $request->emp_name[$i];
 
-                                        if((strtoupper($request->newWOSizetype[$i]) == 'TH') && ((float)$request->inletwiresize[$i] > (float)$th_to_mm_limit ))
+                                        if( ((float)$request->inletwiresize[$i] > (float)$th_to_mm_limit ))
                                         {
                                           $concat_inletwiresize =  round(((float)$request->inletwiresize[$i] * 0.0254) , 2);
                                         }
@@ -492,7 +479,7 @@ $WOsForMachine7 = DB::table('draw')
                                           $concat_inletwiresize = $request->inletwiresize[$i];
                                         }  
 
-                                        if((strtoupper($request->diesizetype[$i]) == 'TH') && ((float)$request->diesize[$i] > (float)$th_to_mm_limit ))
+                                        if(((float)$request->diesize[$i] > (float)$th_to_mm_limit ))
                                         {
                                           $concat_diesize =  round(((float)$request->diesize[$i] * 0.0254) , 2);
                                         }
@@ -505,7 +492,7 @@ $WOsForMachine7 = DB::table('draw')
                                         DB::table('draw')->insert([
                                           'Machine_no' => $MachineNo,
                                           'Melting_Batch_No' =>$NewCompo,
-                                          'wo_final_size' =>$NewSize ,
+                                          'wo_final_size' => '-1' ,
                                           'wo_no' => $NewWo ,
                                           'Inlet_wire_size' => $concat_inletwiresize,
                                           'Die_size' =>  $concat_diesize ,
