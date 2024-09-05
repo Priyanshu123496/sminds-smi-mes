@@ -432,14 +432,22 @@ $WOsForMachine7 = DB::table('draw')
 
                                           if((strtoupper($request->newWOSizetype[$i]) == 'TH') && ((float)$request->inletwiresize[$i] > (float)$th_to_mm_limit ))
                                             {
-                                              echo $concat_inletwiresize =  round(((float)$request->inletwiresize[$i] * 0.0254) , 2);
+                                               $concat_inletwiresize =  round(((float)$request->inletwiresize[$i] * 0.0254) , 2);
                                             }
+                                          else
+                                          {
+                                            $concat_inletwiresize = $request->inletwiresize[$i];
+                                          }  
 
                                             //echo '<br>';
 
                                             if((strtoupper($request->diesizetype[$i]) == 'TH') && ((float)$request->diesize[$i] > (float)$th_to_mm_limit ))
                                             {
-                                              echo $concat_diesize =  round(((float)$request->diesize[$i] * 0.0254) , 2);
+                                               $concat_diesize =  round(((float)$request->diesize[$i] * 0.0254) , 2);
+                                            }
+                                            else
+                                            {
+                                              $concat_diesize       = $request->diesize[$i];
                                             }
 
                                             //exit;
@@ -479,10 +487,18 @@ $WOsForMachine7 = DB::table('draw')
                                         {
                                           $concat_inletwiresize =  round(((float)$request->inletwiresize[$i] * 0.0254) , 2);
                                         }
+                                        else
+                                        {
+                                          $concat_inletwiresize = $request->inletwiresize[$i];
+                                        }  
 
                                         if((strtoupper($request->diesizetype[$i]) == 'TH') && ((float)$request->diesize[$i] > (float)$th_to_mm_limit ))
                                         {
                                           $concat_diesize =  round(((float)$request->diesize[$i] * 0.0254) , 2);
+                                        }
+                                        else
+                                        {
+                                          $concat_diesize       = $request->diesize[$i];
                                         }
 
 
