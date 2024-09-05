@@ -199,13 +199,8 @@ class servoprogramsController extends Controller
 
 // Prepare the payload to send to the Python script
 		$payload = [
-   				 'data' =>  $data,
-   				 'sw1' => $sw1,
-   				 'sw2' => $sw2,
-           'compo' => $composition_val , 
-           'rod_size' => $rod_size , 
-           'min_temp' => $min_temp , 
-           'max_temp' => $max_temp
+   				 'data' =>  $data
+   				
 		];
 
 	  // Convert the payload to JSON
