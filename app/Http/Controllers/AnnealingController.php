@@ -2473,7 +2473,7 @@ public function EMappingdata(request $request)
     public function index (request $request)
     {
 
-          error_reporting(0);
+          //error_reporting(0);
           $flag=0;
 
 
@@ -2507,7 +2507,7 @@ public function EMappingdata(request $request)
 
           $annnealing_wos_data = DB::select(DB::raw("SELECT combined_results.an_id, combined_results.status, combined_results.WO, combined_results.size, combined_results.WT, combined_results.final_size, combined_results.semi_final
                               FROM (
-                                  SELECT a.an_id, a.status, SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1)) AS WO, a.Size_1 AS size, a.W_T_1 AS WT, wo.Size AS final_size, wo.semi_final
+                                  SELECT  a.an_id, a.status, SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1)) AS WO, a.Size_1 AS size, a.W_T_1 AS WT, wo.Size AS final_size, wo.semi_final
                                   FROM annealing a
                                   LEFT JOIN work_orders wo ON wo.id = SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1))
                                   WHERE SUBSTR(a.M_O_No_1, 1, (POSITION('-' IN a.M_O_No_1)-1)) > 0 AND a.status != 'deleted'
@@ -2604,7 +2604,7 @@ public function EMappingdata(request $request)
           else
           {
             //form Data
-           //dd($request);
+            //dd($request);
             error_reporting(0);
 
             if($request->submit == 'Save Reading')
@@ -2666,6 +2666,7 @@ public function EMappingdata(request $request)
 
             if($request->submit == 'submit')
               {
+                 //dd($request);
                  $tapai_no = $request->tapai_no;
                  date_default_timezone_set('Asia/Kolkata');
                  $date = date("Y-m-d");
@@ -2723,6 +2724,10 @@ public function EMappingdata(request $request)
                  $wt[5] = $request->txt5;
                  $total = $request->total;
                  //print_r($An_no);
+
+                 $total = $request->txt1 + $request->txt2 + $request->txt3 + $request->txt4 + $request->txt5; 
+
+                
                  //alert mail qty <600 mail
                  if($total < 600)
                  {
@@ -2866,13 +2871,6 @@ public function EMappingdata(request $request)
                }
 
 
-               //$profile_index = array_search(min($temp_value), $temp_value);
-              /*  print_r($hardness);
-               print_r($wo_id);
-               print_r($p_value);
-               print_r($comp_compare);
-               print_r($hardness_compare);
-               print_r($profile_compare); */
 
                $ann_row = DB::table('annealing')
                              ->where('An_no',$tapai_no)
@@ -2885,7 +2883,7 @@ public function EMappingdata(request $request)
                  else {
                    $final_profile_value = $profile_compare[1];
                  }
-                 print_r($final_profile_value);
+                 //print_r($final_profile_value);
 
                  //print_r($db_status);exit;
                  if ( is_null($ann_row) )
@@ -2945,7 +2943,7 @@ public function EMappingdata(request $request)
                       'data' => $dataJson
                   ]);
 
-                 echo $response = curl_exec($ch);exit;
+                 $response = curl_exec($ch);
 
                           if(curl_errno($ch)) 
                           {
@@ -4503,7 +4501,10 @@ public function data(request $request)
           <td><input onkeyup="sum()" type="number" step="0.01" name="txt2" value="<?php echo $wt2;?>" id="txt2" autocomplete="off"  style="width:110px; height:50px; font-size:24;"></td>
           <td><input onkeyup="sum()" type="number" step="0.01" name="txt3" value="<?php echo $wt3;?>" id="txt3" autocomplete="off"  style="width:110px; height:50px; font-size:24;"></td>
           <td><input onkeyup="sum()" type="number" step="0.01" name="txt4" value="<?php echo $wt4;?>" id="txt4" autocomplete="off"  style="width:110px; height:50px; font-size:24;"></td>
-          <td><input onkeyup="sum()" type="number" step="0.01" name="txt5" value="<?php echo $wt5;?>" id="txt5" autocomplete="off"  style="width:110px; height:50px; font-size:24;"></td>
+          <td>
+            <input type="text" id="total"  name="total" style='visibility:hidden'   >
+            <input onkeyup="sum()" type="number" step="0.01" name="txt5" value="<?php echo $wt5;?>" id="txt5" autocomplete="off"  style="width:110px; height:50px; font-size:24;">
+          </td>
         </tr>
       </table>
       <br><br>
