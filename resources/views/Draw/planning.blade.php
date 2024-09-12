@@ -107,13 +107,13 @@
                       echo "<option value='".$compo->compo_name."' $selected>".$compo->compo_name."</option>";
                     }
                     
-                    echo "<input type='text' value='".$draw_data[$key]->Melting_Batch_No."'  readonly='true' style='background:#969A9D;width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm' id='composition".$index."' name='composition[".$draw_id."]' />";
+                    echo "<input type='text' value='".$draw_data[$key]->Melting_Batch_No."'  readOnly style='background:#969A9D;width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm' id='composition".$index."' name='composition[".$draw_id."]' />";
                     echo "</td>";
 
                     //=======================================================================================================================================================================================================
                 
 
-                    echo "<td><input type='text' readonly value='".$draw_data[$key]->wo_final_size."'  style='background-color:#969A9D;display:inline;width:70px;font-weight:normal;outline:none;border-radius:0px' class='sizelabel form-control input-sm' id='size{$index}' name='size[{$draw_id}]' onkeypress='return isNumber(this , event);' /></td>";
+                    echo "<td><input type='text' readOnly value='".$draw_data[$key]->wo_final_size."'  style='background-color:#969A9D;display:inline;width:70px;font-weight:normal;outline:none;border-radius:0px' class='sizelabel form-control input-sm' id='size{$index}' name='size[{$draw_id}]' onkeypress='return isNumber(this , event);' /></td>";
 
 
                     //=======================================================================================================================================================================================================
@@ -175,9 +175,9 @@
                     {
                       echo "<button type='submit' name='delete[".$draw_data[$key]->draw_id."]' value='".$draw_data[$key]->draw_id."' class='deleterecord btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$draw_data[$key]->draw_id." , $q );'>
                             <i class='fa fa-trash-o'></i></button> ";
-                      echo "<button type='button' name='edit[".$draw_data[$key]->draw_id."]' id='edit".$index."' value='".$draw_data[$key]->draw_id."' class='editrecord btn btn-success' style='font-size:14px;' onclick='return edit_row(this , $index);'>
+                      echo "<button type='button' name='edit[".$draw_data[$key]->draw_id."]' id='edit".$index."' value='".$draw_data[$key]->draw_id."' class='editrecord btn btn-success' style='font-size:14px;' onclick='edit_row(this , $index);'>
                             <i class='fa fa-pencil'></i></button> ";   
-                      echo "<button type='submit' name='update[".$draw_data[$key]->draw_id."]' id='update".$index."' value='".$draw_data[$key]->draw_id."' class='btn btn-success'  style='font-size:14px;display:none' >
+                      echo "<button type='submit' name='update[".$draw_data[$key]->draw_id."]' id='update".$index."' value='".$draw_data[$key]->draw_id."' class='btn btn-success'  style='font-size:14px;display:none'  onclick='return validate_row($index);' >
                             Update</button> ";          
                           
                     }
@@ -678,6 +678,63 @@ function consolidate(){
 }
 
 //======================================================================================
+function validate_row(index)
+{
+  const newWOValue = parseInt(document.getElementById("newWO" + index).value);
+  const compositionValue = document.getElementById("composition" + index).value.trim();
+  const inletwiresizeValue = document.getElementById("inletwiresize" + index).value.trim();
+  const diesizeValue = document.getElementById("diesize" + index).value.trim();
+  const WTValue = document.getElementById("WT" + index).value.trim();
+  const emp_nameValue = document.getElementById("emp_name" + index).value.trim();
+
+  let isValid = true;
+
+  if (newWOValue <= 0)
+  {
+    const compocmbValue = document.getElementById("Compocmb" + index).value.trim();
+     if (compocmbValue === "" || compocmbValue === "Select")
+      {
+        alert("Please select Composition");
+        isValid = false;
+      }
+  } 
+  else
+  {
+        if (compositionValue === "") 
+        {
+          alert("Please enter Composition");
+          isValid = false;
+        }
+  }
+
+  if (inletwiresizeValue === "")
+  {
+    alert("Please enter Inlet Wire Size");
+    isValid = false;
+  }
+
+  if (diesizeValue === "")
+  {
+    alert("Please enter Die Size");
+    isValid = false;
+  }
+
+  if (WTValue === "")
+  {
+    alert("Please enter WT");
+    isValid = false;
+  }
+
+  if (emp_nameValue === "" || emp_nameValue === "Select") 
+  {
+    alert("Please select Employee Name");
+    isValid = false;
+  }
+
+  return isValid;
+
+}
+//======================================================================================
 function edit_row(tempobj , index)
 {
   //alert(index); 
@@ -755,7 +812,7 @@ function showcompo(wonum, index)
       document.getElementById(compoid).value = "";
       document.getElementById(compoid).style.display = "none";
       document.getElementById(sizeid).readOnly = true;
-      document.getElementById(sizeid).style.background = '#969A9D';
+      document.getElementById(sizeid).style.backgroundColor = '#969A9D';
       document.getElementById(sizeid).value = "";
       document.getElementById(sizeid).style.borderTopStyle = "solid";
       document.getElementById(sizeid).style.borderLeftStyle = "solid";
@@ -776,7 +833,7 @@ function showcompo(wonum, index)
       document.getElementById(compocmbid).value = "";
       document.getElementById(compoid).style.display = "block";
       document.getElementById(sizeid).readOnly = false;
-      document.getElementById(sizeid).style.background = '#ffffff';
+      document.getElementById(sizeid).style.background = '#969A9D';
 
 
 
@@ -1038,10 +1095,10 @@ function showsize(wonum, index)
 
                         markup += "</select>";
 
-                        markup += "<input type='text' readonly='true' style='width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm'  id='composition"+index+"' name='composition["+index+"]' />";
+                        markup += "<input type='text' readOnly style='width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm'  id='composition"+index+"' name='composition["+index+"]' />";
                         markup += "</td>";
 
-                        markup += "<td style='width:70px;'><input type='text' readonly='true' style='display:inline;width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px'   class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  />";
+                        markup += "<td style='width:70px;'><input type='text' readOnly style='display:inline;width:70px;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px'   class='sizelabel form-control input-sm' id='size"+index+"' name='size["+index+"]' onkeypress='return isNumber(this , event);'  />";
 
                        
 
