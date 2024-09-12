@@ -767,7 +767,7 @@ $WOsForMachine7 = DB::table('draw')
                             echo "</td>";
 
 
-                            echo "<td style='width:70px;'><input type='text' readonly value='".$WOsForMachine[$key]->wo_final_size."'  style='background-color:#969A9D;display:inline;width:70px;font-weight:normal;outline:none;border-radius:0px' class='sizelabel form-control input-sm' id='size{$index}' name='size[{$index}]' onkeypress='return isNumber(this , event);' /></td>";
+                            echo "<td style='width:70px;'><input type='text' readonly value='".$WOsForMachine[$key]->wo_final_size."'  style='background-color:#969A9D;display:inline;width:70px;font-weight:normal;outline:none;border-radius:0px' class='sizelabel form-control input-sm' id='size{$index}' name='size[{$draw_id}]' onkeypress='return isNumber(this , event);' /></td>";
 
 
                             echo "<td style='width:70px'>";
