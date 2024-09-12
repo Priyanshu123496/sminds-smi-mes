@@ -570,6 +570,59 @@ function consolidate(){
 }
 
 //======================================================================================
+function edit_row(tempobj , index)
+{
+  //alert(index);
+
+  var buttons = document.getElementsByClassName('editrecord');
+  for (var i = 0; i < buttons.length; i++) {
+  buttons[i].style.display = 'none';
+}
+
+
+  document.getElementById('save').style.display = 'none';
+  document.getElementById('addbutton').style.display = 'none';
+ 
+
+  var vwo_label = "newWO_label" + index;
+  //alert(vwo_label);
+  var vCompocmb_label = "Compocmb_label" +index;
+  var vinletwiresize_label = "inletwiresize_label" + index;
+  var vdiesize_label = "diesize_label" + index;
+  var vWT_label = "WT_label" + index;
+  var vemp_name_label = "emp_name_label" + index;
+
+
+  document.getElementById(vwo_label).style.display = 'none';
+ // document.getElementById(vCompocmb_label).style.display = 'none';
+  document.getElementById(vinletwiresize_label).style.display = 'none';
+  document.getElementById(vdiesize_label).style.display = 'none';
+  document.getElementById(vWT_label).style.display = 'none';
+  document.getElementById(vemp_name_label).style.display = 'none'; 
+
+  document.getElementById("edit" + index).style.display = 'none'; 
+  document.getElementById("update" + index).style.display = 'inline';
+
+  document.getElementById("newWO" + index).style.display = 'inline';
+ // document.getElementById("Compocmb" + index).style.display = 'inline';
+  document.getElementById("inletwiresize" + index).style.display = 'inline';
+  document.getElementById("diesize" + index).style.display = 'inline';
+  document.getElementById("WT" + index).style.display = 'inline';
+  document.getElementById("emp_name" + index).style.display = 'inline'
+
+  var wo_tempid = "newWO" + index;
+  var wo_val = document.getElementById(wo_tempid).value;
+  //alert('wo ' + wo_val);
+  if(parseInt(wo_val) <= 0)
+    {
+      document.getElementById("Compocmb" + index).style.display = 'inline' ;
+      document.getElementById("composition" + index).style.display = 'none' ;
+    }
+
+   
+}
+
+//======================================================================================
 function showcompo(wonum, index)
 {
   var compocmbid =  "Compocmb" + index;
@@ -578,7 +631,7 @@ function showcompo(wonum, index)
 
   //alert(wonum.value);
 
-  if(wonum.value <= 0)
+  if(parseInt(wonum.value) <= 0)
   {
       //show combo here
       //alert('in1');
@@ -633,6 +686,8 @@ function showcompo(wonum, index)
       xmlhttp.send();
   }
 }
+
+//====================================================================================================
 
 function showsize(wonum, index)
 {
@@ -712,7 +767,7 @@ function showsize(wonum, index)
                       row.find('.newCompocmb').val('');
                       invalidata = 1;
                   }
-              else if(((row.find('.newWO').val() == 0)  &&  (row.find('.newCompocmb').val() != '')) && (row.find('.sizelabel').val() == '' || row.find('.sizelabel').val() <=0))
+                  else if(((row.find('.newWO').val() > 0)) && (row.find('.sizelabel').val() == '' || row.find('.sizelabel').val() <=0))
                  {
                     //Anjali Omkar :21-04-2022 : Append  hindi text message to all alerts for shopfloor screens
                    var newLine = "\r\n";
@@ -842,7 +897,7 @@ function showsize(wonum, index)
                 var markup = "<tr class='success'>";
 
                         markup += "<td style='width:70px'>";
-                        markup += "<select style='width:70px' class='newWO form-control input-sm' name='newWO["+index+"]' id='newWO["+index+"]' onchange='showcompo(this, "+index+");showsize(this, "+index+");' >";
+                        markup += "<select style='width:70px' class='newWO form-control input-sm' name='newWO["+index+"]' id='newWO"+index+"' onchange='showcompo(this, "+index+");showsize(this, "+index+");' >";
                         markup += "<option value=''>Select</option>";
                         markup += "<option value='0'>0</option>";
                         for(i = 0; i < WOarray.length; i++)
@@ -851,7 +906,7 @@ function showsize(wonum, index)
                                       markup += "<option value='"+ WOarray[i].id+"'>"+ $round_wo +"</option>";
                                   }
 
-                        markup += "</select><input type='hidden' name='WO_diesize["+index+"]' id='WO_diesize["+index+"]'/>";
+                        markup += "</select><input type='hidden' name='WO_diesize["+index+"]' id='WO_diesize"+index+"'/>";
 
                         markup += "</td>";
 
