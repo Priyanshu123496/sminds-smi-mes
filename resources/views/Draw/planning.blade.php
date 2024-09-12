@@ -54,29 +54,137 @@
   				<th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(ख़तम)<br>End Time</th>
           <th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(ख़तम)<br>Status</th>
           <th style='position:sticky;top:0;background:#fff;box-shadow: inset 1px 1px #ddd, inset 0 -2px 0 #ddd;'>(कर्मचारी का नाम)<br>Employee Name</th>
-  			</tr>
+  			  <th></th>
+        </tr>
 </thead>
 <tbody>
   			<tr>
   				<?php
           if($flag==1)
               {
+                $index = 1;
                 foreach($draw_data AS $key => $value)
                 {
                     echo "<tr>";
-                    echo "<td><center>".$draw_data[$key]->Machine_no."</center></td>";
-                    $round_wo1 = (int)$draw_data[$key]->wo_no % 1000;
-                    echo "<td><center>".$round_wo1."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Melting_Batch_No."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->wo_final_size."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Inlet_wire_size."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Die_size."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->WT."</center></td>";
+                    echo "<td>".$draw_data[$key]->Machine_no."</td>";
+                     $round_wo1 = (int)$draw_data[$key]->wo_no % 1000;
+                     $temp_drawid =  $draw_data[$key]->draw_id ;
+                      $draw_id = $temp_drawid ;
+                    // echo "<td><center>".$round_wo1."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->Melting_Batch_No."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->wo_final_size."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->Inlet_wire_size."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->Die_size."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->WT."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->Start_Time."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->End_Time."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->planning_status."</center></td>";
+                    // echo "<td><center>".$draw_data[$key]->emp_name."</center></td>";
+                    echo "<td>"; 
+                    echo "<label id='newWO_label".$index."'>".$round_wo1."</label>";
+                    echo "<select style='width:70px;display:none' class='newWO form-control input-sm' name='newWO[".$draw_id."]' id='newWO".$index."' onchange='showcompo(this, ".$index.");showsize(this, ".$index.");'>";
+                    echo "<option value='0' ".($round_wo1 == 0 ? 'selected' : '').">0</option>";
+
+                    echo "<option value='0'>0</option>";
+                    
+                    foreach ($NotDispatchedWorkOrdersarray as $wo) {
+                      $temp_round_wo = $wo->id % 1000;
+                      $selected = ($temp_round_wo == $round_wo1) ? 'selected' : '';
+                      echo "<option value='{$wo->id}' $selected>{$wo->id}</option>";
+                    }
+                                        
+                    echo "</select><input type='hidden' name='WO_diesize[".$draw_id."]' id='WO_diesize".$index."'/>";                   
+                    echo "</td>";
+                   
+                    //=======================================================================================================================================================================================================
+
+                    echo "<td>";                   
+                    echo "<select style='width:70px;display:none' class='newCompocmb form-control input-sm' name='Compocmb[".$draw_id."]' id='Compocmb".$index."' >";
+                    echo "<option value=''>Select </option>";
+
+                    foreach ($Allcompositions as $compo) {
+                      $selected = ($draw_data[$key]->Melting_Batch_No == $compo->compo_name) ? 'selected' : '';
+                      echo "<option value='".$compo->compo_name."' $selected>".$compo->compo_name."</option>";
+                    }
+                    
+                    echo "<input type='text' value='".$draw_data[$key]->Melting_Batch_No."'  readonly='true' style='background:#969A9D;width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm' id='composition".$index."' name='composition[".$draw_id."]' />";
+                    echo "</td>";
+
+                    //=======================================================================================================================================================================================================
+                
+
+                    echo "<td><input type='text' readonly value='".$draw_data[$key]->wo_final_size."'  style='background-color:#969A9D;display:inline;width:70px;font-weight:normal;outline:none;border-radius:0px' class='sizelabel form-control input-sm' id='size{$index}' name='size[{$draw_id}]' onkeypress='return isNumber(this , event);' /></td>";
+
+
+                    //=======================================================================================================================================================================================================
+                
+                    echo "<td>";
+                    echo "<label id='inletwiresize_label".$index."'>".$draw_data[$key]->Inlet_wire_size."</label>";
+                    echo "<input type='number' style='width:70px;display:none' step='any' value='".$draw_data[$key]->Inlet_wire_size."' class='inletwiresize form-control input-sm' name='inletwiresize[".$draw_id."]' id='inletwiresize".$index."' />";
+                    echo "</td>";
+
+                    
+                    //=======================================================================================================================================================================================================
+                
+
+                  
+                    echo "<td>";
+                    echo "<label id='diesize_label".$index."'>".$draw_data[$key]->Die_size."</label>";
+                    echo "&nbsp;&nbsp;<input type='number' value='".$draw_data[$key]->Die_size."' style='width:70px;display:none;' step='any' class='diesize form-control input-sm' name='diesize[".$draw_id."]' id='diesize".$index."' onchange='compare_wofinalsize(this, ".$index.");'/>";
+                    echo "</td>";  
+
+                    
+                    //=======================================================================================================================================================================================================
+                
+
+                    echo "<td>";
+                    echo "<label id='WT_label".$index."'>".$draw_data[$key]->WT."</label>";
+                    echo "<input type='number' style='width:70px;display:none' step='any' class='WT form-control input-sm' value='".$draw_data[$key]->WT."' name='WT[".$draw_id."]' id='WT".$index."' />";
+                    echo "</td>";
+                    
+                    //=======================================================================================================================================================================================================
+                
+
                     echo "<td><center>".$draw_data[$key]->Start_Time."</center></td>";
+
                     echo "<td><center>".$draw_data[$key]->End_Time."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->planning_status."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->emp_name."</center></td>";
-                  echo "</tr>";
+
+                    echo "<td>".$draw_data[$key]->planning_status."</td>";
+                    
+
+
+                   
+                    echo "<td>";
+                    echo "<label id='emp_name_label".$index."'>".$draw_data[$key]->emp_name."</label>";
+                    echo "<select style='width:70px;display:none;' value='".$draw_data[$key]->emp_name."'  class='emp_name form-control input-sm' name='emp_name[".$draw_id."]' id='emp_name".$index."' required >";
+                    echo "<option value=''>Select</option>";
+
+                                   
+
+                    foreach ($employees_search_data as $employee) {
+                      $selected = ($draw_data[$key]->emp_name == $employee->emp_name) ? 'selected' : '';
+                      echo "<option value='".$employee->emp_name."' $selected>".$employee->emp_name."</option>";
+                    }
+                    
+
+                    echo "</select>";
+                    echo "</td>";
+                  
+                    echo "<td>";
+                    if($draw_data[$key]->planning_status == 'Planned' || $draw_data[$key]->planning_status == 'planned')
+                    {
+                      echo "<button type='submit' name='delete[".$draw_data[$key]->draw_id."]' value='".$draw_data[$key]->draw_id."' class='deleterecord btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$draw_data[$key]->draw_id." , $q );'>
+                            <i class='fa fa-trash-o'></i></button> ";
+                      echo "<button type='button' name='edit[".$draw_data[$key]->draw_id."]' id='edit".$index."' value='".$draw_data[$key]->draw_id."' class='editrecord btn btn-success' style='font-size:14px;' onclick='return edit_row(this , $index);'>
+                            <i class='fa fa-pencil'></i></button> ";   
+                      echo "<button type='submit' name='update[".$draw_data[$key]->draw_id."]' id='update".$index."' value='".$draw_data[$key]->draw_id."' class='btn btn-success'  style='font-size:14px;display:none' >
+                            Update</button> ";          
+                          
+                    }
+                    echo "</td>";
+                    echo "</tr>";
+
+                    $index++;
                 }
               }
   				?>
@@ -572,16 +680,23 @@ function consolidate(){
 //======================================================================================
 function edit_row(tempobj , index)
 {
-  //alert(index);
+  //alert(index); 
 
   var buttons = document.getElementsByClassName('editrecord');
   for (var i = 0; i < buttons.length; i++) {
   buttons[i].style.display = 'none';
 }
 
+var buttons = document.getElementsByClassName('deleterecord');
+  for (var i = 0; i < buttons.length; i++) {
+  buttons[i].style.display = 'none';
+}
 
-  document.getElementById('save').style.display = 'none';
-  document.getElementById('addbutton').style.display = 'none';
+
+ // document.getElementById('save').style.display = 'none';
+ // document.getElementById('addbutton').style.display = 'none';
+
+ document.getElementById('draw').style.display = 'none';
  
 
   var vwo_label = "newWO_label" + index;
