@@ -725,13 +725,14 @@ $WOsForMachine7 = DB::table('draw')
                           $round_wo = 0;
                             echo "<tr>";
                             $temp_drawid =  $WOsForMachine[$key]->draw_id ;
+                            $draw_id = $temp_drawid ;
                             $round_wo = $WOsForMachine[$key]->wo_no % 1000;
                            
 
                             echo "<td style='width:70px'>"; 
                             echo "<label id='newWO_label".$index."'>".$round_wo."</label>";
 
-                            echo "<select style='width:70px;display:none' class='newWO form-control input-sm' name='newWO[".$index."]' id='newWO".$index."' onchange='showcompo(this, ".$index.");showsize(this, ".$index.");'>";
+                            echo "<select style='width:70px;display:none' class='newWO form-control input-sm' name='newWO[".$draw_id."]' id='newWO".$index."' onchange='showcompo(this, ".$index.");showsize(this, ".$index.");'>";
                             echo "<option value='0' ".($round_wo == 0 ? 'selected' : '').">0</option>";
 
                             echo "<option value='0'>0</option>";
@@ -744,7 +745,7 @@ $WOsForMachine7 = DB::table('draw')
                             
                             
                             
-                            echo "</select><input type='hidden' name='WO_diesize[".$index."]' id='WO_diesize".$index."'/>"; 
+                            echo "</select><input type='hidden' name='WO_diesize[".$draw_id."]' id='WO_diesize".$index."'/>"; 
                             echo "</td>";
 
                            
@@ -752,7 +753,7 @@ $WOsForMachine7 = DB::table('draw')
 
                             echo "<td style='width:70px'>";
                            
-                            echo "<select style='width:70px;display:none' class='newCompocmb form-control input-sm' name='Compocmb[".$index."]' id='Compocmb".$index."' >";
+                            echo "<select style='width:70px;display:none' class='newCompocmb form-control input-sm' name='Compocmb[".$draw_id."]' id='Compocmb".$index."' >";
                             echo "<option value=''>Select </option>";
 
                             foreach ($Allcompositions as $compo) {
@@ -762,7 +763,7 @@ $WOsForMachine7 = DB::table('draw')
                             
 
                             // echo "</select>";
-                            echo "<input type='text' value='".$WOsForMachine[$key]->Melting_Batch_No."'  readonly='true' style='background:#969A9D;width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm' id='composition".$index."' name='composition[".$index."]' />";
+                            echo "<input type='text' value='".$WOsForMachine[$key]->Melting_Batch_No."'  readonly='true' style='background:#969A9D;width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='compositionlabel form-control input-sm' id='composition".$index."' name='composition[".$draw_id."]' />";
                             echo "</td>";
 
 
@@ -771,18 +772,18 @@ $WOsForMachine7 = DB::table('draw')
 
                             echo "<td style='width:70px'>";
                             echo "<label id='inletwiresize_label".$index."'>".$WOsForMachine[$key]->Inlet_wire_size."</label>";
-                            echo "<input type='number' style='width:70px;display:none' step='any' value='".$WOsForMachine[$key]->Inlet_wire_size."' class='inletwiresize form-control input-sm' name='inletwiresize[".$index."]' id='inletwiresize".$index."' />";
+                            echo "<input type='number' style='width:70px;display:none' step='any' value='".$WOsForMachine[$key]->Inlet_wire_size."' class='inletwiresize form-control input-sm' name='inletwiresize[".$draw_id."]' id='inletwiresize".$index."' />";
                             echo "</td>";
 
                           
                             echo "<td style='width:70px'>";
                             echo "<label id='diesize_label".$index."'>".$WOsForMachine[$key]->Die_size."</label>";
-                            echo "&nbsp;&nbsp;<input type='number' value='".$WOsForMachine[$key]->Die_size."' style='width:70px;display:none;' step='any' class='diesize form-control input-sm' name='diesize[".$index."]' id='diesize".$index."' onchange='compare_wofinalsize(this, ".$index.");'/>";
+                            echo "&nbsp;&nbsp;<input type='number' value='".$WOsForMachine[$key]->Die_size."' style='width:70px;display:none;' step='any' class='diesize form-control input-sm' name='diesize[".$draw_id."]' id='diesize".$index."' onchange='compare_wofinalsize(this, ".$index.");'/>";
                             echo "</td>";  
 
                             echo "<td style='width:70px'>";
                             echo "<label id='WT_label".$index."'>".$WOsForMachine[$key]->WT."</label>";
-                            echo "<input type='number' style='width:70px;display:none' step='any' class='WT form-control input-sm' value='".$WOsForMachine[$key]->WT."' name='WT[".$index."]' id='WT".$index."' />";
+                            echo "<input type='number' style='width:70px;display:none' step='any' class='WT form-control input-sm' value='".$WOsForMachine[$key]->WT."' name='WT[".$draw_id."]' id='WT".$index."' />";
                             echo "</td>";
 
                             echo "<td style='width:50px'>".$WOsForMachine[$key]->planning_status."</td>";
@@ -792,7 +793,7 @@ $WOsForMachine7 = DB::table('draw')
                            
                             echo "<td style='width:70px'>";
                             echo "<label id='emp_name_label".$index."'>".$WOsForMachine[$key]->emp_name."</label>";
-                            echo "<select style='width:70px;display:none;' value='".$WOsForMachine[$key]->emp_name."'  class='emp_name form-control input-sm' name='emp_name[".$index."]' id='emp_name".$index."' required >";
+                            echo "<select style='width:70px;display:none;' value='".$WOsForMachine[$key]->emp_name."'  class='emp_name form-control input-sm' name='emp_name[".$draw_id."]' id='emp_name".$index."' required >";
                             echo "<option value=''>Select</option>";
 
                                            
