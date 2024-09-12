@@ -156,7 +156,7 @@
                    
                     echo "<td>";
                     echo "<label id='emp_name_label".$index."'>".$draw_data[$key]->emp_name."</label>";
-                    echo "<select style='width:70px;display:none;' value='".$draw_data[$key]->emp_name."'  class='emp_name form-control input-sm' name='emp_name[".$draw_id."]' id='emp_name".$index."' required >";
+                    echo "<select style='width:70px;display:none;' value='".$draw_data[$key]->emp_name."'  class='emp_name form-control input-sm' name='emp_name[".$draw_id."]' id='emp_name".$index."'  >";
                     echo "<option value=''>Select</option>";
 
                                    
@@ -202,7 +202,7 @@
                 <?php  if(count($DistinctMachineNo) == '7')
                         {
                               ?>
-                              <select name="draw" id='draw'  onchange="showUser(this);" required class='form-control' style='width:120px'>
+                              <select name="draw" id='draw'  onchange="showUser(this);"  class='form-control' style='width:120px'>
                               <option value=''>Select Draw</option>
                                         @foreach($DistinctMachineNo as $key => $value)
                                         <option value="{{ $DistinctMachineNo[$key]->Machine_no }}">{{ $DistinctMachineNo[$key]->Machine_no }}</option>
@@ -213,7 +213,7 @@
                             else
                           {
                         ?>
-                          <select name="draw" id='draw' onchange="showUser(this);"  required class='form-control' style='width:120px'>
+                          <select name="draw" id='draw' onchange="showUser(this);"   class='form-control' style='width:120px'>
                             <option value="no">Select Draw</option>
                             <option value="1">Draw 1</option>
                             <option value="2">Draw 2</option>
@@ -1065,7 +1065,7 @@ function showsize(wonum, index)
                       
                         markup += "<td style='width:70px'>";
 
-                        markup += "<select style='width:70px;display:inline;' class='emp_name form-control input-sm' name='emp_name["+index+"]' id='emp_name"+index+"'  required >";
+                        markup += "<select style='width:70px;display:inline;' class='emp_name form-control input-sm' name='emp_name["+index+"]' id='emp_name"+index+"'   >";
                         markup += "<option value=''>Select</option>";
                       
                         for(i = 0; i < vemployees.length; i++)
