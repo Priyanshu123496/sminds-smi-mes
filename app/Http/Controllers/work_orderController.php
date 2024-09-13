@@ -74,6 +74,10 @@ class work_orderController extends Controller
         $distinct_semi_final_size_data = DB::select(DB::raw("SELECT DISTINCT semi_final FROM work_orders WHERE WO_status = 'pending'"));
      
    
+        $th_to_mm_limit_data = DB::table('company_conf')
+        ->get();
+
+        $th_to_mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;
 
         $work_orders = DB::table('work_orders')
             ->leftjoin('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
@@ -87,9 +91,9 @@ class work_orderController extends Controller
        if($request->isMethod('get'))
        {
          if ($request->ajax())
-             return view('work_orders.index', compact('distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));//display search wise record
+             return view('work_orders.index', compact('th_to_mm_limit' , 'distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));//display search wise record
          else
-             return view('work_orders.ajax', compact('distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));
+             return view('work_orders.ajax', compact('th_to_mm_limit' , 'distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','access_pages','sub_type','pending_mso'));
        }
        else
        {
@@ -175,7 +179,10 @@ class work_orderController extends Controller
           }
         if($request->submit == 'Combined List')
            {
-              return view('work_orders.combined_list',compact('distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','pending_mso'));
+            $th_to_mm_limit_data = DB::table('company_conf')
+            ->get();
+            $th_to_mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;
+              return view('work_orders.combined_list',compact('th_to_mm_limit' , 'distinct_compo_data', 'distinct_final_size_data' , 'distinct_semi_final_size_data' , 'work_orders','mst_rcd_uts','pending_mso'));
 
            }
 
