@@ -401,12 +401,35 @@ $WOsForMachine7 = DB::table('draw')
                       }
 
                       //echo $composition ; exit;
+
+                      $th_to_mm_limit_data = DB::table('company_conf')
+                      ->get();
+                      
+                      $th_to_mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;
                      
                      
                       $inletwiresize = $request->inletwiresize[$posted_id];
                       $diesize = $request->diesize[$posted_id];
                       $wt = $request->WT[$posted_id];
                       $emp_name = $request->emp_name[$posted_id];
+
+                      if( ((float)$inletwiresize > (float)$th_to_mm_limit ))
+                          {
+                            $inletwiresize =  round(((float)$inletwiresize * 0.0254) , 2);
+                          }
+                      else
+                          {
+                            $inletwiresize = $inletwiresize;
+                          }  
+
+                      if(((float)$diesize > (float)$th_to_mm_limit ))
+                          {
+                              $diesize =  round(((float)$diesize * 0.0254) , 2);
+                          }
+                      else
+                          {
+                               $diesize       = $diesize;
+                          }
 
                       DB::table('draw')
                         ->where('draw_id', $posted_id)
