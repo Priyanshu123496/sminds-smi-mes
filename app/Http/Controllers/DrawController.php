@@ -778,8 +778,14 @@ $WOsForMachine7 = DB::table('draw')
       echo '<center> <div  class="form-group" > ';
 
       echo "<input type='submit' id='save' name='submit' onclick='return consolidate();' value='save'  class='btn btn-success btn-lg'/>";
+       ?>
 
-      echo "<input type='submit' id='Update' name='submit' onclick='return consolidate();' value='Update' style='display:none' class='btn btn-success btn-lg'/>";
+      <a href="/Draw/planning" class="btn btn-primary">Cancel</a>
+
+
+
+     
+      <?php
       echo ' </div> </center>';
 
       echo "</div>";
