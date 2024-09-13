@@ -39,7 +39,7 @@
   ?>
 <div class="userflex-item-right" >
 <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Back'>&nbsp;
- <a href="{{url('work_orders')}}" class="btn btn-primary">Clear Selection</a>
+ <a href="{{url('work_order')}}" class="btn btn-primary">Clear Selection</a>
 <button type="button" id='showTextboxesBtn'class="btn btn-primary" onclick="displaytextboxes();">Edit Priority & Note</button>
 <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Combined List'></button>&nbsp;
       <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='submit'>
@@ -71,9 +71,13 @@
             
           <th> रेट</th>
              
-          <th>फाइनल साइज</th>
+          <th>फाइनल साइज(mm)</th>
+
+          <th>फाइनल साइज(th)</th>
           
-          <th>सेमि फाइनल साइज</th>
+          <th>सेमि फाइनल साइज(mm)</th>
+
+          <th>सेमि फाइनल साइज(th)</th>
            
           <th>क्वांटिटी(Kg)</th>
 
@@ -104,7 +108,11 @@
         @endphp
 
       @foreach($work_orders as $work_order)
+        <?php
+             $final_size_th =  round(((float)$work_order->Size * 39.37) , 2);
 
+             $semi_final_size_th  = round(((float)$work_order->semi_final * 39.37) , 2);
+        ?>
       <tr>
                                 <td style="vertical-align: middle" align="center">{!! Form::label("so_id", $work_order->so_id, ['id' => 'focus', 'readonly']) !!}</td>
                                 <td style="vertical-align: middle" align="center">{!! Form::label("id", ($work_order->id) % 1000, ['id' => 'focus', 'readonly']) !!}</td>
@@ -113,7 +121,12 @@
                                 <td class='<?php echo $work_order->Composition; ?>'>{!! Form::label("Composition", $work_order->Composition, ['id' => 'focus', 'readonly']) !!}</td>
                                 <td class='numericvalcol' style='font-weight:bold'><?php echo $work_order->rate;?></td>
                                 <td class='<?php echo $work_order->Size; ?>'>{!! Form::label("Size", $work_order->Size, ['id' => 'focus', 'readonly']) !!}</td>
+                                <td class='<?php echo $final_size_th; ?>' style='font-weight:bold'><?php echo $final_size_th ;?></td>
+                                
                                 <td class='<?php echo $work_order->semi_final; ?>'>{!! Form::label("semi_final", $work_order->semi_final, ['id' => 'focus', 'readonly']) !!}</td>
+                               
+                                <td class='<?php echo $semi_final_size_th; ?>' style='font-weight:bold'><?php echo $semi_final_size_th ;?></td>
+
                                 <td class='numericvalcol quantity'><?php echo $work_order->Quantity ;?></td>
                               
                                 <td>
@@ -233,7 +246,7 @@ document.addEventListener("DOMContentLoaded", function () {
         text: 'Print All',
         title:'Work Orders',
         exportOptions: {
-          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10,11,12]
         }
       },
       {
@@ -241,7 +254,7 @@ document.addEventListener("DOMContentLoaded", function () {
         text: 'Print Selected',
         title:'Work Orders',
         exportOptions: {
-          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10,11,12],
           modifier: {
                       selected: true
                     }
@@ -251,19 +264,19 @@ document.addEventListener("DOMContentLoaded", function () {
       {
         extend: 'excel',
         exportOptions: {
-          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10,11,12]
         }
       },
       {
         extend: 'csv',
         exportOptions: {
-          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10,11,12]
         }
       },
       {
         extend: 'copy',
         exportOptions: {
-          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          columns: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10,11,12]
         }
       }
     ],
@@ -323,18 +336,18 @@ document.addEventListener("DOMContentLoaded", function () {
  
         // Total over all pages
         total = api
-            .column(8)
+            .column(10)
             .data()
             .reduce((a, b) => intVal(a) + intVal(b), 0);
  
         // Total over this page
         pageTotal = api
-            .column(8, { page: 'current' })
+            .column(10, { page: 'current' })
             .data()
             .reduce((a, b) => intVal(a) + intVal(b), 0);
  
         // Update footer
-        api.column(8).footer().innerHTML = formatNumber(pageTotal) ;
+        api.column(10).footer().innerHTML = formatNumber(pageTotal) ;
         let footer8 = api.column(8).footer();
         footer8.style.fontWeight = 'bold';
         footer8.style.verticalAlign = 'top';

@@ -73,13 +73,17 @@
           <th  style='vertical-align:top;background:white;width:70px'> रेश्यो</th>
 
 
-          <th  style='vertical-align:top;background:white;width:70px'>फाइनल साइज</th>
+          <th  style='vertical-align:top;background:white;width:70px'>फाइनल साइज (mm)</th>
+
+          <th  style='vertical-align:top;background:white;width:70px'>फाइनल साइज (th)</th>
 
           <th  style='vertical-align:top;background:white;'>Min Load</th>
 
           <th style='vertical-align:top;background:white;'>Max Load</th>
 
-          <th  style='vertical-align:top;background:white;width:70px'>सेमि फाइनल साइज</th>
+          <th  style='vertical-align:top;background:white;width:70px'>सेमि फाइनल साइज(mm)</th>
+
+          <th  style='vertical-align:top;background:white;width:70px'>सेमि फाइनल साइज(th)</th>
 
           <th style='vertical-align:top;background:white;'>Min Load</th>
 
@@ -110,6 +114,10 @@
       </thead>
     
       <tbody>
+        <?php
+        
+
+        ?>
         @php $finalTotal = 0; @endphp
         @foreach($distinct_compo_data as $dkey => $dvalue)
             @php $compoSubtotal = 0; @endphp
@@ -130,17 +138,21 @@
                             $temp_semifinal_min_uts = $work_order->semifinal_min_uts; 
                             $temp_semifinal_max_uts = $work_order->semifinal_max_uts;
                             $temp_hmr_no            = $work_order->hmr_no; 
+
+
                             if($temp_hmr_no > 0 )
                               {//1
                                     $temp_semi_final_size = 0;
 
-                                    if((float)$semi_final_size > 20)// convert from th to mm
+                                    if((float)$semi_final_size > (float)$th_to_mm_limit)// convert from th to mm
                                     {
+                                      $th_semifinalsize = $semi_final_size;
                                       $temp_semi_final_size = (float)$semi_final_size / 39.37;							 	
                                     }	
                                     else
                                     {
                                     $temp_semi_final_size = (float)$semi_final_size ;
+                                    $th_semifinalsize = round(((float)$semi_final_size * 39.37),2);
                                     }
 
                                     $semifinal_size_radius = (float)$temp_semi_final_size / 2;
@@ -170,13 +182,15 @@
 
                                     $temp_final_size = 0;
 
-                                    if((float)$final_size > 20)// convert from th to mm
+                                    if((float)$final_size > (float)$th_to_mm_limit)// convert from th to mm
                                     {
+                                      $th_final_size   = (float)$final_size;
                                       $temp_final_size =  (float)$final_size / 39.37;
                                     }
                                     else
                                     {
-                                    $temp_final_size = $final_size ;
+                                      $th_final_size   = round(((float)$final_size * 39.37),2); 
+                                      $temp_final_size = $final_size ;
                                     }
 
 
@@ -221,10 +235,15 @@
                                 
                                 <td class='<?php echo $work_order->Size; ?>'>{!! Form::label("Size", $work_order->Size, ['id' => 'focus', 'readonly']) !!}</td>
 
+                                <td><?php echo $th_final_size ; ?></td>
+                              
                                 <td><?php echo round($min_load_finalsize  , 2) ; ?></td>
                                 <td><?php echo round($max_load_finalsize , 2); ?></td>
 
                                 <td class='<?php echo $work_order->semi_final; ?>'>{!! Form::label("semi_final", $work_order->semi_final, ['id' => 'focus', 'readonly']) !!}</td>
+                               
+                                <td><?php echo $th_semifinalsize ; ?></td>
+
                                 <td><?php echo round($min_load_semifinalsize , 2) ; ?></td>
                                 <td><?php echo round($max_load_semifinalsize , 2) ; ?></td>
                                
@@ -259,7 +278,7 @@
                     @endforeach
                     @if($semiFinalSubtotal > 0)
                         <tr>
-                            <td colspan="8" align="right" style='color:blue'><strong>({{ $distinct_compo_data[$dkey]->Composition }}) - ({{ $distinct_final_size_data[$fkey]->Size }}) - ({{ $distinct_semi_final_size_data[$skey]->semi_final }}):</strong></td> <!-- Semi Final Subtotal for -->
+                            <td colspan="14" align="right" style='color:blue'><strong>({{ $distinct_compo_data[$dkey]->Composition }}) - ({{ $distinct_final_size_data[$fkey]->Size }}) - ({{ $distinct_semi_final_size_data[$skey]->semi_final }}):</strong></td> <!-- Semi Final Subtotal for -->
                             <td align="right" style='font-weight:bold'>{{ $semiFinalSubtotal }}</td>
                             <td colspan='6' ></td>
                         </tr>
@@ -267,7 +286,7 @@
                 @endforeach
                 @if($finalSizeSubtotal > 0)
                     <tr>
-                        <td colspan="8" align="right" style='color:blue'><strong>({{ $distinct_compo_data[$dkey]->Composition }}) - ({{ $distinct_final_size_data[$fkey]->Size }}):</strong></td> <!-- Final Size Subtotal for  -->
+                        <td colspan="14" align="right" style='color:blue'><strong>({{ $distinct_compo_data[$dkey]->Composition }}) - ({{ $distinct_final_size_data[$fkey]->Size }}):</strong></td> <!-- Final Size Subtotal for  -->
                         <td  align="right" style='font-weight:bold'>{{ $finalSizeSubtotal }}</td>
                         <td colspan='6' ></td>
                     </tr>
@@ -275,7 +294,7 @@
             @endforeach
             @if($compoSubtotal > 0)
                 <tr>
-                    <td colspan="8" align="right" style='color:blue'><strong>( {{ $distinct_compo_data[$dkey]->Composition }}):</strong></td><!-- Composition Subtotal for -->
+                    <td colspan="14" align="right" style='color:blue'><strong>( {{ $distinct_compo_data[$dkey]->Composition }}):</strong></td><!-- Composition Subtotal for -->
                     <td  align="right" style='font-weight:bold'>{{ $compoSubtotal }}</td>
                     <td colspan='6' ></td>
                 </tr>
@@ -283,7 +302,7 @@
         @endforeach
         <tr class="final-total-row" >
             <td style='background: #f4f4f4;'></td>
-            <td colspan="7" align="right"><strong>Final Total Quantity:</strong></td>
+            <td colspan="13" align="right"><strong>Final Total Quantity:</strong></td>
             <td align="right" style='font-weight:bold' >{{ $finalTotal }}</td>
             <td></td>
                                 <td></td>
@@ -327,7 +346,7 @@
 function printSelectedRows() {
     const checkboxes = document.querySelectorAll('.quantity-checkbox');
     const printArea = document.getElementById('printArea');
-    let selectedData = '<table border="1" cellpadding="5" cellspacing="0"><thead><tr><th style="vertical-align:top;text-align:left">सेल्स आर्डर न.</th><th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th><th style="vertical-align:top;text-align:left">पार्टी नाम</th><th style="vertical-align:top">बुकिंग</th><th style="vertical-align:top">रेश्यो</th><th style="vertical-align:top">फा. साइज</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">सेमि फा.<br>साइज</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">रेट</th><th style="vertical-align:top">क्वांटिटी<br>(Kg)</th><th style="vertical-align:top">प्रायो<br>रिटी</th><th style="vertical-align:top">नोट</th></tr></thead><tbody>';
+    let selectedData = '<table border="1" cellpadding="5" cellspacing="0"><thead><tr><th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th><th style="vertical-align:top;text-align:left">पार्टी नाम</th><th style="vertical-align:top">बुकिंग</th><th style="vertical-align:top">रेश्यो</th><th style="vertical-align:top">फा. साइज(mm)</th><th style="vertical-align:top">फाइनल साइज (th)</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">सेमि फा.<br>साइज(mm)</th><th style="vertical-align:top">सेमि फा.<br>साइज(th)</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">रेट</th><th style="vertical-align:top">क्वांटिटी<br>(Kg)</th><th style="vertical-align:top">प्रायो<br>रिटी</th><th style="vertical-align:top">नोट</th></tr></thead><tbody>';
     let finalTotal = 0;
 
     let currentComposition = '';
@@ -343,6 +362,9 @@ function printSelectedRows() {
     let compoSubtotal = 0;
     let finalSizeSubtotal = 0;
     let semiFinalSubtotal = 0;
+
+    let currentFinalSize_th = '';
+    let currentSemiFinal_th = '';
 
     let checkedCount = 0;
 
@@ -364,22 +386,39 @@ function printSelectedRows() {
             const row = checkbox.parentElement.parentElement;
             const cells = row.cells;
 
+            // const composition = cells[4].className.trim();
+            // const finalSize = cells[5].className.trim();
+            // const final_min_load = cells[6].className.trim();
+            // const final_max_load = cells[7].className.trim();
+            // const semiFinal = cells[8].className.trim();
+            // const semifinal_min_load = cells[9].className.trim();
+            // const semifinal_max_load = cells[10].className.trim();
+            // const quantity = parseFloat(cells[12].innerText.trim()) || 0;
+            // const priority = row.querySelector('input[name^="priority"]').value.trim();
+            // const note = row.querySelector('input[name^="wo_note"]').value.trim();
+
             const composition = cells[4].className.trim();
             const finalSize = cells[5].className.trim();
-            const final_min_load = cells[6].className.trim();
-            const final_max_load = cells[7].className.trim();
+            const finalSize_th = cells[6].className.trim();
+            const final_min_load = cells[7].className.trim();
+            const final_max_load = cells[8].className.trim();
             const semiFinal = cells[8].className.trim();
-            const semifinal_min_load = cells[9].className.trim();
-            const semifinal_max_load = cells[10].className.trim();
-            const quantity = parseFloat(cells[12].innerText.trim()) || 0;
+            const semiFinal_th = cells[9].className.trim();
+            const semifinal_min_load = cells[10].className.trim();
+            const semifinal_max_load = cells[11].className.trim();
+            const quantity = parseFloat(cells[14].innerText.trim()) || 0;
             const priority = row.querySelector('input[name^="priority"]').value.trim();
             const note = row.querySelector('input[name^="wo_note"]').value.trim();
 
+            
+
+           
+
             if (currentComposition !== composition) {
                 if (currentComposition) {
-                    selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
                 }
                 currentComposition = composition;
                 currentFinalSize = finalSize;
@@ -390,43 +429,79 @@ function printSelectedRows() {
                 current_semifinalminload = semifinal_min_load;
                 current_semifinalmaxload = semifinal_max_load;
 
+                currentFinalSize_th = finalSize_th;
+                currentSemiFinal_th = semiFinal_th;
+
                 compoSubtotal = finalSizeSubtotal = semiFinalSubtotal = 0;
             } else if (currentFinalSize !== finalSize) {
                 if (currentFinalSize) {
-                    selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
                 }
                 currentFinalSize = finalSize;
                 currentSemiFinal = semiFinal;
+                currentFinalSize_th = finalSize_th;
+                currentSemiFinal_th = semiFinal_th;
                 finalSizeSubtotal = semiFinalSubtotal = 0;
             } else if (currentSemiFinal !== semiFinal) {
                 if (currentSemiFinal) {
-                    selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
                 }
                 currentSemiFinal = semiFinal;
+                currentFinalSize_th = finalSize_th;
+                currentSemiFinal_th = semiFinal_th;
                 semiFinalSubtotal = 0;
             }
 
-            // <th style="vertical-align:top;text-align:left">सेल्स आर्डर न.</th>
-            // <th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th>
-            // <th style="vertical-align:top;text-align:left">पार्टी नाम</th>
-            // <th style="vertical-align:top">बुकिंग</th>
-            // <th style="vertical-align:top">रेश्यो</th>
-            // <th style="vertical-align:top">फा. साइज</th>
-            // <th style="vertical-align:top">Min Load</th>
-            // <th style="vertical-align:top">Max Load</th>
+        //     <th style='vertical-align:top;background:white;width:90px' >सेल्स आर्डर न.</th>
+        
+        // <th  style='vertical-align:top;background:white;width:70px'>वर्क आर्डर न.</th>
 
-            // <th style="vertical-align:top">सेमि फा.<br>साइज</th>
-            // <th style="vertical-align:top">Min Load</th>
-            // <th style="vertical-align:top">Max Load</th>
-            // <th style="vertical-align:top">रेट</th>
+        // <th  style='vertical-align:top;background:white'>पार्टी नाम</th>
 
-            // <th style="vertical-align:top">क्वांटिटी<br>(Kg)</th>
-            // <th style="vertical-align:top">प्रायो<br>रिटी</th>
-            // <th style="vertical-align:top">नोट</th>
+        // <th  style='vertical-align:top;background:white;'>बुकिंग</th>
+
+        // <th  style='vertical-align:top;background:white;width:70px'> रेश्यो</th>
+
+
+        // <th  style='vertical-align:top;background:white;width:70px'>फाइनल साइज (mm)</th>
+
+        // <th  style='vertical-align:top;background:white;width:70px'>फाइनल साइज (th)</th>
+
+        // <th  style='vertical-align:top;background:white;'>Min Load</th>
+
+        // <th style='vertical-align:top;background:white;'>Max Load</th>
+
+        // <th  style='vertical-align:top;background:white;width:70px'>सेमि फाइनल साइज(mm)</th>
+
+        // <th  style='vertical-align:top;background:white;width:70px'>सेमि फाइनल साइज(th)</th>
+
+        // <th style='vertical-align:top;background:white;'>Min Load</th>
+
+        // <th style='vertical-align:top;background:white;'>Max Load</th>
+
+          
+        // <th  style='vertical-align:top;background:white;width:70px'> रेट</th>           
+                  
+        // <th  style='vertical-align:top;background:white'>क्वांटिटी(Kg)</th>
+
+        // <th  style='vertical-align:top;background:white'>Priority</th>
+        
+        // <th  style='vertical-align:top;background:white;width:150px;'>Note</th>             
+          
+        // <th  style='vertical-align:top;background:white;width:60px'> डिस्पैच(Kgs)</th>
+
+        // <th  style='vertical-align:top;background:white;width:60px'> डिस्पैच</th>                          
+        
+        // <th  style='vertical-align:top;background:white;width:60px'>डिलीट</th>
+
+        // <th  style='vertical-align:top;background:white;width:60px'>प्रिंट <br><br>
+
+        // Select All <input type="checkbox" id="toggle-all-checkboxes" onclick="toggleAllCheckboxes(this)">
+        // </th>
 
             selectedData += `<tr>
-                <td>${cells[0].innerText.trim()}</td>
+               
                 <td>${cells[1].innerText.trim()}</td>
                 <td>${cells[2].innerText.trim()}</td>
                 <td>${cells[3].innerText.trim()}</td>
@@ -438,6 +513,8 @@ function printSelectedRows() {
                 <td>${cells[9].innerText.trim()}</td>
                 <td>${cells[10].innerText.trim()}</td>
                 <td>${cells[11].innerText.trim()}</td>
+                <td>${cells[12].innerText.trim()}</td>
+                <td>${cells[13].innerText.trim()}</td>
                 <td style="text-align:right">${quantity}</td>
                 <td style="text-align:right">${priority}</td>
                 <td style="text-align:left;width:15%">${note}</td>
@@ -453,16 +530,16 @@ function printSelectedRows() {
     });
 
     if (currentSemiFinal) {
-        selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+        selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     }
     if (currentFinalSize) {
-        selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+        selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     }
     if (currentComposition) {
-        selectedData += `<tr><td colspan="12" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+        selectedData += `<tr><td colspan="13" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     }
 
-    selectedData += `<tr class="final-total-row"><td colspan="12" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+    selectedData += `<tr class="final-total-row"><td colspan="13" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     selectedData += '</tbody></table>';
 
     printArea.innerHTML = selectedData;
@@ -490,12 +567,15 @@ function printSelectedRows_andar_apel()
 
   const checkboxes = document.querySelectorAll('.quantity-checkbox');
     const printArea = document.getElementById('printArea');
-    let selectedData = '<table border="1" cellpadding="5" cellspacing="0"><thead><tr><th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th><th style="vertical-align:top">रेश्यो</th><th style="vertical-align:top">फा. साइज</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">सेमि फा.<br>साइज</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">क्वांटिटी<br>(Kg)</th><th style="vertical-align:top">प्रायो<br>रिटी</th><th style="vertical-align:top">नोट</th></tr></thead><tbody>';
+    let selectedData = '<table border="1" cellpadding="5" cellspacing="0"><thead><tr><th style="vertical-align:top;text-align:left">वर्क आर्डर न.</th><th style="vertical-align:top">रेश्यो</th><th style="vertical-align:top">फा. साइज(mm)</th><th style="vertical-align:top">फा. साइज(th)</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">सेमि फा.<br>साइज(mm)</th><th style="vertical-align:top">सेमि फा.<br>साइज(th)</th><th style="vertical-align:top">Min Load</th><th style="vertical-align:top">Max Load</th><th style="vertical-align:top">क्वांटिटी<br>(Kg)</th><th style="vertical-align:top">प्रायो<br>रिटी</th><th style="vertical-align:top">नोट</th></tr></thead><tbody>';
     let finalTotal = 0;
 
     let currentComposition = '';
     let currentFinalSize = '';
     let currentSemiFinal = '';
+
+    let currentFinalSize_th = '';
+    let currentSemiFinal_th = '';
 
     let current_finalminload = '';
     let current_finalmaxload = '';
@@ -529,20 +609,22 @@ function printSelectedRows_andar_apel()
 
             const composition = cells[4].className.trim();
             const finalSize = cells[5].className.trim();
-            const final_min_load = cells[6].className.trim();
-            const final_max_load = cells[7].className.trim();
+            const finalSize_th = cells[6].className.trim();
+            const final_min_load = cells[7].className.trim();
+            const final_max_load = cells[8].className.trim();
             const semiFinal = cells[8].className.trim();
-            const semifinal_min_load = cells[9].className.trim();
-            const semifinal_max_load = cells[10].className.trim();
-            const quantity = parseFloat(cells[12].innerText.trim()) || 0;
+            const semiFinal_th = cells[9].className.trim();
+            const semifinal_min_load = cells[10].className.trim();
+            const semifinal_max_load = cells[11].className.trim();
+            const quantity = parseFloat(cells[14].innerText.trim()) || 0;
             const priority = row.querySelector('input[name^="priority"]').value.trim();
             const note = row.querySelector('input[name^="wo_note"]').value.trim();
 
             if (currentComposition !== composition) {
                 if (currentComposition) {
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
                 }
                 currentComposition = composition;
                 currentFinalSize = finalSize;
@@ -553,20 +635,27 @@ function printSelectedRows_andar_apel()
                 current_semifinalminload = semifinal_min_load;
                 current_semifinalmaxload = semifinal_max_load;
 
+                currentFinalSize_th = finalSize_th;
+                currentSemiFinal_th = semiFinal_th;
+
                 compoSubtotal = finalSizeSubtotal = semiFinalSubtotal = 0;
             } else if (currentFinalSize !== finalSize) {
                 if (currentFinalSize) {
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
                 }
                 currentFinalSize = finalSize;
                 currentSemiFinal = semiFinal;
+                currentFinalSize_th = finalSize_th;
+                currentSemiFinal_th = semiFinal_th;
                 finalSizeSubtotal = semiFinalSubtotal = 0;
             } else if (currentSemiFinal !== semiFinal) {
                 if (currentSemiFinal) {
-                    selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
+                    selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='1'></td></tr>`;
                 }
                 currentSemiFinal = semiFinal;
+                currentFinalSize_th = finalSize_th;
+                currentSemiFinal_th = semiFinal_th;
                 semiFinalSubtotal = 0;
             }
 
@@ -578,10 +667,13 @@ function printSelectedRows_andar_apel()
                 <td>${cells[5].innerText.trim()}</td>
                 <td>${cells[6].innerText.trim()}</td>
                 <td>${cells[7].innerText.trim()}</td>
+                 <td>${cells[8].innerText.trim()}</td>
                 
                 <td>${cells[9].innerText.trim()}</td>
                 <td>${cells[10].innerText.trim()}</td>
                 <td>${cells[11].innerText.trim()}</td>
+                <td>${cells[12].innerText.trim()}</td>
+                
                 <td style="text-align:right">${quantity}</td>
                 <td style="text-align:right">${priority}</td>
                 <td style="text-align:left;width:15%">${note}</td>
@@ -591,6 +683,7 @@ function printSelectedRows_andar_apel()
               // <td>${cells[2].innerText.trim()}</td>
               // <td>${cells[3].innerText.trim()}</td>
               //<td>${cells[8].innerText.trim()}</td>
+              //<td>${cells[13].innerText.trim()}</td>
 
             compoSubtotal += quantity;
             finalSizeSubtotal += quantity;
@@ -600,16 +693,16 @@ function printSelectedRows_andar_apel()
     });
 
     if (currentSemiFinal) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+        selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}) - (${currentSemiFinal}):</strong></td><td align="right" style='font-weight:bold'>${semiFinalSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     }
     if (currentFinalSize) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+        selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}) - (${currentFinalSize}):</strong></td><td align="right" style='font-weight:bold'>${finalSizeSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     }
     if (currentComposition) {
-        selectedData += `<tr><td colspan="8" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+        selectedData += `<tr><td colspan="10" align="right" style='color:blue'><strong>(${currentComposition}):</strong></td><td align="right" style='font-weight:bold'>${compoSubtotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     }
 
-    selectedData += `<tr class="final-total-row"><td colspan="8" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
+    selectedData += `<tr class="final-total-row"><td colspan="10" align="right"><strong>Final Total Quantity:</strong></td><td align="right" style='font-weight:bold'>${finalTotal.toFixed(2)}</td><td colspan='2'></td></tr>`;
     selectedData += '</tbody></table>';
 
     printArea.innerHTML = selectedData;
