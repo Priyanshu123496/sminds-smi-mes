@@ -388,16 +388,16 @@ $WOsForMachine7 = DB::table('draw')
                     {
                       $posted_id = $value; 
 
-                       $wo_id = $request->newWO[$posted_id];
+                       $wo_id = $request->editWO[$posted_id];
                       if((int)$wo_id <= 0)
                       {
-                         $composition = $request->Compocmb[$posted_id];
+                         $composition = $request->editCompocmb[$posted_id];
                          $size = '-1';
                       }
                       else
                       {
-                         $composition = $request->composition[$posted_id];
-                         $size = $request->size[$posted_id];
+                         $composition = $request->edit_composition[$posted_id];
+                         $size = $request->edit_size[$posted_id];
                       }
 
                       //echo $composition ; exit;
@@ -408,10 +408,10 @@ $WOsForMachine7 = DB::table('draw')
                       $th_to_mm_limit = $th_to_mm_limit_data[0]->th_to_mm_limit;
                      
                      
-                      $inletwiresize = $request->inletwiresize[$posted_id];
-                      $diesize = $request->diesize[$posted_id];
-                      $wt = $request->WT[$posted_id];
-                      $emp_name = $request->emp_name[$posted_id];
+                      $inletwiresize = $request->edit_inletwiresize[$posted_id];
+                      $diesize       = $request->edit_diesize[$posted_id];
+                      $wt            = $request->edit_WT[$posted_id];
+                      $emp_name      = $request->edit_emp_name[$posted_id];
 
                       if( ((float)$inletwiresize > (float)$th_to_mm_limit ))
                           {
@@ -774,16 +774,7 @@ $WOsForMachine7 = DB::table('draw')
 
                             echo "<td style='width:50px'>";
                             echo "<input type ='hidden' id=drawarr'".$WOsForMachine[$key]->draw_id."' name=drawarr['".$WOsForMachine[$key]->draw_id."'] value='".$WOsForMachine[$key]->draw_id."' />";
-                            if($WOsForMachine[$key]->planning_status == 'Planned' || $WOsForMachine[$key]->planning_status == 'planned')
-                            {
-                              echo "<button type='submit' name='delete[".$WOsForMachine[$key]->draw_id."]' value='".$WOsForMachine[$key]->draw_id."' class='btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$WOsForMachine[$key]->draw_id." , $q );'>
-                                    <i class='fa fa-trash-o'></i></button> ";
-                              echo "<button type='button' name='edit[".$WOsForMachine[$key]->draw_id."]' id='edit".$index."' value='".$WOsForMachine[$key]->draw_id."' class='editrecord btn btn-success' style='font-size:14px;' onclick='return edit_row(this , $index);'>
-                                    <i class='fa fa-pencil'></i></button> ";   
-                              echo "<button type='submit' name='update[".$WOsForMachine[$key]->draw_id."]' id='update".$index."' value='".$WOsForMachine[$key]->draw_id."' class='btn btn-success'  style='font-size:14px;display:none' >
-                                    Update</button> ";          
-                                  
-                            }
+                            
                             echo "</td>";
 
 

@@ -58,7 +58,7 @@
         </tr>
 </thead>
 <tbody>
-  			<tr>
+  		
   				<?php
           if($flag==1)
               {
@@ -70,26 +70,121 @@
                      $round_wo1 = (int)$draw_data[$key]->wo_no % 1000;
                      $temp_drawid =  $draw_data[$key]->draw_id ;
                       $draw_id = $temp_drawid ;
-                    echo "<td><center>".$round_wo1."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Melting_Batch_No."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->wo_final_size."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Inlet_wire_size."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Die_size."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->WT."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->Start_Time."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->End_Time."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->planning_status."</center></td>";
-                    echo "<td><center>".$draw_data[$key]->emp_name."</center></td>";
                    
+                    echo "<td>"; 
+                    echo "<label id='editWO_label".$index."'>".$round_wo1."</label>";
+                    echo "<select style='width:70px;display:none' class='editWO form-control input-sm' name='editWO[".$draw_id."]' id='editWO".$index."' onchange='edit_showcompo(this, ".$index.");edit_showsize(this, ".$index.");'>";
+                    echo "<option value='0' ".($round_wo1 == 0 ? 'selected' : '').">0</option>";
+
+                    echo "<option value='0'>0</option>";
+                    
+                    foreach ($NotDispatchedWorkOrdersarray as $wo) {
+                      $temp_round_wo = $wo->id % 1000;
+                      $selected = ($temp_round_wo == $round_wo1) ? 'selected' : '';
+                      echo "<option value='{$wo->id}' $selected>{$wo->id}</option>";
+                    }
+                                        
+                    echo "</select>";             
+                    echo "</td>";
+                   
+                    //=======================================================================================================================================================================================================
+
+                    echo "<td>";                   
+                    echo "<select style='width:70px;display:none' class='editCompocmb form-control input-sm' name='editCompocmb[".$draw_id."]' id='editCompocmb".$index."' >";
+                    echo "<option value=''>Select </option>";
+
+                    foreach ($Allcompositions as $compo) {
+                      $selected = ($draw_data[$key]->Melting_Batch_No == $compo->compo_name) ? 'selected' : '';
+                      echo "<option value='".$compo->compo_name."' $selected>".$compo->compo_name."</option>";
+                    }
+                    
+                    echo "<input type='text' value='".$draw_data[$key]->Melting_Batch_No."'  readOnly style='background:#969A9D;width:100%;font-weight:normal; border-top-style: hidden;border-right-style: hidden;border-left-style: hidden;border-bottom-style:hidden;background-color: #fff;outline: none;border-radius:0px' class='edit_compositionlabel form-control input-sm' id='edit_composition".$index."' name='edit_composition[".$draw_id."]' />";
+                    echo "</td>";
+
+                    //=======================================================================================================================================================================================================
+                
+
+                    echo "<td><input type='text' readOnly value='".$draw_data[$key]->wo_final_size."'  style='background-color:#969A9D;display:inline;width:70px;font-weight:normal;' class='edit_sizelabel form-control input-sm' id='edit_size{$index}' name='edit_size[{$draw_id}]' onkeypress='return isNumber(this , event);' /></td>";
+
+
+                    //=======================================================================================================================================================================================================
+                
+                    echo "<td>";
+                    echo "<label id='edit_inletwiresize_label".$index."'>".$draw_data[$key]->Inlet_wire_size."</label>";
+                    echo "<input type='number' style='width:70px;display:none' step='any' value='".$draw_data[$key]->Inlet_wire_size."' class='edit_inletwiresize form-control input-sm' name='edit_inletwiresize[".$draw_id."]' id='edit_inletwiresize".$index."' />";
+                    echo "</td>";
+
+                    
+                    //=======================================================================================================================================================================================================
+                
+
+                  
+                    echo "<td>";
+                    echo "<label id='edit_diesize_label".$index."'>".$draw_data[$key]->Die_size."</label>";
+                    echo "&nbsp;&nbsp;<input type='number' value='".$draw_data[$key]->Die_size."' style='width:70px;display:none;' step='any' class='edit_diesize form-control input-sm' name='edit_diesize[".$draw_id."]' id='edit_diesize".$index."' onchange='compare_wofinalsize(this, ".$index.");'/>";
+                    echo "</td>";  
+
+                    
+                    //=======================================================================================================================================================================================================
+                
+
+                    echo "<td>";
+                    echo "<label id='edit_WT_label".$index."'>".$draw_data[$key]->WT."</label>";
+                    echo "<input type='number' style='width:70px;display:none' step='any' class='edit_WT form-control input-sm' value='".$draw_data[$key]->WT."' name='edit_WT[".$draw_id."]' id='edit_WT".$index."' />";
+                    echo "</td>";
+                    
+                    //=======================================================================================================================================================================================================
+                
+
+                    echo "<td><center>".$draw_data[$key]->Start_Time."</center></td>";
+
+                    echo "<td><center>".$draw_data[$key]->End_Time."</center></td>";
+
+                    echo "<td>".$draw_data[$key]->planning_status."</td>";
+                    
+
+
+                   
+                    echo "<td>";
+                    echo "<label id='edit_emp_name_label".$index."'>".$draw_data[$key]->emp_name."</label>";
+                    echo "<select style='width:70px;display:none;' value='".$draw_data[$key]->emp_name."'  class='edit_emp_name form-control input-sm' name='edit_emp_name[".$draw_id."]' id='edit_emp_name".$index."'  >";
+                    echo "<option value=''>Select</option>";
+
+                                   
+
+                    foreach ($employees_search_data as $employee) {
+                      $selected = ($draw_data[$key]->emp_name == $employee->emp_name) ? 'selected' : '';
+                      echo "<option value='".$employee->emp_name."' $selected>".$employee->emp_name."</option>";
+                    }
+                    
+
+                    echo "</select>";
+                    echo "</td>";
+                  
+                    echo "<td>";
+                    if($draw_data[$key]->planning_status == 'Planned' || $draw_data[$key]->planning_status == 'planned')
+                    {
+                      echo "<button type='submit' name='delete[".$draw_data[$key]->draw_id."]' value='".$draw_data[$key]->draw_id."' class='deleterecord btn btn-danger' id='{{$q}}' style='font-size:14px;' onclick='return confirmdel(".$draw_data[$key]->draw_id." , $q );'>
+                            <i class='fa fa-trash-o'></i></button> ";
+                      echo "<button type='button' name='edit[".$draw_data[$key]->draw_id."]' id='edit".$index."' value='".$draw_data[$key]->draw_id."' class='editrecord btn btn-success' style='font-size:14px;' onclick='edit_row(this , $index);'>
+                            <i class='fa fa-pencil'></i></button> ";   
+                      echo "<button type='submit' name='update[".$draw_data[$key]->draw_id."]' id='update".$index."' value='".$draw_data[$key]->draw_id."' class='btn btn-success'  style='font-size:14px;display:none'  onclick='return validate_row($index);' >
+                            Update</button> ";  
+                            
+                            
+                          
+                    }
+                    echo "</td>";
                     echo "</tr>";
 
                     $index++;
                 }
               }
   				?>
-  			</tr>
+  		
       </tbody>
     </table>
+    <br><br> <a href="/Draw/planning" id ='editCancel' class="btn btn-primary" style='display:none' >Cancel</a>
 </div>
 <br>
 <?php // echo $WOsForMachine1 ; ?>
@@ -579,18 +674,18 @@ function consolidate(){
 //======================================================================================
 function validate_row(index)
 {
-  const newWOValue = parseInt(document.getElementById("newWO" + index).value);
-  const compositionValue = document.getElementById("composition" + index).value.trim();
-  const inletwiresizeValue = document.getElementById("inletwiresize" + index).value.trim();
-  const diesizeValue = document.getElementById("diesize" + index).value.trim();
-  const WTValue = document.getElementById("WT" + index).value.trim();
-  const emp_nameValue = document.getElementById("emp_name" + index).value.trim();
+  const newWOValue = parseInt(document.getElementById("editWO" + index).value);
+  const compositionValue = document.getElementById("edit_composition" + index).value.trim();
+  const inletwiresizeValue = document.getElementById("edit_inletwiresize" + index).value.trim();
+  const diesizeValue = document.getElementById("edit_diesize" + index).value.trim();
+  const WTValue = document.getElementById("edit_WT" + index).value.trim();
+  const emp_nameValue = document.getElementById("edit_emp_name" + index).value.trim();
 
   let isValid = true;
 
   if (newWOValue <= 0)
   {
-    const compocmbValue = document.getElementById("Compocmb" + index).value.trim();
+    const compocmbValue = document.getElementById("editCompocmb" + index).value.trim();
      if (compocmbValue === "" || compocmbValue === "Select")
       {
         alert("Please select Composition");
@@ -636,7 +731,8 @@ function validate_row(index)
 //======================================================================================
 function edit_row(tempobj , index)
 {
-  //alert(index); 
+  
+  document.getElementById('editCancel').style.display = 'inline-block';
 
   var buttons = document.getElementsByClassName('editrecord');
   for (var i = 0; i < buttons.length; i++) {
@@ -649,23 +745,19 @@ var buttons = document.getElementsByClassName('deleterecord');
 }
 
 
- // document.getElementById('save').style.display = 'none';
- // document.getElementById('addbutton').style.display = 'none';
+ document.getElementById('draw').style.display = 'none'; 
 
- document.getElementById('draw').style.display = 'none';
- 
-
-  var vwo_label = "newWO_label" + index;
+  var vwo_label = "editWO_label" + index;
   //alert(vwo_label);
-  var vCompocmb_label = "Compocmb_label" +index;
-  var vinletwiresize_label = "inletwiresize_label" + index;
-  var vdiesize_label = "diesize_label" + index;
-  var vWT_label = "WT_label" + index;
-  var vemp_name_label = "emp_name_label" + index;
+ 
+  var vinletwiresize_label = "edit_inletwiresize_label" + index;
+  var vdiesize_label = "edit_diesize_label" + index;
+  var vWT_label = "edit_WT_label" + index;
+  var vemp_name_label = "edit_emp_name_label" + index;
 
 
   document.getElementById(vwo_label).style.display = 'none';
- // document.getElementById(vCompocmb_label).style.display = 'none';
+
   document.getElementById(vinletwiresize_label).style.display = 'none';
   document.getElementById(vdiesize_label).style.display = 'none';
   document.getElementById(vWT_label).style.display = 'none';
@@ -674,20 +766,21 @@ var buttons = document.getElementsByClassName('deleterecord');
   document.getElementById("edit" + index).style.display = 'none'; 
   document.getElementById("update" + index).style.display = 'inline';
 
-  document.getElementById("newWO" + index).style.display = 'inline';
- // document.getElementById("Compocmb" + index).style.display = 'inline';
-  document.getElementById("inletwiresize" + index).style.display = 'inline';
-  document.getElementById("diesize" + index).style.display = 'inline';
-  document.getElementById("WT" + index).style.display = 'inline';
-  document.getElementById("emp_name" + index).style.display = 'inline'
+  document.getElementById("editWO" + index).style.display = 'inline';
+ 
+  document.getElementById("edit_inletwiresize" + index).style.display = 'inline';
+  document.getElementById("edit_diesize" + index).style.display = 'inline';
+  document.getElementById("edit_WT" + index).style.display = 'inline';
+  document.getElementById("edit_emp_name" + index).style.display = 'inline'
 
-  var wo_tempid = "newWO" + index;
+  var wo_tempid = "editWO" + index;
   var wo_val = document.getElementById(wo_tempid).value;
+  
   //alert('wo ' + wo_val);
   if(parseInt(wo_val) <= 0)
     {
-      document.getElementById("Compocmb" + index).style.display = 'inline' ;
-      document.getElementById("composition" + index).style.display = 'none' ;
+      document.getElementById("editCompocmb" + index).style.display = 'inline' ;
+      document.getElementById("edit_composition" + index).style.display = 'none' ;
     }
 
    
@@ -758,34 +851,127 @@ function showcompo(wonum, index)
   }
 }
 
+//===================================================================================================
+function edit_showcompo(wonum, index)
+{
+  var compocmbid =  "editCompocmb" + index;
+  var compoid    =  "edit_composition" + index;
+  var sizeid     = "edit_size" + index ;
+
+  //alert(wonum.value);
+
+  if(parseInt(wonum.value) <= 0)
+  {
+      //show combo here
+      //alert('in1');
+
+      document.getElementById(compocmbid).style.display ='block';
+      document.getElementById(compoid).value = "";
+      document.getElementById(compoid).style.display = "none";
+      document.getElementById(sizeid).readOnly = true;
+      document.getElementById(sizeid).style.backgroundColor = '#969A9D';
+      document.getElementById(sizeid).value = "";
+      document.getElementById(sizeid).style.borderTopStyle = "solid";
+      document.getElementById(sizeid).style.borderLeftStyle = "solid";
+      document.getElementById(sizeid).style.borderRightStyle = "solid";
+      document.getElementById(sizeid).style.borderBottomStyle = "solid";
+
+  }
+  else
+  {
+      //alert('in2');
+
+      document.getElementById(compocmbid).style.display ='none';
+      document.getElementById(sizeid).style.borderTopStyle = "hidden";
+      document.getElementById(sizeid).style.borderLeftStyle = "hidden";
+      document.getElementById(sizeid).style.borderRightStyle = "hidden";
+      document.getElementById(sizeid).style.borderBottomStyle = "hidden";
+
+      document.getElementById(compocmbid).value = "";
+      document.getElementById(compoid).style.display = "block";
+      document.getElementById(sizeid).readOnly = false;
+      document.getElementById(sizeid).style.background = '#969A9D';
+
+
+
+      if (wonum.value=="" && wonum.value=="no") {
+        document.getElementById(compoid).value ="";
+        return;
+      }
+
+      if (window.XMLHttpRequest) {
+        // code for IE7+, Firefox, Chrome, Opera, Safari
+        xmlhttp=new XMLHttpRequest();
+      } else { // code for IE6, IE5
+        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+      }
+      xmlhttp.onreadystatechange=function() {
+        if (this.readyState==4 && this.status==200) {
+          document.getElementById(compoid).value=this.responseText;
+          //alert(this.responseText);
+        }
+      }
+      xmlhttp.open("GET","Getcomposition?q="+wonum.value,true);
+      xmlhttp.send();
+  }
+}
+//====================================================================================================
+
+
+function edit_showsize(wonum, index)
+{
+      var sizeid = 'edit_size'+ index;
+
+      if ((wonum.value=="" && wonum.value=="no") || (wonum.value==0)) {
+        document.getElementById(sizeid).value ="";
+        return;
+      }
+
+      if (window.XMLHttpRequest) {
+        // code for IE7+, Firefox, Chrome, Opera, Safari
+        xmlhttp=new XMLHttpRequest();
+      } else { // code for IE6, IE5
+        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+      }
+      xmlhttp.onreadystatechange=function() {
+        if (this.readyState == 4 && this.status == 200) {
+         
+          document.getElementById(sizeid).value = this.responseText;
+
+        }
+      }
+      xmlhttp.open("GET","Getsize?q="+wonum.value,true);
+      xmlhttp.send();
+}
+
 //====================================================================================================
 
 function showsize(wonum, index)
 {
-  var sizeid = 'size'+ index;
+      var sizeid = 'size'+ index;
 
-  if ((wonum.value=="" && wonum.value=="no") || (wonum.value==0)) {
-    document.getElementById(sizeid).value ="";
-    return;
-  }
+      if ((wonum.value=="" && wonum.value=="no") || (wonum.value==0)) {
+        document.getElementById(sizeid).value ="";
+        return;
+      }
 
-  if (window.XMLHttpRequest) {
-    // code for IE7+, Firefox, Chrome, Opera, Safari
-    xmlhttp=new XMLHttpRequest();
-  } else { // code for IE6, IE5
-    xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-  }
-  xmlhttp.onreadystatechange=function() {
-    if (this.readyState == 4 && this.status == 200) {
-      //alert(this.responseText);
-     // var temp       = this.responseText;
-     // var tempobject = JSON.parse(temp);
-      document.getElementById(sizeid).value = this.responseText;
+      if (window.XMLHttpRequest) {
+        // code for IE7+, Firefox, Chrome, Opera, Safari
+        xmlhttp=new XMLHttpRequest();
+      } else { // code for IE6, IE5
+        xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+      }
+      xmlhttp.onreadystatechange=function() {
+        if (this.readyState == 4 && this.status == 200) {
+          //alert(this.responseText);
+        // var temp       = this.responseText;
+        // var tempobject = JSON.parse(temp);
+          document.getElementById(sizeid).value = this.responseText;
 
-    }
-  }
-  xmlhttp.open("GET","Getsize?q="+wonum.value,true);
-  xmlhttp.send();
+        }
+      }
+      xmlhttp.open("GET","Getsize?q="+wonum.value,true);
+      xmlhttp.send();
 }
 //==================================================================================
 
