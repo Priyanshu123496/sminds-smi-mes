@@ -298,7 +298,11 @@ Route::group(['middleware' => ['auth']], function ()
           });
           //  Route::match(['get', 'post'], 'weight_calibration', 'WeightCalibrationController@index');
 
+          //ringhooterbtn
 
+          Route::group(['prefix' =>'ringhooterbtn'], function () {
+            Route::match(['get', 'post'],'/', 'ringhooterbtnController@index');
+          });
 
           Route::group(['prefix' =>'Draw'], function () {
           Route::match(['get', 'post'],'/', 'DrawController@index');
@@ -318,7 +322,7 @@ Route::group(['middleware' => ['auth']], function ()
            Route::match(['get','post'],'GetDrawinletwiresize', 'DrawController@getdrawinletwiresize');
            Route::match(['get','post'],'GetDrawDieSize', 'DrawController@getdrawdiesize');
            Route::match(['get','post'],'Castingid_data', 'DrawController@Castingid_data');
-           Route::match(['get','post'],'Coilno_data', 'DrawController@Coilno_data');
+           Route::match(['get','post'],'Coilno_data', 'DrawController@Coilno_data'); 
 
 
 

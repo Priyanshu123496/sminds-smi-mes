@@ -59,6 +59,22 @@
   }
 </style>
 
+<script>
+  document.getElementById("ring-hooter-btn").addEventListener("click", function() {
+    alert(in);
+  var xhr = new XMLHttpRequest();
+  xhr.open("POST", "/ring-hooter", true);
+  xhr.setRequestHeader("Content-Type", "application/json");
+  xhr.setRequestHeader("X-CSRF-TOKEN", document.querySelector('meta[name="csrf-token"]').content);
+  xhr.send();
+  xhr.onload = function() {
+    if (xhr.status === 200) {
+      console.log(JSON.parse(xhr.responseText));
+    }
+  };
+});
+</script>
+
 
 <?php //echo
  //$pending_mso = 0;
@@ -385,8 +401,11 @@
             <li class="nav-item"><a  class="nav-link"  href="{{ url ('/sales_order/main') }}"><font color='red'><b>New order</b></Font></a></li>
             @endif
 
+            @if(Auth::user()->type !='ShopFloor')
+            <li class="nav-item" ><form action="{{action('ringhooterbtnController@index')}}" ><button class="nav-link btn btn-primary" type='submit' id="ring-hooter-btn">Ring Hooter</button></li></form>
+            @endif
 
-      </ul>
+          </ul>
     </div>
   </div>
 </nav>
@@ -412,6 +431,9 @@
 	setInterval(function(){
 		$(".blinker").fadeOut(500).fadeIn(500)
 	}, 1000);
+
+  
+
 </script>
 
 @endsection
