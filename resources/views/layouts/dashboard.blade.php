@@ -402,7 +402,8 @@
             @endif
 
             @if(Auth::user()->type !='ShopFloor')
-            <li class="nav-item" ><form action="{{action('ringhooterbtnController@index')}}" ><button class="nav-link btn btn-primary" type='submit' id="ring-hooter-btn">Ring Hooter</button></li></form>
+            <li class="nav-item" ><form action="{{action('ringhooterbtnController@index')}}" ><button class="nav-link btn btn-primary" onclick="this.disabled=true; this.form.submit();"
+            type='submit' id="ring-hooter-btn" >Ring Hooter</button></li></form>
             @endif
 
           </ul>

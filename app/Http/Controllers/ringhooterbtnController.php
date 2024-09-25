@@ -58,19 +58,24 @@ class ringhooterbtnController extends Controller
  
          $output = curl_exec($curl);
  
-         //print_r($output); exit;
+        // print_r($output); exit;
  
-         if ($output === false)
+         if ((int)$output == 0)
               {
-                         // cURL error occurred
-                         $error = curl_error($curl);
-                     echo "cURL Error: $error\n";
+                    //      // cURL error occurred
+                    //      $error = curl_error($curl);
+                    //  echo "cURL Error: $error\n";
+                    echo"<script>
+                    alert ('हूटर सेट हो गया है|' );
+                    window.location.replace('/sales_order');
+                  </script>";
                  }
            else
                  {
- 
-                    echo "<script>window.location.replace('/sales_order');</script>";
- 
+                    echo"<script>
+                    alert ('हूटर सेट हो गया है|' );
+                    window.location.replace('/sales_order');
+                  </script>";
                 }
  
         }
