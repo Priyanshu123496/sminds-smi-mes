@@ -72,7 +72,8 @@ if($_SESSION['favcolor'] != "")
 									</b>
 									</h3>
 
-									<h3><b><label >	WO No &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:  </label><select name="w_id"  onchange="showUser(this);" required >
+									<h3><b><label >	WO No &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:  </label>
+									<select name="w_id"  onchange="showUser(this);" required >
 									<option value="no">Select WO</option>
 									<?php
 									foreach ($cwo_array as $key => $value)
@@ -131,10 +132,48 @@ if($_SESSION['favcolor'] != "")
 </script>
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 <script type="text/javascript">
+//=============================================================================================================================
+//insert_weight_entry(data , deviceid , woId , bundleNo  , pid , netWt);
+function insert_weight_entry(weight , deviceid , woId , bundleNo ,  pid , netWt )
+{
+	alert(weight);
+	if (window.XMLHttpRequest)
+	{
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} 
+	else 
+	{ // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+
+	xmlhttp.onreadystatechange=function() 
+	{
+		if (this.readyState==4 && this.status==200)
+		{
+			alert(this.responseText);
+			console.log('data inserted');
+		}
+	}
+	xmlhttp.open("GET","gross_weight/insert_weight_entry?weight=" + weight + "&devid=" + deviceid + "&woid=" + woId + "&bunno=" + bundleNo + "&id=" + pid + "&netwt=" + netWt ,true);
+	xmlhttp.send();
+}
+//=============================================================================================================================
 function weight(x , id)
 {
 	var sensor_gross_wt_ctrlid   = "sensor_gross_wt" + id;
 	var deviceid = document.getElementById("d_id").value;
+
+	const woId = x.dataset.woId;
+    const bundleNo = x.dataset.bundleNo;
+    const netWt = x.dataset.netWt;
+	const pid = x.dataset.pid;
+	const ewt  =  x.value;
+
+	
+
+	//alert(woId); alert(bundleNo); alert(netWt);
+
 
 	var old_sensor_gross_wt = document.getElementById(sensor_gross_wt_ctrlid).value;
 	if(old_sensor_gross_wt == '' || old_sensor_gross_wt== 0)
@@ -150,8 +189,14 @@ function weight(x , id)
 								{
 										if(data)
 										{
-
+											
 											data = parseFloat(data);
+											//data = 25.05;
+											if(data > 0)
+											{
+												insert_weight_entry(data , deviceid , woId , bundleNo  , pid , netWt);
+											}
+											
 											if(x.value <= 0.5)
 											{
 												if(data>200 && data<250)
@@ -241,4 +286,9 @@ function weight(x , id)
 												  });
 						}
 }
+//=======================================================================================================================================================
+
+
+
+//=======================================================================================================================================================
 </script>

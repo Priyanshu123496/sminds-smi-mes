@@ -51,7 +51,7 @@
 
     //Anjali Omkar :06-05-2023 : If melting is started then only button should be visible to user else hide
     if(strtoupper($melting_status) == 'STARTED') { ?>
-    <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' onclick="return confirm('Are you sure?');">
+    <!-- <input type="submit" id="submit" name='submit' class="btn btn-primary"  value='Stop' onclick="return confirm('Are you sure?');"> -->
     
   </center>
   <hr/>
@@ -71,10 +71,6 @@
       <th>Copper Wt</th>
 
       <th>Total Weight</th>
-
-    <!--   <th>Cu P.Inv ID</th>
-      <th>Zinc P.Inv ID</th>
-      <th>Brass P.Inv ID</th> -->
   </tr>
 
 
@@ -108,11 +104,6 @@
       <td><?php echo $lzinc_wt ;?></td>
       <td><?php echo $lcopper_wt ;?></td>
       <td><?php $total_weight =  $lbrass_wt + $lzinc_wt + $lcopper_wt ; echo $total_weight;?></td>
-<!-- 
-      <td><?php //echo $lcopper_purchase_inv_id ;?></td>
-      <td><?php //echo $lzinc_purchase_inv_id  ;?></td>
-      <td><?php //echo  $lbrass_purchase_inv_id  ;?></td> -->
-    
 
   </tr>
   
@@ -131,9 +122,11 @@
     <center>
   		<br><br>
 
-      $com = 0; 
+     
 
-      <?php if($melting_status == 'started' || $melting_status == 'Started' ) {   ?>    
+      <?php 
+       $com = 0; 
+      if($melting_status == 'started' || $melting_status == 'Started' ) {   ?>    
 
         <input type='hidden' name='GradeHidden' id='GradeHidden' value='<?php echo $Grade; ?>' />
         
@@ -1118,12 +1111,59 @@ function submit_check()
 
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 <script type="text/javascript">
+function insert_weight_entry(weight , deviceid , screen_name , batch_no ,  vcompo , vempty_param )
+{
+	//alert(weight);
+	if (window.XMLHttpRequest)
+	{
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} 
+	else 
+	{ // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+
+	xmlhttp.onreadystatechange=function() 
+	{
+		if (this.readyState==4 && this.status==200)
+		{
+			//alert(this.responseText);
+			console.log('data inserted');
+		}
+	}
+	xmlhttp.open("GET","/melting/insert_weight_entry?weight=" + weight + "&devid=" + deviceid + "&screen=" + screen_name + "&batchno=" + batch_no + "&compo=" + vcompo + "&table_name=" + 'melting_wt_data'  ,true);
+	xmlhttp.send();
+}  
+
 function weight(x)
 {
 						$.get('m_index/pytn_wht', function(data)
 							{
                 data = parseFloat(data);  
-                if(parseFloat(data)>200 && parseFloat(data)<250)
+                //data = 36.5;
+                var batch_no = document.getElementById('galai_no').value;
+                var vcompo = document.getElementById('compo').value;
+
+                //alert(x.id);
+                var metal_name;
+
+                if(x.id == 'txtb1')
+                {
+                  metal_name = 'Brass';
+                }
+                if(x.id == 'txtz1' || x.id == 'txtz2' ||  x.id =='ZnAll' )
+                {
+                  metal_name = 'Zinc';
+                }
+                if(x.id == 'txtc1' ||  x.id == 'txtc2' || x.id =='CuAll')
+                {
+                  metal_name = 'Copper';
+                }  
+                
+                insert_weight_entry(data , 5 , 'Galai Vajan' , batch_no  , metal_name , 0);
+
+                              if(parseFloat(data)>200 && parseFloat(data)<250)
 															 {
 															 alert('Overloaded WT');
 															 }
