@@ -176,6 +176,7 @@ Route::group(['middleware' => ['auth']], function ()
           Route::group(['prefix' =>'gross_weight'], function () {
           Route::match(['get','post'],'/', 'uts_testController@grosscreate');
           Route::get('pytn_wht', 'uts_testController@pytnweight_2');
+          Route::get('insert_weight_entry', 'uts_testController@insert_weight_entry');
           Route::match(['get','post'],'gross_wht', 'uts_testController@grosswt');
           //Route::post('gross_wht','uts_testController@grosswt');
 
@@ -242,7 +243,9 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'batch_melting_data_analysis', 'meltingController@batch_melting_data_analysis');
           Route::match(['get', 'post'], 'svpv_alarm_setack', 'meltingController@svpv_alarm_setack');
           Route::get('getBatchNos','meltingController@getBatchNos')->middleware('Permission');
-          Route::get('get_copper_per','meltingController@get_copper_per');
+          Route::get('get_copper_per','meltingController@get_copper_per'); 
+          Route::get('display_melting_details','meltingController@display_melting_details'); 
+          Route::get('insert_weight_entry','meltingController@insert_weight_entry');
 
         });
 
@@ -282,9 +285,13 @@ Route::group(['middleware' => ['auth']], function ()
           Route::delete('delete/{id}', 'RateCalculationController@rate_master_delete');
           Route::match(['get', 'post'], 'rate_diff_master', 'RateCalculationController@rate_diff_master');
 
-          });
+          });  //
 
-          
+          Route::group(['prefix' =>'weight_entry'], function () {
+            Route::match(['get', 'post'], '/', 'weight_dataController@index');
+            Route::match(['get', 'post'], 'list', 'weight_dataController@list');
+          });  //
+         
           
 
           

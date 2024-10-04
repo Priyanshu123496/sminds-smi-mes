@@ -127,7 +127,33 @@ class uts_testController extends Controller
                                         {
                                           DB::insert('insert into bun_data (wo_id,bundle_no,net_wt,inv_status, sensor_net_wt)
                                                                         values(?,?,?,?,?)',[$w_id,$bundle_no,$wt,'no', $sensor_net_wt]);
-                                           //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
+                                          //Anjali Omkar:27-09-2024:SMI-250-2 : Insert in weight_entry table
+
+                                          DB::insert('insert into weight_entry 
+                                          (
+                                              weighing_scale_no, 
+                                              parameter1, 
+                                              parameter2, 
+                                              parameter3, 
+                                              sensor_weight, 
+                                              manual_weight
+                                          )
+                                          values 
+                                          (
+                                              ?, ?, ?, ?, ?, ?
+                                          )
+                                          ', 
+                                          [
+                                          $d_id,
+                                          'NW',
+                                          $w_id, 
+                                          $bundle_no,                                          
+                                          $sensor_net_wt, 
+                                          $wt
+                                          ]);
+
+
+                                          //Anjali Omkar : 27-05-2022 : SMI-140 :  status of work order should be updated in WO_process_status column .
 
                                            $Fetch_WO_bundles_QRY = DB::select(DB::raw("SELECT COUNT(`bundle_no`) as 'NoOfBundles' FROM `bun_data` WHERE `wo_id`=".$w_id." AND bundle_no > 0 "));
                                            $NoOfBundles          = $Fetch_WO_bundles_QRY[0]->NoOfBundles;
@@ -152,6 +178,32 @@ class uts_testController extends Controller
                                       {
                                         DB::insert('insert into bun_data (wo_id, bundle_no, net_wt, sensor_net_wt)
                                                                       values(?,?,?,?)',[$w_id, $bundle_no, $wt ,$sensor_net_wt]);
+                                        
+                                        //Anjali Omkar:27-09-2024:Insert weight in weight_entry table
+                                        DB::insert('insert into weight_entry 
+                                        (
+                                            weighing_scale_no, 
+                                            parameter1, 
+                                            parameter2, 
+                                            parameter3, 
+                                            sensor_weight, 
+                                            manual_weight
+                                        )
+                                        values 
+                                        (
+                                            ?, ?, ?, ?, ?, ?
+                                        )
+                                        ', 
+                                        [
+                                          $d_id,
+                                          'NW',
+                                          $w_id, 
+                                          $bundle_no,                                          
+                                          $sensor_net_wt, 
+                                          $wt
+                                      
+                                        ]);
+
                                         DB::table('work_orders')
                                             ->where('id',$w_id)
                                             ->update([
@@ -614,6 +666,48 @@ public function casted_pytnweight_4(Request $request)//getting weight data from 
                 return view('gross_weights.form', compact('sub_type','work_orders','n','access_pages'));
         }
 
+//========================================================================================================================
+        
+public function insert_weight_entry(request $request)
+{
+  //weight=" + weight + "&devid=" + deviceid + "&woid=" + woId + "&bunno=" + bundleNo + "&id=" + pid + "&netwt=" + netWt 
+  $sensor_weight = $request->weight;
+  $deviceid      = $request->devid;
+  $woid          = $request->woid;
+  $bundleNo      = $request->bunno;
+  $table_id      = $request->pid;
+  $net_wt        = $request->netWt;   
+  
+  //Anjali Omkar:27-09-2024:Insert weight in weight_entry table
+  $result = DB::insert('insert into weight_entry 
+  (
+      weighing_scale_no, 
+      parameter1, 
+      parameter2, 
+      parameter3, 
+      sensor_weight, 
+      manual_weight
+  )
+  values 
+  (
+      ?, ?, ?, ?, ?, ?
+  )
+  ', 
+  [
+    $deviceid,
+    'GW',
+    $woid, 
+    $bundleNo,                                          
+    $sensor_weight, 
+    $sensor_weight
+
+  ]);
+
+  echo $result ? '1' : '0';
+
+
+}        
+
 public function grosswt(request $request)// display gross weight record after work order selection
         {
           //dd($request);
@@ -646,7 +740,7 @@ public function grosswt(request $request)// display gross weight record after wo
             if(isset($request->submit))
             {
               //dd($request);
-              	$q = $request->id;
+              $q = $request->id;
               $uts_tests = DB::table('bun_data')
                             ->where('wo_id', '=', $q)
                             ->Where('inv_status', '!=', 'deleted')
@@ -658,6 +752,7 @@ public function grosswt(request $request)// display gross weight record after wo
 
 
               $sg_wo = array_combine($wo_id,$sensor_gwt);
+              $manual_gw_wo = array_combine($wo_id,$wt);
 
 
               foreach($sg_wo AS $key => $value)
@@ -674,10 +769,36 @@ public function grosswt(request $request)// display gross weight record after wo
                         {
                           DB::table('bun_data')
                           ->where('bundle_no',$key)
-                          ->where('wo_id',$q)
+                          ->where('wo_id',$q[0])
                           ->update([
-                                  'sensor_gross_wt' => $value
+                                  'sensor_gross_wt' => $value,
+                                  'gross_weight' => $manual_gw_wo[$key]
                                   ]);
+                                  error_reporting(0);
+                          //==============================================================================================
+                          DB::insert('insert into weight_entry 
+                          (
+                              weighing_scale_no, 
+                              parameter1, 
+                              parameter2, 
+                              parameter3, 
+                              sensor_weight, 
+                              manual_weight
+                          )
+                          values 
+                          (
+                              ?, ?, ?, ?, ?, ?
+                          )
+                          ', 
+                          [
+                          2, 
+                          'GW', 
+                          $q[0], 
+                          $k, 
+                          $value,
+                          $manual_gw_wo[$key]
+                          ]);     
+                          //==============================================================================================       
                         }
                     }
                   }
@@ -715,10 +836,12 @@ public function grosswt(request $request)// display gross weight record after wo
 
                       DB::table('bun_data')
                         ->where('bundle_no',$key)
-                        ->where('wo_id',$q)
+                        ->where('wo_id',$q[0])
                         ->update([
                                 'gross_weight' => $temp_grosswt
                                 ]);
+                      
+                      //================================================================================
                   }
                   else
                   {
@@ -736,7 +859,7 @@ public function grosswt(request $request)// display gross weight record after wo
               else
               {
                 DB::table('work_orders')
-                    ->where('id',$q)
+                    ->where('id',$q[0])
                     ->update([
                                 'gross_weight' => 'yes'
                             ]);
@@ -1625,6 +1748,7 @@ public function master_index(Request $request)
         if ($request->isMethod('get'))
             return view('casted_weight.form', compact('sub_type','dc_data_list','access_pages','casted_weight_data','melting_batch_last','latest_coil_no'));
         else {
+                      //dd($request);
                       $flag  = 1;
                       $flag1 = 1;
 
@@ -1642,6 +1766,7 @@ public function master_index(Request $request)
 
                       $coiler_no = $request->coiler_no;
 
+                      $sensor_wt = $request->sensor_wt;
 
 
                      // $casted_wt_latest = '';
@@ -1677,12 +1802,6 @@ public function master_index(Request $request)
                                         $Total_Kg_Casted = $temp_Total_Kg_Casted - $old_coil_wt + $wt ;
 
 
-                                       /*  DB::table('melting')
-                                        ->where('id', $melting_id)
-                                        ->update([
-                                              'Total_Kg_Casted'=> $Total_Kg_Casted
-                                              ]); */
-
                                               DB::table('melting')
                                               ->where('id', $melting_id)
                                               ->update([
@@ -1700,22 +1819,50 @@ public function master_index(Request $request)
                                       ->where('melting_no', $melting_id)
                                       ->where('coil_no',$casted_wt_latest[0]->coil_no)
                                       ->update([
-                                               'coil_wt' => $wt , 'deviceid' => $deviceid , 'coiler_number' => $coiler_no
+                                               'coil_wt' => $wt ,  'sensor_wt' => $sensor_wt , 'deviceid' => $deviceid , 'coiler_number' => $coiler_no
                                               ]);
                                     }
                                     else
                                     {
-                                      DB::insert('insert into casted_weight (melting_no,coiler_number,coil_no, deviceid , coil_wt)
-                                                               values(?,?,?,?,?)',[$melting_id,$coiler_no,$coil_id, $deviceid , $wt]);
+                                      DB::insert('insert into casted_weight (melting_no,coiler_number,coil_no, deviceid , coil_wt , sensor_wt)
+                                                               values(?,?,?,?,?,?)',[$melting_id,$coiler_no,$coil_id, $deviceid , $wt , $sensor_wt]);
 
-                                     
-                                      $last_inserted_data = DB::table('casted_weight')                                                                                
+                                                               $last_inserted_data = DB::table('casted_weight')                                                                                
                                                                ->orderby('casted_wt_id', 'desc')
                                                                ->take(1)
                                                                ->get();
 
 
-                                      $current_casted_wt_id = $last_inserted_data[0]->casted_wt_id;                          
+                                      $current_casted_wt_id = $last_inserted_data[0]->casted_wt_id; 
+
+                                      DB::insert('insert into weight_entry 
+                                                               (
+                                                                   weighing_scale_no, 
+                                                                   parameter1, 
+                                                                   parameter2, 
+                                                                   parameter3, 
+                                                                   sensor_weight, 
+                                                                   manual_weight,
+                                                                   table_name , 
+                                                                   table_id
+                                                               )
+                                                               values 
+                                                               (
+                                                                   ?, ?, ?, ?, ?, ?, ? , ?
+                                                               )
+                                                               ', 
+                                                               [
+                                                               $deviceid, 
+                                                               'CW',
+                                                               $melting_id,                                                                 
+                                                               $coil_id, 
+                                                               $sensor_wt, 
+                                                               $wt,
+                                                               'casted_weight',
+                                                               $current_casted_wt_id
+                                                               ]);                         
+                                     
+                                                             
                                                                //Anjali Omkar : 10-05-2022 : SMI-136 : Update db.melting for new coil weight for relevant melting(casting) record
                                       $sql_melting  = DB::table('melting')
                                                       ->where('id', $melting_id)

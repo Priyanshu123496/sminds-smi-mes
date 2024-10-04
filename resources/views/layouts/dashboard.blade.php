@@ -61,7 +61,7 @@
 
 <script>
   document.getElementById("ring-hooter-btn").addEventListener("click", function() {
-    alert(in);
+  //  alert('in');
   var xhr = new XMLHttpRequest();
   xhr.open("POST", "/ring-hooter", true);
   xhr.setRequestHeader("Content-Type", "application/json");
@@ -154,6 +154,9 @@
             <li><a class="dropdown-item" href="{{ url ('/MasterRecord') }}">  Uts Master Record</a></li>
             @endif
             <li><a class="dropdown-item" href="{{ url ('/Spectro') }}"> Spectro</a></li>
+
+            <li><a class="dropdown-item" href="{{ url ('/weight_entry') }}"> Weight Entry</a></li>
+    
     
           </ul>
         </li>
@@ -230,6 +233,7 @@
             <li><a class="dropdown-item" href="{{ url ('/cctv_footages/display_footages') }}"> Purchase CCTV Footage List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/transporter/paidlist') }}"> Transport Paid List</a></li>
             <li><a class="dropdown-item" href="{{ url ('/stock/list') }}">Stock Entry List</a></li>
+            <li><a class="dropdown-item" href="{{ url ('/weight_entry/list') }}">Weight Entry List</a></li>
           </ul>
         </li>
         @endif

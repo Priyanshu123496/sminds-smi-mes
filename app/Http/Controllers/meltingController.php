@@ -697,22 +697,56 @@ class meltingController extends Controller
           }
     }
     //==============================================================================
+    public function display_melting_details(request $request)
+    {
+      $batch_no = $request->q;
+
+      echo $melting_data = DB::table('melting_batch_wt')
+                      ->where('batch_no' , $batch_no)
+                      ->get();
+
+    }
+
+    //=======================================================================================================
 
     //function for melting material weight galai mela
     public function meltingwt (request $request)
     {
       error_reporting(0);
 
+      //Anjali Omkar:02-10-2024:smi-250-2:Fetch last melting batch
+      $last_melting_batch_data = DB::table('melting_batch_wt')
+                                  ->orderby('melting_ba_wid','DESC')
+                                  ->take(1)
+                                  ->get();
+      $new_melting_batch_no    = $last_melting_batch_data[0]->batch_no + 1;
+
+
+     $melting_batch_data = DB::table('melting_batch_wt')
+                          ->where('status','!=' ,'completed')
+                          ->orderby('melting_ba_wid','DESC')                          
+                          ->get();
+
+      $started_melting_data = DB::table('melting_batch_wt')
+                              ->where('status','started')
+                              ->orderby('melting_ba_wid','DESC')                          
+                              ->get();
+
+
+
+      
+      
+
       //Anjali Omkar:1-08-2024:smi-227: take compositions from master
       $compositions = DB::table('compositions')
-    ->select('compo_name')
-    ->where(function ($query) {
-        $query->where('compo_name', 'LIKE', 'CuZn%')
-              ->orWhere('compo_name', 'LIKE', 'CuSn%');
-    })
-    ->whereRaw('LENGTH(compo_name) <= 6')
-    ->orderBy('compo_name', 'asc')
-    ->get();
+      ->select('compo_name')
+      ->where(function ($query) {
+          $query->where('compo_name', 'LIKE', 'CuZn%')
+                ->orWhere('compo_name', 'LIKE', 'CuSn%');
+      })
+      ->whereRaw('LENGTH(compo_name) <= 6')
+      ->orderBy('compo_name', 'asc')
+      ->get();
 
       $user_party = DB::table('users')
                   ->where('name',Auth::user()->name)
@@ -760,355 +794,653 @@ class meltingController extends Controller
         // code...
         $sub_type[]=$access_pages[$key]->sub_type;
       }
+
+      $melting_data_created = DB::table('melting_batch_wt')
+                                ->where('status', 'created')
+                                ->get();
+      
+      $melting_batch_no_max_row = DB::table('melting_batch_wt')
+                              ->orderBy('batch_no','DESC')
+                              ->first();
+      $batch_no_max =  $melting_batch_no_max_row->batch_no + 1;
+
+
           if($request->isMethod('get'))
           {
-              return view('melting.weight',compact('compositions','inv_Zinc','inv_Copper','access_pages','sub_type' ));
+              return view('melting.weight',compact('melting_data_created', 'batch_no_max','started_melting_data','melting_batch_data','new_melting_batch_no','compositions','inv_Zinc','inv_Copper','access_pages','sub_type' ));
           }
 
           //on submit code start
           else
           {
-            //dd($request);
-           //12-01-2023 : Added By Anjali Omkar
-            $new_copper_percentage = $request->txtcompo;
-
-            $posted_purchase_order_id = $request->pocmb;
-
-            $posted_copper_poid = $request->Cu_pocmb;
-
-            $posted_zinc_poid = $request->Zn_pocmb;
-
+           
             
+           //12-01-2023 : Added By Anjali Omkar
+            if($request->submit == 'OK')
+            {
+                //dd($request);
+                $posted_melting_batch_no = $request->melting_batch_no;
 
-            $melting_status = "started";
-            $melting_row = DB::table('melting_batch_wt')
-                        ->where('status',$melting_status)
-                        ->get();
+                $check_batch_no_data =  DB::table('melting_batch_wt')
+                                      ->where('batch_no',$posted_melting_batch_no)
+                                      ->get();
 
-            if(count($melting_row) == 0)
-              {
-                   //fetching data
-                
-                     $compo = $request->compo;
-                     $c1 = $request->txtc1;
-                     $c2 = $request->txtc2;
-                     $c3 = $request->txtc3;
-                     $c4 = $request->txtc4;                
-                     $z1 = $request->txtz1;
-                     $z2 = $request->txtz2;
-                     $z3 = $request->txtz3;
-                     $z4 = $request->txtz4;
+                if(count($check_batch_no_data) > 0)
+                  {
+                        $new_copper_percentage = $request->txtcompo;
 
-                     $totalc = $request->txttotal;
-                     $totalz = $request->totalz;
-                     $totalp = $request->txtptotal;
+                        $posted_purchase_order_id = $request->pocmb;
 
-                     $accepz = $request->txtez;
-                     $accepc = $request->txtec;
-               
-                     $copcr = $request->txtcr;
-                     $zinr = $request->txtzr;
-               
-                     $rmela = $request->rmela;
+                        $posted_copper_poid = $request->Cu_pocmb;
+
+                        $posted_zinc_poid = $request->Zn_pocmb;
+
+                        $compo = $request->compo;
+                        $c1 = $request->txtc1;
+                        $c2 = $request->txtc2;
+                        $c3 = $request->txtc3;
+                        $c4 = $request->txtc4;                
+                        $z1 = $request->txtz1;
+                        $z2 = $request->txtz2;
+                        $z3 = $request->txtz3;
+                        $z4 = $request->txtz4;
+
+                        $totalc = $request->txttotal;
+                        $totalz = $request->totalz;
+                        $totalp = $request->txtptotal;
+
+                        $accepz = $request->txtez;
+                        $accepc = $request->txtec;
+                  
+                        $copcr = $request->txtcr;
+                        $zinr = $request->txtzr;
+                  
+                        $rmela = $request->rmela;
+
+                        $totalp = 0;
+                        if($compo == 'CuSn2' || $compo == 'CuSn5')
+                          {
+                              //	$totalmela = $totalc + $totalz + $totalp + $scrap + $rmela;
+                              $totalmela = $totalc + $totalz +  $rmela + $totalp ;
+                          }
+                          else
+                          {
+                              //	$totalmela = $totalc + $totalz + $scrap + $rmela;
+                              $totalmela = $totalc + $totalz +  $rmela ;
+                          }
+
+                          if($c1 == 0)
+                          {
+                            $c1 = 0;
+                          }
+                          if($c2 == 0)
+                          {
+                            $c2 = 0;
+                          }
+                          if($c3 == 0)
+                          {
+                            $c3 = 0;
+                          }
+                          if($c4 == 0)
+                          {
+                            $c4 = 0;
+                          }
+                    
+                          if($z1 == 0)
+                          {
+                            $z1 = 0;
+                          }
+                          if($z2 == 0)
+                          {
+                            $z2 = 0;
+                          }
+                          if($z3 == 0)
+                          {
+                            $z3 = 0;
+                          }
+                          if($z4 == 0)
+                          {
+                            $z4 = 0;
+                          }
+
+                       
+                          if($rmela != 0 && $posted_melting_batch_no != 1)
+                          {
+                            $prev_kg_melted = $melting_batch->total_kg - $rmela;
+                            DB::table('melting_batch_wt')
+                              ->where('melting_ba_wid',$row_id)
+                              ->update([
+                                    'total_kg' => $prev_kg_melted
+                                    ]);
+                          }
+                          $posted_copper_poid = $request->Cu_pocmb;
+
+                          $posted_zinc_poid = $request->Zn_pocmb;
+
+                          if($posted_copper_poid  == '')
+                          {
+                            $posted_copper_poid  = 0;
+                          }
+                          if($posted_zinc_poid == '')
+                          {
+                            $posted_zinc_poid = 0;
+                          }
+
+                          DB::table('melting_batch_wt')
+                          ->where('batch_no' , $posted_melting_batch_no)
+                          ->update(['compo' => $compo , 'total_kg' => $totalmela , 'Cu_we1'=> $c1 , 'Cu_we2'=> $c2 ,
+                           'Cu_we3'=> $c3 , 'Cu_we4'=> $c4 , 'Zn_we1'=> $z1 , 'Zn_we2'=> $z2  ,  'Zn_we3'=> $z3 , 'Zn_we4'=> $z4 ,
+                           'Initial_melting_batch_wt' => $totalmela , 'copper_percentage' => $new_copper_percentage ,
+                           'copper_purchase_inv_id' => $posted_copper_poid , 'zinc_purchase_inv_id' =>  $posted_zinc_poid ,
+                           'txttotal' => $request->txttotal , 'totalz' => $request->totalz
+                        ]);
+
+                        return \App::make('redirect')->back();
+
+                        //                           DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
+                        //                           compo, total_kg, Cu_we1,
+                        //                           Cu_we2, Cu_we3, Cu_we4,
+                        //                           Zn_we1, Zn_we2, Zn_we3, Zn_we4,
+                        //                           status , Initial_melting_batch_wt , copper_percentage,copper_purchase_inv_id ,zinc_purchase_inv_id,txttotal,totalz)
+                        //                       values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        //                       [$crucible_no,$batch,$compo,$totalmela,
+                        //                       $c1,$c2,$c3,$c4,
+                        //                       $z1,$z2,$z3,$z4,
+                        //                       $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , $request->txttotal , $request->totalz]);
+                        // return \App::make('redirect')->back();
+
+
+                  }
+                else
+                  {     //new batch no code starts here
+                        $new_copper_percentage = $request->txtcompo;
+
+                        $posted_purchase_order_id = $request->pocmb;
+
+                        $posted_copper_poid = $request->Cu_pocmb;
+
+                        $posted_zinc_poid = $request->Zn_pocmb;            
+
+                        $melting_status = "started";
+                        $melting_row = DB::table('melting_batch_wt')
+                                    ->where('status',$melting_status)
+                                    ->get();
+                          
+                        $compo = $request->compo;
+                        $c1 = $request->txtc1;
+                        $c2 = $request->txtc2;
+                        $c3 = $request->txtc3;
+                        $c4 = $request->txtc4;                
+                        $z1 = $request->txtz1;
+                        $z2 = $request->txtz2;
+                        $z3 = $request->txtz3;
+                        $z4 = $request->txtz4;
+
+                        $totalc = $request->txttotal;
+                        $totalz = $request->totalz;
+                        $totalp = $request->txtptotal;
+
+                        $accepz = $request->txtez;
+                        $accepc = $request->txtec;
+                  
+                        $copcr = $request->txtcr;
+                        $zinr = $request->txtzr;
+                  
+                        $rmela = $request->rmela;
 
                     
 
-                    //Anjali Omkar : 19-08-2022 : SMI -160 : phosphorus functionality is not added yet
-                    $totalp = 0;
-                			if($compo == 'CuSn2' || $compo == 'CuSn5')
-                				{
-                					   //	$totalmela = $totalc + $totalz + $totalp + $scrap + $rmela;
-                             $totalmela = $totalc + $totalz +  $rmela + $totalp ;
-                				}
-                				else
-                				{
-                					   //	$totalmela = $totalc + $totalz + $scrap + $rmela;
-                            $totalmela = $totalc + $totalz +  $rmela ;
-                				}
+                        //Anjali Omkar : 19-08-2022 : SMI -160 : phosphorus functionality is not added yet
+                        $totalp = 0;
+                          if($compo == 'CuSn2' || $compo == 'CuSn5')
+                            {
+                                //	$totalmela = $totalc + $totalz + $totalp + $scrap + $rmela;
+                                $totalmela = $totalc + $totalz +  $rmela + $totalp ;
+                            }
+                            else
+                            {
+                                //	$totalmela = $totalc + $totalz + $scrap + $rmela;
+                                $totalmela = $totalc + $totalz +  $rmela ;
+                            }
 
-                			if($c1 == 0)
-                			{
-                				$c1 = 0;
-                			}
-                			if($c2 == 0)
-                			{
-                				$c2 = 0;
-                			}
-                			if($c3 == 0)
-                			{
-                				$c3 = 0;
-                			}
-                			if($c4 == 0)
-                			{
-                				$c4 = 0;
-                			}
+                            if($c1 == 0)
+                            {
+                              $c1 = 0;
+                            }
+                            if($c2 == 0)
+                            {
+                              $c2 = 0;
+                            }
+                            if($c3 == 0)
+                            {
+                              $c3 = 0;
+                            }
+                            if($c4 == 0)
+                            {
+                              $c4 = 0;
+                            }
                 			
-                			if($z1 == 0)
-                			{
-                				$z1 = 0;
-                			}
-                			if($z2 == 0)
-                			{
-                				$z2 = 0;
-                			}
-                			if($z3 == 0)
-                			{
-                				$z3 = 0;
-                			}
-                			if($z4 == 0)
-                			{
-                				$z4 = 0;
-                			}
+                            if($z1 == 0)
+                            {
+                              $z1 = 0;
+                            }
+                            if($z2 == 0)
+                            {
+                              $z2 = 0;
+                            }
+                            if($z3 == 0)
+                            {
+                              $z3 = 0;
+                            }
+                            if($z4 == 0)
+                            {
+                              $z4 = 0;
+                            }
                 		
-                      $melting_batch = DB::table('melting_batch_wt')
-                                      ->orderBy('melting_ba_wid','desc')
-                                      ->first();
-                      // Nagashree-Priyanshu : 10-03-2020 added following code to control batch no.
+                            $melting_batch = DB::table('melting_batch_wt')
+                                            ->orderBy('melting_ba_wid','desc')
+                                            ->first();
+                            // Nagashree-Priyanshu : 10-03-2020 added following code to control batch no.
 
-                      if($melting_batch == '')
-                      // if(count($melting_batch) == 0)
-                      {
-                        $batch = 1;
-                      }
-                      else {
-                        $batch = $melting_batch->batch_no + 1;
-                        $row_id = $melting_batch->melting_ba_wid;
-                      }
-                      // Nagashree-Priyanshu : 10-03-2020 added following to fix furnace no as crucible Number
-                       $crucible_no = 1; //commented by Anjali Omkar : 19/08/2022 : SMI -160 : remove crucible number
-                      $melting_status = "started";
-                      // Nagashree-Priyanshu : 10-03-2020 updating previous batch total kgs Total_Kg_Melted
-                      if($rmela != 0 && $batch != 1)
-                      {
-                        $prev_kg_melted = $melting_batch->total_kg - $rmela;
-                        DB::table('melting_batch_wt')
-                          ->where('melting_ba_wid',$row_id)
-                          ->update([
-                                'total_kg' => $prev_kg_melted
-                                ]);
-                      }
-                      $posted_copper_poid = $request->Cu_pocmb;
+                            if($melting_batch == '')
+                            // if(count($melting_batch) == 0)
+                            {
+                              $batch = 1;
+                            }
+                            else
+                            {
+                              $batch = $melting_batch->batch_no + 1;
+                              $row_id = $melting_batch->melting_ba_wid;
+                            }
+                            // Nagashree-Priyanshu : 10-03-2020 added following to fix furnace no as crucible Number
+                            $crucible_no = 1; //commented by Anjali Omkar : 19/08/2022 : SMI -160 : remove crucible number
+                            //$melting_status = "started";
+                            $melting_status = 'created';
+                            // Nagashree-Priyanshu : 10-03-2020 updating previous batch total kgs Total_Kg_Melted
+                            if($rmela != 0 && $batch != 1)
+                            {
+                              $prev_kg_melted = $melting_batch->total_kg - $rmela;
+                              DB::table('melting_batch_wt')
+                                ->where('melting_ba_wid',$row_id)
+                                ->update([
+                                      'total_kg' => $prev_kg_melted
+                                      ]);
+                            }
+                            $posted_copper_poid = $request->Cu_pocmb;
 
-                      $posted_zinc_poid = $request->Zn_pocmb;
+                            $posted_zinc_poid = $request->Zn_pocmb;
 
-                      if($posted_copper_poid  == '')
-                      {
-                        $posted_copper_poid  = 0;
-                      }
-                      if($posted_zinc_poid == '')
-                      {
-                        $posted_zinc_poid = 0;
-                      }
-                      //insert record into melting_batch_wt table
-                      //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry
-                      DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
-                                                                compo, total_kg, Cu_we1,
-                                                                Cu_we2, Cu_we3, Cu_we4,
-                                                                Zn_we1, Zn_we2, Zn_we3, Zn_we4,
-                                                                status , Initial_melting_batch_wt , copper_percentage,copper_purchase_inv_id ,zinc_purchase_inv_id)
-                                                            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                                                            [$crucible_no,$batch,$compo,$totalmela,
-                                                            $c1,$c2,$c3,$c4,
-                                                            $z1,$z2,$z3,$z4,
-                                                            $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid]);
+                            if($posted_copper_poid  == '')
+                            {
+                              $posted_copper_poid  = 0;
+                            }
+                            if($posted_zinc_poid == '')
+                            {
+                              $posted_zinc_poid = 0;
+                            }
+                                //insert record into melting_batch_wt table
+                                //Anjali Omkar : 10-12-2022 :Added Initial_melting_batch_wt column to save first melting wt entry
+                                DB::insert('insert into melting_batch_wt (crucible_no, batch_no,
+                                                                          compo, total_kg, Cu_we1,
+                                                                          Cu_we2, Cu_we3, Cu_we4,
+                                                                          Zn_we1, Zn_we2, Zn_we3, Zn_we4,
+                                                                          status , Initial_melting_batch_wt , copper_percentage,copper_purchase_inv_id ,zinc_purchase_inv_id,txttotal,totalz)
+                                                                      values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                                                      [$crucible_no,$batch,$compo,$totalmela,
+                                                                      $c1,$c2,$c3,$c4,
+                                                                      $z1,$z2,$z3,$z4,
+                                                                      $melting_status ,$totalmela , $new_copper_percentage , $posted_copper_poid , $posted_zinc_poid , $request->txttotal , $request->totalz]);
+                            return \App::make('redirect')->back();
+                                                          // }              
+                                                          //  else
+                                                          //  {
+                                                          //         $crucible_no = 1;
+                                                          //          echo"<script>
+                                                          //          alert ('पिछला बैच को Stop कर दो' );
+                                                          //          window.location.replace('/melting/weight');
+                                                          //        </script>";
 
-                                                            $last_inserted_data = DB::table('melting_batch_wt')                                                                                
-                                                                                  ->orderby('melting_ba_wid', 'desc')
-                                                                                  ->take(1)
-                                                                                  ->get();
+                                                          //        //return \App::make('redirect')->back();
 
-                                                            $dataArray[] = [
-                                                              'id' => $last_inserted_data[0]->melting_ba_wid ,
-                                                              'crucible_no' => $crucible_no,
-                                                              'batch_no' => $batch,
-                                                              'compo' => $compo,
-                                                              'total_kg' => $totalmela,
-                                                              'Cu_we1' => $c1,
-                                                              'Cu_we2' => $c2,
-                                                              'Cu_we3' => $c3,
-                                                              'Cu_we4' => $c4,
-                                                              'Zn_we1' => $z1,
-                                                              'Zn_we2' => $z2,
-                                                              'Zn_we3' => $z3,
-                                                              'Zn_we4' => $z4,
-                                                              'status' => $melting_status,
-                                                              'Initial_melting_batch_wt' => $totalmela,
-                                                              'copper_percentage' => $new_copper_percentage,
-                                                              'copper_purchase_inv_id' => $posted_copper_poid,
-                                                              'zinc_purchase_inv_id' => $posted_zinc_poid,
-                                                          ];
+                                                          //   }
 
-                                                          $dataJson = json_encode([
-                                                            'received_data' => $dataArray,
-                                                            'status' => 'success',
-                                                            'message' => 'Data sent successfully'
-                                                         ]);
+                  } // new batch no loop ends                                    
+              } //Ok button code ends here
+              else
+              { // start button code starts here
+                //dd($request);
+                foreach($request->delete AS $dkey => $dvalue)
+                {
+                  //2
+                 
+                  DB::table('melting_batch_wt')->where('melting_ba_wid','=',$dvalue)->delete();
+                  //return \App::make('redirect')->back();
+  
+  
+                }//2 
 
-                                                          // Use cURL to send data
-                                                          $ch = curl_init('http://www.smirp.dyndns.org:81/insert_melting.php');
-                                                          curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                                                          curl_setopt($ch, CURLOPT_POST, true);
-                                                          curl_setopt($ch, CURLOPT_POSTFIELDS, [
-                                                              'data' => $dataJson
-                                                          ]);
-                                        
-                                                         $response = curl_exec($ch);
-                                        
-                                                                  // if(curl_errno($ch)) 
-                                                                  // {
-                                                                  //     echo 'cURL error: ' . curl_error($ch);
-                                                                  // } 
-                                                                  // else
-                                                                  // {
-                                                                  //     echo 'Response from server: ' . $response;
-                                                                  // }
+                //=============================================================================================================
+                foreach($request->stop AS $key => $value)
+                { // stop functionality begins here
+                    $melting_status = "started";
+                    $melting_row = DB::table('melting_batch_wt')
+                            ->where('status',$melting_status)
+                            ->get();
+
+
+                    DB::table('melting_batch_wt')
+                                            ->where('status', 'started')
+                                            ->update([
+                                              'status' => 'completed'
+                                            ]);
+
+
+                    // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
+                    $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
                       
-                                                          
+                    $curl = curl_init();
                       
-                      //===========================================================================================
-
-
-                      //Anjali : 09-02-2024 : Insert new record in casting table : smi-206-2
-                      //code starts here
-                      $melting = DB::table('melting')
-                                ->orderBy('id','desc')
-                                ->first();
-
-                      $melting_batch = DB::table('melting_batch_wt')
-                                ->where('status','started')
-                                ->orderBy('melting_ba_wid','desc')
-                                ->first();    
-                                
-                      $coiler = DB::table('coiler_data')
-                                ->orderBy('coiler_id','desc')
-                                ->first();  
-                                
-                      $flag=0;
-                      error_reporting(0);
-                      date_default_timezone_set('Asia/Calcutta');   
-
-                      //=====================================================================================
-                      // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
-                      $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
-                      
-                      $curl = curl_init();
-                      
-                      curl_setopt_array($curl, [
+                    curl_setopt_array($curl, [
                           CURLOPT_URL => $localMachineUrl,
                           CURLOPT_RETURNTRANSFER => true,
                           CURLOPT_POST => true // Set request method to POST
                           
                       ]);
+                                              
+                    $response = curl_exec($curl);
                       
-                      $response = curl_exec($curl);
-                      
-                      if ($response === false)
+                      if($response === false)
                        {
-                          $error = curl_error($curl);
-                          echo "cURL Error: $error\n";
+                              $error = curl_error($curl);
+                              echo "cURL Error: $error\n";
                        } 
                        else 
                        {
-                          $out = $response;
+                              $out = $response;
 
-                          $reading = 0;
-                          if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
-                          {
-                              $reading = $matches[1];
-                          } else
-                          {
                               $reading = 0;
-                          }
+                              if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+                              {
+                                  $reading = $matches[1];
+                              } else
+                              {
+                                  $reading = 0;
+                              }
 
-                          $meltingBatchId = $melting_batch->melting_ba_wid;
+                              $meltingBatchId = $melting_batch->melting_ba_wid;
 
-                          DB::table('melting_batch_wt')
-                          ->where('melting_ba_wid' , $meltingBatchId)
-                          ->update([
-                            'start_reading' => $reading
-                           
-                          ]);
-                         
-                         // echo $reading; exit;
+                              DB::table('melting_batch_wt')
+                              ->where('melting_ba_wid' , $melting_row[0]->melting_ba_wid )
+                              ->update([
+                                'stop_reading' => $reading
+                              ]);
 
-                       }   
-
-                      //======================================================================================
+                            //=================================================================================
+                            // stop local db melting casting  
+                          $localMachineUrl = "http://www.smirp.dyndns.org:81/stop_melting_casting.php";
+                          
+                              $curl = curl_init();
                       
-                      $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; 
+                              curl_setopt_array($curl, [
+                                  CURLOPT_URL => $localMachineUrl,
+                                  CURLOPT_RETURNTRANSFER => true,
+                                  CURLOPT_POST => true // Set request method to POST
+                                  
+                              ]);
+                              
+                               $response = curl_exec($curl); 
+
+                       }    
+
+                        //10/02/2024 Anjali Omkar Stop casting batch where status is started
+
+                        //code starts here
+
+                         // stop button clicked code starts
+                        //code when casting is stopped
+                        //1. sAVE tOTAL KG CASTED FROM COILER_DATA TO MELTING TABLE
+                        //2. change status to completed
+                        //3. reset all coiler counters
+                        // 22-03-2020 Nagashree : coiler counters reset python
+                        $latest_casted = DB::table('coiler_data')
+                                          ->orderBy('coiler_id','DESC')
+                                          ->first();
+                        $total_kg_casted_sensor =  $latest_casted->TOTAL_WEIGHT;
+                        $casting_status = "started";
+                        $casting_row = DB::table('melting')
+                                    ->where('status',$casting_status)
+                                    ->get();
+
+
+                         foreach($casting_row as $crkey => $crvalue)
+                          {            
+                              $casting_id = $casting_row[$crkey]->id;
+
+
+                              //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
+                              $casted_wt_Manual_latest = DB::table('casted_weight')
+                                                        ->select(DB::raw('SUM(coil_wt) as total_kg_casted_manual'))
+                                                        ->groupBy('melting_no')
+                                                        ->where('melting_no', $casting_id)
+                                                        ->get();
+
+                              $total_kg_casted_manual  = $casted_wt_Manual_latest[0]->coil_wt ;
+
+
+                              DB::table('melting')
+                                ->where('id',$casting_id)
+                                ->update([
+                                        'Total_Kg_Casted' => $total_kg_casted,
+                                        'Total_Kg_Casted_Manual' => $total_kg_casted_manual,    //Anjali Omkar : 22-06-2022 : SMI-145 : Update total_kg_casted_manual column in melting table
+                                        'status' => "completed" , 'M_C_Stop_time' => now()]);
+
+                              //Anjali Omkar : 09-02-2023 : Update all casting process alarms status to 'alarm_solved' when process is completted
+
+                              date_default_timezone_set('Asia/Kolkata');
+                              $solved_time = date("Y-m-d H:i:s");
+                              DB::table('allprocess_alarms_trs')
+                                ->where('process_trs_id', $casting_id)
+                                ->where('process_name', 'Casting')
+                                ->update(['alarm_status' => 'alarm_solved', 'alarm_solved_time' => $solved_time]);
+
+                          }                                                       
+
+                } // stop functionality ends here
+                //=============================================================================================================
+
+                foreach($request->start AS $key => $value)
+                {//1 $r
+
+                  DB::table('melting_batch_wt')
+                  ->where('melting_ba_wid' , $value)
+                  ->update(['status' => 'started']);
+
+                  $last_started_data = DB::table('melting_batch_wt')                                                                                
+                                      ->where('melting_ba_wid' , $value)
+                                      ->get();
+
+                      $dataArray[] = [
+                                      'id' => $last_started_data[0]->melting_ba_wid ,
+                                      'crucible_no' => $last_started_data[0]->crucible_no,
+                                      'batch_no' => $last_started_data[0]->batch_no,
+                                      'compo' => $last_started_data[0]->compo,
+                                      'total_kg' => $last_started_data[0]->total_kg,
+                                      'Cu_we1' => $last_started_data[0]->Cu_we1,
+                                      'Cu_we2' => $last_started_data[0]->Cu_we2,
+                                      'Cu_we3' => $last_started_data[0]->Cu_we3,
+                                      'Cu_we4' => $last_started_data[0]->Cu_we4,
+                                      'Zn_we1' => $last_started_data[0]->Zn_we1,
+                                      'Zn_we2' => $last_started_data[0]->Zn_we2,
+                                      'Zn_we3' => $last_started_data[0]->Zn_we3,
+                                      'Zn_we4' => $last_started_data[0]->Zn_we4,
+                                      'status' => 'started',
+                                      'Initial_melting_batch_wt' =>  $last_started_data[0]->Initial_melting_batch_wt,
+                                      'copper_percentage' => $last_started_data[0]->copper_percentage,
+                                      'copper_purchase_inv_id' => $last_started_data[0]->copper_purchase_inv_id,
+                                      'zinc_purchase_inv_id' => $last_started_data[0]->zinc_purchase_inv_id	
+                                    ];
+
+                                        $dataJson = json_encode([
+                                                             'received_data' => $dataArray,
+                                                             'status' => 'success',
+                                                             'message' => 'Data sent successfully'
+                                                          ]);
+                                 // Use cURL to send data
+                                  $ch = curl_init('http://www.smirp.dyndns.org:81/insert_melting.php');
+                                  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                                  curl_setopt($ch, CURLOPT_POST, true);
+                                  curl_setopt($ch, CURLOPT_POSTFIELDS, [
+                                                               'data' => $dataJson
+                                  ]);
+                                  $response = curl_exec($ch);  
+                                  
+                                    //commented part
+                                    // if(curl_errno($ch)) 
+                                    // {
+                                    //     echo 'cURL error: ' . curl_error($ch);
+                                    // } 
+                                    // else
+                                    // {
+                                    //     echo 'Response from server: ' . $response;
+                                    // }
+
+                                  //===========================================================================================
+                                  //Anjali : 09-02-2024 : Insert new record in casting table : smi-206-2
+                                  //code starts here
+                                  $melting = DB::table('melting')
+                                            ->orderBy('id','desc')
+                                            ->first();
+
+                                  $melting_batch = DB::table('melting_batch_wt')
+                                            ->where('melting_ba_wid', $value)
+                                            ->get();  
+
+                                  //print_r($melting_batch); exit;
+                                            
+                                  $coiler = DB::table('coiler_data')
+                                            ->orderBy('coiler_id','desc')
+                                            ->first();  
+                                            
+                                  $flag=0;
+                                  error_reporting(0);
+                                  date_default_timezone_set('Asia/Calcutta');     
+                                  
+                                  //=====================================================================================
+                                // 29-08-2024 :Anjali Omkar : smi-245 : Call python script to start meter reading
+                                 $localMachineUrl = "http://www.smirp.dyndns.org:81/meter_reading.php";                     
+                                
+                                  $curl = curl_init();
+                                  
+                                  curl_setopt_array($curl, [
+                                      CURLOPT_URL => $localMachineUrl,
+                                      CURLOPT_RETURNTRANSFER => true,
+                                      CURLOPT_POST => true // Set request method to POST
+                                      
+                                  ]);
                       
+                                  $response = curl_exec($curl);
+                                  
+                                   if($response === false)
+                                   {
+                                      $error = curl_error($curl);
+                                      echo "cURL Error: $error\n";
+                                   } 
+                                   else 
+                                   {
+                                      $out = $response;
 
-                      $now = strtotime(now());
-                      $M_C_Start_time = floor($now / 1000);
-                      $Gas_Reading_On_M_C_Start_time = '0';
-                      $M_C_Stop_time = '00:00:00 00:00:00';
-                      $Gas_Reading_On_M_C_STOP_time = 0;
+                                      $reading = 0;
+                                      if (preg_match('/\["([\d.]+)"\]/', $response, $matches))
+                                      {
+                                          $reading = $matches[1];
+                                      } else
+                                      {
+                                          $reading = 0;
+                                      }
 
-                     
-                      
+                                      $meltingBatchId = $melting_batch[0]->melting_ba_wid;
 
-                      $Total_Kg_Melted = 0;
-                      $Total_Kg_Casted_Sensor = 0;
-                       //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
-                      $Total_Kg_Casted_Manual = 0;
-                      $rod1 = $D_C_die_Size_1 = $melting->die_Size_1;
-                      $rod2 = $D_C_die_Size_2 = $melting->die_Size_2;
-                      $rod3 = $D_C_die_Size_3 = $melting->die_Size_3;
-                      $rod4 = $D_C_die_Size_4 = $melting->die_Size_4;
-                      $rod5 = $D_C_die_Size_5 = $melting->die_Size_5;
-                      $rod6 = $D_C_die_Size_6 = $melting->die_Size_6;
-                      $rod7 = $D_C_die_Size_7 = $melting->die_Size_7;
-                      $rod8 = $D_C_die_Size_8 = $melting->die_Size_8;
-                      $dia1 = $D_C_No_1 = $melting->D_C_No_1;
-                      $dia2 = $D_C_No_2 = $melting->D_C_No_2;
-                      $dia3 = $D_C_No_3 = $melting->D_C_No_3;
-                      $dia4 = $D_C_No_4 = $melting->D_C_No_4;
-                      $dia5 = $D_C_No_5 = $melting->D_C_No_5;
-                      $dia6 = $D_C_No_6 = $melting->D_C_No_6;
-                      $dia7 = $D_C_No_7 = $melting->D_C_No_7;
-                      $dia8 = $D_C_No_8 = $melting->D_C_No_8;
-                      $New_Die_added_1 = 0;
-                      $New_Die_added_2 = 0;
-                      $New_Die_added_3 = 0;
-                      $New_Die_added_4 = 0;
-                      $New_Die_added_5 = 0;
-                      $New_Die_added_6 = 0;
-                      $New_Die_added_7 = 0;
-                      $New_Die_added_8 = 0;
+                                      DB::table('melting_batch_wt')
+                                      ->where('melting_ba_wid' , $meltingBatchId)
+                                      ->update([
+                                        'start_reading' => $reading
+                                      
+                                      ]);
+                                    
+                                     // echo $reading; exit;
 
-                      //Anjali Omkar :20-04-22 : SMI-125 : initialized new control vlaues ie composition , size , switch1 and switch 2
+                                   }   
 
-          							 $newcompo = '';
-          							 $newsize  = '';
-          							 $New_switch1 = 1;
-          							 $New_switch2 = 3;
-                         $status = "started";
+                                  //======================================================================================
 
-                         //Anjali Omkar : 20-04-23 : SMI-170-2023 : added coiler numbers code
-                         $coiler_no1 = 1;
-                         $coiler_no2 = 2;
-                         $coiler_no3 = 3;
-                         $coiler_no4 = 4;
-                         $coiler_no5 = 5;
-                         $coiler_no6 = 6;
-                         $coiler_no7 = 7;
-                         $coiler_no8 = 8;
+                                    $Melting_Start_time = '';  $Gas_reading_Melting_Start_time = ''; 
+                                    $now = strtotime(now());
+                                    $M_C_Start_time = floor($now / 1000);
+                                    $Gas_Reading_On_M_C_Start_time = '0';
+                                    $M_C_Stop_time = '00:00:00 00:00:00';
+                                    $Gas_Reading_On_M_C_STOP_time = 0;
 
-                        $Crucible_No = $melting_batch->crucible_no;
-                        $galai_no = $melting_batch->batch_no;
-                        $start_time = "01:00:00";
-                        $gas_read_start = "0";
-                        $compo    = $melting_batch->compo ; 
-                        $machine_gas_start = "0";
-                        $machine_start = now();
-                        $machine_stop = "0";
-                        $machine_gas_stop = "0";
+                                    $Total_Kg_Melted = 0;
+                                    $Total_Kg_Casted_Sensor = 0;
+                                     //Anjali Omkar : 20-06-2022 : SMI-145 : Display manual entry weight in new column
+                                    $Total_Kg_Casted_Manual = 0;
+                                    $rod1 = $D_C_die_Size_1 = $melting->die_Size_1;
+                                    $rod2 = $D_C_die_Size_2 = $melting->die_Size_2;
+                                    $rod3 = $D_C_die_Size_3 = $melting->die_Size_3;
+                                    $rod4 = $D_C_die_Size_4 = $melting->die_Size_4;
+                                    $rod5 = $D_C_die_Size_5 = $melting->die_Size_5;
+                                    $rod6 = $D_C_die_Size_6 = $melting->die_Size_6;
+                                    $rod7 = $D_C_die_Size_7 = $melting->die_Size_7;
+                                    $rod8 = $D_C_die_Size_8 = $melting->die_Size_8;
 
-                        // $rod1 = $rod2 =$rod3 = $rod4 = $rod5 = $rod6 =$rod7 = $rod8 = 0;
-                        // $dia1 = $dia2 =$dia3 =$dia4 =$dia5 =  $dia6 =$dia7 =$dia8 = 0;
-                        $new1 =$new2 =$new3 =$new5 =$new4 =  $new6 =$new7 =$new8 = 0;
+                                    $dia1 = $D_C_No_1 = $melting->D_C_No_1;
+                                    $dia2 = $D_C_No_2 = $melting->D_C_No_2;
+                                    $dia3 = $D_C_No_3 = $melting->D_C_No_3;
+                                    $dia4 = $D_C_No_4 = $melting->D_C_No_4;
+                                    $dia5 = $D_C_No_5 = $melting->D_C_No_5;
+                                    $dia6 = $D_C_No_6 = $melting->D_C_No_6;
+                                    $dia7 = $D_C_No_7 = $melting->D_C_No_7;
+                                    $dia8 = $D_C_No_8 = $melting->D_C_No_8;
+                                    $New_Die_added_1 = 0;
+                                    $New_Die_added_2 = 0;
+                                    $New_Die_added_3 = 0;
+                                    $New_Die_added_4 = 0;
+                                    $New_Die_added_5 = 0;
+                                    $New_Die_added_6 = 0;
+                                    $New_Die_added_7 = 0;
+                                    $New_Die_added_8 = 0;
 
-                        if($compo == "CuZn40")
+                                     //Anjali Omkar :20-04-22 : SMI-125 : initialized new control vlaues ie composition , size , switch1 and switch 2
+
+                                     $newcompo = '';
+                                     $newsize  = '';
+                                     $New_switch1 = 1;
+                                     $New_switch2 = 3;
+                                     $status = "started";
+
+                                     //Anjali Omkar : 20-04-23 : SMI-170-2023 : added coiler numbers code
+                                     $coiler_no1 = 1;
+                                     $coiler_no2 = 2;
+                                     $coiler_no3 = 3;
+                                     $coiler_no4 = 4;
+                                     $coiler_no5 = 5;
+                                     $coiler_no6 = 6;
+                                     $coiler_no7 = 7;
+                                     $coiler_no8 = 8;
+
+                                      $Crucible_No = $melting_batch[0]->crucible_no;
+                                      $galai_no = $melting_batch[0]->batch_no;
+                                      $start_time = "01:00:00";
+                                      $gas_read_start = "0";
+                                      $compo    = $melting_batch[0]->compo ; 
+                                      $machine_gas_start = "0";
+                                      $machine_start = now();
+                                      $machine_stop = "0";
+                                      $machine_gas_stop = "0";
+
+                                    $new1 =$new2 =$new3 =$new5 =$new4 =  $new6 =$new7 =$new8 = 0;
+
+                                   if($compo == "CuZn40")
                                    {
                                      $density = "8.40";
                                    }
@@ -1128,7 +1460,7 @@ class meltingController extends Controller
                                    {
                                      $density = "8.67";
                                    }
-                                   elseif($compo == "CuZn15")
+                                  elseif($compo == "CuZn15")
                                    {
                                      $density = "8.65";
                                    }
@@ -1154,27 +1486,23 @@ class meltingController extends Controller
                                    }
                                    $pulley="127";
                                    $status_casting = "started";
-                        
-                      
-                       
-                      
-                      //$machine_start = $request->machine_start;
-                   
-                      //$machine_stop = $request->machine_stop;
-                      $machine_gas_stop = "0";
 
-                      $ServoID = "0";
+                                   $machine_gas_stop = "0";
 
-                      $water_line_no_1 = 'line1';
-                      $water_line_no_2 = 'line2';
-                      $water_line_no_3 = 'line3';
-                      $water_line_no_4 = 'line4';
-                      $water_line_no_5 = 'line5';
-                      $water_line_no_6 = 'line6';
-                      $water_line_no_7 = 'line7';
-                      $water_line_no_8 = 'line8';
+                                  $ServoID = "0";
 
-                        DB::insert('insert into melting (Crucible_No,Batch_No,
+                                  $water_line_no_1 = 'line1';
+                                  $water_line_no_2 = 'line2';
+                                  $water_line_no_3 = 'line3';
+                                  $water_line_no_4 = 'line4';
+                                  $water_line_no_5 = 'line5';
+                                  $water_line_no_6 = 'line6';
+                                  $water_line_no_7 = 'line7';
+                                  $water_line_no_8 = 'line8';
+
+                                  $crucible_no = 1;
+
+                                   DB::insert('insert into melting (Crucible_No,Batch_No,
                                                                                Melting_Start_time,Gas_reading_Melting_Start_time,
                                                                                Grade,M_C_Start_time,Gas_Reading_On_M_C_Start_time,
                                                                                M_C_Stop_time,Gas_Reading_On_M_C_STOP_time,
@@ -1192,10 +1520,9 @@ class meltingController extends Controller
                                                                            $rod6,$dia6,$new6,$rod7,$dia7,$new7,
                                                                            $rod8,$dia8,$new8,$pulley,$density,$status_casting,$ServoID , $water_line_no_1 ,$water_line_no_2, $water_line_no_3 ,$water_line_no_4, $water_line_no_5 ,$water_line_no_6, $water_line_no_7 ,$water_line_no_8 , $coiler_no1 , $coiler_no2 , $coiler_no3 , $coiler_no4 , $coiler_no5 , $coiler_no6 , $coiler_no7 , $coiler_no8]);
 
-                                                                           $last_inserted_casting_id = DB::getPdo()->lastInsertId();
-                                                                             
+                                  $last_inserted_casting_id = DB::getPdo()->lastInsertId();
 
-                                                                           $dataArray2[] = [
+                                     $dataArray2[] = [
                                                                             'id' => $last_inserted_casting_id,
                                                                             'Crucible_No' => $crucible_no,
                                                                             'Batch_No' => $galai_no,
@@ -1252,7 +1579,7 @@ class meltingController extends Controller
                                                                             'coiler_no8' => $coiler_no8
                                                                         ];
 
-                                                                       // print_r($dataArray2);exit;
+                                  // print_r($dataArray2);exit;
                                                                         
                                                                         $dataJson2 = json_encode([
                                                                           'received_data' => $dataArray2,
@@ -1260,7 +1587,7 @@ class meltingController extends Controller
                                                                           'message' => 'Data sent successfully'
                                                                        ]);
 
-                                                                        // Use cURL to send data
+                                                                        //Use cURL to send data
                                                                         $ch = curl_init('http://www.smirp.dyndns.org:81/insert_casting.php');
                                                                         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                                                                         curl_setopt($ch, CURLOPT_POST, true);
@@ -1268,24 +1595,15 @@ class meltingController extends Controller
                                                                             'data' => $dataJson2
                                                                         ]);
                                                       
-                                                                      $response = curl_exec($ch); 
-                                                      
-                                                                                // if(curl_errno($ch)) 
-                                                                                // {
-                                                                                //     echo 'cURL error: ' . curl_error($ch);
-                                                                                // } 
-                                                                                // else
-                                                                                // {
-                                                                                //     echo 'Response from server: ' . $response;
-                                                                                // }
-
+                                                                      $response = curl_exec($ch);     
                       //-------------------------------------------- code ends here -----------------------------------------                   
+                      //Anjali Omkar : 27-04-2023 : Update melted weight in inward invoice number
 
+                     $copper_tobe_melted = $melting_batch[0]->txttotal;
+                     $zinc_tobe_melted   = $melting_batch[0]->totalz;
+                     $posted_copper_poid = $melting_batch[0]->copper_purchase_inv_id;
+                     $$posted_zinc_poid  = $melting_batch[0]->zinc_purchase_inv_id	;
 
-                     //Anjali Omkar : 27-04-2023 : Update melted weight in inward invoice number
-
-                     $copper_tobe_melted = $request->txttotal;
-                     $zinc_tobe_melted   = $request->totalz;
 
 
                      if($copper_tobe_melted =='')
@@ -1320,8 +1638,11 @@ class meltingController extends Controller
                             }                       
 
                      }
-
-                     if( $zinc_tobe_melted =='') { $zinc_tobe_melted = 0; }
+                     
+                     if( $zinc_tobe_melted =='') 
+                        {
+                           $zinc_tobe_melted = 0;
+                        }
 
                      if($posted_zinc_poid > 0)
                      {
@@ -1351,29 +1672,61 @@ class meltingController extends Controller
 
 
 
-                     }
+                     }      
 
-
-                   return \App::make('redirect')->back();
-
-
-           }              
-           else
-           {
-                  $crucible_no = 1;
-                   echo"<script>
-                   alert ('पिछला बैच को Stop कर दो' );
-                   window.location.replace('/melting/weight');
-                 </script>";
-
-                 //return \App::make('redirect')->back();
-
-            }
+                }
+              
+                return \App::make('redirect')->back();
+                
+            } // start button code ends here
 
           }  //end else of melting weight function
           //return \App::make('redirect')->back();
     }//melting weight function end
     //===============================================================================================
+    public function insert_weight_entry(request $request)
+    {
+      //weight , deviceid , screen_name , batch_no ,  vcompo , vempty_param
+      // + weight + "&devid=" + deviceid + "&screen=" + screen_name + "&batchno=" + batch_no + "&compo=" + vcompo + "&empty_param=" + 0
+      $sensor_weight = $request->weight;
+      $deviceid      = $request->devid;
+      $screen        = $request->screen;
+      $batchno       = $request->batchno;
+      $compo         = $request->compo;
+      $table_name    = $request->table_name;
+  
+  //Anjali Omkar:27-09-2024:Insert weight in weight_entry table
+  $result = DB::insert('insert into weight_entry 
+  (
+      weighing_scale_no, 
+      parameter1, 
+      parameter2, 
+      parameter3, 
+      sensor_weight, 
+      manual_weight,
+      table_name
+  )
+  values 
+  (
+      ?, ?, ?, ?, ?, ?,?
+  )
+  ', 
+  [
+    $deviceid,
+    $screen,
+    $batchno,                                             
+    $compo, 
+    $sensor_weight,
+    '0',
+    $table_name
+
+  ]);
+
+  echo $result ? '1' : '0';
+
+    }
+    //=======================================================================================================================
+
     //23-11-2022 :Anjali Omkar : SMI-162 : m_index list page (sql table melting_wt_data)
 
     public function melting_m_index_list(request $request)
@@ -2047,6 +2400,8 @@ class meltingController extends Controller
                   ->first();
 
         $casting_process_status = $melting->status;
+
+
        
           $flag=0;
                   error_reporting(0);

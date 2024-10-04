@@ -31,29 +31,131 @@
   
 
 </style>
-
+<?php
+ $melting_started = count($started_melting_data);
+?>
 <form method="post" action="{{url('/melting/weight')}}" name="myform" class="form-horizontal" style="min-height:1500px;" >
 
 <input type="hidden"  name="_token" value="{{ csrf_token() }}">
 <center>
-
-  <div class="container-fluid">
-        
-         <div style='text-align:center'>
+<div style='width:100%;clear:both'>  
+<div style='width:55%;float:left;text-align:right'>
          <font size='5px'><b>Galai Shuru</b></font>
-        </div>
-
-        <div class="float-right">
+</div>
+<div style='width:45%;float:right;text-align:right'>
             <input type="submit" id="submit" name="submit" class="btn btn-primary"  value="OK" onclick="return validate_meltingwt();">
 
-        </div>
+</div>
+</div>        
+<br><br>
 
-        <hr/>
+
+<table class='table-bordered table-condensed' style='width:100%'>
+        <thead>
+            <tr>
+                <th>Created At</th>
+                <th>Batch No</th>
+                <th>Composition</th>
+                <th>Copper %</th>
+                <th>Copper wt.1</th>
+                <th>Copper wt.2</th>
+                <th>Copper wt.3</th>
+                <th>Copper wt.4</th>
+                <th>Zinc wt.1</th>
+                <th>Zinc wt.2</th>
+                <th>Zinc wt.3</th>
+                <th>Zinc wt.4</th>
+                <th>Initial Melting Batch Wt.</th>
+                <th>Status</th>
+                <th>Start Reading</th>
+                <th>Stop Reading</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+              <?php
+              foreach($melting_batch_data as $mkey => $mvalue)
+                {
+                ?>
+                <tr>
+                  <td><?php echo $melting_batch_data[$mkey]->time_m ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->batch_no ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->copper_percentage ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->compo ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Cu_we1 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Cu_we2 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Cu_we3 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Cu_we4 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Zn_we1 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Zn_we2 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Zn_we3 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Zn_we4 ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->Initial_melting_batch_wt ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->status ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->start_reading ;?></td>
+                  <td><?php echo $melting_batch_data[$mkey]->stop_reading ;?></td>
+                  <td>
+                    <?php
+                    if($melting_batch_data[$mkey]->status == 'created' && $melting_started <= 0)
+                      {
+                        ?>
+                        <button type='submit' name='start[]' id="submit" class='btn-success btn-xs' value="<?php echo $melting_batch_data[$mkey]->melting_ba_wid ;?>" >START</button> 
+                        <?php
+                      }
+                      if($melting_batch_data[$mkey]->status == 'created')
+                      {  
+                        ?>
+                        <button type='submit' name='delete[]' id="submit" class='btn-danger btn-xs' value="<?php echo $melting_batch_data[$mkey]->melting_ba_wid;?>" ><i class="fa fa-trash-o"></i></button>
+                      
+                        <?php
+                      }
+                      if($melting_batch_data[$mkey]->status == 'started')
+                      {
+                        ?>
+                        <button type='submit' name='stop[]' id="submit"  class='btn-danger btn-xs'  value="<?php echo $melting_batch_data[$mkey]->melting_ba_wid;?>" >STOP</button>
+                        
+                        <input type='hidden' name='idhidden[]' id='idhidden' value="<?php echo $melting_batch_data[$mkey]->melting_ba_wid;?>" />
+                        <?php
+                      }
+                    ?>
+                  </td>
+                 
+                </tr>
+                <?php
+                }
+              ?>
+        </tbody>
+
+  </table>
+  <hr><br>
+  <div class="container-fluid">
+        
+        
+
+        <!--  -->
+
+        <!-- <hr/> -->
 
         <div class='userflex-container2'>
-        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>तांबा प.इ.न :</label>
+        <div style="text-align:center"><label style='font-weight: normal;font-size: 13px;'>Batch No</label>
+              <select name="melting_batch_no" id="melting_batch_no" class="form-control input-sm" onchange='display_melting_details(this.value);'>
+              <option value="">Select</option>
+                  <?php
+
+                      // Iterating through the  array
+                      foreach($melting_data_created AS $key => $value)
+                      {
+                        ?>
+                        <option value="<?php echo $melting_data_created[$key]->batch_no; ?>"><?php echo $melting_data_created[$key]->batch_no; ?></option>
+                        <?php
+                      }
+                  ?>
+                <option value="<?php echo $batch_no_max; ?>"><?php echo $batch_no_max; ?></option>
+              </select>
+        </div>  
+        <div style="text-align:center;margin-left:10px"><label style='font-weight: normal;font-size: 13px;'>तांबा प.इ.न :</label>
              
-              <select required name='Cu_pocmb' id='Cu_pocmb' required class="form-control input-sm" onchange="check_mweight(this.value);" >
+               <select name='Cu_pocmb' id='Cu_pocmb'  class="form-control input-sm" onchange="check_mweight(this.value);" > <!-- required -->
               <option value="">Select</option>
               <option value="-1">Old Stock</option>
               <?php foreach($inv_Copper as $key => $value)
@@ -67,7 +169,7 @@
         <div style="text-align:center;margin-left:10px"><label style='font-weight: normal;font-size: 13px;'>जस्ता/टिन प.इ.न :</label>
         
              
-              <select required name='Zn_pocmb' id='Zn_pocmb' required class="form-control input-sm" onchange="check_mweight(this.value);" >
+              <select  name='Zn_pocmb' id='Zn_pocmb'  class="form-control input-sm" onchange="check_mweight(this.value);" > <!-- required -->
               <option value="">Select</option>
               <option value="-1">Old Stock</option>
               <?php foreach($inv_Zinc as $key => $value)
@@ -80,13 +182,13 @@
         </div>
      </div>
 
-     <br><br><br>
+     <br>
 
 
       <div class='userflex-container'>
       <div>
           <label style='font-weight: normal;font-size: 13px;'>भट्टी के अंदर <br> का वजन  : &nbsp;</label> 
-          <input type="number" step="any" name="rmela" id="rmela" min="1" class="form-control input-sm rmela" style="font-weight: bold;" value="0">     
+          <input type="number" step="any" name="rmela" id="rmela"  class="form-control input-sm rmela" style="font-weight: bold;" value="0">     
       </div>
 
       <div>
@@ -96,7 +198,7 @@
 
       <div>
           <label style='font-weight: normal;font-size: 13px;'>नया मेला: <br>(कम्पोझीशन)</label> 
-          <select name="compo" id="compo"  required=""  class="form-control input-sm" onchange="fillup_CuCombo(this);">
+          <select name="compo" id="compo"  class="form-control input-sm" onchange="fillup_CuCombo(this);"> <!-- required="" -->
                 <option value="">Compo</option>
                
                 <?php foreach($compositions as $composition) 
@@ -247,6 +349,58 @@
 <script language="JavaScript" type="text/javascript" src="/js/jquery-ui-personalized-1.5.2.packed.js"></script>
 <script language="JavaScript" type="text/javascript" src="/js/sprinkle.js"></script>
 <script>
+//=========================================================================================
+
+function display_melting_details(batch_no)
+{
+    if (window.XMLHttpRequest) 
+    {
+      // code for IE7+, Firefox, Chrome, Opera, Safari
+      xmlhttp=new XMLHttpRequest();
+    }
+    else
+    { // code for IE6, IE5
+      xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+    }
+    xmlhttp.onreadystatechange=function()
+    {
+          if (this.readyState==4 && this.status==200)
+           {
+            //alert(this.responseText);
+            var temp       = this.responseText;
+            var tempobject = JSON.parse(temp);
+ 
+            document.getElementById('Cu_pocmb').value = tempobject[0].copper_purchase_inv_id ;
+            document.getElementById('Zn_pocmb').value = tempobject[0].zinc_purchase_inv_id ;
+            document.getElementById('compo').value = tempobject[0].compo ;
+            fillup_CuCombo(document.getElementById('compo'));
+           
+            document.getElementById('txtcompo').value = tempobject[0].copper_percentage;
+            document.getElementById('txtc1').value = tempobject[0].Cu_we1;
+            document.getElementById('txtc2').value = tempobject[0].Cu_we2;
+            document.getElementById('txtc3').value = tempobject[0].Cu_we3;
+            document.getElementById('txtc4').value = tempobject[0].Cu_we4;
+
+            document.getElementById('txtz1').value = tempobject[0].Zn_we1;
+            document.getElementById('txtz2').value = tempobject[0].Zn_we2;
+            document.getElementById('txtz3').value = tempobject[0].Zn_we3;
+            document.getElementById('txtz4').value = tempobject[0].Zn_we4;
+
+            document.getElementById('txttotal').value = tempobject[0].txttotal;
+            document.getElementById('totalz').value = tempobject[0].totalz; 
+            document.getElementById('totalmetal').value = tempobject[0].total_kg;
+            
+            
+            
+
+           }
+
+    }
+ 
+   xmlhttp.open("GET","/melting/display_melting_details?q="+batch_no,true);
+   xmlhttp.send();
+       
+}  
 //========================================================================================  
 function check_mweight(inw_inv_id)
 {
@@ -312,6 +466,7 @@ xmlhttp.onreadystatechange=function()
                                               var option = document.createElement('option');
                                               option.innerHTML = tempValue;
                                               option.value = tempValue;
+                                              //alert('tempvaluetype' + typeof tempValue );
                                               x.appendChild(option);
                                           }
                                       }
@@ -329,37 +484,42 @@ xmlhttp.onreadystatechange=function()
 function validate_meltingwt()
 {
   ////
+  vmelting_batch_no = document.getElementById("melting_batch_no").value;
   vrmela       = document.getElementById("rmela").value;
   vcompor      = document.getElementById("compor").value;
   vcompo       = document.getElementById("compo").value;
   vtxtcompo    = document.getElementById("txtcompo").value;
   vcoppertotal = document.getElementById("txttotal").value;
   vzinctotal   = document.getElementById("totalz").value;      
- // vtxtacop  = document.getElementById("getElementById").value;
- // vtxtazinc = document.getElementById("txtazinc").value;
-
- if(vrmela == '' || vrmela <=0)
- {
-  alert("भट्टी के अंदर का वजन एंटर करिये ");
-  document.getElementById("rmela").focus();
-  return false;
- }
- else if(vcompor == '' || vcompor<=0)
- {
-  alert("भट्टी के अंदर के मेले में  तांबा की मात्रा एंटर करिये");
-  document.getElementById("compor").focus();
-  return false;
- }
- else if(vcompo  == '' || vcompo <=0)
- {
-  alert("नया मेला एंटर करिये");
-  document.getElementById("compo").focus();
-  return false;
- }
- else
- {
-  return true;
- }
+    
+    if(vmelting_batch_no == '' || vmelting_batch_no <=0)
+    {
+      alert("मेल्टिंग बैच सिलेक्ट कीजिये|");
+      document.getElementById("melting_batch_no").focus();
+      return false;
+    }
+    else if(vrmela == '' || vrmela <=0)
+    {
+      alert("भट्टी के अंदर का वजन एंटर कीजिये|");
+      document.getElementById("rmela").focus();
+      return false;
+    }
+    else if(vcompor == '' || vcompor<=0)
+    {
+      alert("भट्टी के अंदर के मेले में  तांबा की मात्रा एंटर कीजिये|");
+      document.getElementById("compor").focus();
+      return false;
+    }
+    else if(vcompo  == '' || vcompo <=0)
+    {
+      alert("नया मेला एंटर कीजिये|");
+      document.getElementById("compo").focus();
+      return false;
+    }
+    else
+    {
+      return true;
+    }
  //Commented by Anjali Omkar :24-07-2023 : accept zeros in individual weights
  /*
  else if(vtxtcompo < 0)
@@ -648,6 +808,32 @@ function Calculate_weight()
  }
 
 }
+//==================================================================================================================
+//insert_weight_entry(data , deviceid , woId , bundleNo  , pid , netWt);
+function insert_weight_entry(weight , deviceid , screen_name , batch_no ,  vcompo , vempty_param )
+{
+	//alert(weight);
+	if (window.XMLHttpRequest)
+	{
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} 
+	else 
+	{ // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+
+	xmlhttp.onreadystatechange=function() 
+	{
+		if (this.readyState==4 && this.status==200)
+		{
+			//alert(this.responseText);
+			console.log('data inserted');
+		}
+	}
+	xmlhttp.open("GET","/melting/insert_weight_entry?weight=" + weight + "&devid=" + deviceid + "&screen=" + screen_name + "&batchno=" + batch_no + "&compo=" + vcompo + "&table_name=" + 'melting_batch_wt' ,true);
+	xmlhttp.send();
+}
 
 //=========================================================================================================================================
 
@@ -657,6 +843,10 @@ function weight(x)
 						 $.get('weight/pytn_wht', function(data)
 							{
                 data = parseFloat(data);
+                var batch_no = document.getElementById('melting_batch_no').value;
+                var vcompo = document.getElementById('compo').value;
+                //data = 71.50;
+                insert_weight_entry(data , 5 , 'Galai Shuru' , batch_no  , vcompo , 0);
 												 if(parseFloat(data)> parseFloat(200) && parseFloat(data) < parseFloat(250))
 															 {
 															 alert('Overloaded WT');

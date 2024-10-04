@@ -41,12 +41,7 @@ body{
 
 	<tr>
 	<td><p style="width:200px; font-size:30;">Coiler No. <br>कॉयलर नं.</p></td>
-	<!-- <td><select name="dc_id" style="width:150px; font-size:24; height:100px;" required >
-	<option value="">Select DC</option>
-		@foreach($dc_data_list as $die_cooler)
-		<option value="{{ $die_cooler->dc_no}}">{{ $die_cooler->dc_no }}</option>
-		@endforeach
-	</select><br><br></td> -->
+	
 	<td><select name="coiler_no" id="coiler_no" style="width:150px; font-size:24; height:100px;" required>
   <option value="">Select Coiler No.</option>
 	<option value="1">1</option>
@@ -85,7 +80,10 @@ body{
 
 	</tr>
 	<tr>
-	<td><input type="number" step="any" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this,document.getElementById('deviceid').value);"></td>
+	<td>
+    <input type='hidden' name='sensor_wt' id='sensor_wt' >		
+	<input type="number" step="any" name="wt" id="wt" style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this,document.getElementById('deviceid').value);">
+	</td>
 
 	</tr>
 	<tr>
@@ -225,17 +223,18 @@ if(deviceid == 2) //uts_testController - pytnweight_2 function
                         }
                     else if(data == 600)
                         {
-                        alert('Weighing machine is Off');
-                        return false;
+							alert('Weighing machine is Off');
+							return false;
                         }
 					else if(data > 655)
 						{
-						x.value = 0;
+							x.value = 0; //
+							document.getElementById("sensor_wt").value = 0;
 					    }
 					else
 						{
-						x.value = data ;
-
+							x.value = data ;
+							document.getElementById("sensor_wt").value = data;
 						}
                 });
 
@@ -260,11 +259,13 @@ if(deviceid == 2) //uts_testController - pytnweight_2 function
 															 else if(data > 65553)
 															 {
 																	x.value = 0;
+																	document.getElementById("sensor_wt").value = 0;
 															 }
 															 else
 															 {
 
 																	x.value = data ;
+																	document.getElementById("sensor_wt").value = data;
 
 															 }
 
@@ -286,10 +287,12 @@ if(deviceid == 2) //uts_testController - pytnweight_2 function
                                 else if(data > 655)
 								{
 								   x.value = 0;
+								   document.getElementById("sensor_wt").value = 0;
 								}
 								else
 								{
 								  x.value = data ;
+								  document.getElementById("sensor_wt").value = data;
 								}
                           });
      }
