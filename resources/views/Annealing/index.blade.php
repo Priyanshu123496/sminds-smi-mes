@@ -236,6 +236,40 @@
 </div>
 <!-- after entering annealing number display the data -->
 <script>
+  /**
+     $sensor_weight = $request->weight;
+   $deviceid      = $request->devid;
+   $screen        = $request->screen;
+   $pinv_id       = $request->tapai_no;
+   $poid         = $request->woid;
+   $table_name    = $request->table_name;
+   
+   function insert_weight_entry(weight , deviceid , screen_name , vtapai_no ,  woid , vempty_param )
+{
+	//alert(weight);
+	if (window.XMLHttpRequest)
+	{
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} 
+	else 
+	{ // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+
+	xmlhttp.onreadystatechange=function() 
+	{
+		if (this.readyState==4 && this.status==200)
+		{
+			alert(this.responseText);
+			console.log('data inserted');
+		}
+	}
+	xmlhttp.open("GET","/Inward/insert_weight_entry?weight=" + weight + "&devid=" + deviceid + "&screen=" + screen_name + "&tapai_no=" + tapai_no + "&woid=" + woid + "&table_name=" + 'annealing'  ,true);
+	xmlhttp.send();
+}  
+   
+   */
 //===========================================================================================================
 function validate_savereading()
 {

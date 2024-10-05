@@ -150,15 +150,47 @@ function showUser(str) {
 }
 
 //===============================================================================================================
+//insert_weight_entry(data , deviceid , 'Inward Gw' , vinv_id  , vpoid , 0);
+function insert_weight_entry(weight , deviceid , screen_name , vinv_id ,  vpoid , vempty_param )
+{
+	//alert(weight);
+	if (window.XMLHttpRequest)
+	{
+		// code for IE7+, Firefox, Chrome, Opera, Safari
+		xmlhttp=new XMLHttpRequest();
+	} 
+	else 
+	{ // code for IE6, IE5
+		xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+	}
+
+	xmlhttp.onreadystatechange=function() 
+	{
+		if (this.readyState==4 && this.status==200)
+		{
+			alert(this.responseText);
+			console.log('data inserted');
+		}
+	}
+	xmlhttp.open("GET","/Inward/insert_weight_entry?weight=" + weight + "&devid=" + deviceid + "&screen=" + screen_name + "&pinv_id=" + vinv_id + "&poid=" + vpoid + "&table_name=" + 'in_pack_lst'  ,true);
+	xmlhttp.send();
+}  
 
 
+//===================================================================================================================
 function weight(x , deviceid)
 {
+  var vinv_id = document.getElementById("inv_id").value;
+  var vpoid   = document.getElementById("poid").value;
+
 	if(deviceid == 2) //uts_testController - pytnweight_2 function
      {
         $.get('/net_weight/pytn_wht', function(data)
 				{
-
+                    
+                    alert(vinv_id);
+                    //data = 75;
+                    insert_weight_entry(data , deviceid , 'Inward Gw' , vinv_id  , vpoid , 0);
                     if(parseFloat(data)>200 && parseFloat(data)<250)
                         {
                             alert('Overloaded WT');
@@ -186,6 +218,7 @@ function weight(x , deviceid)
         $.get('/casted_weight/pytn_wht', function(data)
 							{
 
+                         insert_weight_entry(data , deviceid , 'Inward Gw' , vinv_id  , vpoid , 0);
 												 if(parseFloat(data)>1500 && parseFloat(data)<1550)
 															 {
 															 alert('Overloaded WT');
@@ -214,23 +247,24 @@ function weight(x , deviceid)
      {
         $.get('/melting/m_index/pytn_wht', function(data)
 							{
-                                 if(parseFloat(data) > 200 && parseFloat(data) < 250)
-                                 {
-							        alert('Overloaded WT'); return false;
-								 }
+                insert_weight_entry(data , deviceid , 'Inward Gw' , vinv_id  , vpoid , 0);
+                 if(parseFloat(data) > 200 && parseFloat(data) < 250)
+                    {
+                          alert('Overloaded WT'); return false;
+                    }
 								else if(parseFloat(data) == 600)
-								 {
-								    alert('Weighing machine is Off'); return false;
-								 }
-                                else if(parseFloat(data) > 655)
-								{
-								   x.value = 0;
-								}
+                    {
+                        alert('Weighing machine is Off'); return false;
+                    }
+                else if(parseFloat(data) > 655)
+                    {
+                      x.value = 0;
+                    }
 								else
-								{
-								  x.value = parseFloat(data) ;
-								}
-                          });
+                    {
+                      x.value = parseFloat(data) ;
+                    }
+              });
      }
 }
 

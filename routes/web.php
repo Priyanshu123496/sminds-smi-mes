@@ -390,6 +390,7 @@ Route::group(['middleware' => ['auth']], function ()
             Route::match(['get', 'post'], 'cannealing', 'AnnealingController@cannealing')->middleware('Permission');
             Route::match(['get', 'post'], 'melting_data_process', 'AnnealingController@melting_data_process')->middleware('Analyst');
             Route::match(['get', 'post'], 'annealing_data_process', 'AnnealingController@annealing_data_process')->middleware('Analyst');
+            Route::get('insert_weight_entry', 'AnnealingController@insert_weight_entry');
 
 
              /*Added by anjali omkar:29/12/2021 :annealing mapping:Jira task SMI-29 */
@@ -470,6 +471,7 @@ Route::group(['middleware' => ['auth']], function ()
         Route::match(['get','post'],'getInwardSerialNo', 'InwardController@get_InwardSerialNo');
         Route::get('NetWtdata', 'InwardController@netwtdata')->middleware('Permission')->middleware('Permission');
         Route::get('get_inv_porders','InwardController@get_inv_porders')->middleware('Permission')->middleware('Permission');
+        Route::get('insert_weight_entry', 'InwardController@insert_weight_entry');
 
         Route::match(['get','post'],'gw_ajax/{invid}/{poid}/{devid}', 'InwardController@gw_ajax');
 
