@@ -188,7 +188,7 @@ function weight(x , deviceid)
         $.get('/net_weight/pytn_wht', function(data)
 				{
                     
-                    alert(vinv_id);
+                    //alert(vinv_id);
                     //data = 75;
                     insert_weight_entry(data , deviceid , 'Inward Gw' , vinv_id  , vpoid , 0);
                     if(parseFloat(data)>200 && parseFloat(data)<250)
