@@ -4592,6 +4592,49 @@ public function inwardEntry(Request $request) // actual gross weight entry
         	}
         } // end flag $q
 }//end partydata function
+//================================================================================================================
+public function insert_weight_entry(request $request)
+    {
+      //weight , deviceid , screen_name , batch_no ,  vcompo , vempty_param
+   //xmlhttp.open("GET","/Inward/insert_weight_entry?weight=" + weight + "&devid=" + deviceid + "&screen=" + screen_name + "&pinv_id=" + vinv_id + "&poid=" + vpoid + "&table_name=" + 'in_pack_lst'  ,true);
+      $sensor_weight = $request->weight;
+      $deviceid      = $request->devid;
+      $screen        = $request->screen;
+      $pinv_id       = $request->pinv_id;
+      $poid         = $request->poid;
+      $table_name    = $request->table_name;
+  
+  //Anjali Omkar:27-09-2024:Insert weight in weight_entry table
+ 
+  $result = DB::insert('insert into weight_entry 
+  (
+      weighing_scale_no, 
+      parameter1, 
+      parameter2, 
+      parameter3, 
+      sensor_weight, 
+      manual_weight,
+      table_name
+  )
+  values 
+  (
+      ?, ?, ?, ?, ?, ?,?
+  )
+  ', 
+  [
+    $deviceid,
+    $screen,
+    $pinv_id,                                             
+    $poid, 
+    $sensor_weight,
+    '0',
+    $table_name
+
+  ]);
+
+  echo $result ? '1' : '0';
+
+    }
 
 }//end controller
 

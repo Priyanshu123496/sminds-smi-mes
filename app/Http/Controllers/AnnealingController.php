@@ -5263,6 +5263,53 @@ public function profile_data(request $request)
             </table>";
       //end display data format
  }//end profile data function
+ //===========================================================================================================================
+ public function insert_weight_entry(request $request)
+ {
+  
+   $sensor_weight = $request->weight;
+   $deviceid      = $request->devid;
+   $screen        = $request->screen;
+   $pinv_id       = $request->tapai_no;
+   $poid         = $request->woid;
+   $table_name    = $request->table_name;
+
+//Anjali Omkar:27-09-2024:Insert weight in weight_entry table
+
+$result = DB::insert('insert into weight_entry 
+(
+   weighing_scale_no, 
+   parameter1, 
+   parameter2, 
+   parameter3, 
+   sensor_weight, 
+   manual_weight,
+   table_name
+)
+values 
+(
+   ?, ?, ?, ?, ?, ?,?
+)
+', 
+[
+ $deviceid,
+ $screen,
+ $pinv_id,                                             
+ $poid, 
+ $sensor_weight,
+ '0',
+ $table_name
+
+]);
+
+echo $result ? '1' : '0';
+
+ }
+
+
+
+ //===========================================================================================================================
+
 }//end controller
 
 ?>
