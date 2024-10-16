@@ -362,12 +362,16 @@ class servoprogramsController extends Controller
               //===============================================================================================
               if($main == 'Copy')
               {
+                //dd($request);
                 
                 $row_count    = $request->post_row_count;
                 $btn_name     = $main;
                 $tempcomboval = $request->tempcmbto;
                 $vswitch1     = $request->switch1combo ;
                 $vswitch2     = $request->switch2combo ;
+
+                if($tempcomboval == 1){$tempcomboval = '27-37';}
+                if($tempcomboval == 2){$tempcomboval = '37-47';}
 
                   if($tempcomboval == '27-37')
                     {
