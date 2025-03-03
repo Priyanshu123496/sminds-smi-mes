@@ -138,7 +138,7 @@
                             $temp_semifinal_min_uts = $work_order->semifinal_min_uts; 
                             $temp_semifinal_max_uts = $work_order->semifinal_max_uts;
                             $temp_hmr_no            = $work_order->hmr_no; 
-
+                            $th_final_size = 0;
 
                             if($temp_hmr_no > 0 )
                               {//1
