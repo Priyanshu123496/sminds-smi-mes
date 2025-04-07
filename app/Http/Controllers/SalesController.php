@@ -27,12 +27,51 @@ use Redirect;
 */
 class SalesController extends Controller {
 
+ //======================================================================================================================
+
+  
+      public function getDatabaseNames()
+      {
+          $databases = DB::select("SHOW DATABASES LIKE '%lara_database%'");
+
+          //print_r($databases);exit;
+  
+          $databaseNames = [];
+          foreach ($databases as $database) {
+            $databaseNames[] = $database->{'Database (%lara_database%)'};
+
+          }
+  
+          return response()->json($databaseNames);
+      }
+  
+    
+
+  //======================================================================================================================
+
+  public function change_db(Request $request)
+  {
+      $db = $request->input('q');
+      // Update the .env file
+      $envFile = app()->environmentFilePath();
+      $envContent = file_get_contents($envFile);
+      $envContent = str_replace('DB_DATABASE='.env('DB_DATABASE'), 'DB_DATABASE='.$db, $envContent);
+      file_put_contents($envFile, $envContent);
+      return response()->json(['success' => true]);
+  }
+  
+  //======================================================================================================================
+    
+
   //validating date function
   public function  validateDate($date)
   {
       $d = DateTime::createFromFormat('Y-m-d', $date);
       return $d && $d->format('Y-m-d') == $date;//return date;
   }
+  
+  //======================================================================================================================
+    
 
 //adding new sales order function
   public function create(Request $request)//add new reocrd
@@ -77,6 +116,9 @@ class SalesController extends Controller {
          }
       }
   }
+  
+  //======================================================================================================================
+    
 
   public function create_post(Request $request)//inserting the new sales order data
   {
@@ -243,6 +285,8 @@ class SalesController extends Controller {
   echo "<script>window.location.replace('/sales_order');</script>";**/
 }
 
+  //======================================================================================================================
+    
 
 public function mainindex(Request $request)// display all pending sales order
   {
@@ -424,6 +468,8 @@ else
 
 }
 
+//=========================================================================================================================
+    
 /*****************************
 Nagashree 25092014
 returns the dielist which is not present 'inhouse' and sends an sms on the given

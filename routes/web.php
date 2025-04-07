@@ -89,6 +89,9 @@ Route::group(['middleware' => ['auth']], function ()
           Route::match(['get', 'post'], 'submit', 'SalesController@submit')->middleware('ShopfloorM');
           Route::match(['get', 'post'], 'status', 'SalesController@status')->middleware('ShopfloorM');
           Route::match(['get', 'post'], 'create_post', 'SalesController@create_post')->middleware('ShopfloorM');
+          Route::match(['get', 'post'], 'change_db', 'SalesController@change_db');
+          Route::match(['get', 'post'], 'getDatabaseNames','SalesController@getDatabaseNames');
+
         //  Route::delete('delete/{id}', 'SalesController@delete');
           });
 
