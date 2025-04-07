@@ -393,7 +393,7 @@
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 
-           <li class="nav-item"><a class="nav-link"  href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
+           <li class="nav-item"><a class="nav-link"  href="{{ route('logout') }}" onclick="change_db('lara_database');event.preventDefault();document.getElementById('logout-form').submit();">
            <b> {{ __('Logout') }} </b></a></li>
            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
              @csrf
@@ -410,11 +410,73 @@
             type='submit' id="ring-hooter-btn" >Ring Hooter</button></li></form>
             @endif
 
+            @if(Auth::user()->type  !='ShopFloor' )
+            <li class="nav-item" style='margin-left:5px'>
+            <select id="db-selector" name="db-selector" onchange='change_db(this.value);' style='width:100px' class='form-control input-sm'>
+            <option value="">Select</option>
+          
+            </select>
+            </li>
+            @endif
+
           </ul>
     </div>
   </div>
 </nav>
+<script>
+//================================================================================================================    
+ window.onload = function() {
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function() {
+            if (this.readyState == 4 && this.status == 200) {
+                //alert(this.responseText);
+                var databaseNames = JSON.parse(this.responseText);
+                var select = document.getElementById('db-selector');
+                databaseNames.forEach(function(value) {
+                    var option = document.createElement('option');
+                    option.value = value;
+                    option.text = value;
+                    select.appendChild(option);
+                });
+            }
+        };
+        xmlhttp.open("GET", "/sales_order/getDatabaseNames", true);
+        xmlhttp.send();
+    };
 
+//================================================================================================================  
+function change_db(dbname)
+{
+
+        if (dbname =="" ) 
+            {              
+                return;
+            }
+
+        if (window.XMLHttpRequest) 
+            {        
+            xmlhttp=new XMLHttpRequest();
+            }
+        else { 
+            xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
+            }
+        xmlhttp.onreadystatechange=function()
+            {
+                if (this.readyState==4 && this.status==200) 
+                {
+                    //alert(this.responseText);
+                    document.getElementById('db-selector').value = dbname;
+                    location.reload();
+                   
+                    // document.getElementById('table_div').innerHTML = this.responseText;     
+                }
+            }
+        xmlhttp.open("GET","/sales_order/change_db?q="+dbname,true);
+        xmlhttp.send();
+
+}
+//===================================================================================================================
+</script>
 
         <div  class="container-fluid">
 
@@ -437,8 +499,9 @@
 		$(".blinker").fadeOut(500).fadeIn(500)
 	}, 1000);
 
-  
+//=================================================================================================================  
 
+//====================================================================================================================
 </script>
 
 @endsection
