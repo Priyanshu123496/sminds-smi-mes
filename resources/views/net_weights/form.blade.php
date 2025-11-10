@@ -96,6 +96,7 @@ body{
       <input type="file" id="wtCapture" name="wt_image" accept="image/*" capture="environment" style="display:none">
       <button type="button" id="wtCaptureBtn" style="height:50px; font-size:16px;">Capture</button>
       <img id="wtPreview" alt="Preview" style="display:none; max-width:160px; max-height:120px; border:1px solid #ccc;" />
+      <div id="ocrStatus" style="font-size:14px; min-height:18px; color:#444;"></div>
     </div>
     </td>
 
@@ -144,6 +145,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var captureBtn = document.getElementById('wtCaptureBtn');
   var captureInput = document.getElementById('wtCapture');
   var previewImg = document.getElementById('wtPreview');
+  var ocrStatus = document.getElementById('ocrStatus');
 
   if (captureBtn && captureInput) {
     captureBtn.addEventListener('click', function() {
@@ -160,19 +162,43 @@ document.addEventListener('DOMContentLoaded', function() {
           fd.append('wt_image', captureInput.files[0]);
           var tokenEl = document.querySelector('input[name="_token"]');
           if (tokenEl) { fd.append('_token', tokenEl.value); }
-          fetch('net_weight/ocr_weight', { method: 'POST', body: fd })
-            .then(function(r){ return r.json(); })
-            .then(function(data){
-              if (data && data.value) {
-                var w = document.getElementById('wt');
-                if (w) { w.value = data.value; }
+          if (ocrStatus) { ocrStatus.style.color = '#444'; ocrStatus.textContent = 'Processing image...'; }
+          var ocrUrl = "{{ url('net_weight/ocr_weight') }}";
+          fetch(ocrUrl, {
+              method: 'POST',
+              body: fd,
+              credentials: 'same-origin',
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': tokenEl ? tokenEl.value : ''
               }
             })
-            .catch(function(err){ console.warn('OCR error', err); });
+            .then(function(r){
+              var ct = r.headers.get('content-type') || '';
+              if (ct.indexOf('application/json') !== -1) { return r.json(); }
+              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: r.status }; });
+            })
+            .then(function(data){
+              if (!data) { return; }
+              if (data.value) {
+                var w = document.getElementById('wt');
+                if (w) { w.value = data.value; }
+                if (ocrStatus) { ocrStatus.style.color = 'green'; ocrStatus.textContent = 'OCR: ' + data.value; }
+              } else if (data.error) {
+                if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR error: ' + (data.message || data.error); }
+              } else {
+                if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR: No digits found'; }
+              }
+            })
+            .catch(function(err){
+              console.warn('OCR error', err);
+              if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR request failed'; }
+            });
         } catch (e) { console.warn('OCR exception', e); }
       } else {
         previewImg.src = '';
         previewImg.style.display = 'none';
+        if (ocrStatus) { ocrStatus.textContent = ''; }
       }
     });
   }
