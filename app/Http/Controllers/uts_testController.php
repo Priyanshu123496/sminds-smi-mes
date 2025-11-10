@@ -8,8 +8,7 @@ use App\uts_test;
 use App\mst_rcd_uts;
 use Illuminate\Support\Facades\Redirect;
 use Auth;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\RequestException;
+// Using cURL directly to avoid external Composer dependencies
 /*
         This controller is created for three pages like:
                     - for net weight
@@ -553,7 +552,6 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
             $model = env('OPENAI_MODEL', 'gpt-4o-mini');
             $base = rtrim(env('OPENAI_API_BASE', 'https://api.openai.com/v1/'), '/') . '/';
 
-            $client = new Client(['base_uri' => $base, 'timeout' => 30]);
             $payload = [
                 'model' => $model,
                 'messages' => [[
@@ -567,14 +565,29 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
                 'temperature' => 0,
             ];
 
-            $res = $client->post('chat/completions', [
-                'headers' => [
-                    'Authorization' => 'Bearer ' . $apiKey,
-                    'Content-Type' => 'application/json',
+            $url = $base . 'chat/completions';
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER => [
+                    'Authorization: Bearer ' . $apiKey,
+                    'Content-Type: application/json',
                 ],
-                'json' => $payload,
+                CURLOPT_POSTFIELDS => json_encode($payload),
+                CURLOPT_TIMEOUT => 30,
             ]);
-            $body = json_decode((string)$res->getBody(), true);
+            $raw = curl_exec($ch);
+            $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $cerr = curl_error($ch);
+            curl_close($ch);
+            if ($raw === false || $http >= 400) {
+                // Fallback to local OCR on HTTP failure
+                $resp = $this->ocrWeight($request);
+                if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
+                return $resp;
+            }
+            $body = json_decode($raw, true);
             $text = isset($body['choices'][0]['message']['content']) ? $body['choices'][0]['message']['content'] : '';
             $val = '';
             if ($text && preg_match('/([0-9]+(?:\.[0-9]+)?)/', $text, $m)) {
@@ -585,11 +598,6 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
                                  ->header('X-OCR-Source', 'openai');
             }
             // Fallback to local OCR if OpenAI returns nothing
-            $resp = $this->ocrWeight($request);
-            if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
-            return $resp;
-        } catch (RequestException $e) {
-            // Fallback on HTTP failures
             $resp = $this->ocrWeight($request);
             if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
             return $resp;
