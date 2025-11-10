@@ -97,7 +97,6 @@ body{
       <button type="button" id="wtCaptureBtn" style="height:50px; font-size:16px;">Capture</button>
       <img id="wtPreview" alt="Preview" style="display:none; max-width:160px; max-height:120px; border:1px solid #ccc;" />
       <span id="ocrValue" style="display:none; font-size:18px; font-weight:bold; color:navy; margin-left:6px;"></span>
-      <div id="ocrStatus" style="font-size:14px; min-height:18px; color:#444;"></div>
     </div>
     </td>
 
@@ -146,7 +145,6 @@ document.addEventListener('DOMContentLoaded', function() {
   var captureBtn = document.getElementById('wtCaptureBtn');
   var captureInput = document.getElementById('wtCapture');
   var previewImg = document.getElementById('wtPreview');
-  var ocrStatus = document.getElementById('ocrStatus');
   var ocrValue = document.getElementById('ocrValue');
 
   if (captureBtn && captureInput) {
@@ -164,7 +162,6 @@ document.addEventListener('DOMContentLoaded', function() {
           fd.append('wt_image', captureInput.files[0]);
           var tokenEl = document.querySelector('input[name="_token"]');
           if (tokenEl) { fd.append('_token', tokenEl.value); }
-          if (ocrStatus) { ocrStatus.style.color = '#444'; ocrStatus.textContent = 'Processing image...'; }
           if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
           var ocrUrl = "{{ url('net_weight/ocr_weight') }}";
           fetch(ocrUrl, {
@@ -180,14 +177,13 @@ document.addEventListener('DOMContentLoaded', function() {
               var status = r.status;
               var ok = r.ok;
               var ct = r.headers.get('content-type') || '';
-              var src = r.headers.get('X-OCR-Source') || '';
               if (ct.indexOf('application/json') !== -1) {
                 return r.text().then(function(t){
                   try { var j = JSON.parse(t); j.status = status; j.ok = ok; return j; }
                   catch(e){ return { error: 'bad_json', raw: t, status: status, ok: ok }; }
                 });
               }
-              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: status, ok: ok, _src: src }; });
+              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: status, ok: ok }; });
             })
             .then(function(data){
               if (!data) { return; }
@@ -195,39 +191,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 var w = document.getElementById('wt');
                 if (w) { w.value = data.value; }
                 if (ocrValue) { ocrValue.style.display = 'inline-block'; ocrValue.textContent = data.value; }
-                if (ocrStatus) {
-                  var src = (data.source || data._src || '').toString();
-                  var srcTxt = src ? (' via ' + src) : '';
-                  ocrStatus.style.color = 'green';
-                  ocrStatus.textContent = 'OCR successful' + srcTxt;
-                }
               } else if (data.error) {
                 if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
-                if (ocrStatus) {
-                  var msg = 'OCR error';
-                  if (typeof data.status !== 'undefined') { msg += ' (' + data.status + ')'; }
-                  msg += ': ' + (data.message || data.error);
-                  var extra = data.details || data.raw;
-                  if (extra) { msg += ' — ' + (typeof extra === 'string' ? extra.substring(0, 300) : JSON.stringify(extra).substring(0, 300)); }
-                  ocrStatus.style.color = 'crimson';
-                  ocrStatus.textContent = msg;
-                }
+                // Quiet on UI; details in console
+                if (window && window.console) { console.warn('OCR error', data); }
               } else {
                 if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
-                if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR: No digits found'; }
+                if (window && window.console) { console.warn('OCR: No digits found'); }
               }
             })
             .catch(function(err){
               console.warn('OCR error', err);
               if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
-              if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR request failed'; }
             });
         } catch (e) { console.warn('OCR exception', e); }
       } else {
         previewImg.src = '';
         previewImg.style.display = 'none';
         if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
-        if (ocrStatus) { ocrStatus.textContent = ''; }
       }
     });
   }
