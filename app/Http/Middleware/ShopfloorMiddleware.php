@@ -4,9 +4,9 @@ use Closure;
 use Illuminate\Support\Facades\Auth;
 class ShopFloorMiddleware {
 
-
+    
     public function handle($request, Closure $next) {
-     if(Auth::user()->type == 'ShopFloor')
+     if(Auth::user()->type == 'ShopFloor') 
       {
         return redirect("/Dashboard");
       }
@@ -14,8 +14,7 @@ class ShopFloorMiddleware {
       {
         return $next($request);
       }
-
-
+     
+      
     }
 }
-

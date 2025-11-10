@@ -46,7 +46,7 @@ body{
 
 <div class="table responsive">
 <div style="float:left;width:200px; height:100%;">
-	<form method="post" action="{{action('uts_testController@create')}}" class="form">
+    <form method="post" action="{{action('uts_testController@create')}}" class="form" enctype="multipart/form-data">
 	<input type="hidden"  name="_token" value="{{ csrf_token() }}">
 	<table style="width:90%; height:80%; font-size:80%;">
 		<tr>
@@ -89,9 +89,15 @@ body{
 	<!-- weighing scale no wo no/casting no bun no/coilno sensor wt manual wt wttype molten metal wt casted wt
 	Priyanshu : new weighing module is installed -->
 
-	<td>
-	<input type="hidden" name='sensor_net_wt' id='sensor_net_wt' value='22'/>
-	<input type="number" step="any" name="wt" id="wt"  style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);"></td>
+    <td>
+    <input type="hidden" name='sensor_net_wt' id='sensor_net_wt' value='22'/>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <input type="number" step="any" name="wt" id="wt"  style="width:150px; height:100px; font-size:24;" autocomplete="off" required onclick="weight(this);">
+      <input type="file" id="wtCapture" name="wt_image" accept="image/*" capture="environment" style="display:none">
+      <button type="button" id="wtCaptureBtn" style="height:50px; font-size:16px;">Capture</button>
+      <img id="wtPreview" alt="Preview" style="display:none; max-width:160px; max-height:120px; border:1px solid #ccc;" />
+    </div>
+    </td>
 
 	</tr>
 	<tr>
@@ -131,6 +137,46 @@ body{
   xmlhttp.open("GET", "net_weight/net_wht?q=" + str.value,true);
   xmlhttp.send();
 }
+</script>
+<script>
+// Camera capture + preview for Net WT
+document.addEventListener('DOMContentLoaded', function() {
+  var captureBtn = document.getElementById('wtCaptureBtn');
+  var captureInput = document.getElementById('wtCapture');
+  var previewImg = document.getElementById('wtPreview');
+
+  if (captureBtn && captureInput) {
+    captureBtn.addEventListener('click', function() {
+      captureInput.click();
+    });
+    captureInput.addEventListener('change', function() {
+      if (captureInput.files && captureInput.files[0]) {
+        var url = URL.createObjectURL(captureInput.files[0]);
+        previewImg.src = url;
+        previewImg.style.display = 'inline-block';
+        // Send to server for OCR and auto-fill weight
+        try {
+          var fd = new FormData();
+          fd.append('wt_image', captureInput.files[0]);
+          var tokenEl = document.querySelector('input[name="_token"]');
+          if (tokenEl) { fd.append('_token', tokenEl.value); }
+          fetch('net_weight/ocr_weight', { method: 'POST', body: fd })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+              if (data && data.value) {
+                var w = document.getElementById('wt');
+                if (w) { w.value = data.value; }
+              }
+            })
+            .catch(function(err){ console.warn('OCR error', err); });
+        } catch (e) { console.warn('OCR exception', e); }
+      } else {
+        previewImg.src = '';
+        previewImg.style.display = 'none';
+      }
+    });
+  }
+});
 </script>
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js"></script>
 <script type="text/javascript">

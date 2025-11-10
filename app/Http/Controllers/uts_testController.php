@@ -449,6 +449,73 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
       $value = $max_weight."|".$max_elongation."|".$break_weight."|".$break_elongation;
       echo $value;
     }
+
+    // OCR the captured weight image and return the detected number
+    public function ocrWeight(Request $request)
+    {
+        try {
+            if (!$request->hasFile('wt_image')) {
+                return response()->json(['error' => 'No image provided'], 400);
+            }
+
+            $file = $request->file('wt_image');
+            if (!$file->isValid()) {
+                return response()->json(['error' => 'Invalid upload'], 400);
+            }
+
+            $tmpDir = storage_path('app/tmp');
+            if (!is_dir($tmpDir)) {
+                @mkdir($tmpDir, 0775, true);
+            }
+            $ext = $file->getClientOriginalExtension() ?: 'jpg';
+            $name = uniqid('wt_', true) . '.' . $ext;
+            $tmpPath = $tmpDir . DIRECTORY_SEPARATOR . $name;
+            $file->move($tmpDir, $name);
+
+            $python = env('PYTHON_BIN', 'python'); // or python3 depending on system
+            $script = base_path('scripts/ocr_weight.py');
+            if (!file_exists($script)) {
+                @unlink($tmpPath);
+                return response()->json(['error' => 'OCR script not found', 'script' => $script], 500);
+            }
+
+            $cmd = escapeshellcmd($python) . ' ' . escapeshellarg($script) . ' --image ' . escapeshellarg($tmpPath);
+            $output = [];
+            $code = 0;
+            exec($cmd . ' 2>&1', $output, $code);
+            @unlink($tmpPath);
+
+            if ($code !== 0) {
+                return response()->json(['error' => 'OCR failed', 'details' => implode("\n", $output)], 500);
+            }
+
+            $json = trim(implode("\n", $output));
+            $data = json_decode($json, true);
+            if (!is_array($data)) {
+                // Fallback: try to parse any digits from raw output
+                if (preg_match('/([0-9]+(?:\.[0-9]+)?)/', $json, $m)) {
+                    $data = ['value' => $m[1]];
+                } else {
+                    return response()->json(['error' => 'Invalid OCR response', 'raw' => $json], 500);
+                }
+            }
+
+            // Ensure we only return a numeric-looking value
+            $val = isset($data['value']) ? (string)$data['value'] : '';
+            if ($val === '' || !preg_match('/^[0-9]+(?:\.[0-9]+)?$/', $val)) {
+                // Try to extract number if value has noise
+                if (preg_match('/([0-9]+(?:\.[0-9]+)?)/', $val, $m2)) {
+                    $val = $m2[1];
+                } else {
+                    return response()->json(['error' => 'No digits found'], 422);
+                }
+            }
+
+            return response()->json(['value' => $val]);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'Exception', 'message' => $e->getMessage()], 500);
+        }
+    }
 }
 
 
