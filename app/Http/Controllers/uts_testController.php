@@ -449,7 +449,7 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
       $value = $max_weight."|".$max_elongation."|".$break_weight."|".$break_elongation;
       echo $value;
     }
-
+  }
     // OCR the captured weight image and return the detected number
     public function ocrWeight(Request $request)
     {
@@ -524,7 +524,7 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
             return response()->json(['error' => 'Exception', 'message' => $e->getMessage()], 500);
         }
     }
-}
+
 
 
  public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
