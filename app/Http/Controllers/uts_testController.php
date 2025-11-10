@@ -526,21 +526,10 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
         }
     }
 
-    // Fast OCR: local 7-seg + Tesseract fallback; then OpenAI with 1s timeout
+    // OCR via local Python FastAPI service (EasyOCR)
     public function ocrWeightFast(Request $request)
     {
         try {
-            // Try local first (now does 7-seg + Tesseract fallback internally)
-            $local = $this->ocrWeight($request);
-            if (method_exists($local, 'getStatusCode')) {
-                $code = $local->getStatusCode();
-                $payload = json_decode($local->getContent(), true);
-                if ($code === 200 && is_array($payload) && isset($payload['value']) && $payload['value'] !== '') {
-                    if (method_exists($local, 'header')) { $local->header('X-OCR-Source', 'local'); }
-                    return $local;
-                }
-            }
-
             if (!$request->hasFile('wt_image')) {
                 return response()->json(['error' => 'No image provided'], 400);
             }
@@ -549,74 +538,69 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
                 return response()->json(['error' => 'Invalid upload'], 400);
             }
 
-            $bytes = @file_get_contents($file->getRealPath());
-            if ($bytes === false) {
-                return response()->json(['error' => 'Read failed'], 400);
-            }
+            $service = rtrim(env('OCR_API_URL', 'http://127.0.0.1:8000'), '/') . '/ocr';
+            $name = $file->getClientOriginalName() ?: 'capture.jpg';
             $mime = $file->getMimeType() ?: 'image/jpeg';
-            $dataUri = 'data:' . $mime . ';base64,' . base64_encode($bytes);
-
-            $apiKey = env('OPENAI_API_KEY');
-            if (!$apiKey) {
-                return response()->json(['error' => 'OpenAI API key not set'], 500);
+            $real = $file->getRealPath();
+            if (!$real || !file_exists($real)) {
+                $tmpDir = storage_path('app/tmp');
+                if (!is_dir($tmpDir)) { @mkdir($tmpDir, 0775, true); }
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $nameTmp = uniqid('wt_', true) . '.' . $ext;
+                $tmpPath = $tmpDir . DIRECTORY_SEPARATOR . $nameTmp;
+                $file->move($tmpDir, $nameTmp);
+                $real = $tmpPath;
             }
-            $model = env('OPENAI_MODEL', 'gpt-4o-mini');
-            $base = rtrim(env('OPENAI_API_BASE', 'https://api.openai.com/v1/'), '/') . '/';
 
-            $payload = [
-                'model' => $model,
-                'messages' => [[
-                    'role' => 'user',
-                    'content' => [
-                        ['type' => 'text', 'text' => 'Extract the numeric weight shown on this digital scale display. Respond with only the number (digits and optional decimal), no units or words.'],
-                        ['type' => 'image_url', 'image_url' => ['url' => $dataUri]],
-                    ],
-                ]],
-                'max_tokens' => 10,
-                'temperature' => 0,
-            ];
+            $cf = new \CURLFile($real, $mime, $name);
+            $post = ['image' => $cf];
 
-            $url = $base . 'chat/completions';
-            $ch = curl_init($url);
+            $ch = curl_init($service);
             curl_setopt_array($ch, [
                 CURLOPT_POST => true,
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_HTTPHEADER => [
-                    'Authorization: Bearer ' . $apiKey,
-                    'Content-Type: application/json',
-                ],
-                CURLOPT_POSTFIELDS => json_encode($payload),
-                CURLOPT_TIMEOUT => 1,
-                CURLOPT_CONNECTTIMEOUT => 1,
-                // Some PHP builds support TIMEOUT_MS, set defensively
-                // CURLOPT_TIMEOUT_MS => 900,
+                CURLOPT_POSTFIELDS => $post,
+                CURLOPT_HTTPHEADER => ['Expect:'],
+                CURLOPT_CONNECTTIMEOUT => intval(env('OCR_API_CONNECT_TIMEOUT', 3)),
+                CURLOPT_TIMEOUT => intval(env('OCR_API_TIMEOUT', 8)),
             ]);
             $raw = curl_exec($ch);
             $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $cerr = curl_error($ch);
             curl_close($ch);
-            if ($raw === false || $http >= 400) {
-                // Final fallback: return local result (even if empty)
-                $resp = $local;
-                if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
-                return $resp;
+
+            if (isset($tmpPath) && file_exists($tmpPath)) { @unlink($tmpPath); }
+
+            if ($raw === false) {
+                return response()->json(['error' => 'OCR service unreachable', 'message' => $cerr], 502);
             }
-            $body = json_decode($raw, true);
-            $text = isset($body['choices'][0]['message']['content']) ? $body['choices'][0]['message']['content'] : '';
-            $val = '';
+            if ($http >= 400) {
+                return response()->json(['error' => 'OCR service error', 'http' => $http, 'body' => $raw], 502);
+            }
+            $data = json_decode($raw, true);
+            if (!is_array($data)) {
+                return response()->json(['error' => 'Invalid OCR response', 'raw' => $raw], 502);
+            }
+
+            if (isset($data['success']) && $data['success'] && isset($data['value'])) {
+                $val = (string)$data['value'];
+                if (preg_match('/^\d+(?:\.\d+)?$/', $val)) {
+                    $out = ['value' => $val, 'confidence' => $data['confidence'] ?? null, 'source' => 'py_ocr'];
+                    return response()->json($out)->header('X-OCR-Source', 'py_ocr');
+                }
+            }
+
+            $text = '';
+            foreach (['value', 'text', 'result'] as $k) {
+                if (isset($data[$k]) && is_string($data[$k])) { $text = $data[$k]; break; }
+            }
             if ($text && preg_match('/([0-9]+(?:\.[0-9]+)?)/', $text, $m)) {
-                $val = $m[1];
+                return response()->json(['value' => $m[1], 'source' => 'py_ocr_guess'])->header('X-OCR-Source', 'py_ocr');
             }
-            if ($val !== '') {
-                return response()->json(['value' => $val, 'source' => 'openai'])
-                                 ->header('X-OCR-Source', 'openai');
-            }
-            // Final fallback to local
-            $resp = $local;
-            if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
-            return $resp;
+
+            return response()->json(['error' => 'No digits found', 'service' => $data], 422);
         } catch (\Throwable $e) {
-            return response()->json(['error' => 'OpenAI OCR failed', 'message' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Exception', 'message' => $e->getMessage()], 500);
         }
     }
 
