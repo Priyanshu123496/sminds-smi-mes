@@ -581,13 +581,18 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
                 $val = $m[1];
             }
             if ($val !== '') {
-                return response()->json(['value' => $val]);
+                return response()->json(['value' => $val, 'source' => 'openai'])
+                                 ->header('X-OCR-Source', 'openai');
             }
             // Fallback to local OCR if OpenAI returns nothing
-            return $this->ocrWeight($request);
+            $resp = $this->ocrWeight($request);
+            if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
+            return $resp;
         } catch (RequestException $e) {
             // Fallback on HTTP failures
-            return $this->ocrWeight($request);
+            $resp = $this->ocrWeight($request);
+            if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
+            return $resp;
         } catch (\Throwable $e) {
             return response()->json(['error' => 'OpenAI OCR failed', 'message' => $e->getMessage()], 500);
         }

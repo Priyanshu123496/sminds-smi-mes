@@ -180,13 +180,14 @@ document.addEventListener('DOMContentLoaded', function() {
               var status = r.status;
               var ok = r.ok;
               var ct = r.headers.get('content-type') || '';
+              var src = r.headers.get('X-OCR-Source') || '';
               if (ct.indexOf('application/json') !== -1) {
                 return r.text().then(function(t){
                   try { var j = JSON.parse(t); j.status = status; j.ok = ok; return j; }
                   catch(e){ return { error: 'bad_json', raw: t, status: status, ok: ok }; }
                 });
               }
-              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: status, ok: ok }; });
+              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: status, ok: ok, _src: src }; });
             })
             .then(function(data){
               if (!data) { return; }
@@ -194,7 +195,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 var w = document.getElementById('wt');
                 if (w) { w.value = data.value; }
                 if (ocrValue) { ocrValue.style.display = 'inline-block'; ocrValue.textContent = data.value; }
-                if (ocrStatus) { ocrStatus.style.color = 'green'; ocrStatus.textContent = 'OCR successful'; }
+                if (ocrStatus) {
+                  var src = (data.source || data._src || '').toString();
+                  var srcTxt = src ? (' via ' + src) : '';
+                  ocrStatus.style.color = 'green';
+                  ocrStatus.textContent = 'OCR successful' + srcTxt;
+                }
               } else if (data.error) {
                 if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
                 if (ocrStatus) {
