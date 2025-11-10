@@ -177,9 +177,16 @@ document.addEventListener('DOMContentLoaded', function() {
               }
             })
             .then(function(r){
+              var status = r.status;
+              var ok = r.ok;
               var ct = r.headers.get('content-type') || '';
-              if (ct.indexOf('application/json') !== -1) { return r.json(); }
-              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: r.status }; });
+              if (ct.indexOf('application/json') !== -1) {
+                return r.text().then(function(t){
+                  try { var j = JSON.parse(t); j.status = status; j.ok = ok; return j; }
+                  catch(e){ return { error: 'bad_json', raw: t, status: status, ok: ok }; }
+                });
+              }
+              return r.text().then(function(t){ return { error: 'non_json', raw: t, status: status, ok: ok }; });
             })
             .then(function(data){
               if (!data) { return; }
@@ -190,7 +197,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (ocrStatus) { ocrStatus.style.color = 'green'; ocrStatus.textContent = 'OCR successful'; }
               } else if (data.error) {
                 if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
-                if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR error: ' + (data.message || data.error); }
+                if (ocrStatus) {
+                  var msg = 'OCR error';
+                  if (typeof data.status !== 'undefined') { msg += ' (' + data.status + ')'; }
+                  msg += ': ' + (data.message || data.error);
+                  var extra = data.details || data.raw;
+                  if (extra) { msg += ' — ' + (typeof extra === 'string' ? extra.substring(0, 300) : JSON.stringify(extra).substring(0, 300)); }
+                  ocrStatus.style.color = 'crimson';
+                  ocrStatus.textContent = msg;
+                }
               } else {
                 if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
                 if (ocrStatus) { ocrStatus.style.color = 'crimson'; ocrStatus.textContent = 'OCR: No digits found'; }

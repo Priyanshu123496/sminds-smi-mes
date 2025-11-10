@@ -480,6 +480,10 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
             }
 
             $cmd = escapeshellcmd($python) . ' ' . escapeshellarg($script) . ' --image ' . escapeshellarg($tmpPath);
+            $tess = env('TESSERACT_CMD');
+            if (!empty($tess)) {
+                $cmd .= ' --tesseract ' . escapeshellarg($tess);
+            }
             $output = [];
             $code = 0;
             exec($cmd . ' 2>&1', $output, $code);
