@@ -8,6 +8,8 @@ use App\uts_test;
 use App\mst_rcd_uts;
 use Illuminate\Support\Facades\Redirect;
 use Auth;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
 /*
         This controller is created for three pages like:
                     - for net weight
@@ -525,6 +527,71 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
         }
     }
 
+    // OCR via OpenAI Vision (fallback to local on failure)
+    public function ocrWeightOpenAI(Request $request)
+    {
+        try {
+            if (!$request->hasFile('wt_image')) {
+                return response()->json(['error' => 'No image provided'], 400);
+            }
+            $file = $request->file('wt_image');
+            if (!$file->isValid()) {
+                return response()->json(['error' => 'Invalid upload'], 400);
+            }
+
+            $bytes = @file_get_contents($file->getRealPath());
+            if ($bytes === false) {
+                return response()->json(['error' => 'Read failed'], 400);
+            }
+            $mime = $file->getMimeType() ?: 'image/jpeg';
+            $dataUri = 'data:' . $mime . ';base64,' . base64_encode($bytes);
+
+            $apiKey = env('OPENAI_API_KEY');
+            if (!$apiKey) {
+                return response()->json(['error' => 'OpenAI API key not set'], 500);
+            }
+            $model = env('OPENAI_MODEL', 'gpt-4o-mini');
+            $base = rtrim(env('OPENAI_API_BASE', 'https://api.openai.com/v1/'), '/') . '/';
+
+            $client = new Client(['base_uri' => $base, 'timeout' => 30]);
+            $payload = [
+                'model' => $model,
+                'messages' => [[
+                    'role' => 'user',
+                    'content' => [
+                        ['type' => 'text', 'text' => 'Extract the numeric weight shown on this digital scale display. Respond with only the number (digits and optional decimal), no units or words.'],
+                        ['type' => 'image_url', 'image_url' => ['url' => $dataUri]],
+                    ],
+                ]],
+                'max_tokens' => 10,
+                'temperature' => 0,
+            ];
+
+            $res = $client->post('chat/completions', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $apiKey,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => $payload,
+            ]);
+            $body = json_decode((string)$res->getBody(), true);
+            $text = isset($body['choices'][0]['message']['content']) ? $body['choices'][0]['message']['content'] : '';
+            $val = '';
+            if ($text && preg_match('/([0-9]+(?:\.[0-9]+)?)/', $text, $m)) {
+                $val = $m[1];
+            }
+            if ($val !== '') {
+                return response()->json(['value' => $val]);
+            }
+            // Fallback to local OCR if OpenAI returns nothing
+            return $this->ocrWeight($request);
+        } catch (RequestException $e) {
+            // Fallback on HTTP failures
+            return $this->ocrWeight($request);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'OpenAI OCR failed', 'message' => $e->getMessage()], 500);
+        }
+    }
 
 
  public function pytnweight(Request $request)//getting weight data from to weighing machine for net weight and gross weight
