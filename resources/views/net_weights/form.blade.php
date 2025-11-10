@@ -151,15 +151,42 @@ document.addEventListener('DOMContentLoaded', function() {
     captureBtn.addEventListener('click', function() {
       captureInput.click();
     });
+    function optimizeImage(file, cb) {
+      try {
+        var reader = new FileReader();
+        reader.onload = function() {
+          var img = new Image();
+          img.onload = function() {
+            var w = img.naturalWidth, h = img.naturalHeight;
+            var cx = Math.floor(w * 0.18), cy = Math.floor(h * 0.28);
+            var cw = Math.floor(w * 0.64), ch = Math.floor(h * 0.37);
+            if (cw <= 0 || ch <= 0) { cx = 0; cy = 0; cw = w; ch = h; }
+            var scaleW = 480;
+            var scaleH = Math.max(1, Math.floor(ch * (scaleW / cw)));
+            var canvas = document.createElement('canvas');
+            canvas.width = scaleW; canvas.height = scaleH;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, cx, cy, cw, ch, 0, 0, scaleW, scaleH);
+            canvas.toBlob(function(blob){ cb(null, blob || file); }, 'image/jpeg', 0.55);
+          };
+          img.onerror = function(){ cb(new Error('image load fail')); };
+          img.src = reader.result;
+        };
+        reader.onerror = function(){ cb(new Error('read fail')); };
+        reader.readAsDataURL(file);
+      } catch (e) { cb(e); }
+    }
+
     captureInput.addEventListener('change', function() {
       if (captureInput.files && captureInput.files[0]) {
         var url = URL.createObjectURL(captureInput.files[0]);
         previewImg.src = url;
         previewImg.style.display = 'inline-block';
-        // Send to server for OCR and auto-fill weight
+        // Optimize then send
         try {
-          var fd = new FormData();
-          fd.append('wt_image', captureInput.files[0]);
+          optimizeImage(captureInput.files[0], function(err, blob){
+            var fd = new FormData();
+            fd.append('wt_image', blob || captureInput.files[0], 'capture.jpg');
           var tokenEl = document.querySelector('input[name="_token"]');
           if (tokenEl) { fd.append('_token', tokenEl.value); }
           if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
@@ -204,6 +231,7 @@ document.addEventListener('DOMContentLoaded', function() {
               console.warn('OCR error', err);
               if (ocrValue) { ocrValue.style.display = 'none'; ocrValue.textContent = ''; }
             });
+          });
         } catch (e) { console.warn('OCR exception', e); }
       } else {
         previewImg.src = '';

@@ -8,8 +8,8 @@ import sys
 try:
     import cv2
     import numpy as np
-    from PIL import Image
-    import pytesseract
+from PIL import Image
+import pytesseract
 except Exception as e:
     # Print an error in JSON and exit non-zero so PHP can surface it
     sys.stderr.write(f"Import error: {e}\n")
@@ -106,12 +106,151 @@ def correct_common_misreads(s: str) -> str:
     return ''.join(mapping.get(c, c) for c in s)
 
 
+SEG_MAP = {
+    frozenset(list('abcefg')): '0',
+    frozenset(list('bc')): '1',
+    frozenset(list('abdeg')): '2',
+    frozenset(list('abcdg')): '3',
+    frozenset(list('bcfg')): '4',
+    frozenset(list('acdfg')): '5',
+    frozenset(list('acdefg')): '6',
+    frozenset(list('abc')): '7',
+    frozenset(list('abcdefg')): '8',
+    frozenset(list('abcdfg')): '9',
+}
+
+
+def sample_on(bw, x0, y0, x1, y1, thr=0.5):
+    h, w = bw.shape[:2]
+    xa = max(0, min(w - 1, int(x0)))
+    xb = max(0, min(w, int(x1)))
+    ya = max(0, min(h - 1, int(y0)))
+    yb = max(0, min(h, int(y1)))
+    if xb <= xa or yb <= ya:
+        return False
+    roi = bw[ya:yb, xa:xb]
+    if roi.size == 0:
+        return False
+    on = (roi > 0).sum() / float(roi.size)
+    return on >= thr
+
+
+def decode_7seg(bw):
+    # Expect digits as white (255). If not, invert
+    if (bw > 0).sum() < (bw == 0).sum():
+        bw = cv2.bitwise_not(bw)
+    h, w = bw.shape[:2]
+    # Vertical projection to split digits
+    proj = (bw > 0).sum(axis=0)
+    m = proj.max() if proj.size else 0
+    if m <= 0:
+        return None
+    thr = max(1, int(0.2 * m))
+    groups = []
+    in_run = False
+    s = 0
+    for x in range(w):
+        if proj[x] >= thr and not in_run:
+            in_run = True
+            s = x
+        elif proj[x] < thr and in_run:
+            in_run = False
+            groups.append((s, x))
+    if in_run:
+        groups.append((s, w))
+    # Filter and sort regions
+    cand = []
+    for (xs, xe) in groups:
+        ww = xe - xs
+        if ww < max(4, w * 0.03):
+            continue
+        cand.append((xs, xe))
+    if not cand:
+        return None
+    # Detect small dot contours (decimal point)
+    cnts, _ = cv2.findContours(bw.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    areas = [cv2.contourArea(c) for c in cnts]
+    big_h = 0
+    for c in cnts:
+        x, y, cw, ch = cv2.boundingRect(c)
+        if ch > big_h:
+            big_h = ch
+    dots_x = []
+    for c in cnts:
+        x, y, cw, ch = cv2.boundingRect(c)
+        if ch < max(2, 0.25 * big_h) and cw < max(2, 0.25 * big_h) and y > h * 0.55:
+            dots_x.append(x + cw / 2.0)
+
+    result = []
+    cand.sort()
+    for xs, xe in cand:
+        ww = xe - xs
+        ys, ye = 0, h
+        # sample segments inside this digit box
+        x0 = xs
+        y0 = ys
+        x1 = xe
+        y1 = ye
+        W = x1 - x0
+        H = y1 - y0
+        if W <= 0 or H <= 0:
+            continue
+        segs = set()
+        if sample_on(bw, x0 + 0.20 * W, y0 + 0.05 * H, x0 + 0.80 * W, y0 + 0.18 * H):
+            segs.add('a')
+        if sample_on(bw, x0 + 0.78 * W, y0 + 0.18 * H, x0 + 0.94 * W, y0 + 0.48 * H):
+            segs.add('b')
+        if sample_on(bw, x0 + 0.78 * W, y0 + 0.52 * H, x0 + 0.94 * W, y0 + 0.85 * H):
+            segs.add('c')
+        if sample_on(bw, x0 + 0.20 * W, y0 + 0.82 * H, x0 + 0.80 * W, y0 + 0.95 * H):
+            segs.add('d')
+        if sample_on(bw, x0 + 0.06 * W, y0 + 0.52 * H, x0 + 0.22 * W, y0 + 0.85 * H):
+            segs.add('e')
+        if sample_on(bw, x0 + 0.06 * W, y0 + 0.18 * H, x0 + 0.22 * W, y0 + 0.48 * H):
+            segs.add('f')
+        if sample_on(bw, x0 + 0.20 * W, y0 + 0.46 * H, x0 + 0.80 * W, y0 + 0.60 * H):
+            segs.add('g')
+        key = frozenset(segs)
+        digit = SEG_MAP.get(key)
+        if digit is None:
+            return None
+        result.append((xs, digit))
+
+    # Insert decimal point if any dot centers lie between digits
+    result.sort()
+    out = ''
+    for i, (xpos, d) in enumerate(result):
+        out += d
+        if i < len(result) - 1:
+            mid = (result[i][0] + result[i + 1][0]) / 2.0
+            for dx in dots_x:
+                if result[i][0] < dx < result[i + 1][0]:
+                    out += '.'
+                    break
+    return out if out else None
+
+
 def ocr_digits(img):
-    # Tesseract configuration targeting digits
+    # Try fast 7-segment decoder first
+    try:
+        # Convert PIL image to OpenCV binary
+        cv_img = np.array(img)
+        if len(cv_img.shape) == 3:
+            gray = cv2.cvtColor(cv_img, cv2.COLOR_RGB2GRAY)
+        else:
+            gray = cv_img
+        _, bw = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        val = decode_7seg(bw)
+        if val:
+            return val
+    except Exception:
+        pass
+
+    # Fallback to Tesseract configs
     configs = [
         r"--oem 1 --psm 7 -c tessedit_char_whitelist=0123456789.",
         r"--oem 1 --psm 8 -c tessedit_char_whitelist=0123456789.",
-        r"--oem 1 --psm 6 -c tessedit_char_whitelist=0123456789."
+        r"--oem 1 --psm 6 -c tessedit_char_whitelist=0123456789. -c load_system_dawg=0 -c load_freq_dawg=0"
     ]
 
     for cfg in configs:
@@ -133,7 +272,6 @@ def ocr_digits(img):
             if t3:
                 parts.append(t3)
         if parts:
-            # Join and extract first plausible number
             s = ''.join(parts)
             m = re.search(r"([0-9]+(?:\.[0-9]+)?)", s)
             if m:

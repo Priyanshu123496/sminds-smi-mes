@@ -166,7 +166,8 @@ Route::group(['middleware' => ['auth']], function ()
           Route::get('pytn_wht', 'uts_testController@pytnweight_2');
           Route::get('net_wht', 'uts_testController@netwt');
           Route::get('getbundlenumber', 'uts_testController@getbundlenumber');
-          Route::post('ocr_weight', 'uts_testController@ocrWeightOpenAI');
+          Route::post('ocr_weight', 'uts_testController@ocrWeightFast');
+          Route::post('ocr_bench', 'uts_testController@ocrWeightBench');
 
           });
 

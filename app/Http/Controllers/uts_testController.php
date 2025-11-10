@@ -526,10 +526,21 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
         }
     }
 
-    // OCR via OpenAI Vision (fallback to local on failure)
-    public function ocrWeightOpenAI(Request $request)
+    // Fast OCR: local 7-seg + Tesseract fallback; then OpenAI with 1s timeout
+    public function ocrWeightFast(Request $request)
     {
         try {
+            // Try local first (now does 7-seg + Tesseract fallback internally)
+            $local = $this->ocrWeight($request);
+            if (method_exists($local, 'getStatusCode')) {
+                $code = $local->getStatusCode();
+                $payload = json_decode($local->getContent(), true);
+                if ($code === 200 && is_array($payload) && isset($payload['value']) && $payload['value'] !== '') {
+                    if (method_exists($local, 'header')) { $local->header('X-OCR-Source', 'local'); }
+                    return $local;
+                }
+            }
+
             if (!$request->hasFile('wt_image')) {
                 return response()->json(['error' => 'No image provided'], 400);
             }
@@ -575,15 +586,18 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
                     'Content-Type: application/json',
                 ],
                 CURLOPT_POSTFIELDS => json_encode($payload),
-                CURLOPT_TIMEOUT => 30,
+                CURLOPT_TIMEOUT => 1,
+                CURLOPT_CONNECTTIMEOUT => 1,
+                // Some PHP builds support TIMEOUT_MS, set defensively
+                // CURLOPT_TIMEOUT_MS => 900,
             ]);
             $raw = curl_exec($ch);
             $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $cerr = curl_error($ch);
             curl_close($ch);
             if ($raw === false || $http >= 400) {
-                // Fallback to local OCR on HTTP failure
-                $resp = $this->ocrWeight($request);
+                // Final fallback: return local result (even if empty)
+                $resp = $local;
                 if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
                 return $resp;
             }
@@ -597,13 +611,119 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
                 return response()->json(['value' => $val, 'source' => 'openai'])
                                  ->header('X-OCR-Source', 'openai');
             }
-            // Fallback to local OCR if OpenAI returns nothing
-            $resp = $this->ocrWeight($request);
+            // Final fallback to local
+            $resp = $local;
             if (method_exists($resp, 'header')) { $resp->header('X-OCR-Source', 'local'); }
             return $resp;
         } catch (\Throwable $e) {
             return response()->json(['error' => 'OpenAI OCR failed', 'message' => $e->getMessage()], 500);
         }
+    }
+
+    // Benchmark endpoint: returns timings for local and OpenAI paths
+    public function ocrWeightBench(Request $request)
+    {
+        $meta = [
+            'upload_bytes' => 0,
+            'width' => null,
+            'height' => null,
+        ];
+
+        if (!$request->hasFile('wt_image')) {
+            return response()->json(['error' => 'No image provided', 'meta' => $meta], 400);
+        }
+        $file = $request->file('wt_image');
+        if (!$file->isValid()) {
+            return response()->json(['error' => 'Invalid upload', 'meta' => $meta], 400);
+        }
+
+        // Capture bytes once for potential OpenAI use
+        $bytes = @file_get_contents($file->getRealPath());
+        $meta['upload_bytes'] = $bytes !== false ? strlen($bytes) : 0;
+        $size = @getimagesizefromstring($bytes ?: '');
+        if (is_array($size)) { $meta['width'] = $size[0]; $meta['height'] = $size[1]; }
+
+        $t0 = microtime(true);
+        $localStart = microtime(true);
+        $localResp = $this->ocrWeight($request);
+        $localMs = (microtime(true) - $localStart) * 1000.0;
+        $source = 'local';
+        $value = '';
+        $attemptedOpenAI = false;
+        $openaiMs = 0.0;
+        $openaiHttp = null;
+
+        try {
+            $payload = json_decode($localResp->getContent(), true);
+            if (is_array($payload) && isset($payload['value']) && $payload['value'] !== '') {
+                $value = (string)$payload['value'];
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        if ($value === '') {
+            // Try OpenAI with 1s timeout
+            $attemptedOpenAI = true;
+            $apiKey = env('OPENAI_API_KEY');
+            $model = env('OPENAI_MODEL', 'gpt-4o-mini');
+            $base = rtrim(env('OPENAI_API_BASE', 'https://api.openai.com/v1/'), '/') . '/';
+            if ($apiKey && $bytes !== false) {
+                $mime = $file->getMimeType() ?: 'image/jpeg';
+                $dataUri = 'data:' . $mime . ';base64,' . base64_encode($bytes);
+                $payload = [
+                    'model' => $model,
+                    'messages' => [[
+                        'role' => 'user',
+                        'content' => [
+                            ['type' => 'text', 'text' => 'Extract only the numeric value from this scale display (digits and optional decimal).'],
+                            ['type' => 'image_url', 'image_url' => ['url' => $dataUri]],
+                        ],
+                    ]],
+                    'max_tokens' => 10,
+                    'temperature' => 0,
+                ];
+                $openaiStart = microtime(true);
+                $ch = curl_init($base . 'chat/completions');
+                curl_setopt_array($ch, [
+                    CURLOPT_POST => true,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_HTTPHEADER => [
+                        'Authorization: Bearer ' . $apiKey,
+                        'Content-Type: application/json',
+                    ],
+                    CURLOPT_POSTFIELDS => json_encode($payload),
+                    CURLOPT_TIMEOUT => 1,
+                    CURLOPT_CONNECTTIMEOUT => 1,
+                ]);
+                $raw = curl_exec($ch);
+                $openaiHttp = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+                $openaiMs = (microtime(true) - $openaiStart) * 1000.0;
+                if ($raw !== false && $openaiHttp < 400) {
+                    $body = json_decode($raw, true);
+                    $text = isset($body['choices'][0]['message']['content']) ? $body['choices'][0]['message']['content'] : '';
+                    if ($text && preg_match('/([0-9]+(?:\.[0-9]+)?)/', $text, $m)) {
+                        $value = $m[1];
+                        $source = 'openai';
+                    }
+                }
+            }
+        }
+
+        $totalMs = (microtime(true) - $t0) * 1000.0;
+        $out = [
+            'value' => $value,
+            'source' => $source,
+            'timings_ms' => [
+                'local' => round($localMs),
+                'openai' => $attemptedOpenAI ? round($openaiMs) : null,
+                'total' => round($totalMs),
+            ],
+            'openai_http' => $openaiHttp,
+            'meta' => $meta,
+        ];
+        return response()->json($out)->header('X-OCR-Source', $source);
     }
 
 
