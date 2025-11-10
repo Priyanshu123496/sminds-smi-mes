@@ -292,8 +292,13 @@
                   <input type="text" readOnly  class="form-control input-sm"  name="melting_compo" id="melting_compo" value="<?php echo $com;?>" /> 
                 </div> 
                 <!--14-09-2023 : Anjali Omkar : added onchange function to refresh weight suggestions -->
-                <div><select class="form-control input-sm" name="compo" id="compo"  required onchange ="comtextfun()" > <!-- onchange="admSelectCheck(this);" -->
-                     </select>
+                <div>
+			<select class="form-control input-sm" name="compo" id="compo" required onchange="comtextfun()">
+        		<option value="" disabled selected>"Select"</option>
+        			@for($i = 0.1; $i <= 1; $i += 0.1)
+            				<option value="{{ $com + $i }}">{{ $com + $i }}</option>
+        			@endfor
+    				</select>
                 </div>  
                 <div>
                                            <?php
