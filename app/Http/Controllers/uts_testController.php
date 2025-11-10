@@ -484,6 +484,10 @@ public function getutsvalues(Request $request)//getting uts data from to uts mac
             if (!empty($tess)) {
                 $cmd .= ' --tesseract ' . escapeshellarg($tess);
             }
+            $tessdata = env('TESSDATA_PREFIX');
+            if (!empty($tessdata)) {
+                $cmd = 'TESSDATA_PREFIX=' . escapeshellarg($tessdata) . ' ' . $cmd;
+            }
             $output = [];
             $code = 0;
             exec($cmd . ' 2>&1', $output, $code);
