@@ -993,6 +993,37 @@ public function generate_invoice(Request $request)
                         }
                       }
 
+                      // Ensure party name is present before proceeding (avoids null insert into invoice_det)
+                      $woIds = [];
+                      foreach ((array)($_SESSION['chklistbun'] ?? []) as $val) {
+                        $parts = explode("&", (string)$val);
+                        if (isset($parts[1])) {
+                          $woIds[] = (int)$parts[1];
+                        }
+                      }
+
+                      $primaryOrder = null;
+                      if ($woIds) {
+                        $primaryOrder = DB::table('work_orders')
+                                          ->join('sales_orders', 'work_orders.so_id', '=', 'sales_orders.id')
+                                          ->select('sales_orders.name', 'sales_orders.booking')
+                                          ->whereIn('work_orders.id', $woIds)
+                                          ->orderBy('work_orders.id')
+                                          ->first();
+                      }
+
+                      if (empty($primaryOrder?->name)) {
+                        echo "<script>alert('Party name missing for the selected bundles. Please re-select and retry.'); window.location.href='/invoice';</script>";
+                        return;
+                      }
+
+                      if (!isset($pname) || $pname === null) {
+                        $pname = $primaryOrder->name;
+                      }
+                      if (!isset($booking) || $booking === null) {
+                        $booking = $primaryOrder->booking;
+                      }
+
                       
                       $sun_data = DB::table('sundry_debtors')//getting gst number of party
                               ->where('party_name', '=' ,$pname)
